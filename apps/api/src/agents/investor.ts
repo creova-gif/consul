@@ -36,11 +36,22 @@ export interface DealCapsule {
   executivePitchSummary: string;
 }
 
+export interface RbfUnderwritingOffer {
+  maxRecommendedAdvanceUSD: number;
+  repaymentCapMultiple: number; // e.g. 1.15x
+  monthlyRevenueSharePct: number; // e.g. 6% of top-line
+  estimatedPayoffMonths: number;
+  creditRiskTier: 'PRIME_A' | 'GROWTH_B' | 'EARLY_C';
+  matchingLenders: string[];
+  underwritingNotes: string;
+}
+
 export interface InvestorMatchingResult {
   startupId: string;
   startupName: string;
   dealCapsule: DealCapsule;
   topInvestorMatches: InvestorMatch[];
+  rbfUnderwriting?: RbfUnderwritingOffer;
   matchedBy: {
     provider: AIProviderType;
     model: string;
@@ -157,6 +168,9 @@ ${JSON.stringify(investorPool, null, 2)}`;
       };
     }
 
+    // Automated Revenue-Based Financing (RBF) Underwriting calculation
+    const rbfUnderwriting = this.underwriteRbfAdvance(startup.mrrUSD, startup.momGrowthPct);
+
     return {
       startupId: startup.id,
       startupName: startup.name,
@@ -174,11 +188,37 @@ ${JSON.stringify(investorPool, null, 2)}`;
         executivePitchSummary: `${startup.name} investment capsule`,
       },
       topInvestorMatches: parsed.topInvestorMatches || [],
+      rbfUnderwriting,
       matchedBy: {
         provider: response.provider,
         model: response.model,
         timestamp: new Date().toISOString(),
       },
+    };
+  }
+
+  public underwriteRbfAdvance(mrrUSD: number, momGrowthPct: number): RbfUnderwritingOffer {
+    // Standard RBF: advance up to 3x monthly recurring revenue
+    const advanceMultiplier = momGrowthPct > 15 ? 3.5 : momGrowthPct > 5 ? 2.5 : 1.5;
+    const maxAdvance = Math.round(mrrUSD * advanceMultiplier);
+    const tier: 'PRIME_A' | 'GROWTH_B' | 'EARLY_C' =
+      momGrowthPct >= 20 && mrrUSD >= 5000 ? 'PRIME_A' : mrrUSD >= 3000 ? 'GROWTH_B' : 'EARLY_C';
+
+    const revenueSharePct = tier === 'PRIME_A' ? 5.0 : tier === 'GROWTH_B' ? 7.0 : 9.0;
+    const capMultiple = tier === 'PRIME_A' ? 1.12 : tier === 'GROWTH_B' ? 1.18 : 1.25;
+
+    return {
+      maxRecommendedAdvanceUSD: Math.max(10000, maxAdvance),
+      repaymentCapMultiple: capMultiple,
+      monthlyRevenueSharePct: revenueSharePct,
+      estimatedPayoffMonths: Math.round((maxAdvance * capMultiple) / (mrrUSD * (revenueSharePct / 100))),
+      creditRiskTier: tier,
+      matchingLenders: [
+        'Untapped Global (Smart Asset Financing)',
+        'Founders Factory Africa Debt Facility',
+        'Lighter Capital / Capchase Global',
+      ],
+      underwritingNotes: `Qualified for up to $${maxAdvance.toLocaleString()} non-dilutive working capital based on verified $${mrrUSD.toLocaleString()} MRR and ${momGrowthPct}% MoM velocity.`,
     };
   }
 }

@@ -130,6 +130,26 @@ app.post('/api/v1/orchestrator/verify-milestone', async (req: Request, res: Resp
   }
 });
 
+// Agent 6: Assess Regulatory Compliance & Cross-Border Expansion
+app.post('/api/v1/orchestrator/assess-regulatory', async (req: Request, res: Response) => {
+  try {
+    const { input, provider, model } = req.body;
+    if (!input || !input.startupName) {
+      return res.status(400).json({ error: 'Missing regulatory assessment input details' });
+    }
+
+    const result = await orchestratorService.assessRegulatoryCompliance(
+      input,
+      provider as AIProviderType,
+      model
+    );
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in regulatory copilot:', err);
+    return res.status(500).json({ error: err.message || 'Regulatory copilot failure' });
+  }
+});
+
 // Resource queries
 app.get('/api/v1/orchestrator/applications', (_req: Request, res: Response) => {
   res.json({ applications: orchestratorService.getApplications() });

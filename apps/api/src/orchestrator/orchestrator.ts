@@ -3,6 +3,7 @@ import { mentorMatcherAgent, MentorProfile, MentorMatchResult } from '../agents/
 import { portfolioAnalystAgent, StartupCohortMetric, PortfolioCohortAnalysisResult } from '../agents/analyst.js';
 import { investorMatcherAgent, InvestorProfile, InvestorMatchingResult } from '../agents/investor.js';
 import { milestoneEscrowAgent, MilestoneSubmission, MilestoneVerificationResult } from '../agents/escrow.js';
+import { regulatoryCopilotAgent, RegulatoryAssessmentInput, RegulatoryComplianceResult } from '../agents/regulatory.js';
 import { AIProviderType } from '../ai/types.js';
 
 export class OrchestratorService {
@@ -169,6 +170,14 @@ export class OrchestratorService {
     model?: string
   ): Promise<MilestoneVerificationResult> {
     return milestoneEscrowAgent.verifyAndDisburse(submission, provider, model);
+  }
+
+  async assessRegulatoryCompliance(
+    input: RegulatoryAssessmentInput,
+    provider?: AIProviderType,
+    model?: string
+  ): Promise<RegulatoryComplianceResult> {
+    return regulatoryCopilotAgent.assessCompliance(input, provider, model);
   }
 
   getApplications() {

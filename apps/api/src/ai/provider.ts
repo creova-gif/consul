@@ -295,6 +295,52 @@ export class AIProviderService {
       };
     }
 
+    if (systemPrompt.includes('Regulatory') || userPrompt.includes('Expansion Targets')) {
+      const isAfrica = userPrompt.includes('Kenya') || userPrompt.includes('Nigeria') || userPrompt.includes('SUB_SAHARAN_AFRICA');
+
+      const simulatedRegResult = {
+        complianceReadinessScore: 78,
+        regulatoryCategory: 'Fintech & Workforce Intermediary',
+        dataLocalizationMandate: {
+          requiresLocalDataResidency: isAfrica,
+          applicableLaw: isAfrica ? 'Kenya Data Protection Act 2019 / Nigeria NDPR' : 'GDPR / CCPA',
+          cloudRunArchitectureRecommendation: 'Use GCP Cloud Run us-central1 with localized in-region Cloud SQL backups and Secret Manager.',
+        },
+        sandboxRecommendations: [
+          {
+            jurisdiction: isAfrica ? 'Kenya' : 'United States',
+            sandboxName: isAfrica ? 'Central Bank of Kenya (CBK) FinTech Regulatory Sandbox' : 'CFPB FinTech Sandbox',
+            eligibilityStatus: 'HIGHLY_ELIGIBLE',
+            rationale: 'Permits testing automated payment contracts and cross-border settlement with regulatory oversight.',
+          },
+        ],
+        criticalRequirements: [
+          {
+            jurisdiction: isAfrica ? 'Kenya' : 'Delaware',
+            regulatoryBody: isAfrica ? 'Office of the Data Protection Commissioner (ODPC)' : 'Delaware Division of Corporations',
+            requirementTitle: isAfrica ? 'Data Controller & Processor Registration' : 'Delaware C-Corp & 83(b) Filing',
+            obligationType: isAfrica ? 'DATA_RESIDENCY' : 'LICENSING',
+            urgency: 'BLOCKER_BEFORE_LAUNCH',
+            estimatedCostUSD: isAfrica ? 150 : 800,
+            estimatedTimelineMonths: 1,
+            practicalGuidance: 'File initial registration before public onboarding of customer payment credentials.',
+          },
+        ],
+        crossBorderExpansionRoadmap: [
+          'Incorporate local operating entity and file data controller registration.',
+          'Apply to Central Bank Sandbox to operate mobile escrow rails.',
+          'Harmonize KYC with national digital ID rails (AfCFTA mutual recognition).',
+        ],
+      };
+
+      return {
+        text: JSON.stringify(simulatedRegResult, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 440,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,

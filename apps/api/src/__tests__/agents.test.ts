@@ -170,3 +170,67 @@ test('MilestoneEscrowAgent verifies SDG 8 jobs and disburses Mobile Money stipen
   assert.equal(result.disbursement.disbursedAmount, 1000);
   assert.ok(result.disbursement.transactionId.startsWith('MPESA-SIM'));
 });
+
+test('RegulatoryCopilotAgent provides AfCFTA sandbox and data residency roadmap', async () => {
+  const { RegulatoryCopilotAgent } = await import('../agents/regulatory.js');
+  const regAgent = new RegulatoryCopilotAgent();
+  const result = await regAgent.assessCompliance(
+    {
+      startupId: 'reg_01',
+      startupName: 'PayAfrik Borderless',
+      sector: 'Fintech Payments',
+      operatingRegion: 'SUB_SAHARAN_AFRICA',
+      headquartersCountry: 'Kenya',
+      targetExpansionCountries: ['Nigeria', 'Rwanda', 'Ghana'],
+      processesCustomerMoney: true,
+      collectsPersonalData: true,
+      usesAutonomousAIOrIoT: false,
+      businessModelSummary: 'Cross-border B2B wholesale trade settlement over mobile money',
+    },
+    'simulation'
+  );
+
+  assert.equal(result.operatingRegion, 'SUB_SAHARAN_AFRICA');
+  assert.ok(result.complianceReadinessScore > 0);
+  assert.ok(result.sandboxRecommendations.length > 0);
+  assert.ok(result.criticalRequirements.length > 0);
+  assert.ok(result.dataLocalizationMandate.requiresLocalDataResidency);
+});
+
+test('PortfolioAnalystAgent computes FX Currency Shock devaluation stress-test', async () => {
+  const analyst = new PortfolioAnalystAgent();
+  const fxResult = analyst.calculateFxShock(
+    [
+      {
+        startupId: 's_fx_1',
+        name: 'LocalEarn Nigeria',
+        mrr: 10000,
+        momGrowthPct: 15,
+        monthlyBurn: 6000,
+        cashInBank: 30000,
+        headcount: 5,
+        sdgDecentWorkJobsCount: 20,
+        mentorSessionsLogged: 3,
+        lastMilestoneCompleted: 'Launched pilot',
+        localCurrencyCode: 'NGN',
+        localCurrencyRevenueRatio: 0.9,
+      },
+    ],
+    30 // 30% devaluation
+  );
+
+  assert.equal(fxResult.devaluationPercentage, 30);
+  assert.ok(fxResult.postShockRunwayMonthsAvg < fxResult.unaffectedRunwayMonthsAvg);
+  assert.ok(fxResult.recommendedTreasuryActions.length > 0);
+});
+
+test('InvestorMatcherAgent underwrites Revenue-Based Financing (RBF) advance', async () => {
+  const investor = new InvestorMatcherAgent();
+  const rbf = investor.underwriteRbfAdvance(12000, 22.0);
+
+  assert.ok(rbf.maxRecommendedAdvanceUSD >= 20000);
+  assert.equal(rbf.creditRiskTier, 'PRIME_A');
+  assert.ok(rbf.repaymentCapMultiple > 1.0);
+  assert.ok(rbf.monthlyRevenueSharePct > 0);
+  assert.ok(rbf.matchingLenders.length > 0);
+});
