@@ -1,0 +1,27 @@
+{
+  "name": "founderos",
+  "version": "1.0.0",
+  "description": "Operating system for startup accelerators automating application scoring, cohort tracking, and mentor matching via AI agents on GCP Cloud Run.",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "agents/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "build:api": "npm --workspace=apps/api run build",
+    "start:api": "npm --workspace=apps/api run start",
+    "test": "npm --workspace=apps/api test"
+  },
+  "keywords": [
+    "accelerator",
+    "ai-agents",
+    "nvidia-nim",
+    "gemini",
+    "claude",
+    "cloud-run",
+    "gcp"
+  ],
+  "author": "FounderOS Team",
+  "license": "MIT"
+}

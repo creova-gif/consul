@@ -1,0 +1,21 @@
+export type AIProviderType = 'nvidia' | 'gemini' | 'claude' | 'simulation';
+
+export interface AIMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
+export interface AICompletionOptions {
+  provider?: AIProviderType;
+  model?: string;
+  temperature?: number;
+  maxTokens?: number;
+  responseFormat?: 'json' | 'text';
+}
+
+export interface AICompletionResult {
+  text: string;
+  provider: AIProviderType;
+  model: string;
+  tokensUsed?: number;
+}

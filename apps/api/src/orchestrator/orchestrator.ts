@@ -1,0 +1,128 @@
+import { applicationScorerAgent, StartupApplication, ApplicationScoreResult } from '../agents/scorer.js';
+import { mentorMatcherAgent, MentorProfile, MentorMatchResult } from '../agents/matcher.js';
+import { portfolioAnalystAgent, StartupCohortMetric, PortfolioCohortAnalysisResult } from '../agents/analyst.js';
+import { AIProviderType } from '../ai/types.js';
+
+export class OrchestratorService {
+  // In-memory accelerator state (can sync with Firestore)
+  private applications: Map<string, { app: StartupApplication; score?: ApplicationScoreResult }> = new Map();
+  private mentors: MentorProfile[] = [
+    {
+      id: 'mnt_1',
+      name: 'Elena Rostova',
+      title: 'Former VP of Growth',
+      company: 'FintechScale',
+      domainExpertise: ['Fintech', 'Payments', 'Financial Inclusion'],
+      skills: ['Go-to-market', 'Unit Economics', 'Investor Pitching'],
+      geography: 'Global / Emerging Markets',
+      previousExitsOrScaleExperience: 'Scaled Series A to $25M ARR',
+      availableHoursPerMonth: 6,
+    },
+    {
+      id: 'mnt_2',
+      name: 'Tariq Al-Mansoor',
+      title: 'Principal Cloud Architect',
+      company: 'CloudNative Labs',
+      domainExpertise: ['Cloud Infrastructure', 'GCP', 'DevOps & Scalability'],
+      skills: ['GCP Cloud Run', 'Microservices', 'Database Sharding', 'System Design'],
+      geography: 'North America / EMEA',
+      previousExitsOrScaleExperience: '12 years designing hyper-scale backend infrastructure',
+      availableHoursPerMonth: 8,
+    },
+    {
+      id: 'mnt_3',
+      name: 'Amara Okafor',
+      title: 'Head of People & Operations',
+      company: 'TalentAfrica',
+      domainExpertise: ['HR Tech', 'Future of Work', 'SDG 8 Job Creation'],
+      skills: ['Talent Sourcing', 'Decent Work Standards', 'Operational Scaling'],
+      geography: 'Sub-Saharan Africa',
+      previousExitsOrScaleExperience: 'Expanded operations to 6 countries',
+      availableHoursPerMonth: 5,
+    },
+  ];
+
+  async scoreApplication(
+    app: StartupApplication,
+    provider?: AIProviderType,
+    model?: string
+  ): Promise<ApplicationScoreResult> {
+    const result = await applicationScorerAgent.scoreApplication(app, provider, model);
+    this.applications.set(app.id, { app, score: result });
+    return result;
+  }
+
+  async matchMentorsForStartup(
+    startupDetails: {
+      id: string;
+      name: string;
+      industry: string;
+      techStack: string;
+      keyChallenges: string[];
+      growthStage: string;
+    },
+    provider?: AIProviderType,
+    model?: string
+  ): Promise<MentorMatchResult> {
+    return mentorMatcherAgent.matchMentors(startupDetails, this.mentors, provider, model);
+  }
+
+  async analyzeCohort(
+    cohortId: string,
+    cohortName: string,
+    customMetrics?: StartupCohortMetric[],
+    provider?: AIProviderType,
+    model?: string
+  ): Promise<PortfolioCohortAnalysisResult> {
+    const metrics: StartupCohortMetric[] = customMetrics || [
+      {
+        startupId: 's1',
+        name: 'WorkForge AI',
+        mrr: 14500,
+        momGrowthPct: 24.5,
+        monthlyBurn: 6000,
+        cashInBank: 85000,
+        headcount: 7,
+        sdgDecentWorkJobsCount: 32,
+        mentorSessionsLogged: 8,
+        lastMilestoneCompleted: 'Launched Self-Service Onboarding',
+      },
+      {
+        startupId: 's2',
+        name: 'AgroLogix Africa',
+        mrr: 8200,
+        momGrowthPct: 15.0,
+        monthlyBurn: 4500,
+        cashInBank: 42000,
+        headcount: 5,
+        sdgDecentWorkJobsCount: 48,
+        mentorSessionsLogged: 6,
+        lastMilestoneCompleted: 'Closed 2nd Agricultural Cooperative Contract',
+      },
+      {
+        startupId: 's3',
+        name: 'SkillBridge Hub',
+        mrr: 3100,
+        momGrowthPct: -4.2,
+        monthlyBurn: 5200,
+        cashInBank: 14000,
+        headcount: 4,
+        sdgDecentWorkJobsCount: 16,
+        mentorSessionsLogged: 2,
+        lastMilestoneCompleted: 'Curriculum Revamp in Progress',
+      },
+    ];
+
+    return portfolioAnalystAgent.analyzeCohort(cohortId, cohortName, metrics, provider, model);
+  }
+
+  getApplications() {
+    return Array.from(this.applications.values());
+  }
+
+  getMentors() {
+    return this.mentors;
+  }
+}
+
+export const orchestratorService = new OrchestratorService();
