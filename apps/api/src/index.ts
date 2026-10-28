@@ -218,6 +218,29 @@ app.post('/api/v1/orchestrator/simulate-captable', (req: Request, res: Response)
   }
 });
 
+// Human-in-the-Loop (HITL) Cryptographic Approval Vault Routes
+app.get('/api/v1/orchestrator/vault/pending', (_req: Request, res: Response) => {
+  res.json({ pendingActions: orchestratorService.getVaultPendingActions() });
+});
+
+app.post('/api/v1/orchestrator/vault/sign', (req: Request, res: Response) => {
+  try {
+    const { actionId, signer } = req.body;
+    if (!actionId || !signer || !signer.signerRole || !signer.signerName) {
+      return res.status(400).json({ error: 'Missing actionId or signer credentials' });
+    }
+    const result = orchestratorService.signVaultAction(actionId, signer);
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error signing action request:', err);
+    return res.status(500).json({ error: err.message || 'Vault signing failure' });
+  }
+});
+
+app.get('/api/v1/orchestrator/vault/audit', (_req: Request, res: Response) => {
+  res.json({ auditLedger: orchestratorService.getVaultAuditLog() });
+});
+
 // Vertical Archetype Configs
 app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
   res.json({ verticals: orchestratorService.getVerticalConfigs() });

@@ -8,6 +8,7 @@ import { CustomerDiscoveryValidatorAgent, CustomerDiscoveryValidationRequest, Cu
 import { PitchDeckDataRoomAgent, DataRoomGenerationRequest, VentureDataRoomResult } from '../agents/dataroom.js';
 import { ventureCovenantsEngine, CovenantAuditRequest, CovenantAuditResult } from '../agents/covenants.js';
 import { capTableSimulator, CapTableSimulationRequest, CapTableSimulationResult } from '../agents/captable.js';
+import { cryptographicApprovalVault, ConsequentialActionRequest } from '../agents/vault.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
 
@@ -207,6 +208,24 @@ export class OrchestratorService {
 
   simulateCapTable(request: CapTableSimulationRequest): CapTableSimulationResult {
     return capTableSimulator.simulateCapTable(request);
+  }
+
+  getVaultPendingActions(): ConsequentialActionRequest[] {
+    return cryptographicApprovalVault.getPendingRequests();
+  }
+
+  signVaultAction(
+    actionId: string,
+    signer: {
+      signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
+      signerName: string;
+    }
+  ) {
+    return cryptographicApprovalVault.signActionRequest(actionId, signer);
+  }
+
+  getVaultAuditLog(): ConsequentialActionRequest[] {
+    return cryptographicApprovalVault.getAuditLog();
   }
 
   getVerticalConfigs(): IndustryVerticalConfig[] {

@@ -412,3 +412,50 @@ test('CapTableSimulator calculates post-money SAFE dilution and MFN rights', asy
   assert.ok(sim.investorRightsSummary.proRataHolders.length === 1);
   assert.ok(sim.projectedSeriesAOwnership && sim.projectedSeriesAOwnership.length > 0);
 });
+
+test('CryptographicApprovalVault enforces dual-signature consensus and HMAC verification', async () => {
+  const { CryptographicApprovalVault } = await import('../agents/vault.js');
+  const vault = new CryptographicApprovalVault('test_secret_key_123');
+
+  const action = vault.createActionRequest({
+    actionType: 'GRANT_DISBURSEMENT',
+    startupId: 's_vault_test',
+    startupName: 'DecentWork Artisans',
+    beneficiaryDetails: 'M-Pesa Rail (+254700112233)',
+    amountUSD: 1200, // >= $500 requires Dual Sig
+    generatedByAgent: 'MilestoneEscrowAgent',
+    agentEvaluationSummary: '10 verified artisan contracts submitted.',
+    verifiableEvidenceProof: 'Verified payroll receipts matching bank deposits.',
+  });
+
+  assert.equal(action.securityTier, 'CRITICAL_DUAL_SIG');
+  assert.equal(action.requiredSignaturesCount, 2);
+  assert.equal(action.status, 'PENDING_APPROVAL');
+
+  // Sign 1: Managing Director
+  const sig1 = vault.signActionRequest(action.actionId, {
+    signerRole: 'MANAGING_DIRECTOR',
+    signerName: 'Director Alice',
+  });
+  assert.ok(sig1.success);
+  assert.equal(sig1.request.status, 'PARTIALLY_SIGNED');
+  assert.equal(sig1.request.signatures.length, 1);
+  assert.ok(sig1.request.signatures[0].signatureHash.length === 64);
+
+  // Duplicate sign attempt by same role must fail
+  const dupSig = vault.signActionRequest(action.actionId, {
+    signerRole: 'MANAGING_DIRECTOR',
+    signerName: 'Director Alice',
+  });
+  assert.equal(dupSig.success, false);
+
+  // Sign 2: Investment Director -> Reaches Dual-Sig Consensus
+  const sig2 = vault.signActionRequest(action.actionId, {
+    signerRole: 'INVESTMENT_DIRECTOR',
+    signerName: 'Director Bob',
+  });
+  assert.ok(sig2.success);
+  assert.equal(sig2.request.status, 'APPROVED');
+  assert.equal(sig2.request.signatures.length, 2);
+  assert.ok(sig2.request.executionTransactionHash?.startsWith('0x'));
+});
