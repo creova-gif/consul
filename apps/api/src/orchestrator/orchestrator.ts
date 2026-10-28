@@ -5,11 +5,13 @@ import { investorMatcherAgent, InvestorProfile, InvestorMatchingResult } from '.
 import { milestoneEscrowAgent, MilestoneSubmission, MilestoneVerificationResult } from '../agents/escrow.js';
 import { regulatoryCopilotAgent, RegulatoryAssessmentInput, RegulatoryComplianceResult } from '../agents/regulatory.js';
 import { CustomerDiscoveryValidatorAgent, CustomerDiscoveryValidationRequest, CustomerDiscoveryValidationResult } from '../agents/validator.js';
+import { PitchDeckDataRoomAgent, DataRoomGenerationRequest, VentureDataRoomResult } from '../agents/dataroom.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
 
 export class OrchestratorService {
   private customerDiscoveryValidatorAgent = new CustomerDiscoveryValidatorAgent();
+  private pitchDeckDataRoomAgent = new PitchDeckDataRoomAgent();
   // In-memory accelerator state (can sync with Firestore)
   private applications: Map<string, { app: StartupApplication; score?: ApplicationScoreResult }> = new Map();
   
@@ -188,6 +190,13 @@ export class OrchestratorService {
     provider?: AIProviderType
   ): Promise<CustomerDiscoveryValidationResult> {
     return this.customerDiscoveryValidatorAgent.validateDiscovery(request, provider);
+  }
+
+  async generateVentureDataRoom(
+    request: DataRoomGenerationRequest,
+    provider?: AIProviderType
+  ): Promise<VentureDataRoomResult> {
+    return this.pitchDeckDataRoomAgent.generateDataRoom(request, provider);
   }
 
   getVerticalConfigs(): IndustryVerticalConfig[] {

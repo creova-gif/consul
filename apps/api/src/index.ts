@@ -169,6 +169,25 @@ app.post('/api/v1/orchestrator/validate-discovery', async (req: Request, res: Re
   }
 });
 
+// Agent 8: Venture Pitch Deck & Data Room Generator
+app.post('/api/v1/orchestrator/generate-dataroom', async (req: Request, res: Response) => {
+  try {
+    const { request: dataRoomReq, provider } = req.body;
+    if (!dataRoomReq || !dataRoomReq.startupName || !dataRoomReq.verticalId) {
+      return res.status(400).json({ error: 'Missing dataroom generation request details' });
+    }
+
+    const result = await orchestratorService.generateVentureDataRoom(
+      dataRoomReq,
+      provider as AIProviderType
+    );
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in dataroom agent:', err);
+    return res.status(500).json({ error: err.message || 'Data room generation failure' });
+  }
+});
+
 // Vertical Archetype Configs
 app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
   res.json({ verticals: orchestratorService.getVerticalConfigs() });

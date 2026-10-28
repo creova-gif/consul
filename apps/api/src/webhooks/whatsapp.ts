@@ -76,6 +76,31 @@ export class WhatsAppWebhookController {
           techStackSummary: 'Mobile-first application',
         };
 
+        // Check for interactive conversational intents
+        const upper = rawText.toUpperCase();
+
+        if (upper.includes('MILESTONE') || upper.includes('PROOF') || upper.includes('DISBURSE')) {
+          console.log(`[WhatsApp Webhook] Detected Milestone submission intent from ${message.from}`);
+          const milestoneId = `wa_ms_${message.from}_${Date.now()}`;
+          const milestoneResult = await orchestratorService.verifyAndDisburseMilestone({
+            milestoneId,
+            startupId: `wa_fnd_${message.from.slice(-6)}`,
+            startupName: startupName,
+            milestoneTitle: 'WhatsApp Milestone Submission',
+            milestoneTargetDescription: 'Proof submitted directly via WhatsApp chat',
+            submittedProofDetails: rawText + attachmentNote,
+            sdg8JobsCreatedReported: 5,
+            requestedDisbursementUSD: 500,
+            recipientMobileMoney: {
+              phoneNumber: message.from.startsWith('+') ? message.from : `+${message.from}`,
+              carrierOrNetwork: 'MPESA',
+              currency: 'USD',
+            },
+          });
+          console.log(`[WhatsApp Webhook] Milestone verified: ${milestoneResult.status} (Disbursed: $${milestoneResult.disbursement?.disbursedAmount || 0})`);
+          return;
+        }
+
         console.log(`[WhatsApp Webhook] Triggering Scorer Agent for application: ${startupName} (${applicationId})`);
         const scoreResult = await orchestratorService.scoreApplication(application);
         console.log(`[WhatsApp Webhook] Application ${applicationId} scored: ${scoreResult.overallScore}/100 (${scoreResult.recommendation})`);

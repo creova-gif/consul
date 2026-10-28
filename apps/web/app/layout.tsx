@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Link from 'next/link';
-import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign, Scale, Target } from 'lucide-react';
+import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign, Scale, Target, Presentation } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'FounderOS — Startup Accelerator Operating System',
@@ -63,6 +63,13 @@ export default function RootLayout({
               >
                 <Briefcase className="w-3.5 h-3.5 text-pink-400" />
                 <span>Investors</span>
+              </Link>
+              <Link
+                href="/dashboard/dataroom"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
+              >
+                <Presentation className="w-3.5 h-3.5 text-pink-400" />
+                <span>Data Room</span>
               </Link>
               <Link
                 href="/dashboard/grants"

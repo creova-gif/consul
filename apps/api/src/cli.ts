@@ -2,8 +2,8 @@ import { orchestratorService } from './orchestrator/orchestrator.js';
 
 async function runCliDemo() {
   console.log('\n========================================================================');
-  console.log(' 🚀 FounderOS: Complete 7-Agent Autonomous Accelerator Flywheel Demo   ');
-  console.log(' UN SDG 8 · HBS False-Start Prevention · AfCFTA Compliance · GCP Cloud Run');
+  console.log(' 🚀 FounderOS: Complete 8-Agent Autonomous Accelerator Flywheel Demo   ');
+  console.log(' UN SDG 8 · HBS False-Start Prevention · AfCFTA Compliance · Data Room ');
   console.log('========================================================================\n');
 
   // 1. Ingest Sample Application
@@ -157,8 +157,36 @@ async function runCliDemo() {
   console.log(`      Actionable Wedge: ${validation.verticalRiskAnalysis.actionableWedgeStrategy}`);
   console.log(`      10-Day Falsification Test: ${validation.recommendedNextExperiment.experimentName}`);
 
+  // 8. Venture Pitch Deck & Data Room Generator
+  console.log(`\n[8/8] Venture Pitch Deck & Data Room Generator Agent...`);
+  const dataRoom = await orchestratorService.generateVentureDataRoom(
+    {
+      startupId: sampleApp.id,
+      startupName: sampleApp.startupName,
+      tagline: 'Automated skill verification and apprenticeship marketplace for decent work',
+      verticalId: 'CONSUMER_EDTECH',
+      problemStatement: sampleApp.problemStatement,
+      solutionDescription: sampleApp.solutionDescription,
+      targetMarket: sampleApp.targetAudience,
+      tractionMetrics: {
+        mrrUSD: 4800,
+        momGrowthPct: 22.5,
+        activeUsersOrCustomers: 42,
+        cashRunwayMonths: 8.5,
+        sdg8JobsCreated: 42,
+      },
+      founders: sampleApp.founders,
+      targetRaiseUSD: 250000,
+    },
+    'simulation'
+  );
+  console.log(`      10-Slide Deck Generated: Slide 1 ("${dataRoom.tenSlidePitchDeck[0].title}") to Slide 10 ("${dataRoom.tenSlidePitchDeck[9].title}")`);
+  console.log(`      Due Diligence Room: ${dataRoom.dueDiligenceChecklist.length}/5 documents audited (${dataRoom.dueDiligenceChecklist.every(d => d.status === 'READY') ? 'ALL READY' : 'IN REVIEW'})`);
+  console.log(`      Capital Allocation ($250k Seed): ${dataRoom.financialRunwayPlan.capitalAllocationBreakdown.map(c => `${c.category} (${c.percentage}%)`).join(' · ')}`);
+  console.log(`      Projected Runway Post-Raise: ${dataRoom.financialRunwayPlan.projectedRunwayPostRaiseMonths} months`);
+
   console.log('\n========================================================================');
-  console.log(' ✅ All 7 Agents, RBF Engine & FX Simulator Executed Successfully!');
+  console.log(' ✅ All 8 Agents, RBF Engine, FX Simulator & Data Room Successfully Built!');
   console.log('========================================================================\n');
 }
 

@@ -287,3 +287,42 @@ test('CustomerDiscoveryValidatorAgent scores PMF reality and detects Mom Test vi
   assert.ok(result.verticalRiskAnalysis.actionableWedgeStrategy.length > 0);
   assert.ok(result.recommendedNextExperiment.executionTimeDays > 0);
 });
+
+test('PitchDeckDataRoomAgent generates 10-slide venture deck and due diligence checklist', async () => {
+  const { PitchDeckDataRoomAgent } = await import('../agents/dataroom.js');
+  const agent = new PitchDeckDataRoomAgent();
+
+  const result = await agent.generateDataRoom(
+    {
+      startupId: 'dr_001',
+      startupName: 'TalentGrid East Africa',
+      tagline: 'Automated skill verification and apprenticeship marketplace for decent work',
+      verticalId: 'CONSUMER_EDTECH',
+      problemStatement: 'Youth unemployment in East Africa exceeds 35% with high developer vetting churn.',
+      solutionDescription: 'Automated skill verification with living-wage mobile escrow stipends.',
+      targetMarket: 'African tech hubs and growing engineering scale-ups',
+      tractionMetrics: {
+        mrrUSD: 4800,
+        momGrowthPct: 22.5,
+        activeUsersOrCustomers: 42,
+        cashRunwayMonths: 8.5,
+        sdg8JobsCreated: 42,
+      },
+      founders: [
+        { name: 'Kato Mukasa', role: 'CEO', background: 'Ex-Andela Operations' },
+        { name: 'Grace Njeri', role: 'CTO', background: 'Senior ML Engineer' },
+      ],
+      targetRaiseUSD: 250000,
+    },
+    'simulation'
+  );
+
+  assert.equal(result.startupId, 'dr_001');
+  assert.equal(result.tenSlidePitchDeck.length, 10);
+  assert.equal(result.tenSlidePitchDeck[0].slideNumber, 1);
+  assert.equal(result.tenSlidePitchDeck[9].slideNumber, 10);
+  assert.ok(result.dueDiligenceChecklist.length >= 5);
+  assert.ok(result.financialRunwayPlan.targetRaiseUSD === 250000);
+  assert.ok(result.financialRunwayPlan.capitalAllocationBreakdown.length >= 3);
+  assert.ok(result.onePageMemoMarkdown.length > 0);
+});

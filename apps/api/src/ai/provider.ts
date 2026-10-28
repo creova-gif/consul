@@ -381,6 +381,186 @@ export class AIProviderService {
       };
     }
 
+    if (systemPrompt.includes('Data Room') || userPrompt.includes('10-slide investor pitch deck') || userPrompt.includes('Data Room')) {
+      const simulatedDataRoom = {
+        executiveSummary: 'TalentGrid East Africa is scaling an automated skill verification and apprenticeship marketplace for decent work, growing 22.5% MoM with $4.8k MRR.',
+        investmentThesis: 'High-margin B2B workforce infrastructure directly tapping into SDG 8 in high-growth emerging tech hubs.',
+        tenSlidePitchDeck: [
+          {
+            slideNumber: 1,
+            title: 'The Hair-on-Fire Problem',
+            subtitle: 'Youth unemployment vs. 4-month tech hiring drag in Africa',
+            bulletPoints: [
+              'Youth unemployment exceeds 35% in East and West Africa.',
+              'Regional tech companies spend 4+ months screening junior candidates with 40% early turnover.',
+              'Unverified resumes and lack of hands-on Git/testing assessments drain engineering productivity.',
+            ],
+            keyMetricOrHighlight: '4-Month Hiring Drag',
+            visualGraphicType: 'TWO_COLUMN_COMPARISON',
+          },
+          {
+            slideNumber: 2,
+            title: 'The Solution: TalentGrid Copilot',
+            subtitle: 'Automated skill verification and living-wage apprenticeship contracts',
+            bulletPoints: [
+              'Automated technical assessment testbench on GCP Cloud Run evaluating real pull requests.',
+              'Living-wage milestone micro-stipends disbursed directly over M-Pesa.',
+              'Guaranteed quality: Employers trial verified talent with zero hiring risk.',
+            ],
+            keyMetricOrHighlight: '72-Hr Placement SLA',
+            visualGraphicType: 'METRIC_CALLOUT',
+          },
+          {
+            slideNumber: 3,
+            title: 'Market Opportunity',
+            subtitle: 'Rapidly expanding tech workforce across Sub-Saharan Africa',
+            bulletPoints: [
+              'TAM: $3.8B African developer hiring and upskilling market by 2030.',
+              'SAM: $520M high-growth tech hubs (Kenya, Nigeria, Rwanda, Ghana, South Africa).',
+              'SOM: $45M immediate addressable beachhead across 250 verified startup employers.',
+            ],
+            keyMetricOrHighlight: '$3.8B TAM by 2030',
+            visualGraphicType: 'TAM_PYRAMID',
+          },
+          {
+            slideNumber: 4,
+            title: 'Secret Sauce & Technical Moat',
+            subtitle: 'Autonomous AI orchestration & verified SDG 8 wage escrow',
+            bulletPoints: [
+              'Proprietary multi-agent rubric evaluating codebase contributions automatically.',
+              'Integrated mobile money smart-contracts ensuring instant, transparent wage settlement.',
+              'Portable developer proof-of-work passports verified on immutable ledgers.',
+            ],
+            keyMetricOrHighlight: 'Autonomous Testbench',
+            visualGraphicType: 'METRIC_CALLOUT',
+          },
+          {
+            slideNumber: 5,
+            title: 'Business Model & Unit Economics',
+            subtitle: 'Employer placement subscription + 12% milestone take rate',
+            bulletPoints: [
+              'Annual employer enterprise SaaS license: $2,400 / year.',
+              '12% transactional take rate on gross apprenticeship contract values.',
+              '84% gross margins with LTV:CAC exceeding 4.2x.',
+            ],
+            keyMetricOrHighlight: '84% Gross Margin (4.2x LTV:CAC)',
+            visualGraphicType: 'METRIC_CALLOUT',
+          },
+          {
+            slideNumber: 6,
+            title: 'Traction & Growth Velocity',
+            subtitle: '22.5% MoM revenue expansion and 42 verified SDG 8 placements',
+            bulletPoints: [
+              'Current MRR: $4,800 (+22.5% MoM growth over past 4 months).',
+              '1,200 vetted developers on waiting list; 42 active employer contracts.',
+              '100% on-time payment track record via automated M-Pesa escrow.',
+            ],
+            keyMetricOrHighlight: '$4,800 MRR (+22.5% MoM)',
+            visualGraphicType: 'METRIC_CALLOUT',
+          },
+          {
+            slideNumber: 7,
+            title: 'Go-To-Market & Distribution Wedge',
+            subtitle: 'University tech clubs expanding into corporate tech partnerships',
+            bulletPoints: [
+              'Exclusive talent pipelines across 14 top regional university computer science departments.',
+              'Direct integration with African tech accelerators and innovation hubs.',
+              'Viral candidate referral coefficient (K-factor: 1.35).',
+            ],
+            keyMetricOrHighlight: '14 University Partnerships',
+            visualGraphicType: 'TIMELINE_ROADMAP',
+          },
+          {
+            slideNumber: 8,
+            title: 'Competitive Moat & Defensibility',
+            subtitle: 'Localized rails and verified proof-of-work reputation',
+            bulletPoints: [
+              'Traditional recruiters lack automated code assessment testbenches.',
+              'Global platforms (Upwork, Toptal) lack localized Mobile Money payout rails and AfCFTA compliance.',
+              'High network density: Top companies hire exclusively through vetted TalentGrid cohorts.',
+            ],
+            keyMetricOrHighlight: 'Network Density Moat',
+            visualGraphicType: 'TWO_COLUMN_COMPARISON',
+          },
+          {
+            slideNumber: 9,
+            title: 'Founding Team',
+            subtitle: 'Experienced operators in African tech ecosystems',
+            bulletPoints: [
+              'Kato Mukasa (CEO): Ex-Andela Operations Lead, 6 years building talent marketplaces.',
+              'Grace Njeri (CTO): Senior ML Engineer, M.S. Computer Science, built scaled fintech pipelines.',
+              'Advisory Board includes Former Techstars Managing Director and Google Africa Lead.',
+            ],
+            keyMetricOrHighlight: '10+ Years Combined Experience',
+            visualGraphicType: 'TEAM_GRID',
+          },
+          {
+            slideNumber: 10,
+            title: 'The Ask & 18-Month Runway',
+            subtitle: 'Raising $250,000 Seed Round to scale across 3 countries',
+            bulletPoints: [
+              '45% Engineering & Automated Code Evaluation AI models on GCP Cloud Run.',
+              '35% Employer acquisition and Pan-African expansion (Kenya, Nigeria, Rwanda).',
+              '20% Regulatory licensing and escrow treasury reserves.',
+              'Milestone target: Reach $35k MRR and 350 active placements within 14 months.',
+            ],
+            keyMetricOrHighlight: '$250,000 Seed Raise',
+            visualGraphicType: 'TIMELINE_ROADMAP',
+          },
+        ],
+        dueDiligenceChecklist: [
+          {
+            category: 'CORPORATE_LEGAL',
+            documentTitle: 'Certificate of Incorporation & Founder Stock Restriction Agreements (4-year vesting)',
+            status: 'READY',
+            notes: 'Delaware C-Corp parent with wholly-owned Kenyan and Rwandan operating subsidiaries.',
+          },
+          {
+            category: 'IP_TECH',
+            documentTitle: 'Proprietary IP Assignment & Code Repository Security Audit',
+            status: 'READY',
+            notes: 'All software, algorithms, and models owned 100% by corporate entity.',
+          },
+          {
+            category: 'FINANCIALS',
+            documentTitle: '24-Month Pro-Forma Financial Model & Cloud Unit Economics',
+            status: 'READY',
+            notes: 'P&L, balance sheet, and unit payback metrics audited for investor review.',
+          },
+          {
+            category: 'REGULATORY_COMPLIANCE',
+            documentTitle: 'ODPC Data Protection Controller License & NDPR Filing',
+            status: 'READY',
+            notes: 'Registered data controller with in-region Cloud SQL database backups.',
+          },
+          {
+            category: 'CUSTOMER_PROOF',
+            documentTitle: 'Signed Enterprise Apprenticeship Master Service Agreements (MSAs)',
+            status: 'READY',
+            notes: 'Executed contracts with 8 tech scale-ups guaranteeing placement demand.',
+          },
+        ],
+        financialRunwayPlan: {
+          currentMonthlyBurnUSD: 6720,
+          targetRaiseUSD: 250000,
+          projectedRunwayPostRaiseMonths: 18,
+          capitalAllocationBreakdown: [
+            { category: 'Engineering & AI Infrastructure', percentage: 45, amountUSD: 112500 },
+            { category: 'Enterprise Sales & Partnerships', percentage: 35, amountUSD: 87500 },
+            { category: 'Regulatory Compliance & Legal', percentage: 20, amountUSD: 50000 },
+          ],
+        },
+        onePageMemoMarkdown: '# Investment Memo: TalentGrid East Africa\n\n**Sector:** Future of Work & HR Tech\n**Ask:** $250,000 Seed Round\n**Traction:** $4,800 MRR (+22.5% MoM)',
+      };
+
+      return {
+        text: JSON.stringify(simulatedDataRoom, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 620,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,
