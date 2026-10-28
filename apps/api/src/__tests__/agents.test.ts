@@ -326,3 +326,89 @@ test('PitchDeckDataRoomAgent generates 10-slide venture deck and due diligence c
   assert.ok(result.financialRunwayPlan.capitalAllocationBreakdown.length >= 3);
   assert.ok(result.onePageMemoMarkdown.length > 0);
 });
+
+test('VentureCovenantsEngine audits covenants and authorizes tranche release', async () => {
+  const { ventureCovenantsEngine } = await import('../agents/covenants.js');
+
+  const audit = ventureCovenantsEngine.auditCovenants(
+    {
+      startupId: 'cov_001',
+      startupName: 'AgroSolar Cold',
+      currentStage: 'TRANCHE_1_ONBOARDING',
+      financialTelemetry: {
+        monthlyBurnUSD: 4000,
+        cashInBankUSD: 24000,
+        mrrUSD: 2500,
+        netNewArrUSD: 3000,
+        salesAndMarketingSpendUSD: 2000,
+        arrChurnUSD: 200,
+        arrExpansionUSD: 500,
+      },
+      governanceChecks: {
+        isEntityInGoodStanding: true,
+        founderSalariesUSDPerMonth: 3000,
+        hasUnapprovedDebt: false,
+        ipAssignedToCompany: true,
+        hasFourYearVestingWithOneYearCliff: true,
+        monthlyInvestorReportSubmittedOnTime: true,
+        minimumWageCompliancePercent: 100,
+      },
+    },
+    25000 // $25,000 grant
+  );
+
+  assert.equal(audit.startupId, 'cov_001');
+  assert.equal(audit.overallComplianceStatus, 'COMPLIANT');
+  assert.ok(audit.capitalEfficiencyScorecard.burnMultiple > 0);
+  assert.equal(audit.capitalEfficiencyScorecard.burnMultipleTier, 'HEALTHY');
+  assert.ok(audit.capitalEfficiencyScorecard.quickRatio > 2.0);
+  assert.equal(audit.activeCovenants.length, 6);
+  assert.ok(audit.trancheGate.allConditionsMet);
+  assert.ok(audit.disbursementAuthorized);
+  assert.equal(audit.authorizedAmountUSD, 7500); // 30% of $25,000
+});
+
+test('CapTableSimulator calculates post-money SAFE dilution and MFN rights', async () => {
+  const { capTableSimulator } = await import('../agents/captable.js');
+
+  const sim = capTableSimulator.simulateCapTable({
+    startupName: 'TalentGrid East Africa',
+    founders: [
+      { name: 'Kato Mukasa', initialEquityPercent: 60 },
+      { name: 'Grace Njeri', initialEquityPercent: 40 },
+    ],
+    acceleratorTerms: {
+      investmentAmountUSD: 100000,
+      equityPercent: 7,
+    },
+    esopPoolPercent: 10,
+    safeNotes: [
+      {
+        investorName: 'FutureWork Africa Fund',
+        investmentAmountUSD: 250000,
+        valuationCapUSD: 4000000, // $4M cap = 6.25%
+        hasMfnClause: true,
+        hasProRataRights: true,
+      },
+      {
+        investorName: 'Angel Syndicate',
+        investmentAmountUSD: 100000,
+        valuationCapUSD: 5000000, // $5M cap, but MFN lowers to $4M = 2.5%
+        hasMfnClause: true,
+        hasProRataRights: false,
+      },
+    ],
+    projectedSeriesARound: {
+      preMoneyValuationUSD: 15000000,
+      newCapitalRaiseUSD: 3000000, // 16.67% dilution
+    },
+  });
+
+  assert.equal(sim.startupName, 'TalentGrid East Africa');
+  assert.ok(sim.totalCapitalRaisedUSD === 450000);
+  assert.ok(sim.postSafeOwnership.length >= 4);
+  assert.ok(sim.founderDilutionAnalysis.totalFoundersOwnershipPostSafePct > 65);
+  assert.ok(sim.investorRightsSummary.mfnHolders.length === 2);
+  assert.ok(sim.investorRightsSummary.proRataHolders.length === 1);
+  assert.ok(sim.projectedSeriesAOwnership && sim.projectedSeriesAOwnership.length > 0);
+});

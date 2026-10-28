@@ -188,6 +188,36 @@ app.post('/api/v1/orchestrator/generate-dataroom', async (req: Request, res: Res
   }
 });
 
+// Venture Covenants & Tranche Disbursement Gatekeeper
+app.post('/api/v1/orchestrator/audit-covenants', (req: Request, res: Response) => {
+  try {
+    const { request: covReq, totalGrantAmountUSD } = req.body;
+    if (!covReq || !covReq.startupName) {
+      return res.status(400).json({ error: 'Missing covenant audit request details' });
+    }
+    const result = orchestratorService.auditVentureCovenants(covReq, totalGrantAmountUSD);
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in covenant audit:', err);
+    return res.status(500).json({ error: err.message || 'Covenant audit failure' });
+  }
+});
+
+// SAFE Note & Cap Table Dilution Simulator
+app.post('/api/v1/orchestrator/simulate-captable', (req: Request, res: Response) => {
+  try {
+    const { request: capReq } = req.body;
+    if (!capReq || !capReq.startupName || !capReq.founders) {
+      return res.status(400).json({ error: 'Missing cap table simulation details' });
+    }
+    const result = orchestratorService.simulateCapTable(capReq);
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in cap table simulation:', err);
+    return res.status(500).json({ error: err.message || 'Cap table simulation failure' });
+  }
+});
+
 // Vertical Archetype Configs
 app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
   res.json({ verticals: orchestratorService.getVerticalConfigs() });

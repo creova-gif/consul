@@ -6,6 +6,8 @@ import { milestoneEscrowAgent, MilestoneSubmission, MilestoneVerificationResult 
 import { regulatoryCopilotAgent, RegulatoryAssessmentInput, RegulatoryComplianceResult } from '../agents/regulatory.js';
 import { CustomerDiscoveryValidatorAgent, CustomerDiscoveryValidationRequest, CustomerDiscoveryValidationResult } from '../agents/validator.js';
 import { PitchDeckDataRoomAgent, DataRoomGenerationRequest, VentureDataRoomResult } from '../agents/dataroom.js';
+import { ventureCovenantsEngine, CovenantAuditRequest, CovenantAuditResult } from '../agents/covenants.js';
+import { capTableSimulator, CapTableSimulationRequest, CapTableSimulationResult } from '../agents/captable.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
 
@@ -197,6 +199,14 @@ export class OrchestratorService {
     provider?: AIProviderType
   ): Promise<VentureDataRoomResult> {
     return this.pitchDeckDataRoomAgent.generateDataRoom(request, provider);
+  }
+
+  auditVentureCovenants(request: CovenantAuditRequest, totalGrantAmountUSD?: number): CovenantAuditResult {
+    return ventureCovenantsEngine.auditCovenants(request, totalGrantAmountUSD);
+  }
+
+  simulateCapTable(request: CapTableSimulationRequest): CapTableSimulationResult {
+    return capTableSimulator.simulateCapTable(request);
   }
 
   getVerticalConfigs(): IndustryVerticalConfig[] {
