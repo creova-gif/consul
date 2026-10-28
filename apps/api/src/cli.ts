@@ -1,10 +1,10 @@
 import { orchestratorService } from './orchestrator/orchestrator.js';
 
 async function runCliDemo() {
-  console.log('\n===============================================================');
-  console.log(' 🚀 FounderOS: Autonomous 5-Agent Accelerator Flywheel Demo   ');
-  console.log(' UN SDG 8: Decent Work & Economic Growth · GCP Cloud Run Ready ');
-  console.log('===============================================================\n');
+  console.log('\n========================================================================');
+  console.log(' 🚀 FounderOS: Complete 6-Agent Autonomous Accelerator Flywheel Demo   ');
+  console.log(' UN SDG 8: Decent Work · AfCFTA Cross-Border Compliance · GCP Cloud Run ');
+  console.log('========================================================================\n');
 
   // 1. Ingest Sample Application
   const sampleApp = {
@@ -26,14 +26,14 @@ async function runCliDemo() {
     techStackSummary: 'Next.js, FastAPI, PostgreSQL on Cloud SQL, GCP Cloud Run',
   };
 
-  console.log(`[1/5] Ingesting & Scoring Application: ${sampleApp.startupName}...`);
+  console.log(`[1/6] Ingesting & Scoring Application: ${sampleApp.startupName}...`);
   const score = await orchestratorService.scoreApplication(sampleApp, 'simulation');
   console.log(`      Score: ${score.overallScore}/100 | Recommendation: ${score.recommendation}`);
   console.log(`      Summary: ${score.executiveSummary}`);
   console.log(`      SDG 8 Alignment Score: ${score.rubricBreakdown.sdgAlignment.score}/10`);
 
   // 2. Mentor Matching
-  console.log(`\n[2/5] Running Mentor Matcher Agent for ${sampleApp.startupName}...`);
+  console.log(`\n[2/6] Running Mentor Matcher Agent for ${sampleApp.startupName}...`);
   const match = await orchestratorService.matchMentorsForStartup(
     {
       id: sampleApp.id,
@@ -49,16 +49,20 @@ async function runCliDemo() {
   console.log(`      Rationale: ${match.topMatches[0]?.matchingRationale}`);
   console.log(`      Kickoff Agenda: ${match.topMatches[0]?.suggestedDiscussionTopics.join(' · ')}`);
 
-  // 3. Portfolio Cohort Analytics
-  console.log(`\n[3/5] Portfolio Analyst Agent: Evaluating Batch 2026-A Telemetry...`);
+  // 3. Portfolio Cohort Analytics & FX Devaluation Stress-Test
+  console.log(`\n[3/6] Portfolio Analyst Agent: Evaluating Batch 2026-A Telemetry & FX Stress...`);
   const cohort = await orchestratorService.analyzeCohort('cohort_2026_a', 'Batch 2026-A Decent Work', undefined, 'simulation');
   console.log(`      Cohort Health Score: ${cohort.cohortHealthScore}/100`);
   console.log(`      Total Startups: ${cohort.aggregateMetrics.totalStartups} | Combined MRR: $${cohort.aggregateMetrics.combinedMrr.toLocaleString()}`);
   console.log(`      Average Cash Runway: ${cohort.aggregateMetrics.avgRunwayMonths} months`);
   console.log(`      Total SDG 8 Verified Jobs: +${cohort.aggregateMetrics.totalJobsCreated}`);
+  if (cohort.fxStressTest) {
+    console.log(`      📉 FX Stress Test (-${cohort.fxStressTest.devaluationPercentage}% shock): Runway drops from ${cohort.fxStressTest.unaffectedRunwayMonthsAvg} to ${cohort.fxStressTest.postShockRunwayMonthsAvg} months (Vulnerability: ${cohort.fxStressTest.vulnerabilityIndex})`);
+    console.log(`      Defensive Treasury Action: ${cohort.fxStressTest.recommendedTreasuryActions[0]}`);
+  }
 
-  // 4. Investor Matching
-  console.log(`\n[4/5] Investor Matcher Agent: Generating Deal Capsule & Fund Pairing...`);
+  // 4. Investor Matching & RBF Underwriting
+  console.log(`\n[4/6] Investor Matcher & Revenue-Based Financing (RBF) Underwriter...`);
   const investor = await orchestratorService.matchInvestorsForStartup(
     {
       id: sampleApp.id,
@@ -76,10 +80,13 @@ async function runCliDemo() {
   );
   console.log(`      Target Ask: $${investor.dealCapsule.askUSD.toLocaleString()}`);
   console.log(`      Matched Fund: ${investor.topInvestorMatches[0]?.firmName} (${investor.topInvestorMatches[0]?.matchScore}%)`);
-  console.log(`      Intro Blurb: "${investor.topInvestorMatches[0]?.recommendedIntroBlurb}"`);
+  if (investor.rbfUnderwriting) {
+    console.log(`      💰 Non-Dilutive RBF Underwriting: Qualified for up to $${investor.rbfUnderwriting.maxRecommendedAdvanceUSD.toLocaleString()} advance (Tier: ${investor.rbfUnderwriting.creditRiskTier})`);
+    console.log(`      Repayment Cap: ${investor.rbfUnderwriting.repaymentCapMultiple}x · Monthly Rev Share: ${investor.rbfUnderwriting.monthlyRevenueSharePct}%`);
+  }
 
   // 5. Grant Escrow & Mobile Money Disbursal
-  console.log(`\n[5/5] Grant Escrow Agent: Verifying Milestone & Executing Mobile Money Payout...`);
+  console.log(`\n[5/6] Grant Escrow Agent: Verifying Milestone & Executing Mobile Money Payout...`);
   const escrow = await orchestratorService.verifyAndDisburseMilestone(
     {
       milestoneId: 'ms_cli_pilot_12',
@@ -103,9 +110,31 @@ async function runCliDemo() {
   console.log(`      Mobile Money Payout: Disbursed $${escrow.disbursement?.disbursedAmount} via ${escrow.disbursement?.carrierOrNetwork}`);
   console.log(`      Transaction ID: ${escrow.disbursement?.transactionId}`);
 
-  console.log('\n===============================================================');
-  console.log(' ✅ All 5 Agents Executed Successfully with Zero Spreadsheet Churn!');
-  console.log('===============================================================\n');
+  // 6. Regulatory Copilot (AfCFTA & Cross-Border Expansion)
+  console.log(`\n[6/6] Regulatory & Cross-Border Compliance Copilot (AfCFTA)...`);
+  const reg = await orchestratorService.assessRegulatoryCompliance(
+    {
+      startupId: sampleApp.id,
+      startupName: sampleApp.startupName,
+      sector: 'Fintech & Workforce Platform',
+      operatingRegion: 'SUB_SAHARAN_AFRICA',
+      headquartersCountry: 'Kenya',
+      targetExpansionCountries: ['Nigeria', 'Rwanda', 'Ghana'],
+      processesCustomerMoney: true,
+      collectsPersonalData: true,
+      usesAutonomousAIOrIoT: false,
+      businessModelSummary: 'Cross-border worker stipends and skill verification marketplace',
+    },
+    'simulation'
+  );
+  console.log(`      Compliance Readiness: ${reg.complianceReadinessScore}/100 (${reg.regulatoryCategory})`);
+  console.log(`      Data Localization: ${reg.dataLocalizationMandate.applicableLaw}`);
+  console.log(`      Central Bank Sandbox: ${reg.sandboxRecommendations[0]?.sandboxName} (${reg.sandboxRecommendations[0]?.eligibilityStatus})`);
+  console.log(`      Key Blocker: ${reg.criticalRequirements[0]?.requirementTitle} (${reg.criticalRequirements[0]?.urgency})`);
+
+  console.log('\n========================================================================');
+  console.log(' ✅ All 6 Agents & Engines Executed Successfully with Zero Spreadsheet Churn!');
+  console.log('========================================================================\n');
 }
 
 runCliDemo().catch(err => {
