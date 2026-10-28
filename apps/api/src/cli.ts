@@ -2,8 +2,8 @@ import { orchestratorService } from './orchestrator/orchestrator.js';
 
 async function runCliDemo() {
   console.log('\n========================================================================');
-  console.log(' 🚀 FounderOS: Complete 6-Agent Autonomous Accelerator Flywheel Demo   ');
-  console.log(' UN SDG 8: Decent Work · AfCFTA Cross-Border Compliance · GCP Cloud Run ');
+  console.log(' 🚀 FounderOS: Complete 7-Agent Autonomous Accelerator Flywheel Demo   ');
+  console.log(' UN SDG 8 · HBS False-Start Prevention · AfCFTA Compliance · GCP Cloud Run');
   console.log('========================================================================\n');
 
   // 1. Ingest Sample Application
@@ -132,8 +132,33 @@ async function runCliDemo() {
   console.log(`      Central Bank Sandbox: ${reg.sandboxRecommendations[0]?.sandboxName} (${reg.sandboxRecommendations[0]?.eligibilityStatus})`);
   console.log(`      Key Blocker: ${reg.criticalRequirements[0]?.requirementTitle} (${reg.criticalRequirements[0]?.urgency})`);
 
+  // 7. Customer Discovery & PMF Reality Check Copilot (HBS False-Start Prevention)
+  console.log(`\n[7/7] Customer Discovery & PMF Reality Copilot (The Mom Test Audit)...`);
+  const validation = await orchestratorService.validateCustomerDiscovery(
+    {
+      startupId: sampleApp.id,
+      startupName: sampleApp.startupName,
+      verticalId: 'CONSUMER_EDTECH',
+      problemHypothesis: 'Regional tech firms spend 4+ months screening entry-level software talent with high attrition.',
+      proposedSolution: 'Automated skill verification marketplace with real-world project evaluations.',
+      interviews: [
+        {
+          intervieweeRole: 'Head of Engineering Talent',
+          organizationType: 'Fintech Scale-Up (250 staff)',
+          rawNotesOrQuotes: 'We spent $2,400 last quarter hiring a freelance recruiter to pre-screen candidates, but they still lacked Git and testing skills. If you have vetted junior devs ready to work, I have hiring budget authority up to $5,000.',
+        },
+      ],
+    },
+    'simulation'
+  );
+  console.log(`      PMF Reality Score: ${validation.overallPmfRealityScore}/100 | Urgency Index: ${validation.urgencyIndex}%`);
+  console.log(`      Willingness to Pay Score: ${validation.willingnessToPayScore}% | False Compliment Risk: ${validation.falsePositiveComplimentRisk}`);
+  console.log(`      Verified Workaround: "${validation.behavioralEvidence[0]?.existingWorkaroundsObserved?.[0] || 'Manual screening'}"`);
+  console.log(`      Actionable Wedge: ${validation.verticalRiskAnalysis.actionableWedgeStrategy}`);
+  console.log(`      10-Day Falsification Test: ${validation.recommendedNextExperiment.experimentName}`);
+
   console.log('\n========================================================================');
-  console.log(' ✅ All 6 Agents & Engines Executed Successfully with Zero Spreadsheet Churn!');
+  console.log(' ✅ All 7 Agents, RBF Engine & FX Simulator Executed Successfully!');
   console.log('========================================================================\n');
 }
 

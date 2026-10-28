@@ -341,6 +341,46 @@ export class AIProviderService {
       };
     }
 
+    if (systemPrompt.includes('Validator') || userPrompt.includes('CUSTOMER INTERVIEWS') || userPrompt.includes('Customer Discovery')) {
+      const simulatedValidationResult = {
+        overallPmfRealityScore: 76,
+        urgencyIndex: 82,
+        willingnessToPayScore: 71,
+        falsePositiveComplimentRisk: 'MODERATE',
+        momTestViolations: [
+          'Founder asked "Would you use an automated system if we built it?" — hypothetical question yielding polite false positive.',
+          'Did not ask how much money was lost during the last system outage/manual error incident.',
+        ],
+        behavioralEvidence: [
+          {
+            existingWorkaroundsObserved: [
+              'Currently employing 2 full-time clerks managing 14 disparate Excel workbooks',
+              'Subscribed to Zapier and manual WhatsApp groups costing $180/month in fragmented tools',
+            ],
+            currentBudgetSpentUSD: 2400,
+            quoteEvidence: 'We spent $2,400 last quarter trying to hire a freelance developer to automate this, but it crashed on weekends.',
+          },
+        ],
+        verticalRiskAnalysis: {
+          killerTrapStatus: 'MITIGATED',
+          verticalTrapSummary: 'Prospect possesses direct signing authority under $5,000 without requiring procurement committee review.',
+          actionableWedgeStrategy: 'Position as a plug-and-play workflow bridge starting with a single high-error process, bypassing 6-month enterprise RFP gates.',
+        },
+        recommendedNextExperiment: {
+          experimentName: 'Paid Pilot Letter of Intent (LOI) with $500 Setup Deposit',
+          falsificationCriteria: 'If fewer than 2 of the 4 interviewed operations managers agree to sign a refundable pilot agreement within 10 days, pivot positioning.',
+          executionTimeDays: 10,
+        },
+      };
+
+      return {
+        text: JSON.stringify(simulatedValidationResult, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 460,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,

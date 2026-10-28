@@ -150,6 +150,30 @@ app.post('/api/v1/orchestrator/assess-regulatory', async (req: Request, res: Res
   }
 });
 
+// Agent 7: Customer Discovery & PMF Reality Check Validator
+app.post('/api/v1/orchestrator/validate-discovery', async (req: Request, res: Response) => {
+  try {
+    const { request: validationReq, provider } = req.body;
+    if (!validationReq || !validationReq.startupName || !validationReq.verticalId) {
+      return res.status(400).json({ error: 'Missing customer discovery validation request details' });
+    }
+
+    const result = await orchestratorService.validateCustomerDiscovery(
+      validationReq,
+      provider as AIProviderType
+    );
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in customer discovery validator:', err);
+    return res.status(500).json({ error: err.message || 'Customer discovery validation failure' });
+  }
+});
+
+// Vertical Archetype Configs
+app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
+  res.json({ verticals: orchestratorService.getVerticalConfigs() });
+});
+
 // Resource queries
 app.get('/api/v1/orchestrator/applications', (_req: Request, res: Response) => {
   res.json({ applications: orchestratorService.getApplications() });

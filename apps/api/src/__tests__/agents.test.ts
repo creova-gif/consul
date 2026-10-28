@@ -234,3 +234,56 @@ test('InvestorMatcherAgent underwrites Revenue-Based Financing (RBF) advance', a
   assert.ok(rbf.monthlyRevenueSharePct > 0);
   assert.ok(rbf.matchingLenders.length > 0);
 });
+
+test('VerticalPackRegistry provides 6 specialized industry configs and auto-detection', async () => {
+  const { VerticalPackRegistry } = await import('../agents/verticals.js');
+  const allVerticals = VerticalPackRegistry.listAllVerticals();
+
+  assert.equal(allVerticals.length, 6);
+  assert.ok(allVerticals.some(v => v.id === 'B2B_SAAS'));
+  assert.ok(allVerticals.some(v => v.id === 'HEALTHCARE_BIOTECH'));
+  assert.ok(allVerticals.some(v => v.id === 'CLIMATETECH_HARDWARE'));
+  assert.ok(allVerticals.some(v => v.id === 'AGRITECH_SUPPLYCHAIN'));
+  assert.ok(allVerticals.some(v => v.id === 'FINTECH_REGULATED'));
+  assert.ok(allVerticals.some(v => v.id === 'CONSUMER_EDTECH'));
+
+  const detectedHealth = VerticalPackRegistry.detectVerticalFromText('Clinical trial management for hospitals');
+  assert.equal(detectedHealth.id, 'HEALTHCARE_BIOTECH');
+
+  const detectedSolar = VerticalPackRegistry.detectVerticalFromText('Solar distributed microgrid sensors');
+  assert.equal(detectedSolar.id, 'CLIMATETECH_HARDWARE');
+});
+
+test('CustomerDiscoveryValidatorAgent scores PMF reality and detects Mom Test violations', async () => {
+  const { CustomerDiscoveryValidatorAgent } = await import('../agents/validator.js');
+  const validator = new CustomerDiscoveryValidatorAgent();
+
+  const result = await validator.validateDiscovery(
+    {
+      startupId: 'val_001',
+      startupName: 'ClinicFlow AI',
+      verticalId: 'HEALTHCARE_BIOTECH',
+      problemHypothesis: 'Hospital outpatient clinics lose revenue due to no-shows and fragmented scheduling.',
+      proposedSolution: 'Automated predictive patient scheduling copilot.',
+      interviews: [
+        {
+          intervieweeRole: 'Chief Medical Officer',
+          organizationType: 'Regional Community Hospital',
+          rawNotesOrQuotes: 'We lost $2,400 last quarter hiring a contractor to build custom scripts. We definitely need this, but any tool must have BAA and approval from our Value Analysis Committee.',
+        },
+      ],
+    },
+    'simulation'
+  );
+
+  assert.equal(result.startupId, 'val_001');
+  assert.equal(result.verticalId, 'HEALTHCARE_BIOTECH');
+  assert.ok(result.overallPmfRealityScore > 0);
+  assert.ok(result.urgencyIndex > 0);
+  assert.ok(result.willingnessToPayScore > 0);
+  assert.ok(['LOW', 'MODERATE', 'CRITICAL'].includes(result.falsePositiveComplimentRisk));
+  assert.ok(result.momTestViolations.length > 0);
+  assert.ok(result.behavioralEvidence.length > 0);
+  assert.ok(result.verticalRiskAnalysis.actionableWedgeStrategy.length > 0);
+  assert.ok(result.recommendedNextExperiment.executionTimeDays > 0);
+});
