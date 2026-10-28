@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Link from 'next/link';
-import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2 } from 'lucide-react';
+import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'FounderOS — Startup Accelerator Operating System',
@@ -28,40 +28,61 @@ export default function RootLayout({
               </span>
             </Link>
 
-            <nav className="flex items-center gap-1 sm:gap-2 text-sm font-medium">
+            <nav className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-medium">
               <Link
                 href="/apply"
-                className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
               >
-                <Send className="w-4 h-4 text-emerald-400" />
-                <span>Apply Portal</span>
+                <Send className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Apply</span>
               </Link>
               <Link
                 href="/dashboard/applications"
-                className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
               >
-                <LayoutDashboard className="w-4 h-4 text-blue-400" />
+                <LayoutDashboard className="w-3.5 h-3.5 text-blue-400" />
                 <span>Admissions</span>
               </Link>
               <Link
                 href="/dashboard/mentors"
-                className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
               >
-                <Users className="w-4 h-4 text-indigo-400" />
+                <Users className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Mentors</span>
               </Link>
               <Link
                 href="/dashboard/portfolio"
-                className="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
               >
-                <TrendingUp className="w-4 h-4 text-purple-400" />
-                <span>Cohort & Grants</span>
+                <TrendingUp className="w-3.5 h-3.5 text-purple-400" />
+                <span>Runway</span>
+              </Link>
+              <Link
+                href="/dashboard/investors"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
+              >
+                <Briefcase className="w-3.5 h-3.5 text-pink-400" />
+                <span>Investors</span>
+              </Link>
+              <Link
+                href="/dashboard/grants"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
+              >
+                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Grants</span>
+              </Link>
+              <Link
+                href="/dashboard/hardware"
+                className="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1"
+              >
+                <Cpu className="w-3.5 h-3.5 text-amber-400" />
+                <span>IoT/Sim</span>
               </Link>
             </nav>
 
-            <div className="hidden md:flex items-center gap-2 text-xs">
+            <div className="hidden lg:flex items-center gap-2 text-xs">
               <span className="px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Decent Work
+                <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Verified
               </span>
             </div>
           </div>
