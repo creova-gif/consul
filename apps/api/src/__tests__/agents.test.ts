@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { ApplicationScorerAgent } from '../agents/scorer.js';
 import { MentorMatcherAgent } from '../agents/matcher.js';
 import { PortfolioAnalystAgent } from '../agents/analyst.js';
+import { InvestorMatcherAgent } from '../agents/investor.js';
+import { MilestoneEscrowAgent } from '../agents/escrow.js';
 import { AIProviderService } from '../ai/provider.js';
 
 test('AIProviderService defaults to simulation when no API keys are present', async () => {
@@ -99,4 +101,72 @@ test('PortfolioAnalystAgent computes health and SDG job metrics', async () => {
   assert.equal(result.aggregateMetrics.totalJobsCreated, 25);
   assert.equal(result.aggregateMetrics.combinedMrr, 10000);
   assert.ok(result.cohortHealthScore >= 0);
+});
+
+test('InvestorMatcherAgent generates deal capsule and matches investors', async () => {
+  const investorMatcher = new InvestorMatcherAgent();
+  const result = await investorMatcher.matchInvestors(
+    {
+      id: 'test_s4',
+      name: 'CleanEnergy Hub',
+      tagline: 'Solar distributed power for micro-factories',
+      sector: 'CleanTech & Manufacturing',
+      geography: 'East Africa',
+      mrrUSD: 8500,
+      momGrowthPct: 18.0,
+      sdg8JobsCreated: 34,
+      cashRunwayMonths: 9.0,
+      targetRaiseUSD: 300000,
+    },
+    [
+      {
+        id: 'inv_1',
+        name: 'Grace Hopper Fund',
+        firmName: 'Impact Horizon',
+        thesis: 'Decent work and sustainable industry',
+        typicalCheckSizeMinUSD: 50000,
+        typicalCheckSizeMaxUSD: 500000,
+        sectors: ['CleanTech', 'SDG 8'],
+        geographies: ['Emerging Markets'],
+        sdgImpactFocus: true,
+      },
+    ],
+    'simulation'
+  );
+
+  assert.equal(result.startupId, 'test_s4');
+  assert.ok(result.dealCapsule.askUSD === 300000);
+  assert.ok(result.topInvestorMatches.length > 0);
+  assert.ok(result.topInvestorMatches[0].matchScore > 0);
+  assert.ok(result.topInvestorMatches[0].recommendedIntroBlurb.length > 0);
+});
+
+test('MilestoneEscrowAgent verifies SDG 8 jobs and disburses Mobile Money stipend', async () => {
+  const escrowAgent = new MilestoneEscrowAgent();
+  const result = await escrowAgent.verifyAndDisburse(
+    {
+      milestoneId: 'ms_test_01',
+      startupId: 's_test_5',
+      startupName: 'DecentWork Micro',
+      milestoneTitle: 'Contracted 10 Artisans with Living Wage Guarantee',
+      milestoneTargetDescription: 'Documented placement of 10 artisans',
+      submittedProofDetails: 'Signed payroll receipts and contracts',
+      sdg8JobsCreatedReported: 10,
+      requestedDisbursementUSD: 1000,
+      recipientMobileMoney: {
+        phoneNumber: '+254700000000',
+        carrierOrNetwork: 'MPESA',
+        currency: 'USD',
+      },
+    },
+    'simulation'
+  );
+
+  assert.equal(result.milestoneId, 'ms_test_01');
+  assert.equal(result.status, 'APPROVED');
+  assert.ok(result.sdg8DecentWorkAudit.verifiedJobsCount >= 10);
+  assert.ok(result.disbursement);
+  assert.equal(result.disbursement.status, 'SUCCESS');
+  assert.equal(result.disbursement.disbursedAmount, 1000);
+  assert.ok(result.disbursement.transactionId.startsWith('MPESA-SIM'));
 });

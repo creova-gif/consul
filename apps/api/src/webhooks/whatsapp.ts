@@ -1,0 +1,95 @@
+import { Request, Response } from 'express';
+import { orchestratorService } from '../orchestrator/orchestrator.js';
+
+export interface WhatsAppInboundMessage {
+  from: string;
+  id: string;
+  timestamp: string;
+  text?: { body: string };
+  type: 'text' | 'document' | 'audio' | 'image';
+  document?: {
+    id: string;
+    filename: string;
+    mime_type: string;
+  };
+}
+
+export class WhatsAppWebhookController {
+  private verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'founderos_verify_token_2026';
+
+  // Meta Webhook Verification Challenge (GET)
+  verifyWebhook = (req: Request, res: Response) => {
+    const mode = req.query['hub.mode'];
+    const token = req.query['hub.verify_token'];
+    const challenge = req.query['hub.challenge'];
+
+    if (mode === 'subscribe' && token === this.verifyToken) {
+      console.log('[WhatsApp Webhook] Verification successful');
+      return res.status(200).send(challenge);
+    }
+    return res.status(403).send('Forbidden: Invalid verification token');
+  };
+
+  // Inbound Message Handler (POST)
+  handleInbound = (req: Request, res: Response) => {
+    // 1. FAST ACK: Return 200 OK within <50ms to satisfy WhatsApp 3-second SLA
+    res.status(200).json({ status: 'EVENT_RECEIVED' });
+
+    // 2. Asynchronously process payload
+    setImmediate(async () => {
+      try {
+        const body = req.body;
+        const entry = body?.entry?.[0];
+        const changes = entry?.changes?.[0];
+        const value = changes?.value;
+        const message: WhatsAppInboundMessage | undefined = value?.messages?.[0];
+
+        if (!message) {
+          // May be delivery status update (sent, delivered, read)
+          return;
+        }
+
+        console.log(`[WhatsApp Webhook] Inbound message from: ${message.from}, type: ${message.type}`);
+
+        let rawText = message.text?.body || '';
+        let attachmentNote = '';
+
+        if (message.type === 'document' && message.document) {
+          attachmentNote = ` [Attached Pitch Deck: ${message.document.filename} (${message.document.mime_type})]`;
+        }
+
+        // Parse startup application text from message
+        const applicationId = `wa_${message.from}_${Date.now()}`;
+        const startupName = this.extractStartupName(rawText) || `Startup-${message.from.slice(-4)}`;
+
+        const application = {
+          id: applicationId,
+          startupName,
+          founders: [{ name: `WhatsApp Applicant (${message.from})`, role: 'Founder', background: 'Mobile applicant' }],
+          problemStatement: rawText || 'Application pitch submitted via WhatsApp document.',
+          targetAudience: 'Accelerated cohort target market',
+          solutionDescription: `${rawText}${attachmentNote}`,
+          sdgGoal: 'SDG 8: Decent Work & Economic Growth',
+          tractionMetrics: {
+            pilotPartners: ['WhatsApp Onboarding Pipeline'],
+          },
+          techStackSummary: 'Mobile-first application',
+        };
+
+        console.log(`[WhatsApp Webhook] Triggering Scorer Agent for application: ${startupName} (${applicationId})`);
+        const scoreResult = await orchestratorService.scoreApplication(application);
+        console.log(`[WhatsApp Webhook] Application ${applicationId} scored: ${scoreResult.overallScore}/100 (${scoreResult.recommendation})`);
+
+      } catch (err) {
+        console.error('[WhatsApp Webhook] Error in async processing:', err);
+      }
+    });
+  };
+
+  private extractStartupName(text: string): string | null {
+    const match = text.match(/(?:startup|company|project|name):\s*([A-Za-z0-9\s]+)/i);
+    return match ? match[1].trim() : null;
+  }
+}
+
+export const whatsAppWebhookController = new WhatsAppWebhookController();

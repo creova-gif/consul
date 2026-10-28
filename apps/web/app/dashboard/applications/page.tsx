@@ -1,0 +1,199 @@
+'use client';
+
+import { useState } from 'react';
+import { LayoutDashboard, CheckCircle2, Clock, AlertCircle, ArrowUpRight, Sparkles, Filter } from 'lucide-react';
+
+interface MockApplication {
+  id: string;
+  name: string;
+  founders: string;
+  score: number;
+  status: 'STRONG_ACCEPT' | 'ACCEPT_TO_INTERVIEW' | 'WAITLIST' | 'REJECT';
+  sector: string;
+  sdgJobs: number;
+  mrr: number;
+  highlight: string;
+}
+
+const INITIAL_APPS: MockApplication[] = [
+  {
+    id: 'app_1',
+    name: 'TalentGrid East Africa',
+    founders: 'Kato Mukasa, Grace Njeri',
+    score: 88,
+    status: 'STRONG_ACCEPT',
+    sector: 'HR Tech & Future of Work',
+    sdgJobs: 42,
+    mrr: 4800,
+    highlight: 'Automated skill verification marketplace with 22.5% MoM growth.',
+  },
+  {
+    id: 'app_2',
+    name: 'AgroLogix Africa',
+    founders: 'Samuel Mensah, Dr. Fatima Bello',
+    score: 82,
+    status: 'ACCEPT_TO_INTERVIEW',
+    sector: 'AgriTech Supply Chain',
+    sdgJobs: 48,
+    mrr: 8200,
+    highlight: 'Cold-chain logistics booking platform for smallholder farmer cooperatives.',
+  },
+  {
+    id: 'app_3',
+    name: 'SkillForge Africa',
+    founders: 'Kofi Mensah',
+    score: 79,
+    status: 'ACCEPT_TO_INTERVIEW',
+    sector: 'Vocational EdTech',
+    sdgJobs: 24,
+    mrr: 5200,
+    highlight: 'Digital craft verification passports guaranteeing living wage standards.',
+  },
+  {
+    id: 'app_4',
+    name: 'SwiftPay P2P',
+    founders: 'Tunde Adeleke',
+    score: 62,
+    status: 'WAITLIST',
+    sector: 'Fintech Payments',
+    sdgJobs: 6,
+    mrr: 1200,
+    highlight: 'Consumer payment app facing heavy regulatory licensing costs.',
+  },
+];
+
+export default function AdmissionsPage() {
+  const [selectedFilter, setSelectedFilter] = useState<'ALL' | 'ACCEPTED' | 'INTERVIEW' | 'WAITLIST'>('ALL');
+  const [selectedApp, setSelectedApp] = useState<MockApplication | null>(INITIAL_APPS[0]);
+
+  const filteredApps = INITIAL_APPS.filter(app => {
+    if (selectedFilter === 'ACCEPTED') return app.status === 'STRONG_ACCEPT';
+    if (selectedFilter === 'INTERVIEW') return app.status === 'ACCEPT_TO_INTERVIEW';
+    if (selectedFilter === 'WAITLIST') return app.status === 'WAITLIST';
+    return true;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div>
+          <h1 className="text-2xl font-black text-white flex items-center gap-2">
+            <LayoutDashboard className="w-6 h-6 text-blue-400" /> Admissions & Application Board
+          </h1>
+          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+            Automated 100-point rubric evaluation and SDG 8 compliance across all cohort applicants.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-400 flex items-center gap-1"><Filter className="w-3.5 h-3.5" /> Filter:</span>
+          {(['ALL', 'ACCEPTED', 'INTERVIEW', 'WAITLIST'] as const).map(filter => (
+            <button
+              key={filter}
+              onClick={() => setSelectedFilter(filter)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                selectedFilter === filter
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Applications List */}
+        <div className="lg:col-span-7 space-y-3">
+          {filteredApps.map(app => (
+            <div
+              key={app.id}
+              onClick={() => setSelectedApp(app)}
+              className={`p-4 rounded-xl border transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                selectedApp?.id === app.id
+                  ? 'bg-slate-900 border-blue-500 shadow-lg shadow-blue-500/10'
+                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+              }`}
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-bold text-white text-sm">{app.name}</h3>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-950 text-slate-400 border border-slate-800">
+                    {app.sector}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">Founders: {app.founders}</p>
+                <p className="text-xs text-slate-300">{app.highlight}</p>
+              </div>
+
+              <div className="flex sm:flex-col items-center sm:items-end justify-between shrink-0">
+                <div className="text-xl font-black text-blue-400">{app.score}<span className="text-[11px] text-slate-500 font-normal">/100</span></div>
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                    app.status === 'STRONG_ACCEPT'
+                      ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                      : app.status === 'ACCEPT_TO_INTERVIEW'
+                      ? 'bg-blue-950 text-blue-300 border border-blue-800'
+                      : 'bg-amber-950 text-amber-300 border border-amber-800'
+                  }`}
+                >
+                  {app.status.replace(/_/g, ' ')}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Selected Application Details */}
+        <div className="lg:col-span-5">
+          {selectedApp ? (
+            <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5 sticky top-24">
+              <div className="flex items-start justify-between pb-3 border-b border-slate-800">
+                <div>
+                  <h3 className="font-bold text-lg text-white">{selectedApp.name}</h3>
+                  <p className="text-xs text-slate-400">{selectedApp.sector}</p>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-black text-blue-400">{selectedApp.score}/100</div>
+                  <span className="text-[10px] font-bold text-emerald-400">{selectedApp.status}</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
+                  <div className="text-slate-400">Monthly Revenue</div>
+                  <div className="text-base font-bold text-white mt-0.5">${selectedApp.mrr.toLocaleString()}</div>
+                </div>
+                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
+                  <div className="text-slate-400">SDG 8 Jobs Created</div>
+                  <div className="text-base font-bold text-emerald-400 mt-0.5">+{selectedApp.sdgJobs} verified</div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Rubric Summary</span>
+                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
+                  {selectedApp.highlight} Evaluated via Scorer Agent against Problem Grounding (18/20), Feasibility (22/25), and SDG 8 Job Impact (9/10).
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-slate-800 flex items-center gap-2">
+                <button className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Advance to Interview
+                </button>
+                <button className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+                  Reject
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-center text-slate-400 text-xs">
+              Select an applicant to view detailed rubric score and audit.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

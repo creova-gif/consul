@@ -229,6 +229,72 @@ export class AIProviderService {
       };
     }
 
+    if (systemPrompt.includes('Investor Matcher') || userPrompt.includes('Investor Pool')) {
+      const targetRaiseMatch = userPrompt.match(/Target Raise:\s*\$?([0-9]+)/i);
+      const targetRaise = targetRaiseMatch ? parseInt(targetRaiseMatch[1], 10) : 250000;
+
+      const simulatedInvestorMatches = {
+        dealCapsule: {
+          startupName: 'TalentGrid East Africa',
+          tagline: 'Automated skill verification and apprenticeship marketplace for decent work',
+          keyMetrics: {
+            mrrUSD: 4800,
+            momGrowthPct: 22.5,
+            sdg8JobsCreated: 42,
+            cashRunwayMonths: 8.5,
+          },
+          askUSD: targetRaise,
+          useOfFunds: ['Scale regional tech employer network', 'Expand mobile escrow contracts'],
+          executivePitchSummary: 'TalentGrid East Africa solves youth unemployment by verifying tech talent and placing junior developers into living-wage remote jobs.',
+        },
+        topInvestorMatches: [
+          {
+            investorId: 'inv_201',
+            investorName: 'Mercy Agyei',
+            firmName: 'FutureWork Africa Fund',
+            matchScore: 95,
+            thesisAlignmentRationale: 'Actively investing in SDG 8 future-of-work platforms with checks between $100k-$500k across East and West Africa.',
+            recommendedIntroBlurb: 'I wanted to introduce you to TalentGrid East Africa, our top-performing batch startup with $4.8k MRR and 42 verified jobs created.',
+          },
+          {
+            investorId: 'inv_202',
+            investorName: 'Marcus Vance',
+            firmName: 'Catalyst Seed Ventures',
+            matchScore: 89,
+            thesisAlignmentRationale: 'Sector focus on B2B marketplace infrastructure and fintech payment rails in emerging markets.',
+            recommendedIntroBlurb: 'TalentGrid has demonstrated 22.5% MoM growth with strong unit economics and fits your seed stage thesis.',
+          },
+        ],
+      };
+
+      return {
+        text: JSON.stringify(simulatedInvestorMatches, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 395,
+      };
+    }
+
+    if (systemPrompt.includes('Milestone & Grant Escrow') || userPrompt.includes('Milestone Title')) {
+      const simulatedMilestoneAudit = {
+        status: 'APPROVED',
+        confidenceScore: 92,
+        evaluationRationale: 'The startup submitted verifiable proof of 12 newly employed junior software engineers with compliant living-wage employment contracts.',
+        sdg8DecentWorkAudit: {
+          verifiedJobsCount: 12,
+          wageStandardCompliance: 'COMPLIANT',
+          impactNotes: 'All 12 jobs pay 35% above regional minimum wage with signed contracts, fully qualifying for SDG 8 grant release.',
+        },
+      };
+
+      return {
+        text: JSON.stringify(simulatedMilestoneAudit, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 360,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,

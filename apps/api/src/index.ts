@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
+import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -21,10 +22,17 @@ app.get('/health', (_req: Request, res: Response) => {
     uptimeSeconds: process.uptime(),
     activeAIProvider: process.env.AI_PROVIDER || 'simulation',
     gcpRegion: process.env.GCP_REGION || 'us-central1',
+    storageMode: process.env.GOOGLE_CLOUD_PROJECT ? 'Firestore (ADC)' : 'InMemoryStateStore (Local)',
   });
 });
 
-// Score Application Endpoint
+// --- WhatsApp Webhook Routes ---
+app.get('/api/v1/webhooks/whatsapp', whatsAppWebhookController.verifyWebhook);
+app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
+
+// --- Multi-Agent Orchestrator Routes ---
+
+// Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
   try {
     const { application, provider, model } = req.body;
@@ -44,7 +52,7 @@ app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
   }
 });
 
-// Match Mentors Endpoint
+// Agent 2: Match Mentors
 app.post('/api/v1/orchestrator/match-mentors', async (req: Request, res: Response) => {
   try {
     const { startup, provider, model } = req.body;
@@ -64,7 +72,7 @@ app.post('/api/v1/orchestrator/match-mentors', async (req: Request, res: Respons
   }
 });
 
-// Analyze Cohort Endpoint
+// Agent 3: Analyze Cohort
 app.post('/api/v1/orchestrator/analyze-cohort', async (req: Request, res: Response) => {
   try {
     const { cohortId, cohortName, metrics, provider, model } = req.body;
@@ -82,7 +90,47 @@ app.post('/api/v1/orchestrator/analyze-cohort', async (req: Request, res: Respon
   }
 });
 
-// List applications & mentors
+// Agent 4: Match Investors & Generate Deal Capsule
+app.post('/api/v1/orchestrator/match-investors', async (req: Request, res: Response) => {
+  try {
+    const { startup, provider, model } = req.body;
+    if (!startup || !startup.name) {
+      return res.status(400).json({ error: 'Missing startup details for investor matching' });
+    }
+
+    const result = await orchestratorService.matchInvestorsForStartup(
+      startup,
+      provider as AIProviderType,
+      model
+    );
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in investor matching:', err);
+    return res.status(500).json({ error: err.message || 'Investor matcher failure' });
+  }
+});
+
+// Agent 5: Verify Milestone & Mobile Money Grant Disbursal
+app.post('/api/v1/orchestrator/verify-milestone', async (req: Request, res: Response) => {
+  try {
+    const { submission, provider, model } = req.body;
+    if (!submission || !submission.milestoneTitle) {
+      return res.status(400).json({ error: 'Missing milestone submission details' });
+    }
+
+    const result = await orchestratorService.verifyAndDisburseMilestone(
+      submission,
+      provider as AIProviderType,
+      model
+    );
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in milestone verification:', err);
+    return res.status(500).json({ error: err.message || 'Milestone escrow failure' });
+  }
+});
+
+// Resource queries
 app.get('/api/v1/orchestrator/applications', (_req: Request, res: Response) => {
   res.json({ applications: orchestratorService.getApplications() });
 });
@@ -91,13 +139,17 @@ app.get('/api/v1/orchestrator/mentors', (_req: Request, res: Response) => {
   res.json({ mentors: orchestratorService.getMentors() });
 });
 
-// Run End-to-End Accelerator Pipeline Demo
+app.get('/api/v1/orchestrator/investors', (_req: Request, res: Response) => {
+  res.json({ investors: orchestratorService.getInvestors() });
+});
+
+// End-to-End 5-Agent Pipeline Execution
 app.post('/api/v1/orchestrator/demo-pipeline', async (req: Request, res: Response) => {
   try {
     const provider = (req.body.provider || process.env.AI_PROVIDER || 'simulation') as AIProviderType;
     const model = req.body.model;
 
-    // 1. Ingest Sample Application
+    // 1. Inbound Application
     const sampleApplication = {
       id: `app_${Date.now()}`,
       startupName: 'TalentGrid East Africa',
@@ -118,10 +170,10 @@ app.post('/api/v1/orchestrator/demo-pipeline', async (req: Request, res: Respons
       techStackSummary: 'Next.js, Python FastAPI, PostgreSQL on Cloud SQL, GCP Cloud Run',
     };
 
-    // 2. Score Application
+    // Agent 1: Score Application
     const scoreResult = await orchestratorService.scoreApplication(sampleApplication, provider, model);
 
-    // 3. Match Mentors
+    // Agent 2: Match Mentors
     const matchResult = await orchestratorService.matchMentorsForStartup(
       {
         id: sampleApplication.id,
@@ -135,11 +187,51 @@ app.post('/api/v1/orchestrator/demo-pipeline', async (req: Request, res: Respons
       model
     );
 
-    // 4. Portfolio Cohort Analytics
+    // Agent 3: Portfolio Cohort Analytics
     const portfolioResult = await orchestratorService.analyzeCohort(
       'batch_2026_demo',
       'East Africa Frontier Cohort 1',
       undefined,
+      provider,
+      model
+    );
+
+    // Agent 4: Investor Matcher & Deal Capsule
+    const investorResult = await orchestratorService.matchInvestorsForStartup(
+      {
+        id: sampleApplication.id,
+        name: sampleApplication.startupName,
+        tagline: 'Automated skill verification and apprenticeship marketplace for decent work',
+        sector: 'HR Tech & Future of Work',
+        geography: 'East Africa',
+        mrrUSD: 4800,
+        momGrowthPct: 22.5,
+        sdg8JobsCreated: 42,
+        cashRunwayMonths: 8.5,
+        targetRaiseUSD: 250000,
+      },
+      provider,
+      model
+    );
+
+    // Agent 5: Grant/Milestone Escrow & Mobile Money Disbursal
+    const escrowResult = await orchestratorService.verifyAndDisburseMilestone(
+      {
+        milestoneId: 'ms_pilot_12_engineers',
+        startupId: sampleApplication.id,
+        startupName: sampleApplication.startupName,
+        milestoneTitle: 'Placed 12 Junior Software Engineers in Fair-Wage Apprenticeships',
+        milestoneTargetDescription: 'Documented formal placement of 10+ engineers with verified minimum wages exceeding regional benchmarks (SDG 8).',
+        submittedProofDetails: 'Signed tripartite apprenticeship contracts with 4 Nairobi fintech firms, initial pay slips provided.',
+        submittedEvidenceUrls: ['https://storage.cloud.google.com/founderos-proofs/contracts-batch1.pdf'],
+        sdg8JobsCreatedReported: 12,
+        requestedDisbursementUSD: 1500,
+        recipientMobileMoney: {
+          phoneNumber: '+254712345678',
+          carrierOrNetwork: 'MPESA',
+          currency: 'USD',
+        },
+      },
       provider,
       model
     );
@@ -153,6 +245,8 @@ app.post('/api/v1/orchestrator/demo-pipeline', async (req: Request, res: Respons
         applicationScoring: scoreResult,
         mentorMatching: matchResult,
         cohortPortfolioHealth: portfolioResult,
+        investorMatching: investorResult,
+        milestoneGrantEscrow: escrowResult,
       },
     });
   } catch (err: any) {
@@ -161,7 +255,7 @@ app.post('/api/v1/orchestrator/demo-pipeline', async (req: Request, res: Respons
   }
 });
 
-// Interactive HTML UI for live demo and testing
+// Interactive HTML UI for live demo and testing all 5 agents
 app.get('/', (_req: Request, res: Response) => {
   res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -173,16 +267,17 @@ app.get('/', (_req: Request, res: Response) => {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
-  <div class="max-w-6xl mx-auto px-6 py-10">
-    <header class="flex flex-col md:flex-row md:items-center justify-between pb-8 border-b border-slate-800 gap-4">
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <header class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
       <div>
         <div class="flex items-center gap-3">
           <span class="text-3xl">🚀</span>
           <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">FounderOS</h1>
           <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-900/60 text-blue-300 border border-blue-700/50">GCP Cloud Run</span>
           <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">SDG 8: Decent Work</span>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-900/60 text-amber-300 border border-amber-700/50">5-Agent Mesh</span>
         </div>
-        <p class="text-slate-400 mt-2 text-sm">Operating System for Startup Accelerators: Multi-Agent Admissions, Mentor Matching & Portfolio Intelligence.</p>
+        <p class="text-slate-400 mt-2 text-sm">Operating System for Startup Accelerators: Autonomous Admissions, Mentors, Portfolio, Investors & Milestone Grants.</p>
       </div>
       <div class="flex items-center gap-3">
         <select id="providerSelect" class="bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-2 text-slate-200">
@@ -192,65 +287,96 @@ app.get('/', (_req: Request, res: Response) => {
           <option value="claude">Anthropic Claude (3.5 Sonnet)</option>
         </select>
         <button onclick="runPipeline()" id="runBtn" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
-          <i class="fa-solid fa-play"></i> Run Live Pipeline
+          <i class="fa-solid fa-play"></i> Run All 5 Agents
         </button>
       </div>
     </header>
 
-    <main class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+    <!-- 5 Agent Cards Grid -->
+    <main class="grid grid-cols-1 md:grid-cols-5 gap-4 mt-6">
       <!-- Agent 1 Card -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col justify-between">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs uppercase font-bold tracking-wider text-blue-400">Agent 1</span>
-            <span class="text-xs px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">Scorer</span>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-blue-400">Agent 1</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">Scorer</span>
           </div>
-          <h3 class="text-lg font-bold text-slate-100 mb-2">Application Scorer</h3>
-          <p class="text-xs text-slate-400">Scores startup applicants against the 100-point rubric with strict SDG 8 validation.</p>
-          <div id="scorerResult" class="mt-4 p-3 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
-            Ready to score. Click "Run Live Pipeline".
+          <h3 class="text-sm font-bold text-slate-100 mb-1">Application Scorer</h3>
+          <p class="text-[11px] text-slate-400 mb-2">100-pt rubric + SDG 8 verification.</p>
+          <div id="scorerResult" class="p-2.5 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
+            Ready to score.
           </div>
         </div>
       </div>
 
       <!-- Agent 2 Card -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col justify-between">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs uppercase font-bold tracking-wider text-indigo-400">Agent 2</span>
-            <span class="text-xs px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">Matcher</span>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-indigo-400">Agent 2</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800">Matcher</span>
           </div>
-          <h3 class="text-lg font-bold text-slate-100 mb-2">Mentor Matcher</h3>
-          <p class="text-xs text-slate-400">Semantic pairing of accepted founders with industry domain mentors and discussion agendas.</p>
-          <div id="matcherResult" class="mt-4 p-3 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
-            Ready to match mentors.
+          <h3 class="text-sm font-bold text-slate-100 mb-1">Mentor Matcher</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Domain + operational bottlenecks.</p>
+          <div id="matcherResult" class="p-2.5 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
+            Ready to match.
           </div>
         </div>
       </div>
 
       <!-- Agent 3 Card -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col justify-between">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs uppercase font-bold tracking-wider text-purple-400">Agent 3</span>
-            <span class="text-xs px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">Analyst</span>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-purple-400">Agent 3</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800">Analyst</span>
           </div>
-          <h3 class="text-lg font-bold text-slate-100 mb-2">Portfolio Analyst</h3>
-          <p class="text-xs text-slate-400">Monitors batch runway, burn rate, and SDG job generation with automated risk flags.</p>
-          <div id="analystResult" class="mt-4 p-3 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
-            Ready to compute cohort health.
+          <h3 class="text-sm font-bold text-slate-100 mb-1">Portfolio Analyst</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Cohort runway, burn & alerts.</p>
+          <div id="analystResult" class="p-2.5 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
+            Ready to analyze.
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent 4 Card -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-pink-400">Agent 4</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-800">Investor</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100 mb-1">Investor Matcher</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Deal capsules & seed syndication.</p>
+          <div id="investorResult" class="p-2.5 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
+            Ready to syndicate.
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent 5 Card -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 shadow-xl flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Agent 5</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">Escrow</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100 mb-1">Grant Escrow</h3>
+          <p class="text-[11px] text-slate-400 mb-2">Mobile Money milestone payouts.</p>
+          <div id="escrowResult" class="p-2.5 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 border border-slate-800/80 min-h-[140px] overflow-auto">
+            Ready to disburse.
           </div>
         </div>
       </div>
     </main>
 
     <!-- Raw Output Details -->
-    <section class="mt-8 bg-slate-900/50 border border-slate-800 rounded-xl p-6">
-      <div class="flex items-center justify-between mb-3">
-        <h4 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Full Execution Payload (JSON)</h4>
+    <section class="mt-6 bg-slate-900/50 border border-slate-800 rounded-xl p-5">
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Full Execution Payload (JSON)</h4>
         <span id="execMeta" class="text-xs text-slate-500 font-mono">Status: Idle</span>
       </div>
-      <pre id="jsonDump" class="bg-slate-950 p-4 rounded-lg text-xs font-mono text-emerald-400/90 overflow-x-auto max-h-96 border border-slate-800">Waiting for trigger...</pre>
+      <pre id="jsonDump" class="bg-slate-950 p-4 rounded-lg text-xs font-mono text-emerald-400/90 overflow-x-auto max-h-72 border border-slate-800">Waiting for trigger...</pre>
     </section>
   </div>
 
@@ -261,8 +387,8 @@ app.get('/', (_req: Request, res: Response) => {
       const execMeta = document.getElementById('execMeta');
       
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Running Agents...';
-      execMeta.innerText = 'Status: Agents executing with provider: ' + provider;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Running 5 Agents...';
+      execMeta.innerText = 'Status: Executing 5-agent pipeline with: ' + provider;
 
       try {
         const res = await fetch('/api/v1/orchestrator/demo-pipeline', {
@@ -272,34 +398,49 @@ app.get('/', (_req: Request, res: Response) => {
         });
         const data = await res.json();
 
-        // Populate Scorer Box
+        // 1. Scorer
         const score = data.steps.applicationScoring;
         document.getElementById('scorerResult').innerHTML = \`
-          <div class="font-bold text-blue-300 text-sm mb-1">\${score.startupName}</div>
-          <div class="flex items-center gap-2 mb-2">
-            <span class="px-2 py-0.5 rounded bg-blue-900/80 font-bold">\${score.overallScore}/100</span>
-            <span class="text-emerald-400 font-semibold">\${score.recommendation}</span>
+          <div class="font-bold text-blue-300 text-xs mb-1">\${score.startupName}</div>
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-blue-900/80 font-bold">\${score.overallScore}/100</span>
+            <span class="text-emerald-400 font-semibold text-[11px]">\${score.recommendation}</span>
           </div>
-          <div class="text-slate-300 mb-2">\${score.executiveSummary}</div>
-          <div class="text-slate-400 text-[11px]">Strengths: \${score.strengths.slice(0, 2).join(' • ')}</div>
+          <div class="text-slate-300 text-[11px] mb-1.5">\${score.executiveSummary}</div>
         \`;
 
-        // Populate Matcher Box
+        // 2. Matcher
         const match = data.steps.mentorMatching;
         document.getElementById('matcherResult').innerHTML = match.topMatches.map(m => \`
-          <div class="mb-2 pb-2 border-b border-slate-800/80 last:border-0">
-            <div class="font-bold text-indigo-300">\${m.mentorName} <span class="text-emerald-400 text-[11px]">(\${m.matchScore}% match)</span></div>
-            <div class="text-slate-300 text-[11px]">\${m.matchingRationale}</div>
+          <div class="mb-1.5 pb-1.5 border-b border-slate-800/80 last:border-0">
+            <div class="font-bold text-indigo-300 text-[11px]">\${m.mentorName} <span class="text-emerald-400 text-[10px]">(\${m.matchScore}%)</span></div>
+            <div class="text-slate-400 text-[10px]">\${m.matchingRationale.slice(0, 80)}...</div>
           </div>
         \`).join('');
 
-        // Populate Analyst Box
+        // 3. Analyst
         const analyst = data.steps.cohortPortfolioHealth;
         document.getElementById('analystResult').innerHTML = \`
-          <div class="font-bold text-purple-300 text-sm mb-1">Cohort Health: \${analyst.cohortHealthScore}/100</div>
-          <div class="text-slate-300 mb-2">\${analyst.executiveSummary}</div>
-          <div class="text-slate-400 text-[11px]">Jobs Created (SDG 8): <span class="text-emerald-400 font-bold">\${analyst.aggregateMetrics.totalJobsCreated}</span></div>
-          <div class="text-slate-400 text-[11px]">Avg Runway: <span class="text-amber-300 font-bold">\${analyst.aggregateMetrics.avgRunwayMonths} mo</span></div>
+          <div class="font-bold text-purple-300 text-xs mb-1">Health: \${analyst.cohortHealthScore}/100</div>
+          <div class="text-slate-400 text-[10px] mb-1">Jobs: <span class="text-emerald-400 font-bold">\${analyst.aggregateMetrics.totalJobsCreated}</span></div>
+          <div class="text-slate-400 text-[10px]">Runway: <span class="text-amber-300 font-bold">\${analyst.aggregateMetrics.avgRunwayMonths} mo</span></div>
+        \`;
+
+        // 4. Investor
+        const investor = data.steps.investorMatching;
+        document.getElementById('investorResult').innerHTML = \`
+          <div class="font-bold text-pink-300 text-xs mb-1">Ask: $\${investor.dealCapsule.askUSD.toLocaleString()}</div>
+          <div class="text-slate-300 text-[10px] mb-1.5">\${investor.topInvestorMatches[0]?.firmName || 'Top Fund'} (\${investor.topInvestorMatches[0]?.matchScore}%)</div>
+          <div class="text-slate-400 text-[10px] italic">"\${investor.topInvestorMatches[0]?.recommendedIntroBlurb || ''}"</div>
+        \`;
+
+        // 5. Escrow
+        const escrow = data.steps.milestoneGrantEscrow;
+        document.getElementById('escrowResult').innerHTML = \`
+          <div class="font-bold text-emerald-300 text-xs mb-1">\${escrow.status}</div>
+          <div class="text-slate-300 text-[10px] mb-1">Disbursed: <span class="text-emerald-400 font-bold">$\${escrow.disbursement?.disbursedAmount || 1500}</span></div>
+          <div class="text-slate-400 text-[10px] font-mono">\${escrow.disbursement?.transactionId || 'MPESA-TXN'}</div>
+          <div class="text-emerald-400 text-[10px] mt-1">Jobs: +\${escrow.sdg8DecentWorkAudit.verifiedJobsCount} verified</div>
         \`;
 
         // Full JSON dump
@@ -310,7 +451,7 @@ app.get('/', (_req: Request, res: Response) => {
         execMeta.innerText = 'Failed: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-play"></i> Run Live Pipeline';
+        btn.innerHTML = '<i class="fa-solid fa-play"></i> Run All 5 Agents';
       }
     }
   </script>
@@ -321,5 +462,6 @@ app.get('/', (_req: Request, res: Response) => {
 app.listen(port, () => {
   console.log(`[FounderOS] Orchestrator API running on http://localhost:${port}`);
   console.log(`[FounderOS] Health check available at http://localhost:${port}/health`);
+  console.log(`[FounderOS] WhatsApp Webhook available at http://localhost:${port}/api/v1/webhooks/whatsapp`);
   console.log(`[FounderOS] AI Provider mode: ${process.env.AI_PROVIDER || 'simulation'}`);
 });

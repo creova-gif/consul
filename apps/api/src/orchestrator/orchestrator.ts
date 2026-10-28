@@ -1,11 +1,14 @@
 import { applicationScorerAgent, StartupApplication, ApplicationScoreResult } from '../agents/scorer.js';
 import { mentorMatcherAgent, MentorProfile, MentorMatchResult } from '../agents/matcher.js';
 import { portfolioAnalystAgent, StartupCohortMetric, PortfolioCohortAnalysisResult } from '../agents/analyst.js';
+import { investorMatcherAgent, InvestorProfile, InvestorMatchingResult } from '../agents/investor.js';
+import { milestoneEscrowAgent, MilestoneSubmission, MilestoneVerificationResult } from '../agents/escrow.js';
 import { AIProviderType } from '../ai/types.js';
 
 export class OrchestratorService {
   // In-memory accelerator state (can sync with Firestore)
   private applications: Map<string, { app: StartupApplication; score?: ApplicationScoreResult }> = new Map();
+  
   private mentors: MentorProfile[] = [
     {
       id: 'mnt_1',
@@ -39,6 +42,31 @@ export class OrchestratorService {
       geography: 'Sub-Saharan Africa',
       previousExitsOrScaleExperience: 'Expanded operations to 6 countries',
       availableHoursPerMonth: 5,
+    },
+  ];
+
+  private investors: InvestorProfile[] = [
+    {
+      id: 'inv_1',
+      name: 'Mercy Agyei',
+      firmName: 'FutureWork Africa Fund',
+      thesis: 'Early stage startups creating formal employment and tech upskilling in Africa (SDG 8)',
+      typicalCheckSizeMinUSD: 100000,
+      typicalCheckSizeMaxUSD: 500000,
+      sectors: ['HR Tech', 'Future of Work', 'Fintech', 'Logistics'],
+      geographies: ['East Africa', 'West Africa', 'Pan-African'],
+      sdgImpactFocus: true,
+    },
+    {
+      id: 'inv_2',
+      name: 'Marcus Vance',
+      firmName: 'Catalyst Seed Ventures',
+      thesis: 'B2B marketplaces and infrastructure platforms replacing informal pen-and-paper systems',
+      typicalCheckSizeMinUSD: 50000,
+      typicalCheckSizeMaxUSD: 250000,
+      sectors: ['B2B SaaS', 'Supply Chain', 'Developer Tools'],
+      geographies: ['Global Emerging Markets'],
+      sdgImpactFocus: true,
     },
   ];
 
@@ -116,12 +144,43 @@ export class OrchestratorService {
     return portfolioAnalystAgent.analyzeCohort(cohortId, cohortName, metrics, provider, model);
   }
 
+  async matchInvestorsForStartup(
+    startupDetails: {
+      id: string;
+      name: string;
+      tagline: string;
+      sector: string;
+      geography: string;
+      mrrUSD: number;
+      momGrowthPct: number;
+      sdg8JobsCreated: number;
+      cashRunwayMonths: number;
+      targetRaiseUSD: number;
+    },
+    provider?: AIProviderType,
+    model?: string
+  ): Promise<InvestorMatchingResult> {
+    return investorMatcherAgent.matchInvestors(startupDetails, this.investors, provider, model);
+  }
+
+  async verifyAndDisburseMilestone(
+    submission: MilestoneSubmission,
+    provider?: AIProviderType,
+    model?: string
+  ): Promise<MilestoneVerificationResult> {
+    return milestoneEscrowAgent.verifyAndDisburse(submission, provider, model);
+  }
+
   getApplications() {
     return Array.from(this.applications.values());
   }
 
   getMentors() {
     return this.mentors;
+  }
+
+  getInvestors() {
+    return this.investors;
   }
 }
 
