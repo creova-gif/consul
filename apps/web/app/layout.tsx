@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Link from 'next/link';
-import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign, Scale, Target, Presentation, ShieldAlert, PieChart, KeyRound, BrainCircuit, UserCheck } from 'lucide-react';
+import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign, Scale, Target, Presentation, ShieldAlert, PieChart, KeyRound, BrainCircuit, UserCheck, Layers } from 'lucide-react';
+import CommandPalette from './components/CommandPalette';
 
 export const metadata: Metadata = {
   title: 'FounderOS — Startup Accelerator Operating System',
@@ -134,10 +135,18 @@ export default function RootLayout({
                 <Cpu className="w-3.5 h-3.5 text-amber-400" />
                 <span>IoT/Sim</span>
               </Link>
+              <Link
+                href="/dashboard/integrations"
+                className="px-2.5 py-1.5 rounded-lg text-indigo-300 hover:text-white hover:bg-indigo-900/40 border border-indigo-700/40 transition flex items-center gap-1"
+              >
+                <Layers className="w-3.5 h-3.5 text-indigo-400" />
+                <span className="font-bold">Rails</span>
+              </Link>
             </nav>
 
-            <div className="hidden lg:flex items-center gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 flex items-center gap-1">
+            <div className="flex items-center gap-2 text-xs">
+              <CommandPalette />
+              <span className="hidden xl:flex px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/50 items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Verified
               </span>
             </div>

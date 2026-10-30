@@ -1,0 +1,286 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Search,
+  BrainCircuit,
+  UserCheck,
+  PieChart,
+  ShieldAlert,
+  Scale,
+  Target,
+  Presentation,
+  DollarSign,
+  KeyRound,
+  LayoutDashboard,
+  Cpu,
+  Layers,
+  ArrowRight,
+  Sparkles,
+  Flame,
+  Clock,
+  CheckCircle2,
+  TrendingDown,
+  Terminal,
+  ExternalLink
+} from 'lucide-react';
+
+export default function CommandPalette() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const navigationItems = [
+    { name: 'Co-Founder Office & Adversarial Red-Team', path: '/dashboard/cofounder', icon: UserCheck, category: 'AI Leadership', tag: 'Core' },
+    { name: 'Workforce Made of Markdown (Garry Tan Thesis)', path: '/dashboard/workforce', icon: BrainCircuit, category: 'Sovereign AI', tag: 'YC Keynote' },
+    { name: 'Integrations & Ecosystem Hub (Mercury, M-Pesa, Linear)', path: '/dashboard/integrations', icon: Layers, category: 'Integrations', tag: 'APIs' },
+    { name: 'Customer Discovery & Mom Test Audit', path: '/dashboard/validation', icon: Target, category: 'Validation', tag: 'PMF' },
+    { name: 'Venture Pitch Deck & 10-Slide Data Room', path: '/dashboard/dataroom', icon: Presentation, category: 'Capital Markets', tag: 'Venture' },
+    { name: 'Post-Money SAFE Cap Table Modeler', path: '/dashboard/captable', icon: PieChart, category: 'Finance', tag: 'SAFE' },
+    { name: 'Venture Covenants & Runway Cliffs', path: '/dashboard/covenants', icon: ShieldAlert, category: 'Finance', tag: 'Bessemer' },
+    { name: 'Cryptographic Dual-Signature Vault', path: '/dashboard/vault', icon: KeyRound, category: 'Security', tag: 'HMAC' },
+    { name: 'Cross-Border AfCFTA & Regulatory Sandbox', path: '/dashboard/regulatory', icon: Scale, category: 'Compliance', tag: 'Legal' },
+    { name: 'Milestone Escrow & M-Pesa Disbursals', path: '/dashboard/grants', icon: DollarSign, category: 'Escrow', tag: 'Mobile Money' },
+    { name: 'Admissions & 100-Point Application Scorer', path: '/dashboard/applications', icon: LayoutDashboard, category: 'Admissions', tag: 'Cohort' },
+    { name: 'Hardware Telemetry & Edge IoT Sim', path: '/dashboard/hardware', icon: Cpu, category: 'Hardware', tag: 'IoT' },
+  ];
+
+  const quickActions = [
+    {
+      title: 'Run 48-Hour Customer Falsification Test',
+      action: () => router.push('/dashboard/cofounder'),
+      icon: Flame,
+      category: 'Quick Action',
+      detail: 'Kill confirmation bias before writing backend code',
+    },
+    {
+      title: 'Simulate 25% FX Currency Devaluation Shock',
+      action: () => router.push('/dashboard/portfolio'),
+      icon: TrendingDown,
+      category: 'Quick Action',
+      detail: 'Stress-test local currency runway against dollar burn',
+    },
+    {
+      title: 'Trigger Sovereign Chief of Staff Goal Resolution',
+      action: () => router.push('/dashboard/workforce'),
+      icon: Sparkles,
+      category: 'Quick Action',
+      detail: 'Decompose goal into 6 Git Markdown skill tasks',
+    },
+    {
+      title: 'Morning Asynchronous Co-Founder Standup',
+      action: () => router.push('/dashboard/cofounder'),
+      icon: Clock,
+      category: 'Quick Action',
+      detail: 'Sync shipped items and detect North Star metric drift',
+    },
+  ];
+
+  const filteredNav = navigationItems.filter(item =>
+    item.name.toLowerCase().includes(query.toLowerCase()) ||
+    item.category.toLowerCase().includes(query.toLowerCase()) ||
+    item.tag.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const filteredActions = quickActions.filter(action =>
+    action.title.toLowerCase().includes(query.toLowerCase()) ||
+    action.detail.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const totalResults = [...filteredActions, ...filteredNav];
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsOpen(prev => !prev);
+      } else if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 50);
+      setSelectedIndex(0);
+    } else {
+      setQuery('');
+    }
+  }, [isOpen]);
+
+  const handleSelect = (index: number) => {
+    const item = totalResults[index];
+    if (!item) return;
+
+    if ('action' in item) {
+      item.action();
+    } else if ('path' in item) {
+      router.push(item.path);
+    }
+    setIsOpen(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex(prev => (prev + 1) % (totalResults.length || 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex(prev => (prev - 1 + totalResults.length) % (totalResults.length || 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSelect(selectedIndex);
+    }
+  };
+
+  return (
+    <>
+      {/* Quick Search Button in Header */}
+      <button
+        onClick={() => setIsOpen(true)}
+        className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-slate-200 transition text-xs font-medium shadow-inner"
+      >
+        <Search className="w-3.5 h-3.5 text-slate-400" />
+        <span>Command Menu...</span>
+        <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-400">
+          ⌘K
+        </kbd>
+      </button>
+
+      {/* Modal Backdrop */}
+      {isOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center pt-20 px-4 animate-in fade-in duration-150">
+          <div
+            className="w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Input Header */}
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800 bg-slate-900/90">
+              <Search className="w-5 h-5 text-cyan-400 shrink-0" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={e => {
+                  setQuery(e.target.value);
+                  setSelectedIndex(0);
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder="Type a command or jump to screen (e.g. cofounder, runway, safe, mpesa)..."
+                className="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm font-medium"
+              />
+              <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 text-[11px] font-mono">
+                ESC
+              </kbd>
+            </div>
+
+            {/* List Results */}
+            <div className="overflow-y-auto p-2 divide-y divide-slate-800/40 text-sm">
+              {/* Quick Actions Group */}
+              {filteredActions.length > 0 && (
+                <div className="pb-2">
+                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3" /> Quick AI Actions
+                  </div>
+                  {filteredActions.map((action, idx) => {
+                    const isSelected = selectedIndex === idx;
+                    const Icon = action.icon;
+                    return (
+                      <div
+                        key={action.title}
+                        onClick={() => handleSelect(idx)}
+                        onMouseEnter={() => setSelectedIndex(idx)}
+                        className={`px-3 py-2.5 rounded-xl cursor-pointer flex items-center justify-between transition ${
+                          isSelected
+                            ? 'bg-cyan-950/60 border border-cyan-700/70 text-white'
+                            : 'text-slate-300 hover:bg-slate-800/50 border border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-cyan-900/80 text-cyan-300' : 'bg-slate-800 text-slate-400'}`}>
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <div className="font-semibold text-xs text-white">{action.title}</div>
+                            <div className="text-[11px] text-slate-400">{action.detail}</div>
+                          </div>
+                        </div>
+                        <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-cyan-400 translate-x-0.5 transition' : 'text-slate-600'}`} />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Navigation Items Group */}
+              {filteredNav.length > 0 && (
+                <div className="pt-2">
+                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <Terminal className="w-3 h-3" /> Navigation & Workspaces
+                  </div>
+                  {filteredNav.map((item, idx) => {
+                    const actualIndex = filteredActions.length + idx;
+                    const isSelected = selectedIndex === actualIndex;
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.path}
+                        onClick={() => handleSelect(actualIndex)}
+                        onMouseEnter={() => setSelectedIndex(actualIndex)}
+                        className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between transition ${
+                          isSelected
+                            ? 'bg-indigo-950/60 border border-indigo-700/70 text-white'
+                            : 'text-slate-300 hover:bg-slate-800/50 border border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-indigo-900/80 text-indigo-300' : 'bg-slate-800 text-slate-400'}`}>
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <div className="font-semibold text-xs text-white flex items-center gap-2">
+                              {item.name}
+                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                                {item.tag}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400">{item.category}</div>
+                          </div>
+                        </div>
+                        <span className="text-xs font-mono text-slate-500">{item.path}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {totalResults.length === 0 && (
+                <div className="py-12 text-center text-slate-500 text-xs">
+                  No commands or pages matching "{query}".
+                </div>
+              )}
+            </div>
+
+            {/* Footer Hints */}
+            <div className="px-4 py-2 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+              <div className="flex items-center gap-3">
+                <span>↑↓ Navigate</span>
+                <span>↵ Open</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>Linear & Raycast UX Standard</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
