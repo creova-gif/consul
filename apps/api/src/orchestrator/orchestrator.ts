@@ -9,6 +9,7 @@ import { PitchDeckDataRoomAgent, DataRoomGenerationRequest, VentureDataRoomResul
 import { ventureCovenantsEngine, CovenantAuditRequest, CovenantAuditResult } from '../agents/covenants.js';
 import { capTableSimulator, CapTableSimulationRequest, CapTableSimulationResult } from '../agents/captable.js';
 import { cryptographicApprovalVault, ConsequentialActionRequest } from '../agents/vault.js';
+import { autonomousResolverAgent, ResolverExecutionRequest, ResolverExecutionResult, SovereignSkillMetadata } from '../agents/resolver.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
 
@@ -226,6 +227,25 @@ export class OrchestratorService {
 
   getVaultAuditLog(): ConsequentialActionRequest[] {
     return cryptographicApprovalVault.getAuditLog();
+  }
+
+  async resolveFounderGoal(
+    request: ResolverExecutionRequest,
+    provider?: AIProviderType
+  ): Promise<ResolverExecutionResult> {
+    return autonomousResolverAgent.resolveGoal(request, provider);
+  }
+
+  listSovereignSkills(): SovereignSkillMetadata[] {
+    return autonomousResolverAgent.listSkills();
+  }
+
+  getSovereignSkillContent(skillId: string): string {
+    return autonomousResolverAgent.getSkillMarkdown(skillId);
+  }
+
+  updateSovereignSkillContent(skillId: string, content: string): boolean {
+    return autonomousResolverAgent.updateSkillMarkdown(skillId, content);
   }
 
   getVerticalConfigs(): IndustryVerticalConfig[] {

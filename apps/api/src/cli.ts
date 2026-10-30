@@ -2,8 +2,8 @@ import { orchestratorService } from './orchestrator/orchestrator.js';
 
 async function runCliDemo() {
   console.log('\n========================================================================');
-  console.log(' 🚀 FounderOS: Complete 8-Agent Autonomous Accelerator Flywheel Demo   ');
-  console.log(' UN SDG 8 · HBS False-Start Prevention · AfCFTA Compliance · Data Room ');
+  console.log(' 🚀 FounderOS: Complete Autonomous Operating System Demo               ');
+  console.log(' YC "Own Your Intelligence" · Workforce Made of Markdown · GCP Cloud Run');
   console.log('========================================================================\n');
 
   // 1. Ingest Sample Application
@@ -185,8 +185,31 @@ async function runCliDemo() {
   console.log(`      Capital Allocation ($250k Seed): ${dataRoom.financialRunwayPlan.capitalAllocationBreakdown.map(c => `${c.category} (${c.percentage}%)`).join(' · ')}`);
   console.log(`      Projected Runway Post-Raise: ${dataRoom.financialRunwayPlan.projectedRunwayPostRaiseMonths} months`);
 
+  // 9. Autonomous Resolver (Workforce Made of Markdown - Garry Tan YC Keynote)
+  console.log(`\n[9/9] Autonomous Resolver: "Workforce Made of Markdown" (Chief of Staff)...`);
+  const resolution = await orchestratorService.resolveFounderGoal(
+    {
+      founderGoal: 'Scale TalentGrid to 100 enterprise engineering contracts, maintain Burn Multiple < 1.3x, and prepare for Series A.',
+      startupContext: {
+        name: sampleApp.startupName,
+        stage: 'Seed',
+        region: 'East Africa',
+        vertical: 'CONSUMER_EDTECH',
+      },
+    },
+    'simulation'
+  );
+  console.log(`      Resolution ID: ${resolution.resolutionId}`);
+  console.log(`      Strategic Objective: ${resolution.primaryStrategicObjective}`);
+  console.log(`      Workforce Delegation (${resolution.taskDecompositionPlan.length} Skills Invoked):`);
+  resolution.taskDecompositionPlan.forEach(t => {
+    console.log(`        • [${t.assignedRole}] ${t.skillName} -> Status: ${t.status}`);
+  });
+  console.log(`      Sovereign Leverage: Equivalent to ${resolution.sovereignWorkforceSummary.estimatedHumanHeadcountEquivalent} FTEs (Saving $${resolution.sovereignWorkforceSummary.burnSavingsMonthlyUSD.toLocaleString()}/mo burn)`);
+  console.log(`      Top 24-Hr Action: ${resolution.recommendedImmediateActions[0]}`);
+
   console.log('\n========================================================================');
-  console.log(' ✅ All 8 Agents, RBF Engine, FX Simulator & Data Room Successfully Built!');
+  console.log(' ✅ All Agents, Sovereign Markdown Workforce & Resolver Executed Cleanly!');
   console.log('========================================================================\n');
 }
 

@@ -561,6 +561,83 @@ export class AIProviderService {
       };
     }
 
+    if (systemPrompt.includes('Autonomous Resolver') || userPrompt.includes('Chief of Staff') || userPrompt.includes('founderGoal')) {
+      const simulatedResolver = {
+        primaryStrategicObjective: 'Execute high-velocity customer validation, regulatory de-risking, and 18-month financial runway modeling.',
+        taskDecompositionPlan: [
+          {
+            skillId: 'customer-discovery',
+            skillName: 'The Mom Test & Problem Urgency Validator',
+            assignedRole: 'Chief Customer Officer',
+            markdownSkillPath: 'skills/customer-discovery.md',
+            executionObjective: 'Audit problem severity, detect polite false-positive compliments, and draft a 10-day falsification pilot.',
+            status: 'COMPLETED',
+            keyInsightsOrOutput: [
+              'Target ICP: Operations directors who currently lose $2k-$5k/mo on manual Excel demurrage workarounds.',
+              'Wedge: 72-hour automated invoice reconciliation that bypasses enterprise RFP procurement gates.',
+              '10-Day Falsification: Require 3 prospects to sign non-binding pilot LOIs before building custom features.',
+            ],
+          },
+          {
+            skillId: 'regulatory-counsel',
+            skillName: 'Cross-Border Compliance & Corporate Architect',
+            assignedRole: 'General Counsel',
+            markdownSkillPath: 'skills/regulatory-counsel.md',
+            executionObjective: 'Map legal incorporation and data localization mandates.',
+            status: 'COMPLETED',
+            keyInsightsOrOutput: [
+              'Structure: Delaware C-Corp parent with regional operating LLCs.',
+              'Data residency: Enforce regional Cloud SQL database snapshots to satisfy Kenya ODPC & Nigeria NDPR.',
+              'Licensing: Apply to Central Bank FinTech Regulatory Sandbox for mobile escrow permissions.',
+            ],
+          },
+          {
+            skillId: 'cfo-treasury',
+            skillName: 'Capital Efficiency & FX Shock Engine',
+            assignedRole: 'Chief Financial Officer',
+            markdownSkillPath: 'skills/cfo-treasury.md',
+            executionObjective: 'Model burn multiple and simulate currency devaluation stress test.',
+            status: 'COMPLETED',
+            keyInsightsOrOutput: [
+              'Target Burn Multiple: Maintain < 1.5x during initial seed expansion.',
+              'FX Resilience: Hedging 50% of cash reserves in USDC stablecoins to withstand regional currency shocks.',
+              'Runway: 18 months projected with a $250k seed raise, achieving cash-flow breakeven by month 14.',
+            ],
+          },
+          {
+            skillId: 'venture-fundraiser',
+            skillName: '10-Slide Deck & SAFE Cap Table Architect',
+            assignedRole: 'Head of Capital Markets',
+            markdownSkillPath: 'skills/venture-fundraiser.md',
+            executionObjective: 'Synthesize standard venture narrative and model Post-Money SAFE note terms.',
+            status: 'COMPLETED',
+            keyInsightsOrOutput: [
+              '10-Slide Deck structured with verified traction metrics and 84% gross margins.',
+              'SAFE Terms: $250,000 raise at $4M post-money cap ensures founders retain >70% equity into Series A.',
+            ],
+          },
+        ],
+        executiveBriefing: 'Your Workforce Made of Markdown has resolved your high-level objective across customer discovery, legal structuring, treasury defense, and investor materials. You operate with the efficiency of a 12-person headquarters team as a Company of One.',
+        sovereignWorkforceSummary: {
+          skillsInvokedCount: 4,
+          estimatedHumanHeadcountEquivalent: 8,
+          burnSavingsMonthlyUSD: 36000,
+        },
+        recommendedImmediateActions: [
+          'Review the 10-day customer falsification experiment in the Validation dashboard.',
+          'Verify Delaware C-Corp bylaws and 83(b) election forms in the Data Room.',
+          'Authorize the initial pilot tranche release via the Cryptographic Approval Vault.',
+        ],
+      };
+
+      return {
+        text: JSON.stringify(simulatedResolver, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 650,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,

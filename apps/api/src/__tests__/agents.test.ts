@@ -459,3 +459,35 @@ test('CryptographicApprovalVault enforces dual-signature consensus and HMAC veri
   assert.equal(sig2.request.signatures.length, 2);
   assert.ok(sig2.request.executionTransactionHash?.startsWith('0x'));
 });
+
+test('AutonomousResolverAgent loads Markdown skills and decomposes founder goals', async () => {
+  const { autonomousResolverAgent } = await import('../agents/resolver.js');
+
+  const skills = autonomousResolverAgent.listSkills();
+  assert.ok(skills.length >= 6);
+  assert.ok(skills.some(s => s.id === 'customer-discovery'));
+  assert.ok(skills.some(s => s.id === 'cfo-treasury'));
+  assert.ok(skills.some(s => s.id === 'regulatory-counsel'));
+  assert.ok(skills.some(s => s.id === 'venture-fundraiser'));
+
+  const md = autonomousResolverAgent.getSkillMarkdown('customer-discovery');
+  assert.ok(md.includes('The Mom Test'));
+
+  const resolution = await autonomousResolverAgent.resolveGoal(
+    {
+      founderGoal: 'Launch an on-demand agricultural logistics and cold chain platform in Kenya, validate customer demand, and model seed raise.',
+      startupContext: {
+        name: 'AgroCool Kenya',
+        region: 'East Africa',
+        vertical: 'AGRITECH_SUPPLYCHAIN',
+      },
+    },
+    'simulation'
+  );
+
+  assert.ok(resolution.resolutionId.startsWith('res_'));
+  assert.ok(resolution.taskDecompositionPlan.length >= 3);
+  assert.ok(resolution.executiveBriefing.length > 0);
+  assert.ok(resolution.sovereignWorkforceSummary.burnSavingsMonthlyUSD > 0);
+  assert.ok(resolution.recommendedImmediateActions.length >= 2);
+});

@@ -241,6 +241,47 @@ app.get('/api/v1/orchestrator/vault/audit', (_req: Request, res: Response) => {
   res.json({ auditLedger: orchestratorService.getVaultAuditLog() });
 });
 
+// --- Autonomous Resolver & "Workforce Made of Markdown" Routes ---
+app.post('/api/v1/orchestrator/resolve', async (req: Request, res: Response) => {
+  try {
+    const { request: resolverReq, provider } = req.body;
+    if (!resolverReq || !resolverReq.founderGoal) {
+      return res.status(400).json({ error: 'Missing founderGoal in resolver request' });
+    }
+    const result = await orchestratorService.resolveFounderGoal(resolverReq, provider as AIProviderType);
+    return res.status(200).json(result);
+  } catch (err: any) {
+    console.error('[API] Error in autonomous resolver:', err);
+    return res.status(500).json({ error: err.message || 'Resolver failure' });
+  }
+});
+
+app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {
+  res.json({ skills: orchestratorService.listSovereignSkills() });
+});
+
+app.get('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
+  try {
+    const content = orchestratorService.getSovereignSkillContent(req.params.id);
+    res.json({ skillId: req.params.id, content });
+  } catch (err: any) {
+    res.status(404).json({ error: err.message });
+  }
+});
+
+app.put('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
+  try {
+    const { content } = req.body;
+    if (!content) {
+      return res.status(400).json({ error: 'Missing markdown content' });
+    }
+    orchestratorService.updateSovereignSkillContent(req.params.id, content);
+    res.json({ success: true, skillId: req.params.id });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Vertical Archetype Configs
 app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
   res.json({ verticals: orchestratorService.getVerticalConfigs() });
