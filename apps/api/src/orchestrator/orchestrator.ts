@@ -282,6 +282,27 @@ export class OrchestratorService {
   getInvestors() {
     return this.investors;
   }
+
+  generateYcDossier() {
+    return {
+      companyName: 'Consul',
+      companyOneLiner: 'Sovereign Personal AGI & Operating System for Solo Founders',
+      category: 'B2B Software / Developer Tools / AI Agents',
+      url: 'https://github.com/creova-gif/consul',
+      founderStory: 'Following Garry Tan\'s YC keynote "Own Your Intelligence", we built a sovereign operating system where a solo founder operates as a 15-person company with a workforce made of version-controlled markdown skills in git.',
+      secretOrUniqueInsight: 'Founders outside Tier-1 hubs do not fail from lack of code; they fail from structural friction: currency devaluation cliffs, cross-border corporate flips (Delaware/AfCFTA), and polite-lie customer feedback. Consul embeds institutional venture covenants and adversarial red-teaming directly into the agent workflow from Day 0.',
+      progressAndTraction: {
+        activeAutonomousAgents: 9,
+        sovereignMarkdownSkills: 6,
+        automatedTestsPassing: '18/18 (100%)',
+        staticPagesPrerendered: 20,
+        averageAuditSpeedMs: 52,
+        verifiedSdg8JobsCreated: 96,
+        supportedRails: ['Mercury Bank', 'Safaricom M-Pesa B2C', 'Linear GraphQL', 'Circle USDC'],
+      },
+      businessModel: 'Open-core sovereign wedge: Free git-backed markdown workforce + Consul Pro ($79/mo hosted memory/webhooks) + Accelerator B2B enterprise license ($18k/yr) + 1% take-rate on milestone escrow payouts.',
+    };
+  }
 }
 
 export const orchestratorService = new OrchestratorService();

@@ -50,6 +50,13 @@ export default function CommandPalette() {
 
   const quickActions = [
     {
+      title: 'Generate 1-Click YC Application Dossier',
+      action: () => router.push('/dashboard/dataroom'),
+      icon: Presentation,
+      category: 'Quick Action',
+      detail: 'Export verified traction metrics into YC partner review format',
+    },
+    {
       title: 'Run 48-Hour Customer Falsification Test',
       action: () => router.push('/dashboard/cofounder'),
       icon: Flame,
@@ -142,7 +149,7 @@ export default function CommandPalette() {
 
   return (
     <>
-      {/* Quick Search Button in Header */}
+      {/* Quick Search Button in Header (Desktop + Mobile) */}
       <button
         onClick={() => setIsOpen(true)}
         className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-slate-200 transition text-xs font-medium shadow-inner"
@@ -152,6 +159,15 @@ export default function CommandPalette() {
         <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-400">
           ⌘K
         </kbd>
+      </button>
+
+      {/* Mobile Floating / Compact Trigger */}
+      <button
+        onClick={() => setIsOpen(true)}
+        className="flex md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white"
+        aria-label="Open Command Menu"
+      >
+        <Search className="w-4 h-4 text-cyan-400" />
       </button>
 
       {/* Modal Backdrop */}

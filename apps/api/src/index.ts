@@ -312,6 +312,38 @@ app.get('/api/v1/orchestrator/cofounder/decisions', (_req: Request, res: Respons
   }
 });
 
+// 1-Click YC Application Dossier Generator
+app.get('/api/v1/orchestrator/yc-dossier', (_req: Request, res: Response) => {
+  try {
+    const dossier = orchestratorService.generateYcDossier();
+    res.json(dossier);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Webhook Fast ACK Queue
+app.post('/api/v1/webhooks/ingest', (req: Request, res: Response) => {
+  try {
+    const { source, payload } = req.body;
+    const signature = req.headers['x-hub-signature-256'] as string | undefined;
+    const { webhookQueueService } = require('./services/webhook-queue.js');
+    const result = webhookQueueService.enqueue(source || 'MERCURY', payload || {}, signature);
+    res.status(200).json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/webhooks/events', (_req: Request, res: Response) => {
+  try {
+    const { webhookQueueService } = require('./services/webhook-queue.js');
+    res.json({ events: webhookQueueService.getRecentEvents() });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Vertical Archetype Configs
 app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
   res.json({ verticals: orchestratorService.getVerticalConfigs() });
