@@ -1,7 +1,7 @@
 {
-  "name": "founderos",
+  "name": "consul",
   "version": "1.0.0",
-  "description": "Operating system for startup accelerators automating application scoring, cohort tracking, mentor matching, investor syndication, and milestone grants via AI agents on GCP Cloud Run.",
+  "description": "Consul — Sovereign Personal AGI, Workforce Made of Markdown, and Agentic Co-Founder for Solo Founders and Venture Cohorts.",
   "private": true,
   "workspaces": [
     "apps/*",

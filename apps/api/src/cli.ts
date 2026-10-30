@@ -2,7 +2,7 @@ import { orchestratorService } from './orchestrator/orchestrator.js';
 
 async function runCliDemo() {
   console.log('\n========================================================================');
-  console.log(' 🚀 FounderOS: Complete Autonomous Operating System Demo               ');
+  console.log(' 🚀 Consul: Complete Autonomous Operating System Demo                 ');
   console.log(' YC "Own Your Intelligence" · Workforce Made of Markdown · GCP Cloud Run');
   console.log('========================================================================\n');
 
