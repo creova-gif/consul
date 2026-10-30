@@ -77,11 +77,14 @@ export class AgenticCofounderAgent {
   private adrStoragePath: string;
 
   constructor() {
+    const root = process.cwd().includes(path.join('apps', 'api'))
+      ? path.resolve(process.cwd(), '../..')
+      : process.cwd();
     const candidateDirs = [
-      path.resolve(process.cwd(), 'apps/api/src/data'),
-      path.resolve(process.cwd(), 'src/data'),
-      typeof __dirname !== 'undefined' ? path.resolve(__dirname, '../data') : '',
-    ].filter(Boolean);
+      path.resolve(root, '.consul/decisions'),
+      path.resolve(root, 'data/decisions'),
+      path.resolve(root, 'docs/decisions'),
+    ];
     this.adrStoragePath = candidateDirs.find(d => fs.existsSync(d)) || candidateDirs[0];
   }
 
@@ -216,6 +219,111 @@ Analyze priority drift, verify whether today's plan directly moves the North Sta
       decision: r.decision,
       consequences: r.consequences,
     }));
+  }
+
+  createOrUpdateDecisionRecord(adr: Partial<ArchitectureDecisionRecord>): {
+    record: ArchitectureDecisionRecord;
+    markdownPath: string;
+    gitCommitted: boolean;
+    gitMessage?: string;
+  } {
+    const existing = this.getRecentDecisionRecords();
+    const id = adr.id || `ADR-${String(existing.length + 1).padStart(3, '0')}`;
+    const date = adr.date || new Date().toISOString().split('T')[0];
+    const status = adr.status || 'PROPOSED';
+    const title = adr.title || 'Untitled Architectural Decision';
+    const context = adr.context || 'Context not specified.';
+    const decision = adr.decision || 'Decision pending evaluation.';
+    const consequences = adr.consequences || 'Consequences under review.';
+
+    const fullRecord: ArchitectureDecisionRecord = {
+      id,
+      date,
+      title,
+      status,
+      context,
+      decision,
+      consequences,
+    };
+
+    // 1. Insert into local SQLite WAL store
+    consulDb.insertDecisionRecord({
+      id,
+      date,
+      title,
+      status,
+      context,
+      decision,
+      consequences,
+      created_at: new Date().toISOString(),
+    });
+
+    // 2. Ensure sovereign markdown storage in root .consul/decisions
+    const root = process.cwd().includes(path.join('apps', 'api'))
+      ? path.resolve(process.cwd(), '../..')
+      : process.cwd();
+
+    const candidateDirs = [
+      path.resolve(root, '.consul/decisions'),
+      path.resolve(root, 'docs/decisions'),
+      path.resolve(root, 'data/decisions'),
+    ];
+    let targetDir = candidateDirs[0];
+    try {
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
+      }
+    } catch {
+      targetDir = candidateDirs[1];
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
+      }
+    }
+
+    const safeFilename = `${id}.md`;
+    const markdownPath = path.join(targetDir, safeFilename);
+
+    const mdContent = `# ${id}: ${title}
+
+- **Date:** ${date}
+- **Status:** ${status}
+
+## Context
+${context}
+
+## Decision
+${decision}
+
+## Consequences
+${consequences}
+`;
+
+    fs.writeFileSync(markdownPath, mdContent, 'utf8');
+
+    // 3. Automated Git Commit on ACCEPTED status
+    let gitCommitted = false;
+    let gitMessage: string | undefined;
+
+    if (status === 'ACCEPTED') {
+      try {
+        const { execSync } = require('node:child_process');
+        const commitMsg = `adr: ${id} - ${title.replace(/["$`\\]/g, '')} [accepted]`;
+        execSync(`git add "${markdownPath}"`, { stdio: 'pipe' });
+        execSync(`git commit -m "${commitMsg}"`, { stdio: 'pipe' });
+        gitCommitted = true;
+        gitMessage = commitMsg;
+      } catch (err: any) {
+        // Safe degrade if no git working tree changes or git is unavailable
+        gitMessage = err.message;
+      }
+    }
+
+    return {
+      record: fullRecord,
+      markdownPath,
+      gitCommitted,
+      gitMessage,
+    };
   }
 }
 

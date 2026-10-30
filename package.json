@@ -1,13 +1,18 @@
 {
   "name": "consul",
   "version": "1.0.0",
+  "type": "module",
   "description": "Consul — Sovereign Personal AGI, Workforce Made of Markdown, and Agentic Co-Founder for Solo Founders and Venture Cohorts.",
   "private": true,
+  "bin": {
+    "consul": "./bin/consul.js"
+  },
   "workspaces": [
     "apps/*",
     "agents/*"
   ],
   "scripts": {
+    "consul": "node bin/consul.js",
     "dev": "bash scripts/dev.sh",
     "dev:api": "npm --workspace=apps/api run dev",
     "dev:web": "npm --workspace=apps/web run dev",

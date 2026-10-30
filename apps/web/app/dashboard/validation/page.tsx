@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Target,
   AlertTriangle,
@@ -8,6 +8,7 @@ import {
   Sparkles,
   TrendingUp,
   ShieldAlert,
+  ShieldCheck,
   Loader2,
   DollarSign,
   Activity,
@@ -15,7 +16,9 @@ import {
   BookOpen,
   Layers,
   HelpCircle,
+  Lock,
 } from 'lucide-react';
+import { redactPii } from '../../utils/pii';
 
 interface VerticalOption {
   id: string;
@@ -87,12 +90,18 @@ export default function ValidationPage() {
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [autoRedactPii, setAutoRedactPii] = useState(true);
 
   const activeVerticalInfo = VERTICALS.find(v => v.id === selectedVertical) || VERTICALS[0];
+
+  const piiAnalysis = useMemo(() => {
+    return redactPii(interviewNotes);
+  }, [interviewNotes]);
 
   const handleValidate = async () => {
     setLoading(true);
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+    const notesToSend = autoRedactPii ? piiAnalysis.sanitizedText : interviewNotes;
 
     try {
       const res = await fetch(`${apiUrl}/api/v1/orchestrator/validate-discovery`, {
@@ -109,7 +118,7 @@ export default function ValidationPage() {
               {
                 intervieweeRole: interviewRole,
                 organizationType: interviewOrg,
-                rawNotesOrQuotes: interviewNotes,
+                rawNotesOrQuotes: notesToSend,
               },
             ],
           },
@@ -275,7 +284,21 @@ export default function ValidationPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] text-slate-500 mb-1">Raw Interview Notes / Exact Quotes</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[10px] text-slate-500">Raw Interview Notes / Exact Quotes</label>
+                  <label className="flex items-center gap-1.5 cursor-pointer text-[10px]">
+                    <input
+                      type="checkbox"
+                      checked={autoRedactPii}
+                      onChange={e => setAutoRedactPii(e.target.checked)}
+                      className="rounded border-slate-700 bg-slate-900 text-indigo-500 focus:ring-0 focus:ring-offset-0 h-3 w-3"
+                    />
+                    <span className="text-slate-400 flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5 text-emerald-400" />
+                      Client PII Guard
+                    </span>
+                  </label>
+                </div>
                 <textarea
                   rows={4}
                   value={interviewNotes}
@@ -283,6 +306,17 @@ export default function ValidationPage() {
                   placeholder="Paste what the customer actually said (not your summary of what they said)..."
                   className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
                 />
+                {autoRedactPii && piiAnalysis.redactedCount > 0 && (
+                  <div className="mt-1.5 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-[11px] text-emerald-300">
+                    <span className="flex items-center gap-1.5 font-mono">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      {piiAnalysis.redactedCount} sensitive item(s) sanitized (phones/cards/emails redacted before AI dispatch)
+                    </span>
+                    <span className="text-[9px] uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono">
+                      Local-First Safe
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 

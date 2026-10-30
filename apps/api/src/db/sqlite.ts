@@ -63,9 +63,10 @@ export class ConsulDatabase {
   };
 
   constructor() {
-    const dataDir = fs.existsSync(path.resolve(process.cwd(), 'apps/api'))
-      ? path.resolve(process.cwd(), 'apps/api/data')
-      : path.resolve(process.cwd(), 'data');
+    const root = process.cwd().includes(path.join('apps', 'api'))
+      ? path.resolve(process.cwd(), '../..')
+      : process.cwd();
+    const dataDir = path.resolve(root, 'data');
     if (!fs.existsSync(dataDir)) {
       try {
         fs.mkdirSync(dataDir, { recursive: true });

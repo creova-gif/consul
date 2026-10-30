@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "companyName": "quirky-darwin",
+  "persona": "ADVERSARIAL_CHALLENGER",
+  "northStarMetric": "Verified Paid Customers or MRR Growth",
+  "incorporationDate": "2026-10-30",
+  "irsSection83bElectionFiled": false,
+  "aiProviderDefault": "simulation",
+  "byokKeysConfigured": {
+    "anthropic": false,
+    "openai": false,
+    "gemini": false,
+    "ollama": false
+  }
+}

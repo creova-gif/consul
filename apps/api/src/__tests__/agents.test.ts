@@ -550,4 +550,37 @@ test('AgenticCofounderAgent evaluates proposals with adversarial red-teaming and
   assert.ok(adrs.length >= 3);
   assert.ok(adrs.some(a => a.id === 'ADR-001'));
   assert.ok(adrs.some(a => a.id === 'ADR-003'));
+
+  // 4. Create and Save ADR
+  const newAdrResult = agenticCofounderAgent.createOrUpdateDecisionRecord({
+    id: 'ADR-999-TEST',
+    title: 'Automated Test Validation ADR',
+    status: 'PROPOSED',
+    context: 'Test context',
+    decision: 'Test decision',
+    consequences: 'Test consequences',
+  });
+  assert.equal(newAdrResult.record.id, 'ADR-999-TEST');
+  assert.ok(newAdrResult.markdownPath.endsWith('.md'));
+
+  // Clean up transient test ADR
+  const fs = await import('node:fs');
+  if (fs.existsSync(newAdrResult.markdownPath)) {
+    fs.unlinkSync(newAdrResult.markdownPath);
+  }
+});
+
+test('redactPii utility sanitizes phone numbers, emails, cards, and bank IDs', async () => {
+  const { redactPii } = await import('../utils/pii.js');
+
+  const raw = 'Call +254712345678 or john.doe@example.com. Paid with 4111 2222 3333 4444. SSN: 123-45-6789.';
+  const result = redactPii(raw);
+
+  assert.equal(result.redactedCount, 4);
+  assert.ok(result.sanitizedText.includes('[REDACTED_PHONE]'));
+  assert.ok(result.sanitizedText.includes('[REDACTED_EMAIL]'));
+  assert.ok(result.sanitizedText.includes('[REDACTED_CARD]'));
+  assert.ok(result.sanitizedText.includes('[REDACTED_GOV_ID]'));
+  assert.ok(!result.sanitizedText.includes('+254712345678'));
+  assert.ok(!result.sanitizedText.includes('john.doe@example.com'));
 });

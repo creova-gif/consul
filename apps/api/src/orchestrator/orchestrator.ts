@@ -267,6 +267,10 @@ export class OrchestratorService {
     return agenticCofounderAgent.getRecentDecisionRecords();
   }
 
+  saveCofounderDecisionRecord(adr: Partial<ArchitectureDecisionRecord>) {
+    return agenticCofounderAgent.createOrUpdateDecisionRecord(adr);
+  }
+
   getVerticalConfigs(): IndustryVerticalConfig[] {
     return VerticalPackRegistry.listAllVerticals();
   }

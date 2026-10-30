@@ -313,6 +313,19 @@ app.get('/api/v1/orchestrator/cofounder/decisions', (_req: Request, res: Respons
   }
 });
 
+app.post('/api/v1/orchestrator/cofounder/decisions', (req: Request, res: Response) => {
+  try {
+    const { adr } = req.body;
+    if (!adr || !adr.title) {
+      return res.status(400).json({ error: 'Missing ADR title or specification' });
+    }
+    const result = orchestratorService.saveCofounderDecisionRecord(adr);
+    res.status(201).json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // 1-Click YC Application Dossier Generator
 app.get('/api/v1/orchestrator/yc-dossier', (_req: Request, res: Response) => {
   try {

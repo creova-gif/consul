@@ -1,6 +1,7 @@
 import { aiProviderService } from '../ai/provider.js';
 import { AIProviderType } from '../ai/types.js';
 import { IndustryVerticalId, VerticalPackRegistry } from './verticals.js';
+import { redactPii } from '../utils/pii.js';
 
 export interface CustomerInterviewRecord {
   intervieweeRole: string;
@@ -61,13 +62,16 @@ STARTUP CONTEXT:
 - Stated Problem Hypothesis: "${request.problemHypothesis}"
 - Proposed Solution: "${request.proposedSolution}"
 
-CUSTOMER INTERVIEWS / DISCOVERY EVIDENCE SUBMITTED:
+CUSTOMERS INTERVIEWS / DISCOVERY EVIDENCE SUBMITTED (PII-Sanitized):
 ${request.interviews
   .map(
-    (iv, idx) => `
+    (iv, idx) => {
+      const sanitizedQuotes = redactPii(iv.rawNotesOrQuotes).sanitizedText;
+      return `
 [Interview ${idx + 1}]
 - Role: ${iv.intervieweeRole} (${iv.organizationType})
-- Raw Notes/Quotes: "${iv.rawNotesOrQuotes}"`
+- Sanitized Notes/Quotes: "${sanitizedQuotes}"`;
+    }
   )
   .join('\n')}
 

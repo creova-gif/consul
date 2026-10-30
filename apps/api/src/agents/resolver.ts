@@ -115,8 +115,13 @@ export class AutonomousResolverAgent {
   ];
 
   constructor() {
+    const root = process.cwd().includes(path.join('apps', 'api'))
+      ? path.resolve(process.cwd(), '../..')
+      : process.cwd();
+
     const candidateDirs = [
-      path.resolve(process.cwd(), 'apps/api/src/skills'),
+      path.resolve(root, '.consul/skills'),
+      path.resolve(root, 'apps/api/src/skills'),
       path.resolve(process.cwd(), 'src/skills'),
       path.resolve(process.cwd(), 'dist/skills'),
       typeof __dirname !== 'undefined' ? path.resolve(__dirname, '../skills') : '',

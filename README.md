@@ -121,13 +121,33 @@ cd consul
 npm install
 ```
 
-### 2. Run Deterministic End-to-End Demo (Zero API Keys Needed)
+### 2. Autonomous Developer CLI (`consul`)
+Consul provides a zero-dependency CLI bin to scaffold and manage your company directly from your terminal:
+```bash
+# 1. Initialize sovereign .consul/ skills and ADR store in any repository
+npx consul init
+
+# 2. Run daily asynchronous standup against your last 24h git commits
+npx consul standup
+
+# 3. Record an Architecture Decision Record (ADR) and commit to git
+npx consul adr "Adopt Event-Driven Architecture for Webhooks"
+
+# 4. Inspect repository sovereignty, local SQLite telemetry & 83(b) election clock
+npx consul status
+
+# 5. Expose local webhook listener for WhatsApp / Granola / Daraja testing
+npx consul tunnel
+```
+
+### 3. Run Deterministic End-to-End Demo (Zero API Keys Needed)
 Consul ships with a 100% deterministic local simulation engine that passes all tests and runs the full 10-step demo offline:
 ```bash
 npm run demo
+# or: npx consul demo
 ```
 
-### 3. Run Automated Test Suite
+### 4. Run Automated Test Suite
 ```bash
 npm test
 ```
