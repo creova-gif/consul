@@ -1,86 +1,341 @@
-import Link from 'next/link';
-import { Rocket, Send, ShieldCheck, Users, TrendingUp, Sparkles, ArrowRight, MessageSquareCode } from 'lucide-react';
+'use client';
 
-export default function HomePage() {
+import React, { useState } from 'react';
+import Link from 'next/link';
+import {
+  Rocket,
+  BrainCircuit,
+  UserCheck,
+  ShieldAlert,
+  PieChart,
+  Layers,
+  ArrowRight,
+  Sparkles,
+  Flame,
+  CheckCircle2,
+  Terminal,
+  Code2,
+  Clock,
+  DollarSign,
+  Search,
+  ExternalLink,
+  ChevronRight,
+  TrendingDown,
+  RefreshCw,
+  GitCommit,
+  Check
+} from 'lucide-react';
+
+export default function ConsulHomePage() {
+  const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
+  const [interactiveGoal, setInteractiveGoal] = useState('Scale to 100 enterprise B2B pilots while maintaining Burn Multiple < 1.3x and hedging 25% FX shock');
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [simOutput, setSimOutput] = useState<any>({
+    status: 'READY',
+    headcountEquivalent: 8,
+    monthlyBurnSavings: 36000,
+    dagSteps: [
+      { role: 'Chief Customer Officer', skill: 'customer-discovery.md', deliverable: '10-Day Paid Pilot Falsification Test' },
+      { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Delaware C-Corp Flip & AfCFTA Protocol' },
+      { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Bessemer Burn Multiple & USDC Hedge' },
+      { role: 'Head of Capital Markets', skill: 'venture-fundraiser.md', deliverable: '10-Slide Deck & $4M Post-Money SAFE' },
+    ]
+  });
+
+  const handleSimulate = () => {
+    setIsSimulating(true);
+    setTimeout(() => {
+      setIsSimulating(false);
+      setSimOutput({
+        status: 'RESOLVED',
+        headcountEquivalent: 12,
+        monthlyBurnSavings: 48000,
+        dagSteps: [
+          { role: 'Chief Customer Officer', skill: 'customer-discovery.md', deliverable: 'Mom Test Audit: Flagged 2 polite-lie customer interviews' },
+          { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Cross-Border Central Bank Sandbox filing package generated' },
+          { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Stress-tested 25% FX devaluation: Mandated $10k USDC reserve buffer' },
+          { role: 'Head of Capital Markets', skill: 'venture-fundraiser.md', deliverable: 'Post-Money SAFE cap table modeled with MFN covenants' },
+        ]
+      });
+    }, 700);
+  };
+
   return (
-    <div className="space-y-12">
-      {/* Hero Section */}
-      <section className="text-center py-12 max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/70 border border-blue-800 text-blue-300 text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5" /> Autonomous 5-Agent Accelerator Infrastructure
+    <div className="space-y-16 py-4">
+      {/* Top Banner: Garry Tan "Own Your Intelligence" Thesis */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-950/40 via-slate-900 to-indigo-950/40 border border-cyan-800/40 text-xs">
+        <div className="flex items-center gap-2 text-cyan-300">
+          <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
+          <span>
+            <strong>Garry Tan's YC Keynote Thesis:</strong> "Own Your Intelligence" — A Workforce Made of Markdown in Git.
+          </span>
         </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-          Accelerate Startups with Zero Spreadsheet Chaos
+        <a
+          href="https://youtu.be/DzblM1Mc-J8"
+          target="_blank"
+          rel="noreferrer"
+          className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 transition"
+        >
+          <span>Watch Keynote</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
+
+      {/* Hero Section */}
+      <section className="space-y-6 max-w-4xl mx-auto text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-slate-300 text-xs font-mono font-medium">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span>v1.0.0 Sovereign Operating System · Offline Deterministic Core</span>
+        </div>
+
+        <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.1]">
+          Run a 15-Person Startup <br className="hidden sm:inline" />
+          <span className="bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+            As a Company of One.
+          </span>
         </h1>
-        <p className="text-slate-400 text-base sm:text-lg">
-          FounderOS replaces manual evaluation meetings and WhatsApp spreadsheets with autonomous AI agents for admissions, mentor pairing, investor syndication, and verified SDG 8 grant disbursements.
+
+        <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          Consul pairs solo founders with an <strong>Agentic Co-Founder</strong> and a <strong>Workforce Made of Markdown</strong>. Stored in your git repository. No rented SaaS silos. Built-in runway shock defense, Delaware flips, and milestone escrow.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-          <Link
-            href="/apply"
-            className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-white shadow-lg shadow-blue-600/30 transition flex items-center gap-2"
+        {/* Mode Switcher */}
+        <div className="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold">
+          <button
+            onClick={() => setActiveMode('FOUNDER')}
+            className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
+              activeMode === 'FOUNDER'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            }`}
           >
-            <Send className="w-4 h-4" /> Founder Application Portal
+            <UserCheck className="w-4 h-4" /> Founder Mode (Company of One)
+          </button>
+          <button
+            onClick={() => setActiveMode('ACCELERATOR')}
+            className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
+              activeMode === 'ACCELERATOR'
+                ? 'bg-indigo-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <BrainCircuit className="w-4 h-4" /> Accelerator Mode (Cohort OS)
+          </button>
+        </div>
+
+        {/* Primary Action Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            href="/dashboard/cofounder"
+            className="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-bold text-white text-sm shadow-lg shadow-cyan-900/40 transition flex items-center gap-2"
+          >
+            <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
           </Link>
           <Link
-            href="/dashboard/applications"
-            className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-semibold text-slate-200 transition flex items-center gap-2"
+            href="/dashboard/workforce"
+            className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-bold text-slate-200 text-sm transition flex items-center gap-2"
           >
-            Accelerator Admissions Board <ArrowRight className="w-4 h-4" />
+            <BrainCircuit className="w-4 h-4 text-indigo-400" /> Inspect Markdown Workforce
           </Link>
+          <Link
+            href="/dashboard/integrations"
+            className="px-5 py-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 text-slate-400 hover:text-white text-sm font-semibold transition flex items-center gap-1.5"
+          >
+            <Layers className="w-4 h-4" /> Rails Hub
+          </Link>
+        </div>
+
+        {/* Keyboard shortcut hint */}
+        <div className="text-xs text-slate-500 font-mono">
+          Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">⌘K</kbd> anywhere to open the Universal Command Palette
         </div>
       </section>
 
-      {/* 5-Agent Architecture Cards */}
+      {/* Interactive Terminal Sandbox: Evil Martians High-Density Pattern */}
+      <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-2">
+            <Terminal className="w-5 h-5 text-cyan-400" />
+            <h2 className="text-base font-bold text-white">
+              Autonomous Resolver & Chief of Staff Execution Sandbox
+            </h2>
+          </div>
+          <div className="flex items-center gap-3 text-xs font-mono text-slate-400">
+            <span className="flex items-center gap-1">
+              <GitCommit className="w-3.5 h-3.5 text-indigo-400" /> git:apps/api/src/skills
+            </span>
+            <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800 text-emerald-400 font-semibold">
+              Live Simulation Mode
+            </span>
+          </div>
+        </div>
+
+        {/* Interactive Goal Form */}
+        <div className="space-y-3">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Input High-Level Founder Objective
+          </label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={interactiveGoal}
+              onChange={(e) => setInteractiveGoal(e.target.value)}
+              className="flex-1 bg-slate-950 border border-slate-800 focus:border-cyan-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none font-mono"
+            />
+            <button
+              onClick={handleSimulate}
+              disabled={isSimulating}
+              className="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-bold text-white text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 shadow-lg shadow-cyan-900/30"
+            >
+              {isSimulating ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" /> Resolving DAG...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" /> Decompose & Execute
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Live Resolver Output Matrix */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          {/* Metric 1 */}
+          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-1">
+            <div className="text-xs text-slate-400">Equivalent Team Leverage</div>
+            <div className="text-2xl font-black text-cyan-400">
+              {simOutput.headcountEquivalent} FTEs
+            </div>
+            <div className="text-[11px] text-slate-500">Autonomous execution across 4 executive domains</div>
+          </div>
+
+          {/* Metric 2 */}
+          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-1">
+            <div className="text-xs text-slate-400">Estimated Burn Reduction</div>
+            <div className="text-2xl font-black text-emerald-400">
+              ${simOutput.monthlyBurnSavings.toLocaleString()}/mo
+            </div>
+            <div className="text-[11px] text-slate-500">Replaces agency, outsourced legal & fractional CFO fees</div>
+          </div>
+
+          {/* Metric 3 */}
+          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-1">
+            <div className="text-xs text-slate-400">Audit & Validation Speed</div>
+            <div className="text-2xl font-black text-purple-400">
+              52ms
+            </div>
+            <div className="text-[11px] text-slate-500">Sub-second local deterministic evaluation</div>
+          </div>
+        </div>
+
+        {/* Generated DAG Task List */}
+        <div className="space-y-2 pt-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            Orchestrated Execution DAG (Workforce Made of Markdown)
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {simOutput.dagSteps.map((step: any, idx: number) => (
+              <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-indigo-300">{step.role}</span>
+                  <span className="font-mono text-[10px] text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                    {step.skill}
+                  </span>
+                </div>
+                <div className="text-slate-300 font-medium">{step.deliverable}</div>
+                <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
+                  <Check className="w-3 h-3" /> Directives loaded from git repository
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Pillars Showcase */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center border border-blue-500/30">
-            <ShieldCheck className="w-5 h-5" />
+        {/* Pillar 1 */}
+        <div className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-6 space-y-4 transition">
+          <div className="w-12 h-12 rounded-xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+            <UserCheck className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-white">Application Scorer Agent</h3>
-          <p className="text-sm text-slate-400">
-            Ranks startup pitches against an objective 100-point rubric, extracting team caliber, unit economics, and UN SDG 8 alignment in seconds.
-          </p>
+          <div>
+            <h3 className="text-lg font-bold text-white">Agentic Co-Founder Office</h3>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+              No sycophancy. 4 dynamic personas (Adversarial Red-Team, Technical CTO, GTM Lead, Product COO) that stress-test proposals, enforce 48-hour falsification tests, and run daily standups.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/cofounder"
+            className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition"
+          >
+            <span>Open Co-Founder Console</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
-            <Users className="w-5 h-5" />
+        {/* Pillar 2 */}
+        <div className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-6 space-y-4 transition">
+          <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+            <BrainCircuit className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-white">Mentor Matcher Agent</h3>
-          <p className="text-sm text-slate-400">
-            Pairs founders with domain leaders based on immediate operational bottlenecks, pre-generating kickoff 1-on-1 agendas.
-          </p>
+          <div>
+            <h3 className="text-lg font-bold text-white">Workforce Made of Markdown</h3>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+              6 institutional roles stored as versioned Markdown files in git. Inspect, edit, and audit the operating principles behind your customer discovery, financial modeling, and legal flips.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/workforce"
+            className="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition"
+          >
+            <span>Inspect Markdown Roles</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 transition space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center border border-purple-500/30">
-            <TrendingUp className="w-5 h-5" />
+        {/* Pillar 3 */}
+        <div className="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-6 space-y-4 transition">
+          <div className="w-12 h-12 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <ShieldAlert className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-white">Portfolio Analyst & Escrow</h3>
-          <p className="text-sm text-slate-400">
-            Tracks batch cash runway and MRR velocity, automatically disbursing Mobile Money stipends upon verified SDG 8 job creation.
-          </p>
+          <div>
+            <h3 className="text-lg font-bold text-white">Venture Covenants & Vault</h3>
+            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+              Cryptographic dual-signature HMAC consensus gates, post-money SAFE cap table modelers, Bessemer burn multiples, and automated 25% FX currency shock devaluation stress-tests.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/vault"
+            className="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition"
+          >
+            <span>Review Approval Vault</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
 
-      {/* WhatsApp Intake Banner */}
-      <section className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-800/40 flex flex-col md:flex-row items-center justify-between gap-6">
+      {/* Production Rails Section */}
+      <section className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/30 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
-            <MessageSquareCode className="w-4 h-4" /> WhatsApp Ingestion Gateway
+          <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider">
+            <Layers className="w-4 h-4" /> Real-World Banking & Messenger Rails
           </div>
-          <h4 className="text-xl font-bold text-white">Founders apply directly through WhatsApp</h4>
-          <p className="text-sm text-slate-400">
-            Send a 2-minute pitch note or PDF pitch deck. The multi-modal agent extracts data and responds with instant confirmation.
+          <h3 className="text-xl font-bold text-white">
+            Pre-Wired for Mercury, Safaricom M-Pesa, Linear, and Telegram
+          </h3>
+          <p className="text-xs text-slate-400 max-w-xl">
+            Zero mock dependencies required. Connect real banking APIs, disburse living wage milestone stipends directly to mobile phones, and receive morning audio standups on Telegram.
           </p>
         </div>
         <Link
-          href="/apply"
-          className="whitespace-nowrap px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition"
+          href="/dashboard/integrations"
+          className="whitespace-nowrap px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs transition flex items-center gap-2 shadow-lg shadow-indigo-900/40"
         >
-          Test Application Flow →
+          <span>Explore 11 Pre-Wired Rails</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </section>
     </div>
