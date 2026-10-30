@@ -186,7 +186,7 @@ async function runCliDemo() {
   console.log(`      Projected Runway Post-Raise: ${dataRoom.financialRunwayPlan.projectedRunwayPostRaiseMonths} months`);
 
   // 9. Autonomous Resolver (Workforce Made of Markdown - Garry Tan YC Keynote)
-  console.log(`\n[9/9] Autonomous Resolver: "Workforce Made of Markdown" (Chief of Staff)...`);
+  console.log(`\n[9/10] Autonomous Resolver: "Workforce Made of Markdown" (Chief of Staff)...`);
   const resolution = await orchestratorService.resolveFounderGoal(
     {
       founderGoal: 'Scale TalentGrid to 100 enterprise engineering contracts, maintain Burn Multiple < 1.3x, and prepare for Series A.',
@@ -208,8 +208,33 @@ async function runCliDemo() {
   console.log(`      Sovereign Leverage: Equivalent to ${resolution.sovereignWorkforceSummary.estimatedHumanHeadcountEquivalent} FTEs (Saving $${resolution.sovereignWorkforceSummary.burnSavingsMonthlyUSD.toLocaleString()}/mo burn)`);
   console.log(`      Top 24-Hr Action: ${resolution.recommendedImmediateActions[0]}`);
 
+  // 10. Agentic Co-Founder: Adversarial Red-Teaming & Asynchronous Standup
+  console.log(`\n[10/10] Agentic Co-Founder: Adversarial Red-Teaming & Asynchronous Standup...`);
+  const cofounderEval = await orchestratorService.evaluateCofounderProposal(
+    {
+      persona: 'ADVERSARIAL_CHALLENGER',
+      proposalTitle: 'Build custom AI-based matching engine before validating 50 paid client placements',
+      proposalDescription: 'Invest 2 months refactoring matching heuristics into custom embedding vector stores.',
+      companyContext: {
+        name: sampleApp.startupName,
+        stage: 'Seed',
+        vertical: 'CONSUMER_EDTECH',
+        mrrUSD: sampleApp.tractionMetrics.mrr,
+        runwayMonths: 8.5,
+        northStarMetric: 'Verified Paid Placements / Month',
+        currentNorthStarValue: '12 placements',
+      },
+    },
+    'simulation'
+  );
+  console.log(`      Persona: ${cofounderEval.personaTitle} | Verdict: ${cofounderEval.verdict}`);
+  console.log(`      Strategic Alignment: ${cofounderEval.strategicAlignmentScore}/100 | Feasibility Risk: ${cofounderEval.feasibilityRiskScore}/100`);
+  console.log(`      Adversarial Red Flag: ${cofounderEval.adversarialRedFlags[0]}`);
+  console.log(`      48-Hour Falsification Test: ${cofounderEval.recommended48HourFalsificationTest}`);
+  console.log(`      Benchmark Standards: ${cofounderEval.benchmarkStandardsCited.join(' · ')}`);
+
   console.log('\n========================================================================');
-  console.log(' ✅ All Agents, Sovereign Markdown Workforce & Resolver Executed Cleanly!');
+  console.log(' ✅ All Agents, Sovereign Markdown Workforce & Agentic Co-Founder Ready!');
   console.log('========================================================================\n');
 }
 

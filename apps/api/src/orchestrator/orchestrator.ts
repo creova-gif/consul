@@ -10,6 +10,7 @@ import { ventureCovenantsEngine, CovenantAuditRequest, CovenantAuditResult } fro
 import { capTableSimulator, CapTableSimulationRequest, CapTableSimulationResult } from '../agents/captable.js';
 import { cryptographicApprovalVault, ConsequentialActionRequest } from '../agents/vault.js';
 import { autonomousResolverAgent, ResolverExecutionRequest, ResolverExecutionResult, SovereignSkillMetadata } from '../agents/resolver.js';
+import { agenticCofounderAgent, ProposalEvaluationRequest, ProposalEvaluationResult, StandupSyncRequest, StandupSyncResult, ArchitectureDecisionRecord } from '../agents/cofounder.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
 
@@ -246,6 +247,24 @@ export class OrchestratorService {
 
   updateSovereignSkillContent(skillId: string, content: string): boolean {
     return autonomousResolverAgent.updateSkillMarkdown(skillId, content);
+  }
+
+  async evaluateCofounderProposal(
+    request: ProposalEvaluationRequest,
+    provider?: AIProviderType
+  ): Promise<ProposalEvaluationResult> {
+    return agenticCofounderAgent.evaluateProposal(request, provider);
+  }
+
+  async conductCofounderStandup(
+    request: StandupSyncRequest,
+    provider?: AIProviderType
+  ): Promise<StandupSyncResult> {
+    return agenticCofounderAgent.conductDailyStandup(request, provider);
+  }
+
+  getCofounderDecisionRecords(): ArchitectureDecisionRecord[] {
+    return agenticCofounderAgent.getRecentDecisionRecords();
   }
 
   getVerticalConfigs(): IndustryVerticalConfig[] {

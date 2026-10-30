@@ -638,6 +638,74 @@ export class AIProviderService {
       };
     }
 
+    if (systemPrompt.includes('Standup') || systemPrompt.includes('AGENTIC_COFOUNDER_STANDUP') || userPrompt.includes('AGENTIC_COFOUNDER_STANDUP') || userPrompt.includes('Yesterday:')) {
+      const simulatedStandup = {
+        syncId: `sync_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: new Date().toISOString(),
+        cofounderTone: 'Direct, focused, uncompromising on the North Star metric.',
+        northStarDriftDetected: false,
+        unforgivingFeedback: 'Good job shipping the core workflow yesterday. However, today’s plan lists 4 disparate administrative tasks. As your co-founder, I am cutting tasks 2, 3, and 4. We have 8.7 months of runway left. The ONLY thing that matters today is getting 2 customer discovery calls completed.',
+        singularPriorityForToday: 'Conduct 2 customer discovery interviews focused strictly on their manual demurrage reconciliation pain point.',
+        suggestedDelegations: [
+          {
+            role: 'Head of Growth (Markdown Skill)',
+            action: 'Automate outbound sequence to 20 logistics directors while you focus on live customer interviews.',
+          },
+          {
+            role: 'General Counsel (Markdown Skill)',
+            action: 'Audit Delaware C-Corp bylaws asynchronously in the background.',
+          },
+        ],
+      };
+
+      return {
+        text: JSON.stringify(simulatedStandup, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 490,
+      };
+    }
+
+    if (systemPrompt.includes('AGENTIC_COFOUNDER_EVALUATOR') || userPrompt.includes('AGENTIC_COFOUNDER_EVALUATOR') || userPrompt.includes('FOUNDER PROPOSAL:')) {
+      const simulatedEval = {
+        evaluationId: `eval_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        persona: userPrompt.includes('TECHNICAL_CTO') ? 'TECHNICAL_CTO' : 'ADVERSARIAL_CHALLENGER',
+        personaTitle: 'Adversarial Challenger & Co-Founder',
+        proposalTitle: 'Proposal Architecture & Strategic Review',
+        verdict: 'CONDITIONAL_APPROVAL',
+        executiveSummary: 'This proposal solves a genuine operational friction, but the current plan risks premature engineering before validating customer willingness to pay. We should strip 60% of the planned feature scope and run a 48-hour concierge falsification test first.',
+        adversarialRedFlags: [
+          'Premature Optimization: Building automated self-serve workflows before manual concierge delivery proves customer retention.',
+          'Runway Dilution: Estimated 3 weeks of solo engineering burns $4,500 of opportunity cost without guaranteed pipeline expansion.',
+          'False Positive Feedback Risk: Over-indexing on spoken praise rather than prepaid pilot commitments or deposit receipts.',
+        ],
+        strategicAlignmentScore: 82,
+        feasibilityRiskScore: 38,
+        tradeOffAnalysis: {
+          whatWeGain: [
+            'Immediate clarity on whether enterprise operators actually care about the workflow bridge.',
+            'Preserves 85% of engineering runway by leveraging existing APIs instead of building custom backend rails.',
+          ],
+          whatWeSacrifice: [
+            'Polished UI polish in the first week (must accept manual spreadsheet/concierge backend workarounds).',
+          ],
+        },
+        recommended48HourFalsificationTest: 'Offer the solution manually to 5 target prospects. Require a signed non-binding Letter of Intent (LOI) or a $250 refundable deposit before committing a single line of backend database code.',
+        benchmarkStandardsCited: [
+          'AgentArch Enterprise Alignment Benchmark (Multi-agent state consistency)',
+          'SWE-bench Verified Architectural Rigor (Zero unnecessary code debt)',
+          'Rob Fitzpatrick "The Mom Test" (Falsification over polite validation)',
+        ],
+      };
+
+      return {
+        text: JSON.stringify(simulatedEval, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 620,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,

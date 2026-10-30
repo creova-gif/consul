@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Link from 'next/link';
-import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign, Scale, Target, Presentation, ShieldAlert, PieChart, KeyRound, BrainCircuit } from 'lucide-react';
+import { Rocket, LayoutDashboard, Users, TrendingUp, Send, CheckCircle2, Briefcase, Cpu, DollarSign, Scale, Target, Presentation, ShieldAlert, PieChart, KeyRound, BrainCircuit, UserCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'FounderOS — Startup Accelerator Operating System',
@@ -49,6 +49,13 @@ export default function RootLayout({
               >
                 <BrainCircuit className="w-3.5 h-3.5 text-indigo-400" />
                 <span className="font-bold">Workforce</span>
+              </Link>
+              <Link
+                href="/dashboard/cofounder"
+                className="px-2.5 py-1.5 rounded-lg text-cyan-300 hover:text-white hover:bg-cyan-900/40 border border-cyan-700/40 transition flex items-center gap-1"
+              >
+                <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="font-bold">Co-Founder</span>
               </Link>
               <Link
                 href="/dashboard/mentors"

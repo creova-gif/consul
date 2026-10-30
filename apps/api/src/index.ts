@@ -282,6 +282,36 @@ app.put('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
   }
 });
 
+// Agentic Co-Founder Endpoints
+app.post('/api/v1/orchestrator/cofounder/evaluate', async (req: Request, res: Response) => {
+  try {
+    const provider = (req.body.provider || process.env.AI_PROVIDER || 'simulation') as AIProviderType;
+    const result = await orchestratorService.evaluateCofounderProposal(req.body, provider);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/orchestrator/cofounder/standup', async (req: Request, res: Response) => {
+  try {
+    const provider = (req.body.provider || process.env.AI_PROVIDER || 'simulation') as AIProviderType;
+    const result = await orchestratorService.conductCofounderStandup(req.body, provider);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/orchestrator/cofounder/decisions', (_req: Request, res: Response) => {
+  try {
+    const decisions = orchestratorService.getCofounderDecisionRecords();
+    res.json({ decisions });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Vertical Archetype Configs
 app.get('/api/v1/orchestrator/verticals', (_req: Request, res: Response) => {
   res.json({ verticals: orchestratorService.getVerticalConfigs() });

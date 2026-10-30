@@ -491,3 +491,63 @@ test('AutonomousResolverAgent loads Markdown skills and decomposes founder goals
   assert.ok(resolution.sovereignWorkforceSummary.burnSavingsMonthlyUSD > 0);
   assert.ok(resolution.recommendedImmediateActions.length >= 2);
 });
+
+test('AgenticCofounderAgent evaluates proposals with adversarial red-teaming and manages daily standup cadence', async () => {
+  const { agenticCofounderAgent } = await import('../agents/cofounder.js');
+
+  // 1. Proposal Evaluation Test
+  const evalResult = await agenticCofounderAgent.evaluateProposal(
+    {
+      persona: 'ADVERSARIAL_CHALLENGER',
+      proposalTitle: 'Build automated self-serve billing & CRM sync before manual pilot launch',
+      proposalDescription: 'Spend 4 weeks building automated Stripe billing and Hubspot bidirectional synchronization.',
+      companyContext: {
+        name: 'LogiFlow Africa',
+        stage: 'Pre-Seed',
+        vertical: 'B2B_SAAS',
+        mrrUSD: 2400,
+        runwayMonths: 7.2,
+        northStarMetric: 'Weekly Active Shippers with Paid Bookings',
+        currentNorthStarValue: '14 shippers',
+      },
+    },
+    'simulation'
+  );
+
+  assert.ok(evalResult.evaluationId.startsWith('eval_'));
+  assert.equal(evalResult.verdict, 'CONDITIONAL_APPROVAL');
+  assert.ok(evalResult.adversarialRedFlags.length >= 2);
+  assert.ok(evalResult.recommended48HourFalsificationTest.length > 0);
+  assert.ok(evalResult.benchmarkStandardsCited.length >= 2);
+
+  // 2. Daily Standup Test
+  const standup = await agenticCofounderAgent.conductDailyStandup(
+    {
+      persona: 'TECHNICAL_CTO',
+      companyContext: {
+        name: 'LogiFlow Africa',
+        stage: 'Pre-Seed',
+        vertical: 'B2B_SAAS',
+        mrrUSD: 2400,
+        runwayMonths: 7.2,
+        northStarMetric: 'Weekly Active Shippers with Paid Bookings',
+        currentNorthStarValue: '14 shippers',
+      },
+      yesterdayShipped: ['Shipped manual CSV import for consignment notes'],
+      todayFocus: ['Redesign landing page footer', 'Set up social media calendar', 'Call 2 target shippers'],
+      activeBlockers: ['Waiting on payment gateway webhook sandbox credentials'],
+    },
+    'simulation'
+  );
+
+  assert.ok(standup.syncId.startsWith('sync_'));
+  assert.ok(standup.unforgivingFeedback.length > 0);
+  assert.ok(standup.singularPriorityForToday.length > 0);
+  assert.ok(standup.suggestedDelegations.length >= 1);
+
+  // 3. Architecture Decision Records (ADRs)
+  const adrs = agenticCofounderAgent.getRecentDecisionRecords();
+  assert.ok(adrs.length >= 3);
+  assert.ok(adrs.some(a => a.id === 'ADR-001'));
+  assert.ok(adrs.some(a => a.id === 'ADR-003'));
+});
