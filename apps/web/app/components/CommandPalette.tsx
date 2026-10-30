@@ -23,11 +23,14 @@ import {
   CheckCircle2,
   TrendingDown,
   Terminal,
-  ExternalLink
+  ExternalLink,
+  Key
 } from 'lucide-react';
+import SettingsModal from './SettingsModal';
 
 export default function CommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const router = useRouter();
@@ -49,6 +52,13 @@ export default function CommandPalette() {
   ];
 
   const quickActions = [
+    {
+      title: 'Configure Frontier Model API Keys (BYOK)',
+      action: () => setIsSettingsOpen(true),
+      icon: Key,
+      category: 'Settings',
+      detail: 'Claude 3.5 Sonnet, GPT-4o, Gemini 1.5 Pro, Ollama Local',
+    },
     {
       title: 'Generate 1-Click YC Application Dossier',
       action: () => router.push('/dashboard/dataroom'),
@@ -150,25 +160,37 @@ export default function CommandPalette() {
   return (
     <>
       {/* Quick Search Button in Header (Desktop + Mobile) */}
-      <button
-        onClick={() => setIsOpen(true)}
-        className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-slate-200 transition text-xs font-medium shadow-inner"
-      >
-        <Search className="w-3.5 h-3.5 text-slate-400" />
-        <span>Command Menu...</span>
-        <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-400">
-          ⌘K
-        </kbd>
-      </button>
+      <div className="flex items-center gap-1.5">
+        <button
+          onClick={() => setIsOpen(true)}
+          className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-slate-200 transition text-xs font-medium shadow-inner"
+        >
+          <Search className="w-3.5 h-3.5 text-slate-400" />
+          <span>Command Menu...</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-400">
+            ⌘K
+          </kbd>
+        </button>
 
-      {/* Mobile Floating / Compact Trigger */}
-      <button
-        onClick={() => setIsOpen(true)}
-        className="flex md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white"
-        aria-label="Open Command Menu"
-      >
-        <Search className="w-4 h-4 text-cyan-400" />
-      </button>
+        {/* BYOK Settings Trigger */}
+        <button
+          onClick={() => setIsSettingsOpen(true)}
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-cyan-400 transition text-xs font-medium"
+          title="Configure API Keys & Local Settings"
+        >
+          <Key className="w-3.5 h-3.5 text-cyan-400" />
+          <span className="hidden sm:inline font-mono">BYOK</span>
+        </button>
+
+        {/* Mobile Floating / Compact Trigger */}
+        <button
+          onClick={() => setIsOpen(true)}
+          className="flex md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white"
+          aria-label="Open Command Menu"
+        >
+          <Search className="w-4 h-4 text-cyan-400" />
+        </button>
+      </div>
 
       {/* Modal Backdrop */}
       {isOpen && (
@@ -297,6 +319,12 @@ export default function CommandPalette() {
           </div>
         </div>
       )}
+
+      {/* Global Settings & BYOK Modal */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
     </>
   );
 }

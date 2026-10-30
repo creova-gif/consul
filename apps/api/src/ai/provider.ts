@@ -1,7 +1,9 @@
 import { AICompletionOptions, AICompletionResult, AIMessage, AIProviderType } from './types.js';
+import { consulDb } from '../db/sqlite.js';
 
 export class AIProviderService {
   private defaultProvider: AIProviderType;
+  private runtimeKeys: Record<string, string> = {};
 
   constructor() {
     const configured = (process.env.AI_PROVIDER || 'simulation').toLowerCase() as AIProviderType;
@@ -10,24 +12,59 @@ export class AIProviderService {
       : 'simulation';
   }
 
+  setRuntimeKey(provider: string, apiKey: string) {
+    this.runtimeKeys[provider.toLowerCase()] = apiKey;
+    consulDb.setByokKey(provider.toLowerCase(), apiKey);
+  }
+
+  getByokStatus() {
+    return consulDb.getByokStatus();
+  }
+
+  getTokenTelemetry() {
+    return consulDb.getTokenTelemetrySummary();
+  }
+
   async complete(messages: AIMessage[], options: AICompletionOptions = {}): Promise<AICompletionResult> {
     const provider = options.provider || this.defaultProvider;
+    let result: AICompletionResult;
 
     switch (provider) {
       case 'nvidia':
-        return this.callNvidiaNIM(messages, options);
+        result = await this.callNvidiaNIM(messages, options);
+        break;
       case 'gemini':
-        return this.callGemini(messages, options);
+        result = await this.callGemini(messages, options);
+        break;
       case 'claude':
-        return this.callClaude(messages, options);
+        result = await this.callClaude(messages, options);
+        break;
       case 'simulation':
       default:
-        return this.callSimulation(messages, options);
+        result = await this.callSimulation(messages, options);
+        break;
     }
+
+    // Log token spend to local SQLite
+    const tokens = result.tokensUsed || 350;
+    let costPerToken = 0;
+    if (result.provider === 'claude') costPerToken = 0.000003;
+    else if (result.provider === 'gemini') costPerToken = 0.000001;
+    else if (result.provider === 'nvidia') costPerToken = 0.000002;
+    const costUSD = tokens * costPerToken;
+
+    consulDb.logTokenSpend({
+      provider: result.provider,
+      model: result.model,
+      tokensUsed: tokens,
+      costUSD,
+    });
+
+    return result;
   }
 
   private async callNvidiaNIM(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = process.env.NVIDIA_API_KEY;
+    const apiKey = this.runtimeKeys['nvidia'] || process.env.NVIDIA_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] NVIDIA_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });
@@ -66,7 +103,7 @@ export class AIProviderService {
   }
 
   private async callGemini(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = this.runtimeKeys['gemini'] || process.env.GEMINI_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] GEMINI_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });
@@ -112,7 +149,7 @@ export class AIProviderService {
   }
 
   private async callClaude(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = this.runtimeKeys['claude'] || this.runtimeKeys['anthropic'] || process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] ANTHROPIC_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });

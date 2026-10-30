@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { aiProviderService } from '../ai/provider.js';
 import { AIProviderType } from '../ai/types.js';
+import { consulDb } from '../db/sqlite.js';
 
 export type CofounderPersona = 'TECHNICAL_CTO' | 'COMMERCIAL_GTM' | 'PRODUCT_COO' | 'ADVERSARIAL_CHALLENGER';
 
@@ -205,35 +206,16 @@ Analyze priority drift, verify whether today's plan directly moves the North Sta
   }
 
   getRecentDecisionRecords(): ArchitectureDecisionRecord[] {
-    return [
-      {
-        id: 'ADR-001',
-        date: '2026-10-25',
-        title: 'Adopt Sovereign Markdown Workforce over Proprietary SaaS Agent APIs',
-        status: 'ACCEPTED',
-        context: 'YC "Own Your Intelligence" benchmark requires founders to own their operational intelligence in version-controlled git repositories rather than renting black-box SaaS.',
-        decision: 'Store all 6 core operational roles (CCO, CFO, GC, Head of Growth, Head of Capital Markets, Impact Auditor) as versioned .md files in the founder repository.',
-        consequences: 'Zero vendor lock-in, fully inspectable prompts, enables offline simulation, requires local orchestrator maintenance.',
-      },
-      {
-        id: 'ADR-002',
-        date: '2026-10-28',
-        title: 'Cryptographic Dual-Signature Covenant Gate for Milestone Capital Release',
-        status: 'ACCEPTED',
-        context: 'Venture covenants require strict dual-party verification before releasing grant tranches or SAFE capital reserves.',
-        decision: 'Implement HMAC-SHA256 signature vault requiring dual key-pair verification (Founder + Lead Partner/Auditor) before triggering M-Pesa or wire disbursements.',
-        consequences: 'Eliminates unauthorized treasury drain; introduces an asynchronous human-in-the-loop cryptographic signing step.',
-      },
-      {
-        id: 'ADR-003',
-        date: '2026-10-30',
-        title: 'Embed Adversarial Red-Teaming in Co-Founder Decision Loops',
-        status: 'ACCEPTED',
-        context: 'Solo founders suffer from confirmation bias and premature scaling without a challenging co-founder.',
-        decision: 'Mandate Reflexion self-critique loops on all feature/strategic proposals with automated 48-hour falsification experiments.',
-        consequences: 'Stops premature engineering waste; forces founders to validate willingness to pay before writing production code.',
-      },
-    ];
+    const records = consulDb.getDecisionRecords();
+    return records.map(r => ({
+      id: r.id,
+      date: r.date,
+      title: r.title,
+      status: r.status as 'PROPOSED' | 'ACCEPTED' | 'SUPERSEDED',
+      context: r.context,
+      decision: r.decision,
+      consequences: r.consequences,
+    }));
   }
 }
 

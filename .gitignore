@@ -19,3 +19,8 @@ __pycache__/
 .terraform/
 *.tfstate
 *.tfstate.backup
+*.db
+*.db-wal
+*.db-shm
+data/
+**/data/

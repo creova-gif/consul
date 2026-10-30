@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
+import { aiProviderService } from './ai/provider.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -339,6 +340,36 @@ app.get('/api/v1/webhooks/events', (_req: Request, res: Response) => {
   try {
     const { webhookQueueService } = require('./services/webhook-queue.js');
     res.json({ events: webhookQueueService.getRecentEvents() });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// BYOK (Bring Your Own Key) & Token Spend Observability
+app.get('/api/v1/orchestrator/byok', (_req: Request, res: Response) => {
+  try {
+    res.json({ status: aiProviderService.getByokStatus() });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/orchestrator/byok', (req: Request, res: Response) => {
+  try {
+    const { provider, apiKey } = req.body;
+    if (!provider || !apiKey) {
+      return res.status(400).json({ error: 'Missing provider or apiKey' });
+    }
+    aiProviderService.setRuntimeKey(provider, apiKey);
+    res.json({ success: true, provider, status: aiProviderService.getByokStatus()[provider] });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/orchestrator/telemetry/tokens', (_req: Request, res: Response) => {
+  try {
+    res.json(aiProviderService.getTokenTelemetry());
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
