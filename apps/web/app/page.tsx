@@ -23,7 +23,8 @@ import {
   TrendingDown,
   RefreshCw,
   GitCommit,
-  Check
+  Check,
+  Key
 } from 'lucide-react';
 import NodeGraphCanvas from './components/NodeGraphCanvas';
 
