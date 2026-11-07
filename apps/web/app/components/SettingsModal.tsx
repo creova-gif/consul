@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Key,
   Shield,
@@ -14,7 +14,8 @@ import {
   Cpu,
   Lock,
   Save,
-  Check
+  Check,
+  Loader2
 } from 'lucide-react';
 
 interface SettingsModalProps {
@@ -28,8 +29,21 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const [openaiKey, setOpenaiKey] = useState('');
   const [geminiKey, setGeminiKey] = useState('');
   const [ollamaUrl, setOllamaUrl] = useState('http://localhost:11434');
-  const [isSaving, setIsSaving] = useState(false);
-  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<Record<string, 'idle' | 'saving' | 'saved' | 'error'>>({});
+
+  // Dynamic 83(b) filing countdown
+  const [stockIssuanceDate, setStockIssuanceDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 8);
+    return d.toISOString().split('T')[0];
+  });
+
+  const daysRemaining83b = useMemo(() => {
+    if (!stockIssuanceDate) return 30;
+    const diffMs = Date.now() - new Date(stockIssuanceDate).getTime();
+    const daysSince = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    return Math.max(0, 30 - daysSince);
+  }, [stockIssuanceDate]);
 
   const [keyStatus, setKeyStatus] = useState<Record<string, { configured: boolean; masked?: string }>>({
     anthropic: { configured: false },
@@ -67,7 +81,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   const handleSaveKey = async (provider: string, apiKey: string) => {
     if (!apiKey) return;
-    setIsSaving(true);
+    setSaveStatus(prev => ({ ...prev, [provider]: 'saving' }));
     try {
       const res = await fetch('/api/v1/orchestrator/byok', {
         method: 'POST',
@@ -75,17 +89,19 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         body: JSON.stringify({ provider, apiKey }),
       });
       if (res.ok) {
-        setSavedSuccess(true);
-        setTimeout(() => setSavedSuccess(false), 2000);
+        setSaveStatus(prev => ({ ...prev, [provider]: 'saved' }));
+        setTimeout(() => setSaveStatus(prev => ({ ...prev, [provider]: 'idle' })), 3000);
         setKeyStatus(prev => ({
           ...prev,
           [provider]: { configured: true, masked: `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` },
         }));
+      } else {
+        setSaveStatus(prev => ({ ...prev, [provider]: 'error' }));
+        setTimeout(() => setSaveStatus(prev => ({ ...prev, [provider]: 'idle' })), 4000);
       }
     } catch {
-      // Keep state
-    } finally {
-      setIsSaving(false);
+      setSaveStatus(prev => ({ ...prev, [provider]: 'error' }));
+      setTimeout(() => setSaveStatus(prev => ({ ...prev, [provider]: 'idle' })), 4000);
     }
   };
 
@@ -185,12 +201,29 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     placeholder="sk-ant-api03-..."
                     className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
                   />
-                  <button
-                    onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
-                  >
-                    <Save className="w-3.5 h-3.5" /> Save
-                  </button>
+                  {saveStatus.anthropic === 'saving' ? (
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-cyan-800 text-white font-bold text-xs flex items-center gap-1 opacity-70">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                    </button>
+                  ) : saveStatus.anthropic === 'saved' ? (
+                    <span className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold text-xs flex items-center gap-1">
+                      <Check className="w-3.5 h-3.5" /> Saved
+                    </span>
+                  ) : saveStatus.anthropic === 'error' ? (
+                    <button
+                      onClick={() => handleSaveKey('anthropic', anthropicKey)}
+                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 font-bold text-white text-xs flex items-center gap-1"
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5" /> Retry
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleSaveKey('anthropic', anthropicKey)}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
+                    >
+                      <Save className="w-3.5 h-3.5" /> Save
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -215,12 +248,29 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     placeholder="sk-proj-..."
                     className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
                   />
-                  <button
-                    onClick={() => handleSaveKey('openai', openaiKey)}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
-                  >
-                    <Save className="w-3.5 h-3.5" /> Save
-                  </button>
+                  {saveStatus.openai === 'saving' ? (
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-cyan-800 text-white font-bold text-xs flex items-center gap-1 opacity-70">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                    </button>
+                  ) : saveStatus.openai === 'saved' ? (
+                    <span className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold text-xs flex items-center gap-1">
+                      <Check className="w-3.5 h-3.5" /> Saved
+                    </span>
+                  ) : saveStatus.openai === 'error' ? (
+                    <button
+                      onClick={() => handleSaveKey('openai', openaiKey)}
+                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 font-bold text-white text-xs flex items-center gap-1"
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5" /> Retry
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleSaveKey('openai', openaiKey)}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
+                    >
+                      <Save className="w-3.5 h-3.5" /> Save
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -242,6 +292,33 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     type="password"
                     value={geminiKey}
                     onChange={e => setGeminiKey(e.target.value)}
+                    placeholder="AIzaSy..."
+                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
+                  />
+                  {saveStatus.gemini === 'saving' ? (
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-cyan-800 text-white font-bold text-xs flex items-center gap-1 opacity-70">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                    </button>
+                  ) : saveStatus.gemini === 'saved' ? (
+                    <span className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold text-xs flex items-center gap-1">
+                      <Check className="w-3.5 h-3.5" /> Saved
+                    </span>
+                  ) : saveStatus.gemini === 'error' ? (
+                    <button
+                      onClick={() => handleSaveKey('gemini', geminiKey)}
+                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 font-bold text-white text-xs flex items-center gap-1"
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5" /> Retry
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => handleSaveKey('gemini', geminiKey)}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
+                    >
+                      <Save className="w-3.5 h-3.5" /> Save
+                    </button>
+                  )}
+                </div>
                     placeholder="AIzaSy..."
                     className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
                   />
@@ -316,16 +393,42 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
           {activeTab === 'COMPLIANCE' && (
             <div className="space-y-4">
-              <div className="bg-amber-950/40 border border-amber-600/60 rounded-xl p-4 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-1 text-amber-200">
-                  <div className="font-bold text-amber-300">IRS Section 83(b) Election Deadline Guardrail</div>
+              <div className={`rounded-xl p-4 flex items-start gap-3 border ${
+                daysRemaining83b <= 5
+                  ? 'bg-rose-950/40 border-rose-600/60 text-rose-200'
+                  : 'bg-amber-950/40 border-amber-600/60 text-amber-200'
+              }`}>
+                <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-rose-400' : 'text-amber-400'}`} />
+                <div className="space-y-2 flex-1">
+                  <div className="font-bold flex items-center justify-between">
+                    <span className={daysRemaining83b <= 5 ? 'text-rose-300' : 'text-amber-300'}>
+                      IRS Section 83(b) Election Statutory Deadline
+                    </span>
+                    <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                      daysRemaining83b === 0
+                        ? 'bg-rose-900 border border-rose-600 text-rose-200'
+                        : daysRemaining83b <= 5
+                        ? 'bg-rose-900/60 border border-rose-700 text-rose-200 animate-pulse'
+                        : 'bg-amber-900/60 border border-amber-700 text-amber-200'
+                    }`}>
+                      {daysRemaining83b === 0 ? 'DEADLINE EXPIRED' : `${daysRemaining83b} DAYS REMAINING`}
+                    </span>
+                  </div>
                   <p className="text-[11px] leading-relaxed">
-                    You have exactly 30 days from stock issuance to mail your Section 83(b) election form to the IRS via Certified Mail with Return Receipt. Missing this 30-day window is irreversible and can trigger massive ordinary income tax upon future venture rounds.
+                    You have exactly 30 days from your stock issuance date to mail Section 83(b) elections to the IRS via Certified Mail with Return Receipt. Missing this 30-day window is irreversible and can trigger massive ordinary income tax upon future venture rounds.
                   </p>
-                  <div className="pt-2 flex items-center gap-3">
-                    <span className="px-2.5 py-1 rounded bg-amber-900/60 border border-amber-700 text-amber-200 font-mono text-[10px] font-bold">
-                      Status: SAFE (Within 30-day window)
+                  <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <label className="text-[10px] text-slate-400 font-mono">Stock Issuance Date:</label>
+                      <input
+                        type="date"
+                        value={stockIssuanceDate}
+                        onChange={e => setStockIssuanceDate(e.target.value)}
+                        className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white font-mono focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      Strict statutory limit: 30 days
                     </span>
                   </div>
                 </div>

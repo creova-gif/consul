@@ -35,6 +35,7 @@ export default function CommandPalette() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const navigationItems = [
     { name: 'Co-Founder Office & Adversarial Red-Team', path: '/dashboard/cofounder', icon: UserCheck, category: 'AI Leadership', tag: 'Core' },
@@ -61,35 +62,35 @@ export default function CommandPalette() {
     },
     {
       title: 'Generate 1-Click YC Application Dossier',
-      action: () => router.push('/dashboard/dataroom'),
+      action: () => router.push('/dashboard/dataroom?view=YC_DOSSIER'),
       icon: Presentation,
       category: 'Quick Action',
       detail: 'Export verified traction metrics into YC partner review format',
     },
     {
       title: 'Run 48-Hour Customer Falsification Test',
-      action: () => router.push('/dashboard/cofounder'),
+      action: () => router.push('/dashboard/cofounder?tab=RED_TEAM'),
       icon: Flame,
       category: 'Quick Action',
       detail: 'Kill confirmation bias before writing backend code',
     },
     {
       title: 'Simulate 25% FX Currency Devaluation Shock',
-      action: () => router.push('/dashboard/portfolio'),
+      action: () => router.push('/dashboard/covenants?view=FX_STRESS'),
       icon: TrendingDown,
       category: 'Quick Action',
       detail: 'Stress-test local currency runway against dollar burn',
     },
     {
       title: 'Trigger Sovereign Chief of Staff Goal Resolution',
-      action: () => router.push('/dashboard/workforce'),
+      action: () => router.push('/dashboard/workforce?focus=RESOLVER'),
       icon: Sparkles,
       category: 'Quick Action',
       detail: 'Decompose goal into 6 Git Markdown skill tasks',
     },
     {
       title: 'Morning Asynchronous Co-Founder Standup',
-      action: () => router.push('/dashboard/cofounder'),
+      action: () => router.push('/dashboard/cofounder?tab=STANDUP'),
       icon: Clock,
       category: 'Quick Action',
       detail: 'Sync shipped items and detect North Star metric drift',
@@ -108,6 +109,10 @@ export default function CommandPalette() {
   );
 
   const totalResults = [...filteredActions, ...filteredNav];
+
+  useEffect(() => {
+    itemRefs.current[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [selectedIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -233,6 +238,7 @@ export default function CommandPalette() {
                     return (
                       <div
                         key={action.title}
+                        ref={(el) => { itemRefs.current[idx] = el; }}
                         onClick={() => handleSelect(idx)}
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`px-3 py-2.5 rounded-xl cursor-pointer flex items-center justify-between transition ${
@@ -270,6 +276,7 @@ export default function CommandPalette() {
                     return (
                       <div
                         key={item.path}
+                        ref={(el) => { itemRefs.current[actualIndex] = el; }}
                         onClick={() => handleSelect(actualIndex)}
                         onMouseEnter={() => setSelectedIndex(actualIndex)}
                         className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between transition ${

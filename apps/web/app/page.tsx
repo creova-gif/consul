@@ -28,36 +28,79 @@ import {
 
 export default function ConsulHomePage() {
   const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
-  const [interactiveGoal, setInteractiveGoal] = useState('Scale to 100 enterprise B2B pilots while maintaining Burn Multiple < 1.3x and hedging 25% FX shock');
+  const [selectedArchetype, setSelectedArchetype] = useState('B2B');
+  const [interactiveGoal, setInteractiveGoal] = useState(
+    'Scale to 100 enterprise B2B pilots while maintaining Burn Multiple < 1.3x and hedging 25% FX shock'
+  );
   const [isSimulating, setIsSimulating] = useState(false);
-  const [simOutput, setSimOutput] = useState<any>({
-    status: 'READY',
-    headcountEquivalent: 8,
-    monthlyBurnSavings: 36000,
-    dagSteps: [
-      { role: 'Chief Customer Officer', skill: 'customer-discovery.md', deliverable: '10-Day Paid Pilot Falsification Test' },
-      { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Delaware C-Corp Flip & AfCFTA Protocol' },
-      { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Bessemer Burn Multiple & USDC Hedge' },
-      { role: 'Head of Capital Markets', skill: 'venture-fundraiser.md', deliverable: '10-Slide Deck & $4M Post-Money SAFE' },
-    ]
-  });
+  const [simStepCount, setSimStepCount] = useState(4);
+
+  const ARCHETYPES = [
+    {
+      id: 'B2B',
+      label: 'B2B Enterprise SaaS',
+      goal: 'Scale to 100 enterprise B2B pilots while maintaining Burn Multiple < 1.3x and hedging 25% FX shock',
+      headcount: 12,
+      burnSavings: 48000,
+      dagSteps: [
+        { role: 'Chief Customer Officer', skill: 'customer-discovery.md', deliverable: 'Mom Test Audit: Flagged 2 polite-lie customer interviews' },
+        { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Delaware C-Corp Flip & AfCFTA Protocol' },
+        { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Stress-tested 25% FX devaluation: Mandated $10k USDC reserve buffer' },
+        { role: 'Head of Capital Markets', skill: 'venture-fundraiser.md', deliverable: 'Post-Money SAFE cap table modeled with MFN covenants' },
+      ],
+    },
+    {
+      id: 'HEALTH',
+      label: 'HealthTech & BioTech',
+      goal: 'Clear hospital Value Analysis Committee (VAC) review, execute BAA compliance, and validate IRB pilot',
+      headcount: 14,
+      burnSavings: 54000,
+      dagSteps: [
+        { role: 'Chief Customer Officer', skill: 'customer-discovery.md', deliverable: 'Interviewed 3 Outpatient Clinic Directors: Verified $8,400/mo no-show cost' },
+        { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Audited HIPAA Business Associate Agreement (BAA) and data residency' },
+        { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Modeled hospital procurement 9-month cash runway cliff before VAC budget release' },
+        { role: 'Head of Growth', skill: 'growth-marketer.md', deliverable: 'Designed low-friction wedge pilot for independent clinics to bypass 6-month enterprise RFP' },
+      ],
+    },
+    {
+      id: 'CLIMATE',
+      label: 'ClimateTech & Hardware',
+      goal: 'Reach Bill-of-Materials cost parity, pass CE/FCC certification, and disburse milestone grant stipends',
+      headcount: 11,
+      burnSavings: 42000,
+      dagSteps: [
+        { role: 'Chief Impact Officer', skill: 'decent-work-auditor.md', deliverable: 'Audited 18 solar microgrid maintenance contracts for UN SDG 8 fair wages' },
+        { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Stress-tested battery cell import tariffs and 30% currency devaluation shock' },
+        { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Verified central bank regulatory sandbox eligibility for distributed energy payments' },
+        { role: 'Milestone Escrow', skill: 'decent-work-auditor.md', deliverable: 'Triggered dual-signature HMAC release for technician stipends via M-Pesa B2C' },
+      ],
+    },
+  ];
+
+  const currentArchetypeData = ARCHETYPES.find(a => a.id === selectedArchetype) || ARCHETYPES[0];
+
+  const handleSelectArchetype = (archetypeId: string) => {
+    setSelectedArchetype(archetypeId);
+    const arch = ARCHETYPES.find(a => a.id === archetypeId);
+    if (arch) {
+      setInteractiveGoal(arch.goal);
+      triggerStaggeredDag();
+    }
+  };
+
+  const triggerStaggeredDag = () => {
+    setIsSimulating(true);
+    setSimStepCount(1);
+    setTimeout(() => setSimStepCount(2), 150);
+    setTimeout(() => setSimStepCount(3), 300);
+    setTimeout(() => {
+      setSimStepCount(4);
+      setIsSimulating(false);
+    }, 450);
+  };
 
   const handleSimulate = () => {
-    setIsSimulating(true);
-    setTimeout(() => {
-      setIsSimulating(false);
-      setSimOutput({
-        status: 'RESOLVED',
-        headcountEquivalent: 12,
-        monthlyBurnSavings: 48000,
-        dagSteps: [
-          { role: 'Chief Customer Officer', skill: 'customer-discovery.md', deliverable: 'Mom Test Audit: Flagged 2 polite-lie customer interviews' },
-          { role: 'General Counsel', skill: 'regulatory-counsel.md', deliverable: 'Cross-Border Central Bank Sandbox filing package generated' },
-          { role: 'Chief Financial Officer', skill: 'cfo-treasury.md', deliverable: 'Stress-tested 25% FX devaluation: Mandated $10k USDC reserve buffer' },
-          { role: 'Head of Capital Markets', skill: 'venture-fundraiser.md', deliverable: 'Post-Money SAFE cap table modeled with MFN covenants' },
-        ]
-      });
-    }, 700);
+    triggerStaggeredDag();
   };
 
   return (
@@ -67,18 +110,16 @@ export default function ConsulHomePage() {
         <div className="flex items-center gap-2 text-cyan-300">
           <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
           <span>
-            <strong>Garry Tan's YC Keynote Thesis:</strong> "Own Your Intelligence" — A Workforce Made of Markdown in Git.
+            <strong>Garry Tan's YC Keynote Thesis:</strong> &ldquo;Own Your Intelligence&rdquo; — A Workforce Made of Markdown in Git.
           </span>
         </div>
-        <a
-          href="https://youtu.be/DzblM1Mc-J8"
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          href="/dashboard/workforce"
           className="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 transition"
         >
-          <span>Watch Keynote</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
+          <span>Inspect Markdown Roles</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
       {/* Hero Section */}
@@ -89,14 +130,27 @@ export default function ConsulHomePage() {
         </div>
 
         <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight leading-[1.1]">
-          Run a 15-Person Startup <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
-            As a Company of One.
-          </span>
+          {activeMode === 'FOUNDER' ? (
+            <>
+              Run a 15-Person Startup <br className="hidden sm:inline" />
+              <span className="bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                As a Company of One.
+              </span>
+            </>
+          ) : (
+            <>
+              Supervise 50 Cohort Startups <br className="hidden sm:inline" />
+              <span className="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">
+                With Venture Covenants.
+              </span>
+            </>
+          )}
         </h1>
 
         <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-          Consul pairs solo founders with an <strong>Agentic Co-Founder</strong> and a <strong>Workforce Made of Markdown</strong>. Stored in your git repository. No rented SaaS silos. Built-in runway shock defense, Delaware flips, and milestone escrow.
+          {activeMode === 'FOUNDER'
+            ? 'Consul pairs solo founders with an Agentic Co-Founder and a Workforce Made of Markdown in git. Zero rented SaaS silos. Built-in runway shock defense, Delaware flips, and milestone escrow.'
+            : 'Automate accelerator batch operations: 100-point rubric application scoring, continuous cash runway alerts, FX devaluation stress-tests, and cryptographic dual-signature milestone disbursal.'}
         </p>
 
         {/* Mode Switcher */}
@@ -125,24 +179,49 @@ export default function ConsulHomePage() {
 
         {/* Primary Action Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
-            href="/dashboard/cofounder"
-            className="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-bold text-white text-sm shadow-lg shadow-cyan-900/40 transition flex items-center gap-2"
-          >
-            <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
-          </Link>
-          <Link
-            href="/dashboard/workforce"
-            className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-bold text-slate-200 text-sm transition flex items-center gap-2"
-          >
-            <BrainCircuit className="w-4 h-4 text-indigo-400" /> Inspect Markdown Workforce
-          </Link>
-          <Link
-            href="/dashboard/integrations"
-            className="px-5 py-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 text-slate-400 hover:text-white text-sm font-semibold transition flex items-center gap-1.5"
-          >
-            <Layers className="w-4 h-4" /> Rails Hub
-          </Link>
+          {activeMode === 'FOUNDER' ? (
+            <>
+              <Link
+                href="/dashboard/cofounder"
+                className="px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 font-bold text-white text-sm shadow-lg shadow-cyan-900/40 transition flex items-center gap-2"
+              >
+                <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
+              </Link>
+              <Link
+                href="/dashboard/workforce"
+                className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-bold text-slate-200 text-sm transition flex items-center gap-2"
+              >
+                <BrainCircuit className="w-4 h-4 text-indigo-400" /> Inspect Markdown Workforce
+              </Link>
+              <Link
+                href="/dashboard/integrations"
+                className="px-5 py-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 text-slate-400 hover:text-white text-sm font-semibold transition flex items-center gap-1.5"
+              >
+                <Layers className="w-4 h-4" /> Rails Hub
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/dashboard/applications"
+                className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-sm shadow-lg shadow-indigo-900/40 transition flex items-center gap-2"
+              >
+                <Layers className="w-4 h-4" /> Admissions & Scoring
+              </Link>
+              <Link
+                href="/dashboard/portfolio"
+                className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-bold text-slate-200 text-sm transition flex items-center gap-2"
+              >
+                <BrainCircuit className="w-4 h-4 text-indigo-400" /> Cohort Runway Analytics
+              </Link>
+              <Link
+                href="/dashboard/vault"
+                className="px-5 py-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 text-slate-400 hover:text-white text-sm font-semibold transition flex items-center gap-1.5"
+              >
+                <Key className="w-4 h-4" /> Dual-Sig Vault
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Keyboard shortcut hint */}
@@ -170,10 +249,28 @@ export default function ConsulHomePage() {
           </div>
         </div>
 
+        {/* Preset Archetype Chips */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] uppercase font-mono text-slate-400">Select Archetype:</span>
+          {ARCHETYPES.map((arch) => (
+            <button
+              key={arch.id}
+              onClick={() => handleSelectArchetype(arch.id)}
+              className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+                selectedArchetype === arch.id
+                  ? 'bg-cyan-600 text-white font-bold border border-cyan-400 shadow-sm'
+                  : 'bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800'
+              }`}
+            >
+              {arch.label}
+            </button>
+          ))}
+        </div>
+
         {/* Interactive Goal Form */}
         <div className="space-y-3">
           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Input High-Level Founder Objective
+            Target Strategic Objective
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
@@ -204,20 +301,28 @@ export default function ConsulHomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           {/* Metric 1 */}
           <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-1">
-            <div className="text-xs text-slate-400">Equivalent Team Leverage</div>
-            <div className="text-2xl font-black text-cyan-400">
-              {simOutput.headcountEquivalent} FTEs
+            <div className="text-xs text-slate-400">
+              {activeMode === 'FOUNDER' ? 'Equivalent Team Leverage' : 'Cohort Health Index'}
             </div>
-            <div className="text-[11px] text-slate-500">Autonomous execution across 4 executive domains</div>
+            <div className="text-2xl font-black text-cyan-400">
+              {activeMode === 'FOUNDER' ? `${currentArchetypeData.headcount} FTEs` : '88 / 100'}
+            </div>
+            <div className="text-[11px] text-slate-500">
+              {activeMode === 'FOUNDER' ? 'Autonomous execution across 4 executive domains' : '42 Batch Startups audited & verified'}
+            </div>
           </div>
 
           {/* Metric 2 */}
           <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-4 space-y-1">
-            <div className="text-xs text-slate-400">Estimated Burn Reduction</div>
-            <div className="text-2xl font-black text-emerald-400">
-              ${simOutput.monthlyBurnSavings.toLocaleString()}/mo
+            <div className="text-xs text-slate-400">
+              {activeMode === 'FOUNDER' ? 'Estimated Burn Reduction' : 'Covenant Release Gate'}
             </div>
-            <div className="text-[11px] text-slate-500">Replaces agency, outsourced legal & fractional CFO fees</div>
+            <div className="text-2xl font-black text-emerald-400">
+              {activeMode === 'FOUNDER' ? `$${currentArchetypeData.burnSavings.toLocaleString()}/mo` : '100% Dual-Sig'}
+            </div>
+            <div className="text-[11px] text-slate-500">
+              {activeMode === 'FOUNDER' ? 'Replaces outsourced legal, CFO & research burn' : 'Cryptographic HMAC dual-signature active'}
+            </div>
           </div>
 
           {/* Metric 3 */}
@@ -236,8 +341,8 @@ export default function ConsulHomePage() {
             Orchestrated Execution DAG (Workforce Made of Markdown)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {simOutput.dagSteps.map((step: any, idx: number) => (
-              <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-xs">
+            {currentArchetypeData.dagSteps.slice(0, simStepCount).map((step: any, idx: number) => (
+              <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-xs animate-in fade-in duration-200">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-indigo-300">{step.role}</span>
                   <span className="font-mono text-[10px] text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
