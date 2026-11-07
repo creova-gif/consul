@@ -25,6 +25,7 @@ import {
   GitCommit,
   Check
 } from 'lucide-react';
+import NodeGraphCanvas from './components/NodeGraphCanvas';
 
 export default function ConsulHomePage() {
   const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
@@ -34,6 +35,7 @@ export default function ConsulHomePage() {
   );
   const [isSimulating, setIsSimulating] = useState(false);
   const [simStepCount, setSimStepCount] = useState(4);
+  const [dagViewMode, setDagViewMode] = useState<'CANVAS' | 'CARDS'>('CANVAS');
 
   const ARCHETYPES = [
     {
@@ -335,27 +337,56 @@ export default function ConsulHomePage() {
           </div>
         </div>
 
-        {/* Generated DAG Task List */}
-        <div className="space-y-2 pt-2">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Orchestrated Execution DAG (Workforce Made of Markdown)
+        {/* Generated DAG Task List & Visual Canvas (Samples 2 & 3) */}
+        <div className="space-y-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Orchestrated Execution DAG (Workforce Made of Markdown)
+            </div>
+            <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 text-[11px] font-mono">
+              <button
+                onClick={() => setDagViewMode('CANVAS')}
+                className={`px-2.5 py-1 rounded transition ${
+                  dagViewMode === 'CANVAS'
+                    ? 'bg-cyan-600 text-white font-bold'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                ● Interactive Canvas (Samples 2 & 3)
+              </button>
+              <button
+                onClick={() => setDagViewMode('CARDS')}
+                className={`px-2.5 py-1 rounded transition ${
+                  dagViewMode === 'CARDS'
+                    ? 'bg-cyan-600 text-white font-bold'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Compact Cards
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {currentArchetypeData.dagSteps.slice(0, simStepCount).map((step: any, idx: number) => (
-              <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-xs animate-in fade-in duration-200">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-indigo-300">{step.role}</span>
-                  <span className="font-mono text-[10px] text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
-                    {step.skill}
-                  </span>
+
+          {dagViewMode === 'CANVAS' ? (
+            <NodeGraphCanvas />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {currentArchetypeData.dagSteps.slice(0, simStepCount).map((step: any, idx: number) => (
+                <div key={idx} className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-xs animate-in fade-in duration-200">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-indigo-300">{step.role}</span>
+                    <span className="font-mono text-[10px] text-slate-500 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                      {step.skill}
+                    </span>
+                  </div>
+                  <div className="text-slate-300 font-medium">{step.deliverable}</div>
+                  <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
+                    <Check className="w-3 h-3" /> Directives loaded from git repository
+                  </div>
                 </div>
-                <div className="text-slate-300 font-medium">{step.deliverable}</div>
-                <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
-                  <Check className="w-3 h-3" /> Directives loaded from git repository
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

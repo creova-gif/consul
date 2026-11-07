@@ -155,3 +155,38 @@ The following architectural and interface decisions were ratified through the 7-
 | **Pass 6** | **Responsive & Accessibility** | **6/10** | **9.5/10** | Added fixed mobile bottom navigation dock for the 4 core hubs with full touch accessibility and viewport safe padding (`pb-24`). Enforced global `prefers-reduced-motion` compliance. |
 | **Pass 7** | **Decision Register** | **—** | **10/10** | Ratified all design decisions into this living specification to maintain visual consistency across all future agent contributions. |
 
+---
+
+## 8. Obsidian Neo-SaaS Component Library (Reference Designs Specification)
+
+Directly inspired by top-tier modern developer and AI SaaS interfaces (Raycast, Linear, ComfyUI, Efferd):
+
+1. **`RadialSpeedometer` (`RadialSpeedometer.tsx`):**
+   - 34-tick segmented arc with gradient color interpolation (`#818cf8` $\rightarrow$ `#22d3ee` $\rightarrow$ `#10b981`).
+   - Center status pulsing readout for total capital solvency & runway months.
+   - Category legend dots and detail drawer trigger.
+
+2. **`RevenueAreaChart` (`RevenueAreaChart.tsx`):**
+   - Smooth Bézier area curve with vertical gradient fill and subtle dashed reference grid.
+   - Interactive date nodes with floating dual-metric pill tooltip (`MRR $92K | Burn $38K`).
+   - Timeline axis filters (`Apr 16 – May 15, 2026`).
+
+3. **`AiInsightsCard` (`AiInsightsCard.tsx`):**
+   - Top actionable Co-Founder chat trigger.
+   - High-contrast quote highlighting key financial runway improvements.
+   - Multi-segment progress bar with 3-way split allocation (Unused, Used, Reserved).
+
+4. **`NodeGraphCanvas` (`NodeGraphCanvas.tsx`):**
+   - Dot-grid dark canvas (`bg-dot-grid`) with live SVG laser flow connecting lines (`laser-line`).
+   - Interactive agent node cards with assigned role, avatar emoji, execution status, and metrics.
+   - Collaborative live agent cursors: Paul (CFO), Mario (Red-Team), Kate (Legal).
+   - Isometric 3D Compliance Audit wireframe widget and bottom floating glass toolbar (Zoom, Run DAG, Reset).
+
+5. **`IndexedFeedCard` (`IndexedFeedCard.tsx`):**
+   - High-density numbered item cards (`01`, `02`, `03`, `04`) with large subtle numerals.
+   - Author avatar with active pulse presence indicator, time tags, and immediate review action triggers.
+
+6. **`EqualizerBarChart` (`EqualizerBarChart.tsx`):**
+   - Segmented vertical equalizer bars simulating real-time agent task throughput and velocity.
+
+

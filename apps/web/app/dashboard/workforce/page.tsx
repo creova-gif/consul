@@ -23,6 +23,7 @@ import {
   Eye,
   Layers,
 } from 'lucide-react';
+import NodeGraphCanvas from '../../components/NodeGraphCanvas';
 
 interface SkillItem {
   id: string;
@@ -367,6 +368,11 @@ Validate that economic growth translates into fair, formal employment and verifi
             )}
           </button>
         </div>
+      </div>
+
+      {/* Interactive Node Graph Canvas (Samples 2 & 3 Matching) */}
+      <div className="space-y-3">
+        <NodeGraphCanvas />
       </div>
 
       {/* Execution Results View */}

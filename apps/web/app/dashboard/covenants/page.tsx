@@ -14,7 +14,13 @@ import {
   Layers,
   Sparkles,
   PieChart,
+  Calendar,
+  Sliders
 } from 'lucide-react';
+import RadialSpeedometer from '../../components/RadialSpeedometer';
+import RevenueAreaChart from '../../components/RevenueAreaChart';
+import AiInsightsCard from '../../components/AiInsightsCard';
+import EqualizerBarChart from '../../components/EqualizerBarChart';
 
 export default function CovenantsPage() {
   const [selectedTranche, setSelectedTranche] = useState<'TRANCHE_1' | 'TRANCHE_2' | 'TRANCHE_3'>('TRANCHE_2');
@@ -79,21 +85,101 @@ export default function CovenantsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      {/* Top Greeting & Action Header (Matching Efferd Sample 4) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <ShieldAlert className="w-6 h-6 text-emerald-400" /> Venture Covenants & Tranche Gates
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Good morning, Founder</h1>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          </div>
           <p className="text-slate-400 text-xs sm:text-sm mt-1">
-            Automated compliance audits, capital efficiency scorecards, and milestone grant disbursement gates.
+            Real-time capital efficiency, runway solvency, and SAFE covenant telemetry
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5" /> 6/6 Covenants Compliant
-          </span>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-mono flex items-center gap-2">
+            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Last 30 days: Apr 16 – May 15, 2026</span>
+          </div>
+          <button className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center gap-1.5 transition">
+            <Sliders className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Customize</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Top 3 Metric Micro-Ribbon (Matching Sample 4) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="obsidian-card rounded-2xl p-4">
+          <div className="text-xs text-slate-400 font-medium">Customer Repeat Retention</div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-2xl font-black font-mono text-white">38.4%</span>
+            <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1.5 py-0.2 rounded border border-emerald-900/60">
+              ● +2.7% vs prior 30d
+            </span>
+          </div>
+        </div>
+
+        <div className="obsidian-card rounded-2xl p-4">
+          <div className="text-xs text-slate-400 font-medium">Verified Active Contracts</div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-2xl font-black font-mono text-white">1,842</span>
+            <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/60 px-1.5 py-0.2 rounded border border-emerald-900/60">
+              ● +4.1% vs prior 30d
+            </span>
+          </div>
+        </div>
+
+        <div className="obsidian-card rounded-2xl p-4">
+          <div className="text-xs text-slate-400 font-medium">Average Contract Value (ACV)</div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="text-2xl font-black font-mono text-white">$154.60</span>
+            <span className="text-[11px] font-mono text-cyan-400 font-bold bg-cyan-950/60 px-1.5 py-0.2 rounded border border-cyan-900/60">
+              ● +1.3% vs prior 30d
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Core Analytics Row: Revenue Area Chart (8 cols) + Radial Speedometer (4 cols) (Sample 4) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8">
+          <RevenueAreaChart />
+        </div>
+        <div className="lg:col-span-4">
+          <RadialSpeedometer
+            value={85}
+            max={100}
+            title="Total Runway Solvency"
+            formattedValue="$284,920.00"
+            subtitle="14.2 Months at Current Burn"
+            statusLabel="Audit Tranche Vault →"
+          />
+        </div>
+      </div>
+
+      {/* Second Row: AI Insights Card (7 cols) + Equalizer Bar Chart (5 cols) (Sample 4) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7">
+          <AiInsightsCard
+            insightQuote="Unused budget runway improved by 3.5% this month vs. trailing burn rate."
+            headlineMetricTitle="Authorized Tranche Capital"
+            headlineMetricValue="$50,734"
+            segments={[
+              { label: 'Unused', percentage: 50, color: 'bg-cyan-500', dotColor: 'bg-cyan-400' },
+              { label: 'Used', percentage: 25, color: 'bg-indigo-500', dotColor: 'bg-indigo-400' },
+              { label: 'Reserved', percentage: 25, color: 'bg-slate-600', dotColor: 'bg-slate-400' },
+            ]}
+          />
+        </div>
+        <div className="lg:col-span-5">
+          <EqualizerBarChart
+            title="Active Autonomous Agents Capacity"
+            totalCount="2,540"
+            totalLabel="Tasks / Week"
+            percentage={78}
+          />
         </div>
       </div>
 

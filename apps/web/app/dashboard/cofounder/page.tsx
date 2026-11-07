@@ -19,6 +19,7 @@ import {
   GitCommit,
   BrainCircuit
 } from 'lucide-react';
+import IndexedFeedCard, { FeedItem } from '../../components/IndexedFeedCard';
 
 export default function CofounderDashboardPage() {
   const [selectedPersona, setSelectedPersona] = useState<'ADVERSARIAL_CHALLENGER' | 'TECHNICAL_CTO' | 'COMMERCIAL_GTM' | 'PRODUCT_COO'>('ADVERSARIAL_CHALLENGER');
@@ -633,6 +634,75 @@ export default function CofounderDashboardPage() {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Priority Queue (Sample 1 Indexed Feed Format) */}
+          <div className="lg:col-span-12 space-y-3 pt-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-cyan-400" />
+                  Active Founder Priority Triage (Sample 1 Indexed Flow)
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Ranked by opportunity cost and impact on weekly retention metric
+                </p>
+              </div>
+              <span className="text-xs font-mono text-cyan-400 bg-cyan-950/70 border border-cyan-800/50 px-2.5 py-1 rounded-full">
+                4 Active Tasks
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                {
+                  id: 'pf-1',
+                  index: '01',
+                  title: 'Conduct 2 Customer Discovery Calls on Demurrage Reconciliation Pain',
+                  category: 'The Mom Test',
+                  duration: '45 min',
+                  author: { name: 'Mario', role: 'Red-Team Co-Founder', avatar: '🔥', isOnline: true },
+                  metrics: { label1: 'North Star Focus', label2: 'High Leverage' },
+                  status: 'IN_PROGRESS' as const,
+                  actionText: 'Open Script',
+                },
+                {
+                  id: 'pf-2',
+                  index: '02',
+                  title: 'Verify IRS Section 83(b) Election Filing Postmarked to Austin IRS Center',
+                  category: 'Legal Governance',
+                  duration: '10 min',
+                  author: { name: 'Kate', role: 'Compliance Agent', avatar: '⚖️', isOnline: true },
+                  metrics: { label1: '28 Days Remaining', label2: 'Zero Tax Penalty' },
+                  status: 'PENDING' as const,
+                  actionText: 'Review Letter',
+                },
+                {
+                  id: 'pf-3',
+                  index: '03',
+                  title: 'Audit AfCFTA Data Residency Sandbox Cryptographic Hash',
+                  category: 'Cross-Border',
+                  duration: '15 min',
+                  author: { name: 'Sarah', role: 'AfCFTA Sandbox Copilot', avatar: '🛡️', isOnline: true },
+                  metrics: { label1: 'SDG 8 Jobs Verified', label2: 'HMAC Consensus' },
+                  status: 'RESOLVED' as const,
+                  actionText: 'View Proof',
+                },
+                {
+                  id: 'pf-4',
+                  index: '04',
+                  title: 'Kill Landing Page Footer Redesign (Vanity Drift Prevention)',
+                  category: 'Runway Defense',
+                  duration: '2 min',
+                  author: { name: 'Paul', role: 'Fractional CFO', avatar: '📊', isOnline: false },
+                  metrics: { label1: 'Saves 3 Days Burn', label2: 'Zero ARR Risk' },
+                  status: 'RESOLVED' as const,
+                  actionText: 'Archived',
+                },
+              ].map((feedItem) => (
+                <IndexedFeedCard key={feedItem.id} item={feedItem} />
+              ))}
+            </div>
           </div>
         </div>
       )}
