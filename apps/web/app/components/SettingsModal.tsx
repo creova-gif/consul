@@ -319,16 +319,6 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     </button>
                   )}
                 </div>
-                    placeholder="AIzaSy..."
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
-                  />
-                  <button
-                    onClick={() => handleSaveKey('gemini', geminiKey)}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
-                  >
-                    <Save className="w-3.5 h-3.5" /> Save
-                  </button>
-                </div>
               </div>
 
               {/* Local Ollama */}
