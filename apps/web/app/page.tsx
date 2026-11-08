@@ -27,6 +27,8 @@ import {
   Key
 } from 'lucide-react';
 import NodeGraphCanvas from './components/NodeGraphCanvas';
+import OverviewDonutCard from './components/OverviewDonutCard';
+import MetricSparklineTile from './components/MetricSparklineTile';
 
 export default function ConsulHomePage() {
   const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
@@ -230,6 +232,70 @@ export default function ConsulHomePage() {
         {/* Keyboard shortcut hint */}
         <div className="text-xs text-slate-500 font-mono">
           Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">⌘K</kbd> anywhere to open the Universal Command Palette
+        </div>
+      </section>
+
+      {/* Sovereign Executive Intelligence Row (Matching Al Raihan & Efferd Samples 1 & 4) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Donut Progress Ring (5 cols) */}
+        <div className="lg:col-span-5">
+          <OverviewDonutCard
+            title="Sovereign Capital & Retention"
+            totalPercent="+27.4%"
+            totalLabel="Capital Efficiency"
+            breakdown={[
+              { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#22d3ee', dotBg: 'bg-cyan-400' },
+              { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#818cf8', dotBg: 'bg-indigo-400' },
+              { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#34d399', dotBg: 'bg-emerald-400' },
+            ]}
+          />
+        </div>
+
+        {/* 2x Metric Sparkline Tiles & Today's Cadence Card (7 cols) */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <MetricSparklineTile
+            iconEmoji="📊"
+            label="Net Monthly Burn Reduction"
+            value="-$48,000 / mo"
+            subtitle="Autonomous Markdown Workforce"
+            theme="emerald"
+          />
+          <MetricSparklineTile
+            iconEmoji="⚖️"
+            label="Cap Table Dilution Shield"
+            value="100% Uncapped SAFE"
+            subtitle="Zero MFN / Subordination risk"
+            theme="gold"
+          />
+
+          {/* Today's Cadence Squircle Card (Sample 1 Purple Card) */}
+          <div className="sm:col-span-2 obsidian-card rounded-2xl p-5 border border-purple-500/30 bg-purple-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-purple-900/40 shrink-0">
+                ⚡
+              </div>
+              <div>
+                <div className="text-xs uppercase font-mono font-bold text-purple-400 tracking-wider">
+                  Today's Execution Cadence
+                </div>
+                <div className="text-base font-extrabold text-white mt-0.5">
+                  1,250 Orchestrated Tasks / Week
+                </div>
+                <div className="text-[11px] text-slate-400 flex items-center gap-3 mt-1">
+                  <span>● 2 Discovery Calls</span>
+                  <span>● 83(b) Postmarked</span>
+                  <span>● AfCFTA Sandbox Active</span>
+                </div>
+              </div>
+            </div>
+
+            <Link
+              href="/dashboard/cofounder"
+              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition shadow-md shadow-purple-900/30 shrink-0"
+            >
+              Open Office →
+            </Link>
+          </div>
         </div>
       </section>
 
