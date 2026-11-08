@@ -189,4 +189,29 @@ Directly inspired by top-tier modern developer and AI SaaS interfaces (Raycast, 
 6. **`EqualizerBarChart` (`EqualizerBarChart.tsx`):**
    - Segmented vertical equalizer bars simulating real-time agent task throughput and velocity.
 
+---
+
+## 9. Luxury Dark SaaS App Shell Architecture
+
+Directly mirroring the unified app shell patterns from **Efferd LLC** and **Al Raihan**:
+
+1. **`AppSidebar` (`AppSidebar.tsx`):**
+   - Pinned permanent desktop left sidebar (`w-64`) with matte dark obsidian background (`#0A0C12`).
+   - Workspace Context Switcher with active green pulse beacon (`Acme Studio / Founder Mode`).
+   - Grouped navigation routes: `Platform` (Dashboard, Executive Suite, Validation, Treasury, Workforce DAG, Rails) and `Venture Tools` (Data Room, Cap Table, Dual-Sig Vault).
+   - Bottom Sovereign What's New card and User Profile pill (`Justin M., Solo Founder`).
+
+2. **`AppTopBar` (`AppTopBar.tsx`):**
+   - Frosted glass sticky header (`h-16`, `#08090D/80`, `backdrop-blur-md`).
+   - Integrated universal `CommandPalette` trigger (`⌘K`).
+   - Telemetry status beacons: UN SDG 8 Living Wage compliance pill, pulse notification bell, and BYOK settings trigger.
+
+3. **`OverviewDonutCard` (`OverviewDonutCard.tsx`):**
+   - Multi-segment SVG circular progress ring tracking ARR Expansion, Founder Equity Retained, and Unused Runway.
+   - Real-time delta chips (`+12.5%`, `+3.4%`, `+6.2%`).
+
+4. **`MetricSparklineTile` (`MetricSparklineTile.tsx`):**
+   - High-density squircle badge paired with cubic Bézier mini SVG sparklines (Net Burn reduction & Cap Table dilution shield).
+
+
 
