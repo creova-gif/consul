@@ -2,8 +2,8 @@
 
 > **The Sovereign Operating System, Workforce Made of Markdown, and Agentic Co-Founder for Companies of One and Venture Cohorts.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tests: 18/18 Passing](https://img.shields.io/badge/Tests-18%2F18%20Passing-brightgreen.svg)](apps/api/src/__tests__)
+[![CI](https://github.com/creova-gif/consul/actions/workflows/ci.yml/badge.svg)](https://github.com/creova-gif/consul/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
 [![Next.js 14](https://img.shields.io/badge/Next.js-14.2%20(20%20Routes)-black)](apps/web)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)](https://www.typescriptlang.org/)
 [![GCP Cloud Run](https://img.shields.io/badge/Deploy-GCP%20Cloud%20Run-blue)](https://cloud.google.com/run)
@@ -95,9 +95,9 @@ Inspect, version, and extend your company's executive directives directly in `ap
 
 ---
 
-## 🔬 Benchmark Compliance
+## 🔬 Design Principles
 
-Consul is architected to address real-world agent failure modes identified in frontier research:
+Consul's design targets agent failure modes described in published research. It has not been scored on these benchmarks; the table maps each failure mode to the feature meant to address it:
 
 | Benchmark | Target Quality | Consul Architectural Defense |
 | :--- | :--- | :--- |
@@ -116,10 +116,26 @@ Consul is architected to address real-world agent failure modes identified in fr
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/your-username/consul.git
+git clone https://github.com/creova-gif/consul.git
 cd consul
 npm install
+cp .env.example .env   # optional: the demo and tests need no keys
 ```
+
+### Configuration
+
+Environment variables are listed in [`.env.example`](./.env.example). All are optional for the offline demo.
+
+| Variable | Purpose |
+| :--- | :--- |
+| `AI_PROVIDER` | Model backend: NVIDIA NIM, Google Gemini or Anthropic Claude |
+| `NVIDIA_API_KEY`, `NVIDIA_BASE_URL` | NVIDIA NIM credentials and endpoint |
+| `GEMINI_API_KEY` | Google Gemini credentials |
+| `ANTHROPIC_API_KEY` | Anthropic Claude credentials |
+| `GCP_PROJECT_ID`, `GCP_REGION` | Google Cloud project and region (Firestore, Cloud Run) |
+| `FIRESTORE_EMULATOR_HOST` | Use a local Firestore emulator instead of GCP |
+| `NODE_ENV`, `PORT` | Runtime mode and API port (default `8080`). `.env.example` sets `PORT=3000`, which clashes with the web portal, so change it if you copy the file |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Optional WhatsApp integration |
 
 ### 2. Autonomous Developer CLI (`consul`)
 Consul provides a zero-dependency CLI bin to scaffold and manage your company directly from your terminal:
@@ -151,15 +167,35 @@ npm run demo
 ```bash
 npm test
 ```
-*Outputs 18 passing tests across agent scoring, covenant audits, cap table math, cryptographic vault consensus, and co-founder evaluations in ~50ms.*
+*Builds the API, then runs the test suite covering agent scoring, covenant audits, cap table math, cryptographic vault consensus, and co-founder evaluations.*
 
-### 4. Start Development Servers
+### 5. Start Development Servers
 ```bash
 npm run dev
 ```
 - Web Portal: `http://localhost:3000`
-- API Backend: `http://localhost:3001`
+- API Backend: `http://localhost:8080`
 - Press `⌘K` inside the web portal to open the Command Palette.
+
+<!-- TODO: replace with a real screenshot or GIF of the web portal -->
+<p align="center"><img src="docs/images/portal-placeholder.svg" alt="Consul web portal screenshot (placeholder)" width="720" /></p>
+
+---
+
+## 📂 Project Structure
+
+```
+consul/
+├── apps/
+│   ├── api/        # Express + TypeScript API (agents, orchestrator, webhooks, tests in src/__tests__)
+│   └── web/        # Next.js 14 founder console
+├── agents/         # Workspace agent packages: analyst, matcher, scorer
+├── bin/consul.js   # `consul` CLI (init, standup, adr, status, tunnel, demo)
+├── docs/           # Architecture, plans and research notes
+├── infra/          # Deployment configuration
+├── scripts/        # Dev helpers (scripts/dev.sh)
+└── .consul/        # Skills and ADR store used by the CLI
+```
 
 ---
 
@@ -171,6 +207,15 @@ npm run dev
 
 ---
 
+## 🤝 Contributing
+
+Contributions are welcome. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md).
+
+## 💬 Support
+
+- Bugs and questions: [open an issue](https://github.com/creova-gif/consul/issues)
+- Security issues: email creativeinnovationspace@gmail.com instead of filing a public issue
+
 ## 📜 License
 
-MIT License. Designed and built for ambitious founders everywhere.
+`package.json` declares MIT, but no `LICENSE` file has been published yet. Until one is added, all rights are reserved.
