@@ -254,6 +254,7 @@ export class LocalBackend implements ExecutionBackend {
               finishedAt: new Date().toISOString(),
             });
             consulDb.appendRunEvent(runId, null, 'run.done', {});
+            consulDb.appendAuditEvent('run.completed', { runId, kind: existing?.kind });
             const doneRun = this.getRun(runId);
             consulBrain.remember({
               kind: 'run_summary',

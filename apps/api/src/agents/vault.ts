@@ -149,6 +149,13 @@ export class CryptographicApprovalVault {
     }
 
     this.persist(request);
+    consulDb.appendAuditEvent('vault.signature', {
+      actionId,
+      signerRole: signer.signerRole,
+      signerName: signer.signerName,
+      resultingStatus: request.status,
+      signatureCount: request.signatures.length,
+    });
     return {
       success: true,
       request,

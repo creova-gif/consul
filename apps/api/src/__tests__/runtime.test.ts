@@ -165,6 +165,49 @@ describe('ExecutionRuntime — LocalBackend', () => {
     assert.ok(runMemories.some(m => m.provenance.runId === run.runId), 'run_summary memory missing');
   });
 
+  test('audit ledger: chained entries verify intact and tampering is detected', () => {
+    const before = consulDb.appendAuditEvent('test.event', { n: 1 });
+    consulDb.appendAuditEvent('test.event', { n: 2 });
+    consulDb.appendAuditEvent('test.event', { n: 3 });
+
+    const v = consulDb.verifyAuditChain();
+    assert.equal(v.intact, true);
+    assert.ok(v.checked >= 3);
+
+    // Corrupt the earliest entry's payload in the underlying store, then
+    // re-verify — the verifier must flag the broken link.
+    const db = consulDb as any;
+    if (db.isNativeSqlite && db.db) {
+      db.db.prepare('UPDATE audit_events SET payload_json = ? WHERE id = ?')
+        .run('{"n":99}', before.id);
+    } else {
+      const row = db.memoryFallbackStore.audit.find((r: any) => r.id === before.id);
+      row.payload_json = '{"n":99}';
+    }
+    const after = consulDb.verifyAuditChain();
+    assert.equal(after.intact, false);
+    assert.equal(after.firstBrokenId, before.id);
+
+    // Restore the original payload so subsequent tests see an intact chain.
+    const original = '{"n":1}';
+    if (db.isNativeSqlite && db.db) {
+      db.db.prepare('UPDATE audit_events SET payload_json = ? WHERE id = ?').run(original, before.id);
+    } else {
+      db.memoryFallbackStore.audit.find((r: any) => r.id === before.id).payload_json = original;
+    }
+    assert.equal(consulDb.verifyAuditChain().intact, true);
+  });
+
+  test('run completion writes a chained audit event', async () => {
+    const backend = makeBackend();
+    const spec = resolverRunSpec({ founderGoal: 'Audit chain proof goal' });
+    const run = await backend.submit(spec);
+    await waitForRun(run.runId, 30_000);
+    const events = consulDb.listAuditEvents(100);
+    assert.ok(events.some(e => e.kind === 'run.completed' && JSON.parse(e.payload_json).runId === run.runId));
+    assert.equal(consulDb.verifyAuditChain().intact, true);
+  });
+
   test('cancel marks run CANCELLED and skips pending tasks', async () => {
     const backend = new LocalBackend();
     backend.registerExecutor('slow.ok', async () => {

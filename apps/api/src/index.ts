@@ -52,6 +52,7 @@ app.use('/api/v1', rateLimit);
 app.use('/api/v1/orchestrator', requireApiKey);
 app.use('/api/v1/runs', requireApiKey);
 app.use('/api/v1/brain', requireApiKey);
+app.use('/api/v1/audit', requireApiKey);
 
 // Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
@@ -335,6 +336,16 @@ app.delete('/api/v1/brain/memories/:memoryId', (req: Request, res: Response) => 
   const deleted = consulDb.deleteMemory('local', req.params.memoryId);
   if (!deleted) return res.status(404).json({ error: `Memory ${req.params.memoryId} not found` });
   res.json({ deleted: req.params.memoryId });
+});
+
+// --- Append-only audit ledger (hash-chained) ---
+app.get('/api/v1/audit', (req: Request, res: Response) => {
+  const limit = Math.min(Number(req.query.limit) || 100, 500);
+  res.json({ events: consulDb.listAuditEvents(limit) });
+});
+
+app.get('/api/v1/audit/verify', (_req: Request, res: Response) => {
+  res.json(consulDb.verifyAuditChain());
 });
 
 app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {

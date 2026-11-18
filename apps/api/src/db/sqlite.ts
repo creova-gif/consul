@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -106,6 +107,7 @@ export class ConsulDatabase {
     runTasks: Map<string, RunTaskRow>;
     runEvents: RunEventRow[];
     memories: MemoryRecordRow[];
+    audit: AuditEventRow[];
   } = {
     decisions: [],
     proposals: [],
@@ -117,6 +119,7 @@ export class ConsulDatabase {
     runTasks: new Map(),
     runEvents: [],
     memories: [] as MemoryRecordRow[],
+    audit: [] as AuditEventRow[],
   };
 
   constructor() {
@@ -262,6 +265,14 @@ export class ConsulDatabase {
           created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_memory_org ON memory_records(org_id, created_at);
+        CREATE TABLE IF NOT EXISTS audit_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          kind TEXT NOT NULL,
+          payload_json TEXT NOT NULL,
+          prev_hash TEXT NOT NULL,
+          entry_hash TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
       `);
 
       this.seedInitialAdrs();
@@ -603,6 +614,62 @@ export class ConsulDatabase {
     return row.memory_id;
   }
 
+  // ---- Append-only audit ledger with hash chain ----------------------------
+
+  private hashAuditEntry(prevHash: string, kind: string, payloadJson: string, createdAt: string): string {
+    return crypto.createHash('sha256').update(`${prevHash}|${kind}|${payloadJson}|${createdAt}`).digest('hex');
+  }
+
+  appendAuditEvent(kind: string, payload: unknown): AuditEventRow {
+    const createdAt = new Date().toISOString();
+    const payloadJson = JSON.stringify(payload);
+    let prevHash = 'GENESIS';
+    let id: number;
+
+    if (this.isNativeSqlite && this.db) {
+      const last = this.db.prepare('SELECT entry_hash FROM audit_events ORDER BY id DESC LIMIT 1').get() as { entry_hash: string } | undefined;
+      if (last) prevHash = last.entry_hash;
+      const entryHash = this.hashAuditEntry(prevHash, kind, payloadJson, createdAt);
+      const res = this.db.prepare(
+        'INSERT INTO audit_events (kind, payload_json, prev_hash, entry_hash, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(kind, payloadJson, prevHash, entryHash, createdAt);
+      id = Number(res.lastInsertRowid);
+      return { id, kind, payload_json: payloadJson, prev_hash: prevHash, entry_hash: entryHash, created_at: createdAt };
+    }
+
+    const lastEntry = this.memoryFallbackStore.audit[this.memoryFallbackStore.audit.length - 1];
+    if (lastEntry) prevHash = lastEntry.entry_hash;
+    const entryHash = this.hashAuditEntry(prevHash, kind, payloadJson, createdAt);
+    id = this.memoryFallbackStore.audit.length + 1;
+    const row: AuditEventRow = { id, kind, payload_json: payloadJson, prev_hash: prevHash, entry_hash: entryHash, created_at: createdAt };
+    this.memoryFallbackStore.audit.push(row);
+    return row;
+  }
+
+  listAuditEvents(limit = 100): AuditEventRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM audit_events ORDER BY id DESC LIMIT ?').all(limit) as AuditEventRow[];
+    }
+    return this.memoryFallbackStore.audit.slice(-limit).reverse();
+  }
+
+  /** Recompute every entry hash + link; returns the first tampered row id if found. */
+  verifyAuditChain(): { intact: boolean; checked: number; firstBrokenId?: number } {
+    const rows = this.isNativeSqlite && this.db
+      ? (this.db.prepare('SELECT * FROM audit_events ORDER BY id').all() as AuditEventRow[])
+      : this.memoryFallbackStore.audit;
+
+    let expectedPrev = 'GENESIS';
+    for (const row of rows) {
+      const recomputed = this.hashAuditEntry(row.prev_hash, row.kind, row.payload_json, row.created_at);
+      if (row.prev_hash !== expectedPrev || recomputed !== row.entry_hash) {
+        return { intact: false, checked: row.id, firstBrokenId: row.id };
+      }
+      expectedPrev = row.entry_hash;
+    }
+    return { intact: true, checked: rows.length };
+  }
+
   setByokKey(provider: string, apiKey: string) {
     const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
     if (this.isNativeSqlite && this.db) {
@@ -643,6 +710,15 @@ export class ConsulDatabase {
 
     return status;
   }
+}
+
+export interface AuditEventRow {
+  id: number;
+  kind: string;
+  payload_json: string;
+  prev_hash: string;
+  entry_hash: string;
+  created_at: string;
 }
 
 export interface MemoryRecordRow {

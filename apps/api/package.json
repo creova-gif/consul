@@ -8,7 +8,7 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "demo": "node dist/cli.js",
-    "test": "npm run build && CONSUL_DB_PATH=consul-test.db node --test \"dist/__tests__/*.test.js\""
+    "test": "npm run build && rm -f ../../data/consul-test.db ../../data/consul-test.db-shm ../../data/consul-test.db-wal && CONSUL_DB_PATH=consul-test.db node --test --test-concurrency=1 \"dist/__tests__/*.test.js\""
   },
   "dependencies": {
     "cors": "^2.8.5",
