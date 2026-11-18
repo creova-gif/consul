@@ -12,13 +12,13 @@ Exit criteria: a `POST /api/v1/orchestrator/resolve` creates a **persisted run**
 
 - [x] `runs`, `run_tasks`, `run_events` tables in sqlite (steps realized as the durable event trail; PG migration deferred to the Phase 4 data-model work)
 - [x] `ExecutionBackend` interface + `LocalBackend` (in-process, checkpointed, `resumeOrphans` on boot — proven by restart test)
-- [x] `AgentContract` type + resolver wrapped as `decompose → execute_skill × N → aggregate` run; **cofounder/scorer/matcher/analyst still direct calls**
+- [x] `AgentContract` type + resolver wrapped as `decompose → execute_skill × N → aggregate` run; all orchestrator agent routes (scorer, mentor/investor matchers, analyst, escrow, cofounder evaluate/standup) now run through `agent.invoke` tasks via `runAgentSync` — every call returns a `runId`
 - [ ] `ModelGateway` in front of `provider.ts` (budgets, fallback chain, zod-validated structured output)
-- [ ] Rate limiting (`express-rate-limit` on `/api/v1`)
+- [x] Rate limiting — in-memory fixed-window limiter on `/api/v1` (`CONSUL_RATE_LIMIT_PER_MINUTE`, default 120; shared store needed for multi-instance)
 - [ ] Workforce page renders run timeline via `GET /api/v1/runs/:id/events` (endpoint shipped; UI not wired)
 - [ ] Sweep remaining silent fallbacks in `apps/web/**`
 
-_Status: spine landed and verified (run persists across restart; 23/23 tests). Remaining: wrap the four other agents, ModelGateway, rate limiting, UI timeline._
+_Status: spine landed and verified (run persists across restart; 24/24 tests; score route produces a durable `agent.scoreApplication` run). Remaining: ModelGateway, workforce run-timeline UI, silent-fallback sweep._
 
 ## Phase 2 — Consul Brain (memory)
 

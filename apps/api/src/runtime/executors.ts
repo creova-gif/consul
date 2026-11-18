@@ -2,8 +2,9 @@ import { autonomousResolverAgent, ResolverExecutionRequest, ResolvedSkillTask } 
 import { aiProviderService } from '../ai/provider.js';
 import { AIProviderType } from '../ai/types.js';
 import { consulDb } from '../db/sqlite.js';
-import { LocalBackend } from './local-backend.js';
-import { RunSpec } from './types.js';
+import { orchestratorService } from '../orchestrator/orchestrator.js';
+import { ExecutionBackend, RunSpec } from './types.js';
+import { LocalBackend, waitForRun } from './local-backend.js';
 
 export const RUN_KIND_RESOLVER = 'RESOLVER_RESOLUTION';
 
@@ -142,6 +143,49 @@ export function registerDefaultExecutors(backend: LocalBackend) {
     });
     return runOutput;
   });
+
+  // Generic single-invocation agent task — every existing orchestrator agent
+  // route runs through the spine so all agent work is durable and inspectable.
+  backend.registerExecutor('agent.invoke', async (input, ctx) => {
+    const { method, args } = input as { method: string; args: unknown[] };
+    const fn = AGENT_METHODS[method];
+    if (!fn) throw new Error(`Unknown agent method '${method}'`);
+    ctx.emit('agent.invoked', { method });
+    return fn(...args);
+  });
+}
+
+/** Registry of agent service methods callable through `agent.invoke` tasks. */
+const AGENT_METHODS: Record<string, (...args: any[]) => Promise<unknown>> = {
+  scoreApplication: (a, p, m) => orchestratorService.scoreApplication(a, p, m),
+  matchMentorsForStartup: (s, p, m) => orchestratorService.matchMentorsForStartup(s, p, m),
+  analyzeCohort: (id, name, metrics, p, m) => orchestratorService.analyzeCohort(id, name, metrics, p, m),
+  matchInvestorsForStartup: (s, p, m) => orchestratorService.matchInvestorsForStartup(s, p, m),
+  verifyAndDisburseMilestone: (sub, p, m) => orchestratorService.verifyAndDisburseMilestone(sub, p, m),
+  evaluateCofounderProposal: (req, p) => orchestratorService.evaluateCofounderProposal(req, p),
+  conductCofounderStandup: (req, p) => orchestratorService.conductCofounderStandup(req, p),
+};
+
+/**
+ * Submit a one-task agent run and wait for it — keeps the existing
+ * synchronous HTTP contract while every call gains a persisted run record.
+ */
+export async function runAgentSync(
+  backend: ExecutionBackend,
+  method: keyof typeof AGENT_METHODS & string,
+  name: string,
+  args: unknown[],
+  timeoutMs = 60_000
+): Promise<{ output: unknown; runId: string }> {
+  const submitted = await backend.submit({
+    kind: `agent.${method}`,
+    tasks: [{ kind: 'agent.invoke', name, input: { method, args }, maxAttempts: 1 }],
+  });
+  const run = await waitForRun(submitted.runId, timeoutMs);
+  if (run.status !== 'DONE') {
+    throw new Error(run.error || `Agent run ${run.status.toLowerCase()}`);
+  }
+  return { output: run.output, runId: run.runId };
 }
 
 export function resolverRunSpec(

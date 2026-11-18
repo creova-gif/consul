@@ -243,7 +243,15 @@ export class LocalBackend implements ExecutionBackend {
             this.setRun(runId, { status: 'FAILED', error: `Task ${nextName(failed)} failed: ${failed.error}`, finishedAt: new Date().toISOString() });
             consulDb.appendRunEvent(runId, failed.taskId, 'run.failed', { error: failed.error });
           } else {
-            this.setRun(runId, { status: 'DONE', finishedAt: new Date().toISOString() });
+            // Run output defaults to the last completed task's output unless an
+            // executor already wrote one (e.g. resolver.aggregate).
+            const existing = this.getRun(runId);
+            const lastDone = [...tasks].reverse().find(t => t.status === 'DONE');
+            this.setRun(runId, {
+              status: 'DONE',
+              output: existing?.output ?? lastDone?.output,
+              finishedAt: new Date().toISOString(),
+            });
             consulDb.appendRunEvent(runId, null, 'run.done', {});
           }
           return;

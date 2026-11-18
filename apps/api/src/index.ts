@@ -6,7 +6,8 @@ import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { aiProviderService } from './ai/provider.js';
 import { requireApiKey } from './middleware/auth.js';
 import { localBackend, waitForRun } from './runtime/local-backend.js';
-import { registerDefaultExecutors, resolverRunSpec } from './runtime/executors.js';
+import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from './runtime/executors.js';
+import { rateLimit } from './middleware/rate-limit.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -45,6 +46,7 @@ app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
 // --- Multi-Agent Orchestrator Routes ---
 // Bearer auth applies when CONSUL_API_KEY is set; webhook routes above stay
 // public because Meta/WhatsApp calls them with their own verify/signature scheme.
+app.use('/api/v1', rateLimit);
 app.use('/api/v1/orchestrator', requireApiKey);
 app.use('/api/v1/runs', requireApiKey);
 
@@ -56,12 +58,11 @@ app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'Missing required startup application details' });
     }
 
-    const result = await orchestratorService.scoreApplication(
-      application,
-      provider as AIProviderType,
-      model
+    const { output, runId } = await runAgentSync(
+      localBackend, 'scoreApplication', 'Score application',
+      [application, provider, model]
     );
-    return res.status(200).json(result);
+    return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
     console.error('[API] Error in scoring:', err);
     return res.status(500).json({ error: err.message || 'Scoring agent failure' });
@@ -76,12 +77,11 @@ app.post('/api/v1/orchestrator/match-mentors', async (req: Request, res: Respons
       return res.status(400).json({ error: 'Missing startup details for mentor matching' });
     }
 
-    const result = await orchestratorService.matchMentorsForStartup(
-      startup,
-      provider as AIProviderType,
-      model
+    const { output, runId } = await runAgentSync(
+      localBackend, 'matchMentorsForStartup', 'Match mentors',
+      [startup, provider, model]
     );
-    return res.status(200).json(result);
+    return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
     console.error('[API] Error in mentor matching:', err);
     return res.status(500).json({ error: err.message || 'Mentor matcher failure' });
@@ -92,14 +92,11 @@ app.post('/api/v1/orchestrator/match-mentors', async (req: Request, res: Respons
 app.post('/api/v1/orchestrator/analyze-cohort', async (req: Request, res: Response) => {
   try {
     const { cohortId, cohortName, metrics, provider, model } = req.body;
-    const result = await orchestratorService.analyzeCohort(
-      cohortId || 'cohort_2026_a',
-      cohortName || 'Batch 2026-A (Decent Work & Tech)',
-      metrics,
-      provider as AIProviderType,
-      model
+    const { output, runId } = await runAgentSync(
+      localBackend, 'analyzeCohort', 'Analyze cohort',
+      [cohortId || 'cohort_2026_a', cohortName || 'Batch 2026-A (Decent Work & Tech)', metrics, provider, model]
     );
-    return res.status(200).json(result);
+    return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
     console.error('[API] Error in portfolio analysis:', err);
     return res.status(500).json({ error: err.message || 'Portfolio analyst failure' });
@@ -114,12 +111,11 @@ app.post('/api/v1/orchestrator/match-investors', async (req: Request, res: Respo
       return res.status(400).json({ error: 'Missing startup details for investor matching' });
     }
 
-    const result = await orchestratorService.matchInvestorsForStartup(
-      startup,
-      provider as AIProviderType,
-      model
+    const { output, runId } = await runAgentSync(
+      localBackend, 'matchInvestorsForStartup', 'Match investors',
+      [startup, provider, model]
     );
-    return res.status(200).json(result);
+    return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
     console.error('[API] Error in investor matching:', err);
     return res.status(500).json({ error: err.message || 'Investor matcher failure' });
@@ -134,12 +130,11 @@ app.post('/api/v1/orchestrator/verify-milestone', async (req: Request, res: Resp
       return res.status(400).json({ error: 'Missing milestone submission details' });
     }
 
-    const result = await orchestratorService.verifyAndDisburseMilestone(
-      submission,
-      provider as AIProviderType,
-      model
+    const { output, runId } = await runAgentSync(
+      localBackend, 'verifyAndDisburseMilestone', 'Verify milestone and disburse',
+      [submission, provider, model]
     );
-    return res.status(200).json(result);
+    return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
     console.error('[API] Error in milestone verification:', err);
     return res.status(500).json({ error: err.message || 'Milestone escrow failure' });
@@ -339,8 +334,11 @@ app.put('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
 app.post('/api/v1/orchestrator/cofounder/evaluate', async (req: Request, res: Response) => {
   try {
     const provider = (req.body.provider || process.env.AI_PROVIDER || 'simulation') as AIProviderType;
-    const result = await orchestratorService.evaluateCofounderProposal(req.body, provider);
-    res.json(result);
+    const { output, runId } = await runAgentSync(
+      localBackend, 'evaluateCofounderProposal', 'Evaluate cofounder proposal',
+      [req.body, provider]
+    );
+    res.json({ ...(output as object), runId });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -349,8 +347,11 @@ app.post('/api/v1/orchestrator/cofounder/evaluate', async (req: Request, res: Re
 app.post('/api/v1/orchestrator/cofounder/standup', async (req: Request, res: Response) => {
   try {
     const provider = (req.body.provider || process.env.AI_PROVIDER || 'simulation') as AIProviderType;
-    const result = await orchestratorService.conductCofounderStandup(req.body, provider);
-    res.json(result);
+    const { output, runId } = await runAgentSync(
+      localBackend, 'conductCofounderStandup', 'Conduct cofounder standup',
+      [req.body, provider]
+    );
+    res.json({ ...(output as object), runId });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

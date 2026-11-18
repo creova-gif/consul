@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import { consulDb } from '../db/sqlite.js';
 import { LocalBackend, waitForRun } from '../runtime/local-backend.js';
-import { registerDefaultExecutors, resolverRunSpec } from '../runtime/executors.js';
+import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from '../runtime/executors.js';
 
 function makeBackend() {
   const backend = new LocalBackend();
@@ -73,6 +73,22 @@ describe('ExecutionRuntime — LocalBackend', () => {
     assert.equal(final.status, 'DONE');
     const events = backend2.getEvents(run.runId);
     assert.ok(events.some(e => e.type === 'run.resumed'));
+  });
+
+  test('agent.invoke runs an orchestrator agent through the spine', async () => {
+    const backend = makeBackend();
+    const { output, runId } = await runAgentSync(
+      backend, 'scoreApplication', 'Score application',
+      [{ startupName: 'SolarCold', founders: [], problem: 'x', solution: 'y', traction: {}, team: {} }]
+    );
+    const run = backend.getRun(runId)!;
+    assert.equal(run.status, 'DONE');
+    const tasks = backend.getTasks(runId);
+    assert.equal(tasks.length, 1);
+    assert.equal(tasks[0].kind, 'agent.invoke');
+    assert.equal(tasks[0].status, 'DONE');
+    assert.ok(output && typeof output === 'object');
+    assert.ok(backend.getEvents(runId).some(e => e.type === 'agent.invoked'));
   });
 
   test('failing task marks run FAILED and skips downstream tasks', async () => {
