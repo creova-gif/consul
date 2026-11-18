@@ -317,6 +317,20 @@ app.post('/api/v1/brain/search', (req: Request, res: Response) => {
   res.json({ hits, count: hits.length });
 });
 
+// Explicit correction: upsert by (org, kind, sourceId) — overwrites in place.
+app.put('/api/v1/brain/memories', (req: Request, res: Response) => {
+  const { kind, content, sourceId, source } = req.body || {};
+  if (!kind || !content || !sourceId) {
+    return res.status(400).json({ error: 'Missing kind, content, or sourceId' });
+  }
+  const row = consulBrain.correct({
+    kind,
+    content,
+    provenance: { source: source || 'correction', sourceId, actor: 'api' },
+  });
+  res.json({ memoryId: row.memory_id });
+});
+
 app.delete('/api/v1/brain/memories/:memoryId', (req: Request, res: Response) => {
   const deleted = consulDb.deleteMemory('local', req.params.memoryId);
   if (!deleted) return res.status(404).json({ error: `Memory ${req.params.memoryId} not found` });

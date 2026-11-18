@@ -22,7 +22,8 @@ import {
   ExternalLink,
   CheckCircle2,
   Sliders,
-  DollarSign
+  DollarSign,
+  Database
 } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 
@@ -40,6 +41,7 @@ export default function AppSidebar() {
         { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: ShieldAlert, badge: 'Solvent' },
         { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },
         { name: 'Connected Rails', path: '/dashboard/integrations', icon: Layers },
+        { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
       ],
     },
     {

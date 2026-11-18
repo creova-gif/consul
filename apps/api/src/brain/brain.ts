@@ -45,6 +45,25 @@ class ConsulBrain {
     return row;
   }
 
+  /**
+   * Correct a memory produced by the same (org, kind, source_ref) — explicit
+   * corrections overwrite the prior record in place rather than appending
+   * a competing version.
+   */
+  correct(input: RememberInput): MemoryRecordRow {
+    const row: MemoryRecordRow = {
+      memory_id: `mem_${Date.now()}_${randomUUID().slice(0, 8)}`,
+      org_id: input.orgId || 'local',
+      kind: input.kind,
+      content: input.content,
+      source_ref: input.provenance.sourceId,
+      provenance_json: JSON.stringify(input.provenance),
+      created_at: new Date().toISOString(),
+    };
+    consulDb.upsertMemoryBySource(row);
+    return row;
+  }
+
   /** Search within one org only — tenants cannot see each other's memories. */
   search(query: string, orgId = 'local', limit = 20): MemoryHit[] {
     return consulDb.searchMemories(orgId, query, limit).map(r => ({

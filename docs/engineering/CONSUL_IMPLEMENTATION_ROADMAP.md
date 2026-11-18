@@ -28,8 +28,8 @@ Exit criteria: decisions/evals/standups already being written to sqlite flow thr
 - [ ] Ingest pipeline: Ingest→Classify→Extract→Validate→Store→Index (async, durable queue) — currently direct `remember()` writes, no pipeline stages
 - [x] Retrieval: substring search scoped per-org + full provenance citations; FTS5/pgvector embeddings deferred
 - [x] `org_id` scope on every record + tenant isolation test (beta's memories provably invisible to alpha)
-- [x] Deletion endpoint — `DELETE /api/v1/brain/memories/:id` (tenant-scoped); correction (upsert-by-source_ref) still open
-- [ ] Memory explorer page in web (why-remembered + access-scopes view)
+- [x] Correction + deletion — `PUT /api/v1/brain/memories` upserts by (org, kind, sourceId) in place; `DELETE /api/v1/brain/memories/:id` tenant-scoped
+- [x] Memory explorer page in web (`/dashboard/memory`) — search, kind badges, provenance (source/runId/actor), delete
 - [ ] Eval dataset + `consul eval run` (retrieval relevance, temporal accuracy, isolation)
 
 _Status: brain live — `POST /api/v1/brain/search` returns cited hits; runs, agent evals, standups, disbursements, and ADRs all auto-write memories via `brain.remember()`/`agent.invoke`. Tenant isolation + deletion tested. Remaining: pipeline stages, embeddings, correction upserts, explorer UI._

@@ -576,6 +576,33 @@ export class ConsulDatabase {
     return true;
   }
 
+  /** Update the memory produced by a given (org, kind, source_ref), or insert row. Returns the row id. */
+  upsertMemoryBySource(row: MemoryRecordRow): string {
+    if (this.isNativeSqlite && this.db) {
+      const existing = this.db.prepare(
+        'SELECT memory_id FROM memory_records WHERE org_id = ? AND kind = ? AND source_ref = ?'
+      ).get(row.org_id, row.kind, row.source_ref) as { memory_id: string } | undefined;
+      if (existing) {
+        this.db.prepare('UPDATE memory_records SET content = ?, provenance_json = ?, created_at = ? WHERE memory_id = ?')
+          .run(row.content, row.provenance_json, row.created_at, existing.memory_id);
+        return existing.memory_id;
+      }
+      this.insertMemory(row);
+      return row.memory_id;
+    }
+    const existing = this.memoryFallbackStore.memories.find(
+      m => m.org_id === row.org_id && m.kind === row.kind && m.source_ref === row.source_ref
+    );
+    if (existing) {
+      existing.content = row.content;
+      existing.provenance_json = row.provenance_json;
+      existing.created_at = row.created_at;
+      return existing.memory_id;
+    }
+    this.memoryFallbackStore.memories.push(row);
+    return row.memory_id;
+  }
+
   setByokKey(provider: string, apiKey: string) {
     const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
     if (this.isNativeSqlite && this.db) {
