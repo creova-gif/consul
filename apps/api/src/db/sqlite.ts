@@ -105,6 +105,7 @@ export class ConsulDatabase {
     runs: Map<string, RunRow>;
     runTasks: Map<string, RunTaskRow>;
     runEvents: RunEventRow[];
+    memories: MemoryRecordRow[];
   } = {
     decisions: [],
     proposals: [],
@@ -115,6 +116,7 @@ export class ConsulDatabase {
     runs: new Map(),
     runTasks: new Map(),
     runEvents: [],
+    memories: [] as MemoryRecordRow[],
   };
 
   constructor() {
@@ -250,6 +252,16 @@ export class ConsulDatabase {
           created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_run_events_run ON run_events(run_id, id);
+        CREATE TABLE IF NOT EXISTS memory_records (
+          memory_id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          kind TEXT NOT NULL,
+          content TEXT NOT NULL,
+          source_ref TEXT,
+          provenance_json TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_memory_org ON memory_records(org_id, created_at);
       `);
 
       this.seedInitialAdrs();
@@ -525,6 +537,33 @@ export class ConsulDatabase {
     return this.memoryFallbackStore.runEvents.filter(e => e.run_id === runId && e.id > afterId);
   }
 
+  // ---- Consul Brain (memory) ----------------------------------------------
+
+  insertMemory(row: MemoryRecordRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT INTO memory_records (memory_id, org_id, kind, content, source_ref, provenance_json, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(row.memory_id, row.org_id, row.kind, row.content, row.source_ref, row.provenance_json, row.created_at);
+    } else {
+      this.memoryFallbackStore.memories.push({ ...row });
+    }
+  }
+
+  /** Tenant-scoped substring search; every term must appear in content. */
+  searchMemories(orgId: string, query: string, limit = 20): MemoryRecordRow[] {
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = (r: MemoryRecordRow) =>
+      r.org_id === orgId && terms.every(t => r.content.toLowerCase().includes(t));
+    if (this.isNativeSqlite && this.db) {
+      const rows = this.db.prepare(
+        'SELECT * FROM memory_records WHERE org_id = ? ORDER BY created_at DESC LIMIT 200'
+      ).all(orgId) as MemoryRecordRow[];
+      return rows.filter(matches).slice(0, limit);
+    }
+    return this.memoryFallbackStore.memories.filter(matches).slice(-limit).reverse();
+  }
+
   setByokKey(provider: string, apiKey: string) {
     const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
     if (this.isNativeSqlite && this.db) {
@@ -565,6 +604,16 @@ export class ConsulDatabase {
 
     return status;
   }
+}
+
+export interface MemoryRecordRow {
+  memory_id: string;
+  org_id: string;
+  kind: string;
+  content: string;
+  source_ref: string | null;
+  provenance_json: string;
+  created_at: string;
 }
 
 export const consulDb = new ConsulDatabase();

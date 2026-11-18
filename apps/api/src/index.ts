@@ -7,6 +7,7 @@ import { aiProviderService } from './ai/provider.js';
 import { requireApiKey } from './middleware/auth.js';
 import { localBackend, waitForRun } from './runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from './runtime/executors.js';
+import { consulBrain } from './brain/brain.js';
 import { rateLimit } from './middleware/rate-limit.js';
 import { AIProviderType } from './ai/types.js';
 
@@ -49,6 +50,7 @@ app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
 app.use('/api/v1', rateLimit);
 app.use('/api/v1/orchestrator', requireApiKey);
 app.use('/api/v1/runs', requireApiKey);
+app.use('/api/v1/brain', requireApiKey);
 
 // Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
@@ -302,6 +304,16 @@ app.post('/api/v1/runs/:runId/cancel', (req: Request, res: Response) => {
   const cancelled = localBackend.cancel(req.params.runId);
   if (!cancelled) return res.status(409).json({ error: 'Run is not cancellable (terminal or unknown)' });
   res.json({ runId: req.params.runId, status: 'CANCEL_REQUESTED' });
+});
+
+// --- Consul Brain: tenant-scoped memory search with provenance ---
+app.post('/api/v1/brain/search', (req: Request, res: Response) => {
+  const { query, limit } = req.body || {};
+  if (!query || typeof query !== 'string') {
+    return res.status(400).json({ error: 'Missing query string' });
+  }
+  const hits = consulBrain.search(query, 'local', Math.min(Number(limit) || 20, 100));
+  res.json({ hits, count: hits.length });
 });
 
 app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {

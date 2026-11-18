@@ -24,13 +24,15 @@ _Status: Phase 1 exit criteria met — persisted runs visible at `/api/v1/runs/:
 
 Exit criteria: decisions/evals/standups already being written to sqlite flow through `brain.remember()` with provenance; `POST /api/v1/brain/search` returns cited results; two tenants' data provably cannot cross (test).
 
-- [ ] `memory_records`, `entities`, `relationships`, `provenance` tables
-- [ ] Ingest pipeline: Ingest→Classify→Extract→Validate→Store→Index (async, durable queue)
-- [ ] Retrieval: keyword (FTS5/pg) + embedding (pgvector or local fallback) + citations
-- [ ] `org_id`/`user_id`/`agent_id`/`project_id` scopes on every record
+- [x] `memory_records` table (org_id + kind + content + provenance_json); `entities`/`relationships` deferred to the pgvector phase
+- [ ] Ingest pipeline: Ingest→Classify→Extract→Validate→Store→Index (async, durable queue) — currently direct `remember()` writes, no pipeline stages
+- [x] Retrieval: substring search scoped per-org + full provenance citations; FTS5/pgvector embeddings deferred
+- [x] `org_id` scope on every record + tenant isolation test (beta's memories provably invisible to alpha)
 - [ ] Correction + deletion endpoints (explicit > inferred; deletions propagate to indexes)
 - [ ] Memory explorer page in web (why-remembered + access-scopes view)
 - [ ] Eval dataset + `consul eval run` (retrieval relevance, temporal accuracy, isolation)
+
+_Status: minimal brain live — `POST /api/v1/brain/search` (auth-guarded) returns cited hits; every completed run auto-writes a `run_summary` memory via `brain.remember()`. Remaining: decisions/evals/standup writes through remember(), pipeline stages, embeddings, correction/deletion, explorer UI._
 
 ## Phase 3 — Governance & honest approvals
 

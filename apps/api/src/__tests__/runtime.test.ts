@@ -4,6 +4,7 @@ import { consulDb } from '../db/sqlite.js';
 import { LocalBackend, waitForRun } from '../runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from '../runtime/executors.js';
 import { ModelGateway, ModelBudgetExceededError } from '../runtime/model-gateway.js';
+import { consulBrain } from '../brain/brain.js';
 
 function makeBackend() {
   const backend = new LocalBackend();
@@ -130,6 +131,38 @@ describe('ExecutionRuntime — LocalBackend', () => {
       () => gateway.complete('run_cap', msgs, { provider: 'simulation' }),
       ModelBudgetExceededError
     );
+  });
+
+  test('Consul Brain: remember + cited search + tenant isolation', async () => {
+    consulBrain.remember({
+      kind: 'decision',
+      content: 'Chose SQLite-first persistence for sovereign local data ownership',
+      orgId: 'org_alpha',
+      provenance: { source: 'decision', sourceId: 'adr_1', actor: 'founder' },
+    });
+    consulBrain.remember({
+      kind: 'decision',
+      content: 'Different tenant chose cloud sync',
+      orgId: 'org_beta',
+      provenance: { source: 'decision', sourceId: 'adr_9' },
+    });
+
+    const hits = consulBrain.search('SQLite persistence', 'org_alpha');
+    assert.ok(hits.length >= 1);
+    assert.equal(hits[0].provenance.sourceId, 'adr_1');
+
+    // Tenant isolation: beta's memory must never surface in alpha's search.
+    assert.equal(consulBrain.search('cloud sync', 'org_alpha').length, 0);
+    assert.ok(consulBrain.search('cloud sync', 'org_beta').length >= 1);
+
+    // Run completion writes a brain memory with provenance.
+    const backend = makeBackend();
+    const spec = resolverRunSpec({ founderGoal: 'Brain wiring proof goal' });
+    const run = await backend.submit(spec);
+    const final = await waitForRun(run.runId, 30_000);
+    assert.equal(final.status, 'DONE');
+    const runMemories = consulBrain.search('Run RESOLVER_RESOLUTION completed', final.orgId || 'default');
+    assert.ok(runMemories.some(m => m.provenance.runId === run.runId), 'run_summary memory missing');
   });
 
   test('cancel marks run CANCELLED and skips pending tasks', async () => {

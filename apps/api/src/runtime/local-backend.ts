@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { consulDb, RunRow, RunTaskRow, RunEventRow } from '../db/sqlite.js';
+import { consulBrain } from '../brain/brain.js';
 import {
   ExecutionBackend,
   RunEvent,
@@ -253,6 +254,13 @@ export class LocalBackend implements ExecutionBackend {
               finishedAt: new Date().toISOString(),
             });
             consulDb.appendRunEvent(runId, null, 'run.done', {});
+            const doneRun = this.getRun(runId);
+            consulBrain.remember({
+              kind: 'run_summary',
+              content: `Run ${doneRun?.kind} completed: ${lastDone?.name ?? ''} — ${JSON.stringify(existing?.output ?? lastDone?.output).slice(0, 500)}`,
+              orgId: doneRun?.orgId || 'local',
+              provenance: { source: 'run', sourceId: runId, runId, actor: doneRun?.kind },
+            });
           }
           return;
         }
