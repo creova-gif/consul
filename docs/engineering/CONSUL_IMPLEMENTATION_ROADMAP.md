@@ -38,8 +38,8 @@ _Status: brain live — `POST /api/v1/brain/search` returns cited hits; runs, ag
 
 Exit criteria: a consequential action cannot execute without an authenticated principal's approval; the vault UI shows real lifecycle (Proposed→Authorized→Executing→Confirmed); D8 closed.
 
-- [ ] Real auth: user accounts + sessions (choose: self-hosted JWT vs managed — ADR at phase start)
-- [ ] RBAC enforcement on all `/api/v1/*`
+- [x] Real auth: user accounts + sessions — self-hosted (local-first): scrypt passwords, opaque Bearer tokens sha256-hashed at rest, `users`/`sessions` tables, bootstrap→ADMIN / register (ADMIN-only) / login / logout / me. Solo mode (0 users) stays open; accounts mode locks `/api/v1` mutations. Remaining: web login UI so the dashboard can authenticate in accounts mode
+- [x] RBAC enforcement on all `/api/v1/*` — `attachPrincipal` + `consulGuard`: reads need any session, mutations need MEMBER+, user management needs ADMIN; service API key = ADMIN-equivalent; bootstrap/login/logout/me/webhooks exempt
 - [x] Vault: honest lifecycle — `APPROVED` now stamps `authorizedAt` + `executionState: AWAITING_EXECUTION`; fabricated `0x` execution hash removed (server + UI); `executionTransactionHash` can only be set by a real settlement adapter. Remaining: asymmetric signatures/WebAuthn and a real EXECUTING→CONFIRMED adapter
 - [x] Append-only `audit_events` with SHA-256 hash chain — vault signature/authorization and run-completion events chained `GENESIS → entry_n`; `GET /api/v1/audit` + `GET /api/v1/audit/verify` (tamper-detection tested); single-process append is atomic via sync sqlite writes. Remaining: multi-writer sequencing for a distributed backend
 - [ ] BYOK real key store (encrypted column or OS keychain) + `consul keys` CLI

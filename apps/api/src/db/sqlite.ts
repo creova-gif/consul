@@ -108,6 +108,8 @@ export class ConsulDatabase {
     runEvents: RunEventRow[];
     memories: MemoryRecordRow[];
     audit: AuditEventRow[];
+    users: UserRow[];
+    sessions: SessionRow[];
   } = {
     decisions: [],
     proposals: [],
@@ -120,6 +122,8 @@ export class ConsulDatabase {
     runEvents: [],
     memories: [] as MemoryRecordRow[],
     audit: [] as AuditEventRow[],
+    users: [] as UserRow[],
+    sessions: [] as SessionRow[],
   };
 
   constructor() {
@@ -273,6 +277,25 @@ export class ConsulDatabase {
           entry_hash TEXT NOT NULL,
           created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS users (
+          user_id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          email TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL,
+          password_hash TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'MEMBER',
+          created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS sessions (
+          session_id TEXT PRIMARY KEY,
+          user_id TEXT NOT NULL,
+          token_hash TEXT NOT NULL UNIQUE,
+          created_at TEXT NOT NULL,
+          expires_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash);
       `);
 
       this.seedInitialAdrs();
@@ -670,6 +693,81 @@ export class ConsulDatabase {
     return { intact: true, checked: rows.length };
   }
 
+  userCount(): number {
+    if (this.isNativeSqlite && this.db) {
+      const row = this.db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number };
+      return row.n;
+    }
+    return this.memoryFallbackStore.users.length;
+  }
+
+  createUser(row: UserRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(
+        'INSERT INTO users (user_id, org_id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).run(row.user_id, row.org_id, row.email, row.name, row.password_hash, row.role, row.created_at);
+      return row;
+    }
+    this.memoryFallbackStore.users.push(row);
+    return row;
+  }
+
+  getUserByEmail(email: string): UserRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM users WHERE email = ?').get(email) as UserRow | undefined;
+    }
+    return this.memoryFallbackStore.users.find(u => u.email === email);
+  }
+
+  getUserById(userId: string): UserRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM users WHERE user_id = ?').get(userId) as UserRow | undefined;
+    }
+    return this.memoryFallbackStore.users.find(u => u.user_id === userId);
+  }
+
+  listUsers(): Omit<UserRow, 'password_hash'>[] {
+    const strip = (u: UserRow) => {
+      const { password_hash: _ph, ...rest } = u;
+      return rest;
+    };
+    if (this.isNativeSqlite && this.db) {
+      const rows = this.db.prepare('SELECT * FROM users ORDER BY created_at').all() as UserRow[];
+      return rows.map(strip);
+    }
+    return this.memoryFallbackStore.users.map(strip);
+  }
+
+  createSession(row: SessionRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(
+        'INSERT INTO sessions (session_id, user_id, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(row.session_id, row.user_id, row.token_hash, row.created_at, row.expires_at);
+      return row;
+    }
+    this.memoryFallbackStore.sessions.push(row);
+    return row;
+  }
+
+  getSessionByTokenHash(tokenHash: string): SessionRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const row = this.db.prepare('SELECT * FROM sessions WHERE token_hash = ?').get(tokenHash) as SessionRow | undefined;
+      if (row && row.expires_at > new Date().toISOString()) return row;
+      return undefined;
+    }
+    const row = this.memoryFallbackStore.sessions.find(s => s.token_hash === tokenHash);
+    if (row && row.expires_at > new Date().toISOString()) return row;
+    return undefined;
+  }
+
+  deleteSession(tokenHash: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+      return;
+    }
+    this.memoryFallbackStore.sessions = this.memoryFallbackStore.sessions.filter(s => s.token_hash !== tokenHash);
+  }
+
   setByokKey(provider: string, apiKey: string) {
     const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
     if (this.isNativeSqlite && this.db) {
@@ -719,6 +817,26 @@ export interface AuditEventRow {
   prev_hash: string;
   entry_hash: string;
   created_at: string;
+}
+
+export type ConsulRole = 'ADMIN' | 'MEMBER' | 'VIEWER';
+
+export interface UserRow {
+  user_id: string;
+  org_id: string;
+  email: string;
+  name: string;
+  password_hash: string;
+  role: ConsulRole;
+  created_at: string;
+}
+
+export interface SessionRow {
+  session_id: string;
+  user_id: string;
+  token_hash: string;
+  created_at: string;
+  expires_at: string;
 }
 
 export interface MemoryRecordRow {

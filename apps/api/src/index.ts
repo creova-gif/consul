@@ -4,7 +4,8 @@ import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { aiProviderService } from './ai/provider.js';
-import { requireApiKey } from './middleware/auth.js';
+import { requireApiKey, attachPrincipal, consulGuard, requireRole } from './middleware/auth.js';
+import { bootstrap, register, login, logout } from './auth/auth.js';
 import { localBackend, waitForRun } from './runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from './runtime/executors.js';
 import { consulBrain } from './brain/brain.js';
@@ -49,10 +50,65 @@ app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
 // Bearer auth applies when CONSUL_API_KEY is set; webhook routes above stay
 // public because Meta/WhatsApp calls them with their own verify/signature scheme.
 app.use('/api/v1', rateLimit);
+app.use('/api/v1', attachPrincipal, consulGuard);
 app.use('/api/v1/orchestrator', requireApiKey);
 app.use('/api/v1/runs', requireApiKey);
 app.use('/api/v1/brain', requireApiKey);
 app.use('/api/v1/audit', requireApiKey);
+
+// --- Auth: accounts + sessions (self-hosted, local-first) ---
+// bootstrap/login are exempt from consulGuard; register/users require ADMIN.
+app.post('/api/v1/auth/bootstrap', (req: Request, res: Response) => {
+  try {
+    const { email, name, password } = req.body ?? {};
+    if (!email || !name || !password) {
+      return res.status(400).json({ error: 'email, name, and password are required' });
+    }
+    return res.status(201).json({ user: bootstrap({ email, name, password }) });
+  } catch (err: any) {
+    return res.status(403).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/login', (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body ?? {};
+    if (!email || !password) {
+      return res.status(400).json({ error: 'email and password are required' });
+    }
+    return res.json(login(email, password));
+  } catch (err: any) {
+    return res.status(401).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/auth/logout', (req: Request, res: Response) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : '';
+  if (token) logout(token);
+  return res.json({ ok: true });
+});
+
+app.get('/api/v1/auth/me', (_req: Request, res: Response) => {
+  return res.json({ principal: res.locals.principal });
+});
+
+app.post('/api/v1/auth/register', requireRole('ADMIN'), (req: Request, res: Response) => {
+  try {
+    const { email, name, password, role } = req.body ?? {};
+    if (!email || !name || !password) {
+      return res.status(400).json({ error: 'email, name, and password are required' });
+    }
+    return res.status(201).json({ user: register({ email, name, password, role }) });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/auth/users', requireRole('ADMIN'), (_req: Request, res: Response) => {
+  return res.json({ users: consulDb.listUsers() });
+});
+
 
 // Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
