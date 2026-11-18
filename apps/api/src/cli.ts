@@ -1,5 +1,47 @@
+import crypto from 'node:crypto';
 import { orchestratorService } from './orchestrator/orchestrator.js';
 import { aiProviderService } from './ai/provider.js';
+import { consulDb } from './db/sqlite.js';
+import { cryptographicApprovalVault } from './agents/vault.js';
+
+/** `node dist/cli.js vault keygen|sign` — Ed25519 signer tooling. */
+function runVaultCommand(args: string[]) {
+  const [action, role, name, privHex] = args;
+  if (action === 'keygen' && role && name) {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+    const pubHex = (publicKey.export({ format: 'der', type: 'spki' }) as Buffer).toString('hex');
+    const privPkcs8 = (privateKey.export({ format: 'der', type: 'pkcs8' }) as Buffer).toString('hex');
+    consulDb.registerSignerKey({
+      signer_role: role,
+      signer_name: name,
+      public_key: pubHex,
+      registered_by: 'cli',
+      registered_at: new Date().toISOString(),
+    });
+    consulDb.appendAuditEvent('vault.signer_key_registered', { signerRole: role, signerName: name, registeredBy: 'cli' });
+    console.log(`Registered ${role} (${name}) public key:`);
+    console.log(`  publicKey:  ${pubHex}`);
+    console.log(`  privateKey: ${privPkcs8}`);
+    console.log('\nStore the private key securely — it is shown ONCE and is required to sign.');
+    return;
+  }
+  if (action === 'sign' && role && name && privHex) {
+    // Produce the signature for POST /orchestrator/vault/sign.
+    const pending = cryptographicApprovalVault.getAction(args[4] ?? '');
+    if (!pending) {
+      console.log('Usage: cli.js vault sign <role> <name> <pkcs8-privkey-hex> <actionId>');
+      process.exitCode = 1;
+      return;
+    }
+    const payload = cryptographicApprovalVault.signaturePayloadFor(pending, role, name);
+    const priv = crypto.createPrivateKey({ key: Buffer.from(privHex, 'hex'), format: 'der', type: 'pkcs8' });
+    const sig = crypto.sign(null, Buffer.from(payload), priv).toString('base64');
+    console.log(JSON.stringify({ actionId: pending.actionId, signer: { signerRole: role, signerName: name, signature: sig } }));
+    return;
+  }
+  console.log('Usage: cli.js vault keygen <role> <name> | vault sign <role> <name> <pkcs8-privkey-hex> <actionId>');
+  process.exitCode = 1;
+}
 
 /** `node dist/cli.js keys list|set|remove` — manage BYOK provider keys. */
 function runKeysCommand(args: string[]) {
@@ -265,6 +307,8 @@ async function runCliDemo() {
 
 if (process.argv[2] === 'keys') {
   runKeysCommand(process.argv.slice(3));
+} else if (process.argv[2] === 'vault') {
+  runVaultCommand(process.argv.slice(3));
 } else {
   runCliDemo().catch(err => {
     console.error('CLI Demo failed:', err);

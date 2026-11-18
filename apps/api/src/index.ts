@@ -1,4 +1,5 @@
 import express, { Request, Response } from 'express';
+import crypto from 'node:crypto';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
@@ -310,6 +311,56 @@ app.post('/api/v1/orchestrator/vault/sign', (req: Request, res: Response) => {
 
 app.get('/api/v1/orchestrator/vault/audit', (_req: Request, res: Response) => {
   res.json({ auditLedger: orchestratorService.getVaultAuditLog() });
+});
+
+// Ed25519 signer-key registry — ADMIN registers a signer's public key;
+// afterwards that role+name must present a valid signature to sign.
+app.get('/api/v1/orchestrator/vault/keys', (_req: Request, res: Response) => {
+  res.json({ signerKeys: consulDb.listSignerKeys() });
+});
+
+app.post('/api/v1/orchestrator/vault/keys', requireRole('ADMIN'), (req: Request, res: Response) => {
+  try {
+    const { signerRole, signerName, publicKey } = req.body;
+    if (!signerRole || !signerName || !publicKey) {
+      return res.status(400).json({ error: 'signerRole, signerName, and publicKey (spki der hex) are required' });
+    }
+    // Validate the key parses as an spki public key before trusting it.
+    crypto.createPublicKey({ key: Buffer.from(publicKey, 'hex'), format: 'der', type: 'spki' });
+    const principal = res.locals.principal as { kind: string; userId?: string };
+    const row = consulDb.registerSignerKey({
+      signer_role: signerRole,
+      signer_name: signerName,
+      public_key: publicKey,
+      registered_by: principal.kind === 'user' ? principal.userId : 'service',
+      registered_at: new Date().toISOString(),
+    });
+    consulDb.appendAuditEvent('vault.signer_key_registered', { signerRole, signerName, registeredBy: row.registered_by });
+    return res.status(201).json({ signerKey: row });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+// Settlement lifecycle: APPROVED/AWAITING_EXECUTION → EXECUTING → CONFIRMED.
+// CONFIRMED requires an operator-attested external reference + proof.
+app.post('/api/v1/orchestrator/vault/:actionId/execute', (req: Request, res: Response) => {
+  try {
+    const request = orchestratorService.executeVaultAction(req.params.actionId, req.body?.adapter);
+    return res.json({ request });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/orchestrator/vault/:actionId/confirm', (req: Request, res: Response) => {
+  try {
+    const { externalRef, proof, attestedBy } = req.body ?? {};
+    const request = orchestratorService.confirmVaultSettlement(req.params.actionId, { externalRef, proof, attestedBy });
+    return res.json({ request });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
 });
 
 // --- Autonomous Resolver & "Workforce Made of Markdown" Routes ---

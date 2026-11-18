@@ -222,9 +222,18 @@ export class OrchestratorService {
     signer: {
       signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
       signerName: string;
+      signature?: string;
     }
   ) {
     return cryptographicApprovalVault.signActionRequest(actionId, signer);
+  }
+
+  executeVaultAction(actionId: string, adapterName = 'manual') {
+    return cryptographicApprovalVault.executeActionRequest(actionId, adapterName);
+  }
+
+  confirmVaultSettlement(actionId: string, input: { externalRef: string; proof: string; attestedBy: string }) {
+    return cryptographicApprovalVault.confirmSettlement(actionId, input);
   }
 
   getVaultAuditLog(): ConsequentialActionRequest[] {

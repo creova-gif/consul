@@ -111,6 +111,7 @@ export class ConsulDatabase {
     audit: AuditEventRow[];
     users: UserRow[];
     sessions: SessionRow[];
+    signerKeys: SignerKeyRow[];
   } = {
     decisions: [],
     proposals: [],
@@ -125,6 +126,7 @@ export class ConsulDatabase {
     audit: [] as AuditEventRow[],
     users: [] as UserRow[],
     sessions: [] as SessionRow[],
+    signerKeys: [] as SignerKeyRow[],
   };
 
   constructor() {
@@ -298,6 +300,15 @@ export class ConsulDatabase {
           expires_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash);
+
+        CREATE TABLE IF NOT EXISTS vault_signer_keys (
+          signer_role TEXT NOT NULL,
+          signer_name TEXT NOT NULL,
+          public_key TEXT NOT NULL,
+          registered_by TEXT,
+          registered_at TEXT NOT NULL,
+          PRIMARY KEY (signer_role, signer_name)
+        );
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -769,6 +780,35 @@ export class ConsulDatabase {
     return undefined;
   }
 
+  registerSignerKey(row: SignerKeyRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(
+        'INSERT OR REPLACE INTO vault_signer_keys (signer_role, signer_name, public_key, registered_by, registered_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(row.signer_role, row.signer_name, row.public_key, row.registered_by ?? null, row.registered_at);
+      return row;
+    }
+    const idx = this.memoryFallbackStore.signerKeys.findIndex(
+      k => k.signer_role === row.signer_role && k.signer_name === row.signer_name
+    );
+    if (idx >= 0) this.memoryFallbackStore.signerKeys[idx] = row;
+    else this.memoryFallbackStore.signerKeys.push(row);
+    return row;
+  }
+
+  getSignerKey(role: string, name: string): SignerKeyRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM vault_signer_keys WHERE signer_role = ? AND signer_name = ?').get(role, name) as SignerKeyRow | undefined;
+    }
+    return this.memoryFallbackStore.signerKeys.find(k => k.signer_role === role && k.signer_name === name);
+  }
+
+  listSignerKeys(): SignerKeyRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM vault_signer_keys ORDER BY registered_at').all() as SignerKeyRow[];
+    }
+    return this.memoryFallbackStore.signerKeys;
+  }
+
   deleteSession(tokenHash: string) {
     if (this.isNativeSqlite && this.db) {
       this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
@@ -867,6 +907,14 @@ export interface UserRow {
   password_hash: string;
   role: ConsulRole;
   created_at: string;
+}
+
+export interface SignerKeyRow {
+  signer_role: string;
+  signer_name: string;
+  public_key: string;
+  registered_by?: string | null;
+  registered_at: string;
 }
 
 export interface SessionRow {

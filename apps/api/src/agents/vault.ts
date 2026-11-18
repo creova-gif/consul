@@ -4,6 +4,18 @@ import { consulDb } from '../db/sqlite.js';
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
 export type ExecutionState = 'AWAITING_EXECUTION' | 'EXECUTING' | 'CONFIRMED';
+export type SignatureScheme = 'HMAC' | 'ED25519';
+
+/** An external rail that can settle an APPROVED action and return proof. */
+export interface SettlementAdapter {
+  name: string;
+  /**
+   * Attempt real external settlement. Returns the external reference +
+   * proof on success; throws on failure. 'manual' is the only adapter
+   * today — settlement is operator-attested via confirmSettlement.
+   */
+  settle?(request: ConsequentialActionRequest): Promise<{ externalRef: string; proof: string }>;
+}
 
 export interface ConsequentialActionRequest {
   actionId: string;
@@ -23,14 +35,24 @@ export interface ConsequentialActionRequest {
     signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
     signerName: string;
     signatureHash: string;
+    /** Which signature scheme produced signatureHash — honest provenance. */
+    signatureScheme?: SignatureScheme;
+    /** Ed25519 public key (spki hex) that produced signatureHash, when applicable. */
+    signerPublicKey?: string;
     signedAt: string;
   }[];
   status: ApprovalStatus;
   authorizedAt?: string;
   /** Lifecycle after APPROVED; external adapters advance this. Never auto-set. */
   executionState?: ExecutionState;
-  /** Set only by a real execution adapter confirming on-chain/rail settlement. */
+  /** Set only by a settlement adapter/operator attesting external settlement. */
   executionTransactionHash?: string;
+  settlementAdapter?: string;
+  settlementAttestation?: {
+    proof: string;
+    attestedBy: string;
+    confirmedAt: string;
+  };
 }
 
 export class CryptographicApprovalVault {
@@ -95,12 +117,19 @@ export class CryptographicApprovalVault {
     return request;
   }
 
+  /** Canonical payload every signature scheme covers — exported for signer tooling. */
+  signaturePayloadFor(request: ConsequentialActionRequest, signerRole: string, signerName: string): string {
+    return `${request.actionId}:${request.amountUSD}:${signerRole}:${signerName}:${request.createdAt}`;
+  }
+
   signActionRequest(
     actionId: string,
     signer: {
       signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
       signerName: string;
       signerSecretOrPassword?: string;
+      /** Base64 Ed25519 signature over signaturePayloadFor — required when a signer key is registered. */
+      signature?: string;
     }
   ): { success: boolean; request: ConsequentialActionRequest; message: string } {
     const request = this.pendingQueue.get(actionId);
@@ -124,16 +153,46 @@ export class CryptographicApprovalVault {
       return { success: false, request, message: `Role ${signer.signerRole} has already signed this request.` };
     }
 
-    // Compute cryptographic signature
-    const signaturePayload = `${actionId}:${request.amountUSD}:${signer.signerRole}:${signer.signerName}:${request.createdAt}`;
-    const hmac = crypto.createHmac('sha256', this.secretKey);
-    hmac.update(signaturePayload);
-    const signatureHash = hmac.digest('hex');
+    // Asymmetric-first: if this role+name has a registered Ed25519 public
+    // key, a valid signature over the canonical payload is REQUIRED — the
+    // signer proves key possession. Without a registered key we fall back
+    // to the HMAC dev scheme and record that honestly on the signature.
+    const signaturePayload = this.signaturePayloadFor(request, signer.signerRole, signer.signerName);
+    const registeredKey = consulDb.getSignerKey(signer.signerRole, signer.signerName);
+
+    let signatureHash: string;
+    let signatureScheme: SignatureScheme;
+    let signerPublicKey: string | undefined;
+
+    if (registeredKey) {
+      if (!signer.signature) {
+        return {
+          success: false,
+          request,
+          message: `Role ${signer.signerRole} (${signer.signerName}) has a registered Ed25519 key — a signature over the canonical payload is required.`,
+        };
+      }
+      const pubKey = crypto.createPublicKey({ key: Buffer.from(registeredKey.public_key, 'hex'), format: 'der', type: 'spki' });
+      const valid = crypto.verify(null, Buffer.from(signaturePayload), pubKey, Buffer.from(signer.signature, 'base64'));
+      if (!valid) {
+        return { success: false, request, message: 'Ed25519 signature verification failed for this payload.' };
+      }
+      signatureHash = Buffer.from(signer.signature, 'base64').toString('hex');
+      signatureScheme = 'ED25519';
+      signerPublicKey = registeredKey.public_key;
+    } else {
+      const hmac = crypto.createHmac('sha256', this.secretKey);
+      hmac.update(signaturePayload);
+      signatureHash = hmac.digest('hex');
+      signatureScheme = 'HMAC';
+    }
 
     request.signatures.push({
       signerRole: signer.signerRole,
       signerName: signer.signerName,
       signatureHash,
+      signatureScheme,
+      signerPublicKey,
       signedAt: new Date().toISOString(),
     });
 
@@ -153,6 +212,7 @@ export class CryptographicApprovalVault {
       actionId,
       signerRole: signer.signerRole,
       signerName: signer.signerName,
+      signatureScheme,
       resultingStatus: request.status,
       signatureCount: request.signatures.length,
     });
@@ -161,6 +221,69 @@ export class CryptographicApprovalVault {
       request,
       message: request.status === 'APPROVED' ? 'Multi-sig consensus reached! Action authorized — awaiting external execution.' : 'Signature recorded. Awaiting second sign-off.',
     };
+  }
+
+  /** Finds an action across the pending queue and the settled/approved audit log. */
+  getAction(actionId: string): ConsequentialActionRequest | undefined {
+    return this.pendingQueue.get(actionId) ?? this.auditLog.find(r => r.actionId === actionId);
+  }
+
+  /**
+   * APPROVED → EXECUTING. Marks the action as handed to a settlement
+   * adapter. 'manual' is the honest default: an operator later attests
+   * the external settlement via confirmSettlement.
+   */
+  executeActionRequest(actionId: string, adapterName = 'manual'): ConsequentialActionRequest {
+    const request = this.getAction(actionId);
+    if (!request) throw new Error(`Action request ${actionId} not found.`);
+    if (request.status !== 'APPROVED' || request.executionState !== 'AWAITING_EXECUTION') {
+      throw new Error(`Action ${actionId} is not awaiting execution (status=${request.status}, executionState=${request.executionState ?? 'none'}).`);
+    }
+    request.executionState = 'EXECUTING';
+    request.settlementAdapter = adapterName;
+    this.recordAuditSnapshot(request);
+    this.persist(request);
+    consulDb.appendAuditEvent('vault.execution_started', { actionId, adapter: adapterName });
+    return request;
+  }
+
+  /**
+   * EXECUTING → CONFIRMED. Requires an operator-provided external
+   * settlement reference and attestation — the hash is attested,
+   * never manufactured. Rejects confirmations without proof.
+   */
+  confirmSettlement(actionId: string, input: { externalRef: string; proof: string; attestedBy: string }): ConsequentialActionRequest {
+    const request = this.getAction(actionId);
+    if (!request) throw new Error(`Action request ${actionId} not found.`);
+    if (request.executionState !== 'EXECUTING') {
+      throw new Error(`Action ${actionId} is not EXECUTING (executionState=${request.executionState ?? 'none'}).`);
+    }
+    if (!input.externalRef?.trim() || !input.proof?.trim() || !input.attestedBy?.trim()) {
+      throw new Error('Confirmation requires externalRef, proof, and attestedBy — settlement proof is attested, not manufactured.');
+    }
+    request.executionState = 'CONFIRMED';
+    request.executionTransactionHash = input.externalRef;
+    request.settlementAttestation = {
+      proof: input.proof,
+      attestedBy: input.attestedBy,
+      confirmedAt: new Date().toISOString(),
+    };
+    this.recordAuditSnapshot(request);
+    this.persist(request);
+    consulDb.appendAuditEvent('vault.settlement_confirmed', {
+      actionId,
+      externalRef: input.externalRef,
+      attestedBy: input.attestedBy,
+      adapter: request.settlementAdapter,
+    });
+    return request;
+  }
+
+  private recordAuditSnapshot(request: ConsequentialActionRequest) {
+    const idx = this.auditLog.findIndex(r => r.actionId === request.actionId);
+    const snapshot = { ...request };
+    if (idx >= 0) this.auditLog[idx] = snapshot;
+    else this.auditLog.unshift(snapshot);
   }
 
   rejectActionRequest(actionId: string, reason: string): ConsequentialActionRequest {
