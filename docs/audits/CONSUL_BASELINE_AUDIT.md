@@ -96,6 +96,6 @@ Fixed and verified live (launch → doctor → browser drive → evidence → cl
 - **D4 FIXED** — vault queue persists to `vault_actions` table in `data/consul.db`; loads at boot, seeds only when empty. New hazard found & fixed: tests were writing to the app's DB — `CONSUL_DB_PATH` isolates them (`data/consul-test.db`).
 - **D5 FIXED (workforce page)** — silent canned-plan fallback deleted; API failure now shows an explicit `resolveError` banner. Other pages with silent fallbacks remain to be swept (grep `catch` in `apps/web/app/**`).
 - **D7 FIXED** — `npm test` now builds first and runs `node --test "dist/__tests__/*.test.js"` under an isolated DB; 19/19 pass. Minimal CI added (`.github/workflows/ci.yml`: install → api build → api test → web build).
-- **D8 OPEN** — vault UI still manufactures `Executed Tx` hashes client-side; honest Proposed→Authorized→Executing→Confirmed lifecycle is Phase 3 work.
+- **D8 REMEDIATED** — server no longer mints a fake `0x` execution hash on approval (now stamps `authorizedAt` + `executionState: AWAITING_EXECUTION`); vault UI fetches the real persisted queue, signs via API, and shows "Authorized — awaiting external execution adapter." `executionTransactionHash` can only be set by a settlement adapter.
 
 Remaining Phase 0 items not yet done: rate limiting, prompt-injection defenses, secrets-at-rest policy for BYOK (needs a real key store, not just masking).

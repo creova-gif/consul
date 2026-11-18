@@ -40,7 +40,7 @@ Exit criteria: a consequential action cannot execute without an authenticated pr
 
 - [ ] Real auth: user accounts + sessions (choose: self-hosted JWT vs managed — ADR at phase start)
 - [ ] RBAC enforcement on all `/api/v1/*`
-- [ ] Vault: asymmetric signatures or WebAuthn assertions; `Executed Tx` only written at CONFIRMED with external proof
+- [x] Vault: honest lifecycle — `APPROVED` now stamps `authorizedAt` + `executionState: AWAITING_EXECUTION`; fabricated `0x` execution hash removed (server + UI); `executionTransactionHash` can only be set by a real settlement adapter. Remaining: asymmetric signatures/WebAuthn and a real EXECUTING→CONFIRMED adapter
 - [ ] Append-only `audit_events` with hash chain
 - [ ] BYOK real key store (encrypted column or OS keychain) + `consul keys` CLI
 - [ ] Tool registry + permission tiers (§3 security model) enforced in runtime

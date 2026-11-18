@@ -457,7 +457,11 @@ test('CryptographicApprovalVault enforces dual-signature consensus and HMAC veri
   assert.ok(sig2.success);
   assert.equal(sig2.request.status, 'APPROVED');
   assert.equal(sig2.request.signatures.length, 2);
-  assert.ok(sig2.request.executionTransactionHash?.startsWith('0x'));
+  // Authorization is not execution: no transaction hash exists until an
+  // external adapter settles; the action honestly awaits execution.
+  assert.equal(sig2.request.executionState, 'AWAITING_EXECUTION');
+  assert.equal(sig2.request.executionTransactionHash, undefined);
+  assert.ok(sig2.request.authorizedAt);
 });
 
 test('AutonomousResolverAgent loads Markdown skills and decomposes founder goals', async () => {

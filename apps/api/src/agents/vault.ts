@@ -3,6 +3,7 @@ import { consulDb } from '../db/sqlite.js';
 
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+export type ExecutionState = 'AWAITING_EXECUTION' | 'EXECUTING' | 'CONFIRMED';
 
 export interface ConsequentialActionRequest {
   actionId: string;
@@ -25,6 +26,10 @@ export interface ConsequentialActionRequest {
     signedAt: string;
   }[];
   status: ApprovalStatus;
+  authorizedAt?: string;
+  /** Lifecycle after APPROVED; external adapters advance this. Never auto-set. */
+  executionState?: ExecutionState;
+  /** Set only by a real execution adapter confirming on-chain/rail settlement. */
   executionTransactionHash?: string;
 }
 
@@ -134,10 +139,10 @@ export class CryptographicApprovalVault {
 
     if (request.signatures.length >= request.requiredSignaturesCount) {
       request.status = 'APPROVED';
-      // Generate execution transaction hash
-      const execHmac = crypto.createHmac('sha256', this.secretKey);
-      execHmac.update(`${actionId}:EXECUTED:${Date.now()}`);
-      request.executionTransactionHash = `0x${execHmac.digest('hex')}`;
+      request.authorizedAt = new Date().toISOString();
+      // Authorization != execution. The action now awaits an external
+      // execution adapter; no transaction hash exists until one settles.
+      request.executionState = 'AWAITING_EXECUTION';
       this.auditLog.unshift({ ...request });
     } else {
       request.status = 'PARTIALLY_SIGNED';
@@ -147,7 +152,7 @@ export class CryptographicApprovalVault {
     return {
       success: true,
       request,
-      message: request.status === 'APPROVED' ? 'Multi-sig consensus reached! Action authorized.' : 'Signature recorded. Awaiting second sign-off.',
+      message: request.status === 'APPROVED' ? 'Multi-sig consensus reached! Action authorized — awaiting external execution.' : 'Signature recorded. Awaiting second sign-off.',
     };
   }
 
