@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Send, CheckCircle, AlertTriangle, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { apiFetch } from '../utils/api';
 
 export default function ApplyPage() {
   const [formData, setFormData] = useState({
@@ -59,7 +60,7 @@ export default function ApplyPage() {
         provider,
       };
 
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/score`, {
+      const res = await apiFetch('/api/v1/orchestrator/score', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

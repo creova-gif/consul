@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { DollarSign, CheckCircle2, AlertCircle, FileCheck, Smartphone, ShieldCheck, Loader2 } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 
 interface MilestoneClaim {
   id: string;
@@ -69,7 +70,7 @@ export default function GrantsPage() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/verify-milestone`, {
+      const res = await apiFetch('/api/v1/orchestrator/verify-milestone', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

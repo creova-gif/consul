@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Scale, ShieldAlert, CheckCircle2, Globe, Building2, FileText, ArrowRight, Loader2, Sparkles, MapPin } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 
 export default function RegulatoryPage() {
   const [region, setRegion] = useState<'SUB_SAHARAN_AFRICA' | 'LATIN_AMERICA' | 'GLOBAL_NORTH'>('SUB_SAHARAN_AFRICA');
@@ -21,7 +22,7 @@ export default function RegulatoryPage() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/assess-regulatory`, {
+      const res = await apiFetch('/api/v1/orchestrator/assess-regulatory', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Database, Search, Trash2, Loader2, Fingerprint, Clock } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 
 interface MemoryHit {
   memoryId: string;
@@ -34,7 +35,7 @@ export default function MemoryExplorerPage() {
     setError(null);
     setSearched(true);
     try {
-      const res = await fetch(`${apiUrl}/api/v1/brain/search`, {
+      const res = await apiFetch('/api/v1/brain/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query, limit: 50 }),
@@ -56,7 +57,7 @@ export default function MemoryExplorerPage() {
 
   const forget = async (memoryId: string) => {
     try {
-      const res = await fetch(`${apiUrl}/api/v1/brain/memories/${memoryId}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/v1/brain/memories/${memoryId}`, { method: 'DELETE' });
       if (res.ok) setHits(prev => prev.filter(h => h.memoryId !== memoryId));
       else setError(`Delete failed (${res.status})`);
     } catch {

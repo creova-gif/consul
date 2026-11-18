@@ -90,7 +90,7 @@ app.post('/api/v1/auth/logout', (req: Request, res: Response) => {
 });
 
 app.get('/api/v1/auth/me', (_req: Request, res: Response) => {
-  return res.json({ principal: res.locals.principal });
+  return res.json({ principal: res.locals.principal, authMode: consulDb.userCount() > 0 ? 'accounts' : 'solo' });
 });
 
 app.post('/api/v1/auth/register', requireRole('ADMIN'), (req: Request, res: Response) => {

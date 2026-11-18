@@ -16,6 +16,7 @@ import {
   UserCheck,
   Hash,
 } from 'lucide-react';
+import { apiFetch } from '../../utils/api';
 
 interface PendingAction {
   actionId: string;
@@ -52,7 +53,7 @@ export default function VaultPage() {
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/vault/pending`);
+      const res = await apiFetch('/api/v1/orchestrator/vault/pending');
       const data = await res.json();
       if (!res.ok || data.error) {
         setFetchError(data.error || `Vault pending fetch failed (${res.status})`);
@@ -79,7 +80,7 @@ export default function VaultPage() {
     setSigningId(actionId);
     setSignError(null);
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/vault/sign`, {
+      const res = await apiFetch('/api/v1/orchestrator/vault/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ actionId, signer: { signerRole: selectedRole, signerName } }),

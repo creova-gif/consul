@@ -24,6 +24,7 @@ import {
   Layers,
 } from 'lucide-react';
 import NodeGraphCanvas from '../../components/NodeGraphCanvas';
+import { apiFetch } from '../../utils/api';
 
 interface SkillItem {
   id: string;
@@ -183,7 +184,7 @@ Validate that economic growth translates into fair, formal employment and verifi
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/resolve`, {
+      const res = await apiFetch('/api/v1/orchestrator/resolve', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -206,7 +207,7 @@ Validate that economic growth translates into fair, formal employment and verifi
       }
       setResolvedResult(data);
       if (data.runId) {
-        const runRes = await fetch(`${apiUrl}/api/v1/runs/${data.runId}`);
+        const runRes = await apiFetch(`/api/v1/runs/${data.runId}`);
         if (runRes.ok) {
           const runData = await runRes.json();
           setRunTasks(runData.tasks || []);

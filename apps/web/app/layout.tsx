@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import AppSidebar from './components/AppSidebar';
 import AppTopBar from './components/AppTopBar';
+import AuthGate from './components/AuthGate';
 
 export const metadata: Metadata = {
   title: 'Consul — Sovereign Agentic Co-Founder & Operating System',
@@ -38,7 +39,7 @@ export default function RootLayout({
 
           {/* Content Body */}
           <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8">
-            {children}
+            <AuthGate>{children}</AuthGate>
           </main>
 
           {/* Footer */}

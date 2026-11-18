@@ -19,6 +19,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { redactPii } from '../../utils/pii';
+import { apiFetch } from '../../utils/api';
 
 interface VerticalOption {
   id: string;
@@ -106,7 +107,7 @@ export default function ValidationPage() {
     const notesToSend = autoRedactPii ? piiAnalysis.sanitizedText : interviewNotes;
 
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/validate-discovery`, {
+      const res = await apiFetch('/api/v1/orchestrator/validate-discovery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

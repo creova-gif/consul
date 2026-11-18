@@ -20,6 +20,7 @@ import {
   BrainCircuit
 } from 'lucide-react';
 import IndexedFeedCard, { FeedItem } from '../../components/IndexedFeedCard';
+import { apiFetch } from '../../utils/api';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -123,7 +124,7 @@ export default function CofounderDashboardPage() {
     setIsEvaluating(true);
     setApiError(null);
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/cofounder/evaluate`, {
+      const res = await apiFetch('/api/v1/orchestrator/cofounder/evaluate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -158,7 +159,7 @@ export default function CofounderDashboardPage() {
     setIsSyncingStandup(true);
     setApiError(null);
     try {
-      const res = await fetch(`${apiUrl}/api/v1/orchestrator/cofounder/standup`, {
+      const res = await apiFetch('/api/v1/orchestrator/cofounder/standup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
