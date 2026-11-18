@@ -564,6 +564,18 @@ export class ConsulDatabase {
     return this.memoryFallbackStore.memories.filter(matches).slice(-limit).reverse();
   }
 
+  /** Tenant-scoped delete — returns false if the memory is absent or belongs to another org. */
+  deleteMemory(orgId: string, memoryId: string): boolean {
+    if (this.isNativeSqlite && this.db) {
+      const res = this.db.prepare('DELETE FROM memory_records WHERE memory_id = ? AND org_id = ?').run(memoryId, orgId);
+      return (res.changes as number) > 0;
+    }
+    const idx = this.memoryFallbackStore.memories.findIndex(m => m.memory_id === memoryId && m.org_id === orgId);
+    if (idx < 0) return false;
+    this.memoryFallbackStore.memories.splice(idx, 1);
+    return true;
+  }
+
   setByokKey(provider: string, apiKey: string) {
     const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
     if (this.isNativeSqlite && this.db) {

@@ -8,6 +8,7 @@ import { requireApiKey } from './middleware/auth.js';
 import { localBackend, waitForRun } from './runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from './runtime/executors.js';
 import { consulBrain } from './brain/brain.js';
+import { consulDb } from './db/sqlite.js';
 import { rateLimit } from './middleware/rate-limit.js';
 import { AIProviderType } from './ai/types.js';
 
@@ -314,6 +315,12 @@ app.post('/api/v1/brain/search', (req: Request, res: Response) => {
   }
   const hits = consulBrain.search(query, 'local', Math.min(Number(limit) || 20, 100));
   res.json({ hits, count: hits.length });
+});
+
+app.delete('/api/v1/brain/memories/:memoryId', (req: Request, res: Response) => {
+  const deleted = consulDb.deleteMemory('local', req.params.memoryId);
+  if (!deleted) return res.status(404).json({ error: `Memory ${req.params.memoryId} not found` });
+  res.json({ deleted: req.params.memoryId });
 });
 
 app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {

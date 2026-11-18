@@ -95,7 +95,7 @@ export class LocalBackend implements ExecutionBackend {
 
     consulDb.insertRun({
       run_id: runId,
-      org_id: spec.orgId || 'default',
+      org_id: spec.orgId || 'local',
       user_id: spec.userId || 'local',
       kind: spec.kind,
       status: 'QUEUED',

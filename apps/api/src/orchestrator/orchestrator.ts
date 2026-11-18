@@ -13,6 +13,7 @@ import { autonomousResolverAgent, ResolverExecutionRequest, ResolverExecutionRes
 import { agenticCofounderAgent, ProposalEvaluationRequest, ProposalEvaluationResult, StandupSyncRequest, StandupSyncResult, ArchitectureDecisionRecord } from '../agents/cofounder.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
+import { consulBrain } from '../brain/brain.js';
 
 export class OrchestratorService {
   private customerDiscoveryValidatorAgent = new CustomerDiscoveryValidatorAgent();
@@ -268,7 +269,13 @@ export class OrchestratorService {
   }
 
   saveCofounderDecisionRecord(adr: Partial<ArchitectureDecisionRecord>) {
-    return agenticCofounderAgent.createOrUpdateDecisionRecord(adr);
+    const result = agenticCofounderAgent.createOrUpdateDecisionRecord(adr);
+    consulBrain.remember({
+      kind: 'decision',
+      content: `ADR ${result.record.id} "${result.record.title}": ${result.record.decision}`,
+      provenance: { source: 'decision', sourceId: result.record.id, actor: 'cofounder' },
+    });
+    return result;
   }
 
   getVerticalConfigs(): IndustryVerticalConfig[] {

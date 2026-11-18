@@ -1,6 +1,7 @@
 import { autonomousResolverAgent, ResolverExecutionRequest, ResolvedSkillTask } from '../agents/resolver.js';
 import { AIProviderType } from '../ai/types.js';
 import { modelGateway, ModelBudgetExceededError } from './model-gateway.js';
+import { consulBrain } from '../brain/brain.js';
 import { consulDb } from '../db/sqlite.js';
 import { orchestratorService } from '../orchestrator/orchestrator.js';
 import { ExecutionBackend, RunSpec } from './types.js';
@@ -154,9 +155,25 @@ export function registerDefaultExecutors(backend: LocalBackend) {
     const fn = AGENT_METHODS[method];
     if (!fn) throw new Error(`Unknown agent method '${method}'`);
     ctx.emit('agent.invoked', { method });
-    return fn(...args);
+    const output = await fn(...args);
+    // Every agent output becomes a cited brain memory — decisions, evals,
+    // standups, disbursements are all recallable via /api/v1/brain/search.
+    consulBrain.remember({
+      kind: AGENT_MEMORY_KINDS[method] || 'agent_output',
+      content: `${method} result: ${JSON.stringify(output).slice(0, 1500)}`,
+      orgId: ctx.run.orgId || 'local',
+      provenance: { source: 'agent.invoke', sourceId: ctx.task.taskId, runId: ctx.run.runId, taskId: ctx.task.taskId, actor: method },
+    });
+    return output;
   });
 }
+
+const AGENT_MEMORY_KINDS: Record<string, string> = {
+  scoreApplication: 'evaluation',
+  evaluateCofounderProposal: 'evaluation',
+  conductCofounderStandup: 'standup',
+  verifyAndDisburseMilestone: 'disbursement',
+};
 
 /** Registry of agent service methods callable through `agent.invoke` tasks. */
 const AGENT_METHODS: Record<string, (...args: any[]) => Promise<unknown>> = {
