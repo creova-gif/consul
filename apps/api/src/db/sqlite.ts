@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { encryptSecret, decryptSecret } from '../byok/keystore.js';
 
 export interface DecisionRecordRow {
   id: string;
@@ -101,7 +102,7 @@ export class ConsulDatabase {
     proposals: ProposalEvaluationRow[];
     standups: StandupLogRow[];
     telemetry: TokenTelemetryRow[];
-    byok: Record<string, { provider: string; masked: string; isActive: boolean }>;
+    byok: Record<string, { provider: string; masked: string; encrypted?: string; isActive: boolean }>;
     vault: Record<string, VaultActionRow>;
     runs: Map<string, RunRow>;
     runTasks: Map<string, RunTaskRow>;
@@ -207,6 +208,7 @@ export class ConsulDatabase {
         CREATE TABLE IF NOT EXISTS byok_keys (
           provider TEXT PRIMARY KEY,
           masked_key TEXT NOT NULL,
+          encrypted_key TEXT,
           is_active INTEGER NOT NULL,
           updated_at TEXT NOT NULL
         );
@@ -297,6 +299,13 @@ export class ConsulDatabase {
         );
         CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash);
       `);
+
+      // Expand-contract: older databases predate the encrypted_key column.
+      try {
+        this.db.exec('ALTER TABLE byok_keys ADD COLUMN encrypted_key TEXT');
+      } catch {
+        // Column already exists — safe to ignore.
+      }
 
       this.seedInitialAdrs();
     } catch (err: any) {
@@ -770,37 +779,66 @@ export class ConsulDatabase {
 
   setByokKey(provider: string, apiKey: string) {
     const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
+    const encrypted = encryptSecret(apiKey);
     if (this.isNativeSqlite && this.db) {
       const stmt = this.db.prepare(`
-        INSERT OR REPLACE INTO byok_keys (provider, masked_key, is_active, updated_at)
-        VALUES (?, ?, 1, ?)
+        INSERT OR REPLACE INTO byok_keys (provider, masked_key, encrypted_key, is_active, updated_at)
+        VALUES (?, ?, ?, 1, ?)
       `);
-      stmt.run(provider, masked, new Date().toISOString());
+      stmt.run(provider, masked, encrypted, new Date().toISOString());
     } else {
       this.memoryFallbackStore.byok[provider] = {
         provider,
         masked,
+        encrypted,
         isActive: true,
       };
     }
   }
 
+  /** Internal use only — returns the decrypted real key. Never serialize to the API. */
+  getByokKey(provider: string): string | null {
+    let encrypted: string | undefined;
+    if (this.isNativeSqlite && this.db) {
+      const row = this.db.prepare('SELECT encrypted_key FROM byok_keys WHERE provider = ? AND is_active = 1').get(provider) as any;
+      encrypted = row?.encrypted_key;
+    } else {
+      encrypted = this.memoryFallbackStore.byok[provider]?.encrypted;
+    }
+    if (!encrypted) return null;
+    try {
+      return decryptSecret(encrypted);
+    } catch {
+      return null;
+    }
+  }
+
+  removeByokKey(provider: string): boolean {
+    if (this.isNativeSqlite && this.db) {
+      const res = this.db.prepare('DELETE FROM byok_keys WHERE provider = ?').run(provider);
+      return Number(res.changes) > 0;
+    }
+    const existed = !!this.memoryFallbackStore.byok[provider];
+    delete this.memoryFallbackStore.byok[provider];
+    return existed;
+  }
+
+  /** `configured` means a usable key exists — a masked row without ciphertext is NOT configured. */
   getByokStatus(): Record<string, { configured: boolean; masked?: string }> {
     const providers = ['anthropic', 'openai', 'gemini', 'nvidia', 'ollama'];
     const status: Record<string, { configured: boolean; masked?: string }> = {};
 
     providers.forEach(p => {
       if (this.isNativeSqlite && this.db) {
-        const stmt = this.db.prepare('SELECT * FROM byok_keys WHERE provider = ?');
-        const row = stmt.get(p) as any;
+        const row = this.db.prepare('SELECT masked_key, encrypted_key FROM byok_keys WHERE provider = ? AND is_active = 1').get(p) as any;
         status[p] = {
-          configured: !!row,
+          configured: !!row?.encrypted_key,
           masked: row?.masked_key,
         };
       } else {
         const item = this.memoryFallbackStore.byok[p];
         status[p] = {
-          configured: !!item,
+          configured: !!item?.encrypted,
           masked: item?.masked,
         };
       }

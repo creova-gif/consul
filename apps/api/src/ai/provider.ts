@@ -10,11 +10,29 @@ export class AIProviderService {
     this.defaultProvider = ['nvidia', 'gemini', 'claude', 'simulation'].includes(configured)
       ? configured
       : 'simulation';
+    this.loadPersistedKeys();
+  }
+
+  /** BYOK keys survive restarts: decrypt persisted keys into the runtime map. */
+  private loadPersistedKeys() {
+    for (const provider of ['anthropic', 'claude', 'openai', 'gemini', 'nvidia', 'ollama']) {
+      const key = consulDb.getByokKey(provider);
+      if (key) this.runtimeKeys[provider] = key;
+    }
   }
 
   setRuntimeKey(provider: string, apiKey: string) {
     this.runtimeKeys[provider.toLowerCase()] = apiKey;
     consulDb.setByokKey(provider.toLowerCase(), apiKey);
+    consulDb.appendAuditEvent('byok.set', { provider: provider.toLowerCase() });
+  }
+
+  removeRuntimeKey(provider: string) {
+    const p = provider.toLowerCase();
+    delete this.runtimeKeys[p];
+    const removed = consulDb.removeByokKey(p);
+    consulDb.appendAuditEvent('byok.remove', { provider: p, removed });
+    return removed;
   }
 
   getByokStatus() {

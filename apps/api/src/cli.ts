@@ -1,4 +1,29 @@
 import { orchestratorService } from './orchestrator/orchestrator.js';
+import { aiProviderService } from './ai/provider.js';
+
+/** `node dist/cli.js keys list|set|remove` — manage BYOK provider keys. */
+function runKeysCommand(args: string[]) {
+  const [action, provider, ...rest] = args;
+  if (action === 'list') {
+    const status = aiProviderService.getByokStatus();
+    for (const [p, s] of Object.entries(status)) {
+      console.log(`${p.padEnd(10)} ${s.configured ? `configured ${s.masked}` : 'not configured'}`);
+    }
+    return;
+  }
+  if (action === 'set' && provider && rest[0]) {
+    aiProviderService.setRuntimeKey(provider, rest[0]);
+    console.log(`Stored encrypted key for ${provider}: ${aiProviderService.getByokStatus()[provider]?.masked}`);
+    return;
+  }
+  if (action === 'remove' && provider) {
+    const removed = aiProviderService.removeRuntimeKey(provider);
+    console.log(removed ? `Removed key for ${provider}.` : `No key stored for ${provider}.`);
+    return;
+  }
+  console.log('Usage: cli.js keys list | keys set <provider> <apiKey> | keys remove <provider>');
+  process.exitCode = 1;
+}
 
 async function runCliDemo() {
   console.log('\n========================================================================');
@@ -238,7 +263,11 @@ async function runCliDemo() {
   console.log('========================================================================\n');
 }
 
-runCliDemo().catch(err => {
-  console.error('CLI Demo failed:', err);
-  process.exit(1);
-});
+if (process.argv[2] === 'keys') {
+  runKeysCommand(process.argv.slice(3));
+} else {
+  runCliDemo().catch(err => {
+    console.error('CLI Demo failed:', err);
+    process.exit(1);
+  });
+}

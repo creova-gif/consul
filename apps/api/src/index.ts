@@ -533,6 +533,15 @@ app.post('/api/v1/orchestrator/byok', (req: Request, res: Response) => {
   }
 });
 
+app.delete('/api/v1/orchestrator/byok/:provider', (req: Request, res: Response) => {
+  try {
+    const removed = aiProviderService.removeRuntimeKey(req.params.provider);
+    return res.json({ success: removed, provider: req.params.provider });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/v1/orchestrator/telemetry/tokens', (_req: Request, res: Response) => {
   try {
     res.json(aiProviderService.getTokenTelemetry());
