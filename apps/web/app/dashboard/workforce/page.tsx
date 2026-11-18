@@ -174,8 +174,11 @@ Validate that economic growth translates into fair, formal employment and verifi
     setTimeout(() => setSavedSuccess(false), 3000);
   };
 
+  const [resolveError, setResolveError] = useState<string | null>(null);
+
   const handleExecuteResolver = async () => {
     setResolving(true);
+    setResolveError(null);
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
     try {
@@ -198,74 +201,7 @@ Validate that economic growth translates into fair, formal employment and verifi
       const data = await res.json();
       setResolvedResult(data);
     } catch {
-      // Deterministic simulation fallback
-      setResolvedResult({
-        primaryStrategicObjective: 'Execute high-velocity customer validation, regulatory de-risking, and 18-month financial runway modeling.',
-        taskDecompositionPlan: [
-          {
-            skillId: 'customer-discovery',
-            skillName: 'The Mom Test & Problem Urgency Validator',
-            assignedRole: 'Chief Customer Officer',
-            markdownSkillPath: 'skills/customer-discovery.md',
-            executionObjective: 'Audit problem severity, detect polite false-positive compliments, and draft a 10-day falsification pilot.',
-            status: 'COMPLETED',
-            keyInsightsOrOutput: [
-              'Target ICP: Cooperative managers who currently lose 14-22% of avocado harvests to spoilage during transit.',
-              'Wedge: Pay-per-crate cold transport subscription that bypasses initial CapEx hardware purchases.',
-              '10-Day Falsification: Require 3 farm cooperatives to sign non-binding pilot LOIs before building custom telemetry.',
-            ],
-          },
-          {
-            skillId: 'regulatory-counsel',
-            skillName: 'Cross-Border Compliance & Corporate Architect',
-            assignedRole: 'General Counsel',
-            markdownSkillPath: 'skills/regulatory-counsel.md',
-            executionObjective: 'Map legal incorporation and data localization mandates.',
-            status: 'COMPLETED',
-            keyInsightsOrOutput: [
-              'Structure: Delaware C-Corp parent with Kenyan operating subsidiary (AgroCold Kenya Ltd).',
-              'Data residency: Enforce regional Cloud SQL database snapshots to satisfy Kenya ODPC.',
-              'Licensing: Apply to Central Bank FinTech Regulatory Sandbox for mobile escrow permissions.',
-            ],
-          },
-          {
-            skillId: 'cfo-treasury',
-            skillName: 'Capital Efficiency & FX Shock Engine',
-            assignedRole: 'Chief Financial Officer',
-            markdownSkillPath: 'skills/cfo-treasury.md',
-            executionObjective: 'Model burn multiple and simulate currency devaluation stress test.',
-            status: 'COMPLETED',
-            keyInsightsOrOutput: [
-              'Target Burn Multiple: Maintain < 1.3x during initial seed expansion.',
-              'FX Resilience: Hedging 50% of cash reserves in USDC stablecoins to withstand regional currency shocks.',
-              'Runway: 18 months projected with a $250k seed raise, achieving cash-flow breakeven by month 14.',
-            ],
-          },
-          {
-            skillId: 'venture-fundraiser',
-            skillName: '10-Slide Deck & SAFE Cap Table Architect',
-            assignedRole: 'Head of Capital Markets',
-            markdownSkillPath: 'skills/venture-fundraiser.md',
-            executionObjective: 'Synthesize standard venture narrative and model Post-Money SAFE note terms.',
-            status: 'COMPLETED',
-            keyInsightsOrOutput: [
-              '10-Slide Deck structured with verified traction metrics and 82% gross margins.',
-              'SAFE Terms: $250,000 raise at $4M post-money cap ensures founders retain >70% equity into Series A.',
-            ],
-          },
-        ],
-        executiveBriefing: 'Your Workforce Made of Markdown has resolved your high-level objective across customer discovery, legal structuring, treasury defense, and investor materials. You operate with the efficiency of a 12-person headquarters team as a Company of One.',
-        sovereignWorkforceSummary: {
-          skillsInvokedCount: 4,
-          estimatedHumanHeadcountEquivalent: 8,
-          burnSavingsMonthlyUSD: 36000,
-        },
-        recommendedImmediateActions: [
-          'Review the 10-day customer falsification experiment in the Validation dashboard.',
-          'Verify Delaware C-Corp bylaws and 83(b) election forms in the Data Room.',
-          'Authorize the initial pilot tranche release via the Cryptographic Approval Vault.',
-        ],
-      });
+      setResolveError(`Resolver unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
       setResolving(false);
     }
@@ -369,6 +305,12 @@ Validate that economic growth translates into fair, formal employment and verifi
           </button>
         </div>
       </div>
+
+      {resolveError && (
+        <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300">
+          {resolveError}
+        </div>
+      )}
 
       {/* Interactive Node Graph Canvas (Samples 2 & 3 Matching) */}
       <div className="space-y-3">

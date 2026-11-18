@@ -18,6 +18,8 @@ import {
   Loader2
 } from 'lucide-react';
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -63,14 +65,14 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   useEffect(() => {
     if (isOpen) {
-      fetch('/api/v1/orchestrator/byok')
+      fetch(`${apiUrl}/api/v1/orchestrator/byok`)
         .then(res => res.json())
         .then(data => {
           if (data.status) setKeyStatus(data.status);
         })
         .catch(() => {});
 
-      fetch('/api/v1/orchestrator/telemetry/tokens')
+      fetch(`${apiUrl}/api/v1/orchestrator/telemetry/tokens`)
         .then(res => res.json())
         .then(data => {
           if (data) setTelemetry(data);
@@ -83,7 +85,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     if (!apiKey) return;
     setSaveStatus(prev => ({ ...prev, [provider]: 'saving' }));
     try {
-      const res = await fetch('/api/v1/orchestrator/byok', {
+      const res = await fetch(`${apiUrl}/api/v1/orchestrator/byok`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ provider, apiKey }),

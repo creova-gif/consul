@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { aiProviderService } from './ai/provider.js';
+import { requireApiKey } from './middleware/auth.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -11,8 +12,16 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 8080;
 
-app.use(cors());
+const corsOrigins = (process.env.CONSUL_CORS_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000').split(',');
+app.use(cors({ origin: corsOrigins }));
 app.use(express.json());
+
+if (!process.env.CONSUL_API_KEY) {
+  console.warn(
+    '[Auth] CONSUL_API_KEY is not set — orchestrator endpoints are unauthenticated ' +
+    '(local dev mode). Set CONSUL_API_KEY to require Bearer auth.'
+  );
+}
 
 // GCP Cloud Run Health Check
 app.get('/health', (_req: Request, res: Response) => {
@@ -32,6 +41,9 @@ app.get('/api/v1/webhooks/whatsapp', whatsAppWebhookController.verifyWebhook);
 app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
 
 // --- Multi-Agent Orchestrator Routes ---
+// Bearer auth applies when CONSUL_API_KEY is set; webhook routes above stay
+// public because Meta/WhatsApp calls them with their own verify/signature scheme.
+app.use('/api/v1/orchestrator', requireApiKey);
 
 // Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {

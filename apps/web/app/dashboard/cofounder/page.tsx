@@ -21,9 +21,12 @@ import {
 } from 'lucide-react';
 import IndexedFeedCard, { FeedItem } from '../../components/IndexedFeedCard';
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 export default function CofounderDashboardPage() {
   const [selectedPersona, setSelectedPersona] = useState<'ADVERSARIAL_CHALLENGER' | 'TECHNICAL_CTO' | 'COMMERCIAL_GTM' | 'PRODUCT_COO'>('ADVERSARIAL_CHALLENGER');
   const [activeTab, setActiveTab] = useState<'RED_TEAM' | 'STANDUP' | 'DECISION_LOG'>('RED_TEAM');
+  const [apiError, setApiError] = useState<string | null>(null);
   
   // Red Team proposal form
   const [proposalTitle, setProposalTitle] = useState('Build automated self-serve billing & CRM sync before manual pilot launch');
@@ -118,8 +121,9 @@ export default function CofounderDashboardPage() {
 
   const handleEvaluate = async () => {
     setIsEvaluating(true);
+    setApiError(null);
     try {
-      const res = await fetch('/api/v1/orchestrator/cofounder/evaluate', {
+      const res = await fetch(`${apiUrl}/api/v1/orchestrator/cofounder/evaluate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -140,9 +144,11 @@ export default function CofounderDashboardPage() {
       if (res.ok) {
         const data = await res.json();
         setEvalResult(data);
+      } else {
+        setApiError(`Evaluation failed — Consul API returned HTTP ${res.status}.`);
       }
     } catch {
-      // Keep state
+      setApiError(`Could not reach the Consul API at ${apiUrl}. Is the orchestrator running?`);
     } finally {
       setIsEvaluating(false);
     }
@@ -150,8 +156,9 @@ export default function CofounderDashboardPage() {
 
   const handleStandup = async () => {
     setIsSyncingStandup(true);
+    setApiError(null);
     try {
-      const res = await fetch('/api/v1/orchestrator/cofounder/standup', {
+      const res = await fetch(`${apiUrl}/api/v1/orchestrator/cofounder/standup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -173,9 +180,11 @@ export default function CofounderDashboardPage() {
       if (res.ok) {
         const data = await res.json();
         setStandupResult(data);
+      } else {
+        setApiError(`Standup sync failed — Consul API returned HTTP ${res.status}.`);
       }
     } catch {
-      // Keep state
+      setApiError(`Could not reach the Consul API at ${apiUrl}. Is the orchestrator running?`);
     } finally {
       setIsSyncingStandup(false);
     }
@@ -425,6 +434,12 @@ export default function CofounderDashboardPage() {
                   </>
                 )}
               </button>
+
+              {apiError && (
+                <p className="text-[11px] text-rose-400 bg-rose-950/40 border border-rose-800/60 rounded-lg px-3 py-2">
+                  {apiError}
+                </p>
+              )}
             </div>
           </div>
 
@@ -574,6 +589,12 @@ export default function CofounderDashboardPage() {
                   </>
                 )}
               </button>
+
+              {apiError && (
+                <p className="text-[11px] text-rose-400 bg-rose-950/40 border border-rose-800/60 rounded-lg px-3 py-2">
+                  {apiError}
+                </p>
+              )}
             </div>
           </div>
 

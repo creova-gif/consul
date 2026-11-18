@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { consulDb } from '../db/sqlite.js';
 
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
@@ -32,9 +33,20 @@ export class CryptographicApprovalVault {
   private pendingQueue: Map<string, ConsequentialActionRequest> = new Map();
   private auditLog: ConsequentialActionRequest[] = [];
 
-  constructor(secretKey = process.env.VAULT_HMAC_SECRET || 'founderos_secure_vault_master_key_2026') {
-    this.secretKey = secretKey;
-    this.seedDefaultRequests();
+  constructor(secretKey = process.env.VAULT_HMAC_SECRET) {
+    if (secretKey) {
+      this.secretKey = secretKey;
+    } else {
+      this.secretKey = crypto.randomBytes(32).toString('hex');
+      console.warn(
+        '[ApprovalVault] VAULT_HMAC_SECRET not set — generated an ephemeral key. ' +
+        'Signatures remain verifiable for this process lifetime only; set VAULT_HMAC_SECRET for stable signatures.'
+      );
+    }
+    this.loadPersistedRequests();
+    if (this.pendingQueue.size === 0 && this.auditLog.length === 0) {
+      this.seedDefaultRequests();
+    }
   }
 
   createActionRequest(params: {
@@ -74,6 +86,7 @@ export class CryptographicApprovalVault {
     };
 
     this.pendingQueue.set(actionId, request);
+    this.persist(request);
     return request;
   }
 
@@ -97,6 +110,7 @@ export class CryptographicApprovalVault {
     // Check expiration
     if (new Date() > new Date(request.expiresAt)) {
       request.status = 'EXPIRED';
+      this.persist(request);
       return { success: false, request, message: 'Action request has expired (72-hour window elapsed).' };
     }
 
@@ -129,6 +143,7 @@ export class CryptographicApprovalVault {
       request.status = 'PARTIALLY_SIGNED';
     }
 
+    this.persist(request);
     return {
       success: true,
       request,
@@ -144,6 +159,7 @@ export class CryptographicApprovalVault {
     request.status = 'REJECTED';
     request.agentEvaluationSummary += ` | REJECTED: ${reason}`;
     this.auditLog.unshift({ ...request });
+    this.persist(request);
     return request;
   }
 
@@ -153,6 +169,29 @@ export class CryptographicApprovalVault {
 
   getAuditLog(): ConsequentialActionRequest[] {
     return this.auditLog;
+  }
+
+  private persist(request: ConsequentialActionRequest) {
+    try {
+      consulDb.upsertVaultAction(request);
+    } catch (err: any) {
+      console.warn(`[ApprovalVault] Failed to persist action ${request.actionId}: ${err.message}`);
+    }
+  }
+
+  private loadPersistedRequests() {
+    try {
+      for (const row of consulDb.getVaultActions()) {
+        const request = JSON.parse(row.payload) as ConsequentialActionRequest;
+        if (request.status === 'PENDING_APPROVAL' || request.status === 'PARTIALLY_SIGNED') {
+          this.pendingQueue.set(request.actionId, request);
+        } else {
+          this.auditLog.unshift(request);
+        }
+      }
+    } catch (err: any) {
+      console.warn(`[ApprovalVault] Failed to load persisted actions: ${err.message}`);
+    }
   }
 
   private seedDefaultRequests() {

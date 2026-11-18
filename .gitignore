@@ -26,3 +26,9 @@ data/
 **/data/
 .gstack/
 *.tsbuildinfo
+
+# verify-consul run artifacts (evidence is kept locally, not committed)
+.cursor/skills/verify-consul/evidence/
+
+# local tool state
+.devin/

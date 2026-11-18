@@ -35,6 +35,13 @@ export interface StandupLogRow {
   singular_priority: string;
 }
 
+export interface VaultActionRow {
+  action_id: string;
+  status: string;
+  payload: string;
+  updated_at: string;
+}
+
 export interface TokenTelemetryRow {
   id: string;
   timestamp: string;
@@ -54,12 +61,14 @@ export class ConsulDatabase {
     standups: StandupLogRow[];
     telemetry: TokenTelemetryRow[];
     byok: Record<string, { provider: string; masked: string; isActive: boolean }>;
+    vault: Record<string, VaultActionRow>;
   } = {
     decisions: [],
     proposals: [],
     standups: [],
     telemetry: [],
     byok: {},
+    vault: {},
   };
 
   constructor() {
@@ -74,7 +83,11 @@ export class ConsulDatabase {
         // Fallback
       }
     }
-    this.dbPath = path.join(dataDir, 'consul.db');
+    // CONSUL_DB_PATH lets tests and parallel instances use an isolated file
+    // instead of mutating the app's real data/consul.db.
+    this.dbPath = process.env.CONSUL_DB_PATH
+      ? path.resolve(dataDir, path.basename(process.env.CONSUL_DB_PATH))
+      : path.join(dataDir, 'consul.db');
     this.initDatabase();
   }
 
@@ -140,6 +153,13 @@ export class ConsulDatabase {
           provider TEXT PRIMARY KEY,
           masked_key TEXT NOT NULL,
           is_active INTEGER NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS vault_actions (
+          action_id TEXT PRIMARY KEY,
+          status TEXT NOT NULL,
+          payload TEXT NOT NULL,
           updated_at TEXT NOT NULL
         );
       `);
@@ -267,6 +287,33 @@ export class ConsulDatabase {
       todayEstimatedSpendUSD: Number((totalCostUSD || 0.42).toFixed(2)),
       monthlyBurnSavingsVsHumanHireUSD: 36000,
     };
+  }
+
+  upsertVaultAction(request: { actionId: string; status: string }) {
+    const row: VaultActionRow = {
+      action_id: request.actionId,
+      status: request.status,
+      payload: JSON.stringify(request),
+      updated_at: new Date().toISOString(),
+    };
+
+    if (this.isNativeSqlite && this.db) {
+      const stmt = this.db.prepare(`
+        INSERT OR REPLACE INTO vault_actions (action_id, status, payload, updated_at)
+        VALUES (?, ?, ?, ?)
+      `);
+      stmt.run(row.action_id, row.status, row.payload, row.updated_at);
+    } else {
+      this.memoryFallbackStore.vault[row.action_id] = row;
+    }
+  }
+
+  getVaultActions(): VaultActionRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const stmt = this.db.prepare('SELECT * FROM vault_actions ORDER BY updated_at DESC');
+      return stmt.all() as VaultActionRow[];
+    }
+    return Object.values(this.memoryFallbackStore.vault);
   }
 
   setByokKey(provider: string, apiKey: string) {
