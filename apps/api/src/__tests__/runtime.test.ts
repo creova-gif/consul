@@ -1,0 +1,120 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert';
+import { consulDb } from '../db/sqlite.js';
+import { LocalBackend, waitForRun } from '../runtime/local-backend.js';
+import { registerDefaultExecutors, resolverRunSpec } from '../runtime/executors.js';
+
+function makeBackend() {
+  const backend = new LocalBackend();
+  registerDefaultExecutors(backend);
+  return backend;
+}
+
+describe('ExecutionRuntime — LocalBackend', () => {
+  test('resolver run persists a real execution: decompose → skill tasks → aggregate → DONE', async () => {
+    const backend = makeBackend();
+    const spec = resolverRunSpec({
+      founderGoal: 'Validate cold-chain logistics demand in Nakuru county',
+      startupContext: { name: 'TestCo', stage: 'Pre-Seed' },
+    });
+
+    const submitted = await backend.submit(spec);
+    assert.ok(submitted.runId.startsWith('run_'));
+    assert.equal(submitted.status, 'QUEUED');
+
+    const run = await waitForRun(submitted.runId, 30_000);
+    assert.equal(run.status, 'DONE', `run failed: ${run.error}`);
+
+    const tasks = backend.getTasks(run.runId);
+    // 1 decompose + N skills + 1 aggregate
+    assert.ok(tasks.length >= 3, `expected >=3 tasks, got ${tasks.length}`);
+    assert.equal(tasks[0].kind, 'resolver.decompose');
+    assert.equal(tasks[tasks.length - 1].kind, 'resolver.aggregate');
+    assert.ok(tasks.every(t => t.status === 'DONE'), 'all tasks DONE');
+
+    const output = run.output as any;
+    assert.ok(output.resolutionId === run.runId);
+    assert.ok(Array.isArray(output.taskDecompositionPlan));
+    assert.equal(output.taskDecompositionPlan.length, tasks.length - 2);
+    // Honest statuses: COMPLETED because the task rows actually completed.
+    assert.ok(output.taskDecompositionPlan.every((t: any) => t.status === 'COMPLETED'));
+    assert.ok(output.taskDecompositionPlan.every((t: any) => t.keyInsightsOrOutput.length > 0));
+
+    const events = backend.getEvents(run.runId);
+    const types = events.map(e => e.type);
+    assert.ok(types.includes('run.queued'));
+    assert.ok(types.includes('tasks.appended'));
+    assert.ok(types.includes('run.done'));
+  });
+
+  test('resumeOrphans re-drives a run left non-terminal by a dead process', async () => {
+    const backend = makeBackend();
+
+    // Simulate a crashed process: a run stuck RUNNING with mixed task states.
+    // The second backend instance should pick it up and finish it.
+    const spec = resolverRunSpec({ founderGoal: 'Resume test goal' });
+    const run = await backend.submit(spec);
+    await waitForRun(run.runId, 30_000);
+
+    // Force the run back to a crashed-looking state: RUNNING run, one task
+    // stuck RUNNING, the rest pending.
+    const tasks = backend.getTasks(run.runId);
+    consulDb.updateRun(run.runId, { status: 'RUNNING', finished_at: null, output_json: null });
+    const skillTask = tasks.find(t => t.kind === 'resolver.execute_skill')!;
+    const aggregate = tasks.find(t => t.kind === 'resolver.aggregate')!;
+    consulDb.updateRunTask(skillTask.taskId, { status: 'RUNNING', output_json: null, error: null });
+    consulDb.updateRunTask(aggregate.taskId, { status: 'PENDING', output_json: null, error: null });
+
+    const backend2 = makeBackend(); // "new process"
+    const resumed = backend2.resumeOrphans();
+    assert.ok(resumed >= 1);
+
+    const final = await waitForRun(run.runId, 30_000);
+    assert.equal(final.status, 'DONE');
+    const events = backend2.getEvents(run.runId);
+    assert.ok(events.some(e => e.type === 'run.resumed'));
+  });
+
+  test('failing task marks run FAILED and skips downstream tasks', async () => {
+    const backend = new LocalBackend();
+    backend.registerExecutor('always.ok', async () => 'fine');
+    backend.registerExecutor('always.fail', async () => { throw new Error('boom'); });
+
+    const run = await backend.submit({
+      kind: 'TEST_FAIL',
+      tasks: [
+        { kind: 'always.ok', name: 'first' },
+        { kind: 'always.fail', name: 'second', maxAttempts: 1 },
+        { kind: 'always.ok', name: 'never reached' },
+      ],
+    });
+    const final = await waitForRun(run.runId, 10_000);
+    assert.equal(final.status, 'FAILED');
+    const tasks = backend.getTasks(run.runId);
+    assert.equal(tasks[0].status, 'DONE');
+    assert.equal(tasks[1].status, 'FAILED');
+    assert.equal(tasks[2].status, 'SKIPPED');
+  });
+
+  test('cancel marks run CANCELLED and skips pending tasks', async () => {
+    const backend = new LocalBackend();
+    backend.registerExecutor('slow.ok', async () => {
+      await new Promise(r => setTimeout(r, 300));
+      return 'done';
+    });
+
+    const run = await backend.submit({
+      kind: 'TEST_CANCEL',
+      tasks: [
+        { kind: 'slow.ok', name: 'one' },
+        { kind: 'slow.ok', name: 'two' },
+        { kind: 'slow.ok', name: 'three' },
+      ],
+    });
+    assert.equal(backend.cancel(run.runId), true);
+    const final = await waitForRun(run.runId, 10_000);
+    assert.equal(final.status, 'CANCELLED');
+    const tasks = backend.getTasks(run.runId);
+    assert.ok(tasks.every(t => t.status !== 'RUNNING' && t.status !== 'PENDING'));
+  });
+});

@@ -5,6 +5,8 @@ import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { aiProviderService } from './ai/provider.js';
 import { requireApiKey } from './middleware/auth.js';
+import { localBackend, waitForRun } from './runtime/local-backend.js';
+import { registerDefaultExecutors, resolverRunSpec } from './runtime/executors.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -44,6 +46,7 @@ app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
 // Bearer auth applies when CONSUL_API_KEY is set; webhook routes above stay
 // public because Meta/WhatsApp calls them with their own verify/signature scheme.
 app.use('/api/v1/orchestrator', requireApiKey);
+app.use('/api/v1/runs', requireApiKey);
 
 // Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {
@@ -261,12 +264,49 @@ app.post('/api/v1/orchestrator/resolve', async (req: Request, res: Response) => 
     if (!resolverReq || !resolverReq.founderGoal) {
       return res.status(400).json({ error: 'Missing founderGoal in resolver request' });
     }
-    const result = await orchestratorService.resolveFounderGoal(resolverReq, provider as AIProviderType);
-    return res.status(200).json(result);
+    // Submit as a durable run: decompose → per-skill execution → aggregate.
+    // The run and every task/event persist to sqlite, so the result is real
+    // execution state (see /api/v1/runs/:id), not a fabricated plan.
+    const spec = resolverRunSpec(resolverReq, provider as AIProviderType);
+    const submitted = await localBackend.submit(spec);
+    const run = await waitForRun(submitted.runId, 60_000);
+
+    if (run.status === 'DONE') {
+      return res.status(200).json({ ...(run.output as object), runId: run.runId, simulated: run.simulated });
+    }
+    if (run.status === 'FAILED' || run.status === 'CANCELLED') {
+      return res.status(500).json({ error: run.error || `Run ${run.status.toLowerCase()}`, runId: run.runId });
+    }
+    return res.status(202).json({ runId: run.runId, status: run.status });
   } catch (err: any) {
     console.error('[API] Error in autonomous resolver:', err);
     return res.status(500).json({ error: err.message || 'Resolver failure' });
   }
+});
+
+// --- Execution Runtime: run introspection ---
+app.get('/api/v1/runs', (req: Request, res: Response) => {
+  const limit = Math.min(Number(req.query.limit) || 50, 200);
+  res.json({ runs: localBackend.listRuns(limit) });
+});
+
+app.get('/api/v1/runs/:runId', (req: Request, res: Response) => {
+  const run = localBackend.getRun(req.params.runId);
+  if (!run) return res.status(404).json({ error: `Run ${req.params.runId} not found` });
+  res.json({ run, tasks: localBackend.getTasks(run.runId) });
+});
+
+app.get('/api/v1/runs/:runId/events', (req: Request, res: Response) => {
+  const run = localBackend.getRun(req.params.runId);
+  if (!run) return res.status(404).json({ error: `Run ${req.params.runId} not found` });
+  const afterId = Number(req.query.after) || 0;
+  res.json({ events: localBackend.getEvents(run.runId, afterId) });
+});
+
+app.post('/api/v1/runs/:runId/cancel', (req: Request, res: Response) => {
+  const cancelled = localBackend.cancel(req.params.runId);
+  if (!cancelled) return res.status(409).json({ error: 'Run is not cancellable (terminal or unknown)' });
+  res.json({ runId: req.params.runId, status: 'CANCEL_REQUESTED' });
 });
 
 app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {
@@ -733,6 +773,12 @@ app.get('/', (_req: Request, res: Response) => {
 </body>
 </html>`);
 });
+
+registerDefaultExecutors(localBackend);
+const resumedRunCount = localBackend.resumeOrphans();
+if (resumedRunCount > 0) {
+  console.log(`[Runtime] Resumed ${resumedRunCount} run(s) left non-terminal by a previous process.`);
+}
 
 app.listen(port, () => {
   console.log(`[FounderOS] Orchestrator API running on http://localhost:${port}`);

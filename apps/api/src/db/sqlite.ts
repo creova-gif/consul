@@ -42,6 +42,46 @@ export interface VaultActionRow {
   updated_at: string;
 }
 
+export interface RunRow {
+  run_id: string;
+  org_id: string;
+  user_id: string;
+  kind: string;
+  status: string;
+  input_json: string;
+  output_json: string | null;
+  error: string | null;
+  simulated: number;
+  created_at: string;
+  updated_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface RunTaskRow {
+  task_id: string;
+  run_id: string;
+  seq: number;
+  kind: string;
+  name: string;
+  status: string;
+  attempts: number;
+  max_attempts: number;
+  input_json: string;
+  output_json: string | null;
+  error: string | null;
+  updated_at: string;
+}
+
+export interface RunEventRow {
+  id: number;
+  run_id: string;
+  task_id: string | null;
+  type: string;
+  payload_json: string;
+  created_at: string;
+}
+
 export interface TokenTelemetryRow {
   id: string;
   timestamp: string;
@@ -62,6 +102,9 @@ export class ConsulDatabase {
     telemetry: TokenTelemetryRow[];
     byok: Record<string, { provider: string; masked: string; isActive: boolean }>;
     vault: Record<string, VaultActionRow>;
+    runs: Map<string, RunRow>;
+    runTasks: Map<string, RunTaskRow>;
+    runEvents: RunEventRow[];
   } = {
     decisions: [],
     proposals: [],
@@ -69,6 +112,9 @@ export class ConsulDatabase {
     telemetry: [],
     byok: {},
     vault: {},
+    runs: new Map(),
+    runTasks: new Map(),
+    runEvents: [],
   };
 
   constructor() {
@@ -162,6 +208,48 @@ export class ConsulDatabase {
           payload TEXT NOT NULL,
           updated_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS runs (
+          run_id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          status TEXT NOT NULL,
+          input_json TEXT NOT NULL,
+          output_json TEXT,
+          error TEXT,
+          simulated INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          started_at TEXT,
+          finished_at TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS run_tasks (
+          task_id TEXT PRIMARY KEY,
+          run_id TEXT NOT NULL,
+          seq INTEGER NOT NULL,
+          kind TEXT NOT NULL,
+          name TEXT NOT NULL,
+          status TEXT NOT NULL,
+          attempts INTEGER NOT NULL DEFAULT 0,
+          max_attempts INTEGER NOT NULL DEFAULT 1,
+          input_json TEXT NOT NULL,
+          output_json TEXT,
+          error TEXT,
+          updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_run_tasks_run ON run_tasks(run_id, seq);
+
+        CREATE TABLE IF NOT EXISTS run_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          run_id TEXT NOT NULL,
+          task_id TEXT,
+          type TEXT NOT NULL,
+          payload_json TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_run_events_run ON run_events(run_id, id);
       `);
 
       this.seedInitialAdrs();
@@ -314,6 +402,127 @@ export class ConsulDatabase {
       return stmt.all() as VaultActionRow[];
     }
     return Object.values(this.memoryFallbackStore.vault);
+  }
+
+  // ---- Execution runtime persistence -------------------------------------
+
+  insertRun(row: RunRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT INTO runs (run_id, org_id, user_id, kind, status, input_json, output_json, error, simulated, created_at, updated_at, started_at, finished_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(row.run_id, row.org_id, row.user_id, row.kind, row.status, row.input_json, row.output_json, row.error, row.simulated, row.created_at, row.updated_at, row.started_at, row.finished_at);
+    } else {
+      this.memoryFallbackStore.runs.set(row.run_id, { ...row });
+    }
+  }
+
+  updateRun(runId: string, patch: Partial<RunRow>) {
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['status', 'output_json', 'error', 'updated_at', 'started_at', 'finished_at'] as const;
+      const keys = allowed.filter(k => (patch as any)[k] !== undefined);
+      if (keys.length === 0) return;
+      const setClause = keys.map(k => `${k} = ?`).join(', ');
+      this.db.prepare(`UPDATE runs SET ${setClause} WHERE run_id = ?`).run(
+        ...keys.map(k => (patch as any)[k]),
+        runId
+      );
+    } else {
+      const existing = this.memoryFallbackStore.runs.get(runId);
+      if (existing) this.memoryFallbackStore.runs.set(runId, { ...existing, ...patch });
+    }
+  }
+
+  getRun(runId: string): RunRow | null {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM runs WHERE run_id = ?').get(runId) as RunRow) || null;
+    }
+    return this.memoryFallbackStore.runs.get(runId) || null;
+  }
+
+  listRuns(limit = 50): RunRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM runs ORDER BY created_at DESC LIMIT ?').all(limit) as RunRow[];
+    }
+    return Array.from(this.memoryFallbackStore.runs.values())
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, limit);
+  }
+
+  getResumableRuns(): RunRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare("SELECT * FROM runs WHERE status IN ('QUEUED','RUNNING','WAITING_APPROVAL')").all() as RunRow[];
+    }
+    return Array.from(this.memoryFallbackStore.runs.values()).filter(r =>
+      ['QUEUED', 'RUNNING', 'WAITING_APPROVAL'].includes(r.status)
+    );
+  }
+
+  insertRunTask(row: RunTaskRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT INTO run_tasks (task_id, run_id, seq, kind, name, status, attempts, max_attempts, input_json, output_json, error, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(row.task_id, row.run_id, row.seq, row.kind, row.name, row.status, row.attempts, row.max_attempts, row.input_json, row.output_json, row.error, row.updated_at);
+    } else {
+      this.memoryFallbackStore.runTasks.set(row.task_id, { ...row });
+    }
+  }
+
+  updateRunTask(taskId: string, patch: Partial<RunTaskRow>) {
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['status', 'attempts', 'output_json', 'error', 'updated_at'] as const;
+      const keys = allowed.filter(k => (patch as any)[k] !== undefined);
+      if (keys.length === 0) return;
+      const setClause = keys.map(k => `${k} = ?`).join(', ');
+      this.db.prepare(`UPDATE run_tasks SET ${setClause} WHERE task_id = ?`).run(
+        ...keys.map(k => (patch as any)[k]),
+        taskId
+      );
+    } else {
+      const existing = this.memoryFallbackStore.runTasks.get(taskId);
+      if (existing) this.memoryFallbackStore.runTasks.set(taskId, { ...existing, ...patch });
+    }
+  }
+
+  getTasksForRun(runId: string): RunTaskRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM run_tasks WHERE run_id = ? ORDER BY seq').all(runId) as RunTaskRow[];
+    }
+    return Array.from(this.memoryFallbackStore.runTasks.values())
+      .filter(t => t.run_id === runId)
+      .sort((a, b) => a.seq - b.seq);
+  }
+
+  getNextTaskSeq(runId: string): number {
+    const tasks = this.getTasksForRun(runId);
+    return tasks.length === 0 ? 0 : Math.max(...tasks.map(t => t.seq)) + 1;
+  }
+
+  appendRunEvent(runId: string, taskId: string | null, type: string, payload: unknown) {
+    const row: Omit<RunEventRow, 'id'> = {
+      run_id: runId,
+      task_id: taskId,
+      type,
+      payload_json: JSON.stringify(payload ?? null),
+      created_at: new Date().toISOString(),
+    };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT INTO run_events (run_id, task_id, type, payload_json, created_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(row.run_id, row.task_id, row.type, row.payload_json, row.created_at);
+    } else {
+      const id = this.memoryFallbackStore.runEvents.length + 1;
+      this.memoryFallbackStore.runEvents.push({ id, ...row });
+    }
+  }
+
+  getRunEvents(runId: string, afterId = 0): RunEventRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM run_events WHERE run_id = ? AND id > ? ORDER BY id').all(runId, afterId) as RunEventRow[];
+    }
+    return this.memoryFallbackStore.runEvents.filter(e => e.run_id === runId && e.id > afterId);
   }
 
   setByokKey(provider: string, apiKey: string) {

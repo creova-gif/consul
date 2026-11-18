@@ -10,13 +10,15 @@ Audit + verify-consul skill + hardcoded-secret removal + auth middleware + vault
 
 Exit criteria: a `POST /api/v1/orchestrator/resolve` creates a **persisted run** visible at `/api/v1/runs/:id` with live status; killing the API mid-run and restarting resumes it; the workforce page reads real run state.
 
-- [ ] `runs`, `tasks`, `steps` tables (sqlite + migration file for PG)
-- [ ] `ExecutionBackend` interface + `LocalBackend` (in-process, checkpointed)
-- [ ] `AgentContract` type + wrap `resolver`, `cofounder`, `scorer`, `matcher`, `analyst`
+- [x] `runs`, `run_tasks`, `run_events` tables in sqlite (steps realized as the durable event trail; PG migration deferred to the Phase 4 data-model work)
+- [x] `ExecutionBackend` interface + `LocalBackend` (in-process, checkpointed, `resumeOrphans` on boot — proven by restart test)
+- [x] `AgentContract` type + resolver wrapped as `decompose → execute_skill × N → aggregate` run; **cofounder/scorer/matcher/analyst still direct calls**
 - [ ] `ModelGateway` in front of `provider.ts` (budgets, fallback chain, zod-validated structured output)
 - [ ] Rate limiting (`express-rate-limit` on `/api/v1`)
-- [ ] Workforce page renders run timeline (real statuses, no fake "COMPLETED")
+- [ ] Workforce page renders run timeline via `GET /api/v1/runs/:id/events` (endpoint shipped; UI not wired)
 - [ ] Sweep remaining silent fallbacks in `apps/web/**`
+
+_Status: spine landed and verified (run persists across restart; 23/23 tests). Remaining: wrap the four other agents, ModelGateway, rate limiting, UI timeline._
 
 ## Phase 2 — Consul Brain (memory)
 

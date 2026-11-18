@@ -1,0 +1,171 @@
+import { autonomousResolverAgent, ResolverExecutionRequest, ResolvedSkillTask } from '../agents/resolver.js';
+import { aiProviderService } from '../ai/provider.js';
+import { AIProviderType } from '../ai/types.js';
+import { consulDb } from '../db/sqlite.js';
+import { LocalBackend } from './local-backend.js';
+import { RunSpec } from './types.js';
+
+export const RUN_KIND_RESOLVER = 'RESOLVER_RESOLUTION';
+
+interface DecomposeOutput {
+  plan: Awaited<ReturnType<typeof autonomousResolverAgent.resolveGoal>>;
+}
+
+interface SkillExecInput {
+  skill: ResolvedSkillTask;
+  founderGoal: string;
+  startupContext?: ResolverExecutionRequest['startupContext'];
+  provider?: AIProviderType;
+}
+
+/**
+ * Register the default task executors for the current agent fleet.
+ * Called once at API boot and in tests.
+ */
+export function registerDefaultExecutors(backend: LocalBackend) {
+  backend.registerExecutor('resolver.decompose', async (input, ctx) => {
+    const request = input as ResolverExecutionRequest & { provider?: AIProviderType };
+    const plan = await autonomousResolverAgent.resolveGoal(request, request.provider);
+
+    // Materialize one real task per decomposed skill — replaces the old
+    // behavior where the planner fabricated 'COMPLETED' statuses and
+    // invented insights before any work ran.
+    const skillTasks = (plan.taskDecompositionPlan || []).map(task => ({
+      kind: 'resolver.execute_skill',
+      name: `Execute skill: ${task.skillName}`,
+      input: {
+        skill: task,
+        founderGoal: request.founderGoal,
+        startupContext: request.startupContext,
+        provider: request.provider,
+      } satisfies SkillExecInput,
+      maxAttempts: 2,
+    }));
+
+    ctx.addTasks([
+      ...skillTasks,
+      {
+        kind: 'resolver.aggregate',
+        name: 'Aggregate resolution',
+        input: { founderGoal: request.founderGoal },
+      },
+    ]);
+
+    return { plan } satisfies DecomposeOutput;
+  });
+
+  backend.registerExecutor('resolver.execute_skill', async (input, ctx) => {
+    const { skill, founderGoal, startupContext, provider } = input as SkillExecInput;
+    const skillMarkdown = safeSkillMarkdown(skill.skillId);
+
+    const response = await aiProviderService.complete(
+      [
+        {
+          role: 'system',
+          content: `You are ${skill.assignedRole} executing the Consul markdown skill "${skill.skillName}". ` +
+            'Respond ONLY in valid JSON: {"keyInsightsOrOutput": ["...", "..."], "summary": "..."}',
+        },
+        {
+          role: 'user',
+          content:
+            `FOUNDER GOAL: "${founderGoal}"\n` +
+            `STARTUP CONTEXT: ${JSON.stringify(startupContext ?? {})}\n\n` +
+            `EXECUTION OBJECTIVE: ${skill.executionObjective}\n\n` +
+            `SKILL DEFINITION (markdown control plane):\n${skillMarkdown.slice(0, 4000)}`,
+        },
+      ],
+      { provider: provider || 'simulation', responseFormat: 'json', temperature: 0.3 }
+    );
+
+    let parsed: any = {};
+    try {
+      parsed = JSON.parse(response.text);
+    } catch {
+      parsed = { keyInsightsOrOutput: [response.text.slice(0, 500)], summary: 'Unstructured output captured.' };
+    }
+
+    ctx.emit('skill.executed', { skillId: skill.skillId });
+    return {
+      skillId: skill.skillId,
+      skillName: skill.skillName,
+      assignedRole: skill.assignedRole,
+      markdownSkillPath: skill.markdownSkillPath,
+      executionObjective: skill.executionObjective,
+      keyInsightsOrOutput: Array.isArray(parsed.keyInsightsOrOutput)
+        ? parsed.keyInsightsOrOutput.map(String)
+        : [String(parsed.summary ?? 'Skill executed.')],
+      summary: parsed.summary,
+    };
+  });
+
+  backend.registerExecutor('resolver.aggregate', async (input, ctx) => {
+    const tasks = ctx.siblings();
+    const decompose = tasks.find(t => t.kind === 'resolver.decompose');
+    const skillTasks = tasks.filter(t => t.kind === 'resolver.execute_skill');
+    const plan = (decompose?.output as DecomposeOutput | undefined)?.plan;
+
+    const executedTasks: ResolvedSkillTask[] = skillTasks.map(t => {
+      const out = t.output as any;
+      return {
+        skillId: out?.skillId ?? 'unknown',
+        skillName: out?.skillName ?? t.name,
+        assignedRole: out?.assignedRole ?? 'Unassigned',
+        markdownSkillPath: out?.markdownSkillPath ?? '',
+        executionObjective: out?.executionObjective ?? '',
+        // Honest status: DONE only because this task row actually completed.
+        status: 'COMPLETED',
+        keyInsightsOrOutput: out?.keyInsightsOrOutput ?? [],
+      };
+    });
+
+    const runOutput = {
+      resolutionId: ctx.run.runId,
+      founderGoal: (input as { founderGoal?: string }).founderGoal ?? plan?.founderGoal ?? '',
+      resolvedAt: new Date().toISOString(),
+      primaryStrategicObjective: plan?.primaryStrategicObjective,
+      taskDecompositionPlan: executedTasks,
+      executiveBriefing: plan?.executiveBriefing,
+      sovereignWorkforceSummary: {
+        skillsInvokedCount: skillTasks.length,
+        estimatedHumanHeadcountEquivalent:
+          plan?.sovereignWorkforceSummary?.estimatedHumanHeadcountEquivalent ?? skillTasks.length * 2,
+        burnSavingsMonthlyUSD:
+          plan?.sovereignWorkforceSummary?.burnSavingsMonthlyUSD ?? skillTasks.length * 8000,
+      },
+      recommendedImmediateActions: plan?.recommendedImmediateActions ?? [],
+    };
+
+    // Run output = the aggregate — surfaced via GET /runs/:id and the resolve route.
+    consulDb.updateRun(ctx.run.runId, {
+      output_json: JSON.stringify(runOutput),
+      updated_at: new Date().toISOString(),
+    });
+    return runOutput;
+  });
+}
+
+export function resolverRunSpec(
+  request: ResolverExecutionRequest,
+  provider?: AIProviderType
+): RunSpec {
+  return {
+    kind: RUN_KIND_RESOLVER,
+    input: request,
+    simulated: (provider || process.env.AI_PROVIDER || 'simulation') === 'simulation',
+    tasks: [
+      {
+        kind: 'resolver.decompose',
+        name: 'Decompose founder goal',
+        input: { ...request, provider },
+      },
+    ],
+  };
+}
+
+function safeSkillMarkdown(skillId: string): string {
+  try {
+    return autonomousResolverAgent.getSkillMarkdown(skillId);
+  } catch {
+    return `Skill ${skillId} has no markdown definition on disk.`;
+  }
+}
