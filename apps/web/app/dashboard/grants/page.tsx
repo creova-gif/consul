@@ -62,6 +62,7 @@ const INITIAL_CLAIMS: MilestoneClaim[] = [
 export default function GrantsPage() {
   const [claims, setClaims] = useState<MilestoneClaim[]>(INITIAL_CLAIMS);
   const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
+  const [disburseError, setDisburseError] = useState<string | null>(null);
 
   const handleVerifyAndDisburse = async (claim: MilestoneClaim) => {
     setEvaluatingId(claim.id);
@@ -91,6 +92,10 @@ export default function GrantsPage() {
       });
 
       const data = await res.json();
+      if (!res.ok || data.error) {
+        setDisburseError(`Milestone verification failed for "${claim.milestoneTitle}": ${data.error || res.status}`);
+        return;
+      }
 
       setClaims(prev =>
         prev.map(c =>
@@ -105,19 +110,7 @@ export default function GrantsPage() {
         )
       );
     } catch {
-      // Fallback update
-      setClaims(prev =>
-        prev.map(c =>
-          c.id === claim.id
-            ? {
-                ...c,
-                status: 'DISBURSED',
-                transactionId: `MPESA-SIM-${Date.now()}-SIMULATED`,
-                auditNotes: 'Verified compliant with SDG 8 living wage criteria.',
-              }
-            : c
-        )
-      );
+      setDisburseError(`Milestone verification unavailable — Consul API at ${apiUrl} did not respond. No disbursement was made.`);
     } finally {
       setEvaluatingId(null);
     }
@@ -135,6 +128,12 @@ export default function GrantsPage() {
           </p>
         </div>
       </div>
+
+      {disburseError && (
+        <div className="text-[12px] text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl px-4 py-3">
+          {disburseError}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4">
         {claims.map(claim => (

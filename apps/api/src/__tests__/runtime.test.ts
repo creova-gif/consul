@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { consulDb } from '../db/sqlite.js';
 import { LocalBackend, waitForRun } from '../runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from '../runtime/executors.js';
+import { ModelGateway, ModelBudgetExceededError } from '../runtime/model-gateway.js';
 
 function makeBackend() {
   const backend = new LocalBackend();
@@ -110,6 +111,25 @@ describe('ExecutionRuntime — LocalBackend', () => {
     assert.equal(tasks[0].status, 'DONE');
     assert.equal(tasks[1].status, 'FAILED');
     assert.equal(tasks[2].status, 'SKIPPED');
+  });
+
+  test('ModelGateway enforces per-run call budgets and JSON key validation', async () => {
+    const gateway = new ModelGateway();
+    const msgs = [{ role: 'user' as const, content: 'hi' }];
+
+    // completeJson rejects output missing required keys (simulation returns
+    // text that parses but lacks the key we demand)
+    await assert.rejects(
+      () => gateway.completeJson('run_budget', msgs, ['definitelyMissingKey'], { provider: 'simulation' }),
+      (err: any) => err instanceof Error // either parse or missing-key error is honest
+    );
+
+    // Budget: burn through the cap then expect ModelBudgetExceededError
+    for (let i = 0; i < 50; i++) await gateway.complete('run_cap', msgs, { provider: 'simulation' });
+    await assert.rejects(
+      () => gateway.complete('run_cap', msgs, { provider: 'simulation' }),
+      ModelBudgetExceededError
+    );
   });
 
   test('cancel marks run CANCELLED and skips pending tasks', async () => {

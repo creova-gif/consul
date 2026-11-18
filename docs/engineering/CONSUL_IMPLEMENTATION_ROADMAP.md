@@ -13,12 +13,12 @@ Exit criteria: a `POST /api/v1/orchestrator/resolve` creates a **persisted run**
 - [x] `runs`, `run_tasks`, `run_events` tables in sqlite (steps realized as the durable event trail; PG migration deferred to the Phase 4 data-model work)
 - [x] `ExecutionBackend` interface + `LocalBackend` (in-process, checkpointed, `resumeOrphans` on boot — proven by restart test)
 - [x] `AgentContract` type + resolver wrapped as `decompose → execute_skill × N → aggregate` run; all orchestrator agent routes (scorer, mentor/investor matchers, analyst, escrow, cofounder evaluate/standup) now run through `agent.invoke` tasks via `runAgentSync` — every call returns a `runId`
-- [ ] `ModelGateway` in front of `provider.ts` (budgets, fallback chain, zod-validated structured output)
+- [x] `ModelGateway` (`runtime/model-gateway.ts`) — per-run call budgets (`CONSUL_MODEL_MAX_CALLS_PER_RUN`, default 50), provider→simulation fallback flagged `fellBackToSimulation`, `completeJson` required-key validation; wired into `resolver.execute_skill` (decompose still calls the agent's internal provider — noted gap)
 - [x] Rate limiting — in-memory fixed-window limiter on `/api/v1` (`CONSUL_RATE_LIMIT_PER_MINUTE`, default 120; shared store needed for multi-instance)
-- [ ] Workforce page renders run timeline via `GET /api/v1/runs/:id/events` (endpoint shipped; UI not wired)
-- [ ] Sweep remaining silent fallbacks in `apps/web/**`
+- [x] Workforce page renders run timeline — fetches `GET /api/v1/runs/:id` after resolve and shows real task statuses + runId
+- [x] Swept `apps/web/**` — removed fabricated disbursement (`MPESA-SIM` fake txn in grants), canned 78-score regulatory result, and missing `res.ok` checks (workforce, regulatory, grants). Validation page's offline evaluator is honestly labeled — kept
 
-_Status: spine landed and verified (run persists across restart; 24/24 tests; score route produces a durable `agent.scoreApplication` run). Remaining: ModelGateway, workforce run-timeline UI, silent-fallback sweep._
+_Status: Phase 1 exit criteria met — persisted runs visible at `/api/v1/runs/:id`, resume-on-restart proven, workforce reads real run state. 25/25 tests, web tsc clean._
 
 ## Phase 2 — Consul Brain (memory)
 

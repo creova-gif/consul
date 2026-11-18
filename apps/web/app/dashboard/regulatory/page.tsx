@@ -13,9 +13,11 @@ export default function RegulatoryPage() {
   const [collectsPii, setCollectsPii] = useState(true);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const handleAssess = async () => {
     setLoading(true);
+    setFetchError(null);
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
     try {
@@ -39,43 +41,13 @@ export default function RegulatoryPage() {
       });
 
       const data = await res.json();
+      if (!res.ok || data.error) {
+        setFetchError(data.error || `Regulatory assessment failed (${res.status})`);
+        return;
+      }
       setResult(data);
     } catch {
-      // Fallback preview
-      setResult({
-        complianceReadinessScore: 78,
-        regulatoryCategory: 'Fintech & Workforce Intermediary',
-        dataLocalizationMandate: {
-          requiresLocalDataResidency: region === 'SUB_SAHARAN_AFRICA',
-          applicableLaw: region === 'SUB_SAHARAN_AFRICA' ? 'Kenya Data Protection Act 2019 / Nigeria NDPR' : 'GDPR / CCPA',
-          cloudRunArchitectureRecommendation: 'GCP Cloud Run with local in-region Cloud SQL backups and Secret Manager.',
-        },
-        sandboxRecommendations: [
-          {
-            jurisdiction: 'Kenya',
-            sandboxName: 'Central Bank of Kenya (CBK) FinTech Regulatory Sandbox',
-            eligibilityStatus: 'HIGHLY_ELIGIBLE',
-            rationale: 'Permits testing automated mobile escrow without full $50,000 banking capitalization bond.',
-          },
-        ],
-        criticalRequirements: [
-          {
-            jurisdiction: 'Kenya',
-            regulatoryBody: 'Office of the Data Protection Commissioner (ODPC)',
-            requirementTitle: 'Data Controller & Processor Registration',
-            obligationType: 'DATA_RESIDENCY',
-            urgency: 'BLOCKER_BEFORE_LAUNCH',
-            estimatedCostUSD: 150,
-            estimatedTimelineMonths: 1,
-            practicalGuidance: 'File initial registration before public onboarding of customer payment credentials.',
-          },
-        ],
-        crossBorderExpansionRoadmap: [
-          'Incorporate local operating entity and file data controller registration.',
-          'Apply to Central Bank Sandbox to operate mobile escrow rails.',
-          'Harmonize KYC with national digital ID rails (AfCFTA mutual recognition).',
-        ],
-      });
+      setFetchError(`Regulatory copilot unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
       setLoading(false);
     }
@@ -242,6 +214,12 @@ export default function RegulatoryPage() {
 
         {/* Audit Results Column */}
         <div className="lg:col-span-7">
+          {fetchError && (
+            <div className="text-[12px] text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl px-4 py-3 mb-4">
+              {fetchError}
+            </div>
+          )}
+
           {!result && !loading && (
             <div className="p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 text-center space-y-3">
               <div className="w-12 h-12 rounded-full bg-cyan-950 text-cyan-400 mx-auto flex items-center justify-center border border-cyan-800">

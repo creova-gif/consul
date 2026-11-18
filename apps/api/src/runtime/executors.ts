@@ -1,6 +1,6 @@
 import { autonomousResolverAgent, ResolverExecutionRequest, ResolvedSkillTask } from '../agents/resolver.js';
-import { aiProviderService } from '../ai/provider.js';
 import { AIProviderType } from '../ai/types.js';
+import { modelGateway, ModelBudgetExceededError } from './model-gateway.js';
 import { consulDb } from '../db/sqlite.js';
 import { orchestratorService } from '../orchestrator/orchestrator.js';
 import { ExecutionBackend, RunSpec } from './types.js';
@@ -59,30 +59,33 @@ export function registerDefaultExecutors(backend: LocalBackend) {
     const { skill, founderGoal, startupContext, provider } = input as SkillExecInput;
     const skillMarkdown = safeSkillMarkdown(skill.skillId);
 
-    const response = await aiProviderService.complete(
-      [
-        {
-          role: 'system',
-          content: `You are ${skill.assignedRole} executing the Consul markdown skill "${skill.skillName}". ` +
-            'Respond ONLY in valid JSON: {"keyInsightsOrOutput": ["...", "..."], "summary": "..."}',
-        },
-        {
-          role: 'user',
-          content:
-            `FOUNDER GOAL: "${founderGoal}"\n` +
-            `STARTUP CONTEXT: ${JSON.stringify(startupContext ?? {})}\n\n` +
-            `EXECUTION OBJECTIVE: ${skill.executionObjective}\n\n` +
-            `SKILL DEFINITION (markdown control plane):\n${skillMarkdown.slice(0, 4000)}`,
-        },
-      ],
-      { provider: provider || 'simulation', responseFormat: 'json', temperature: 0.3 }
-    );
-
-    let parsed: any = {};
+    let parsed: { keyInsightsOrOutput?: unknown; summary?: string };
     try {
-      parsed = JSON.parse(response.text);
-    } catch {
-      parsed = { keyInsightsOrOutput: [response.text.slice(0, 500)], summary: 'Unstructured output captured.' };
+      const { data } = await modelGateway.completeJson<{ keyInsightsOrOutput: unknown; summary: string }>(
+        ctx.run.runId,
+        [
+          {
+            role: 'system',
+            content: `You are ${skill.assignedRole} executing the Consul markdown skill "${skill.skillName}". ` +
+              'Respond ONLY in valid JSON: {"keyInsightsOrOutput": ["...", "..."], "summary": "..."}',
+          },
+          {
+            role: 'user',
+            content:
+              `FOUNDER GOAL: "${founderGoal}"\n` +
+              `STARTUP CONTEXT: ${JSON.stringify(startupContext ?? {})}\n\n` +
+              `EXECUTION OBJECTIVE: ${skill.executionObjective}\n\n` +
+              `SKILL DEFINITION (markdown control plane):\n${skillMarkdown.slice(0, 4000)}`,
+          },
+        ],
+        ['keyInsightsOrOutput'],
+        { provider: provider || 'simulation', temperature: 0.3 }
+      );
+      parsed = data;
+    } catch (err: any) {
+      if (err instanceof ModelBudgetExceededError) throw err;
+      // Honest degradation: capture the malformed output rather than fail the task.
+      parsed = { keyInsightsOrOutput: [`Unstructured output: ${err.message.slice(0, 300)}`], summary: 'Unstructured output captured.' };
     }
 
     ctx.emit('skill.executed', { skillId: skill.skillId });

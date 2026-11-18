@@ -175,6 +175,7 @@ Validate that economic growth translates into fair, formal employment and verifi
   };
 
   const [resolveError, setResolveError] = useState<string | null>(null);
+  const [runTasks, setRunTasks] = useState<any[]>([]);
 
   const handleExecuteResolver = async () => {
     setResolving(true);
@@ -199,7 +200,18 @@ Validate that economic growth translates into fair, formal employment and verifi
       });
 
       const data = await res.json();
+      if (!res.ok || data.error) {
+        setResolveError(data.error || `Resolver failed (${res.status})`);
+        return;
+      }
       setResolvedResult(data);
+      if (data.runId) {
+        const runRes = await fetch(`${apiUrl}/api/v1/runs/${data.runId}`);
+        if (runRes.ok) {
+          const runData = await runRes.json();
+          setRunTasks(runData.tasks || []);
+        }
+      }
     } catch {
       setResolveError(`Resolver unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -346,6 +358,30 @@ Validate that economic growth translates into fair, formal employment and verifi
               </div>
             </div>
           </div>
+
+          {/* Execution run timeline — real task statuses from GET /api/v1/runs/:id */}
+          {runTasks.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                <Layers className="w-4 h-4 text-cyan-400" /> Execution Run
+                {resolvedResult.runId && (
+                  <span className="font-mono text-slate-500 normal-case tracking-normal">{resolvedResult.runId}</span>
+                )}
+              </h4>
+              <div className="space-y-1.5">
+                {runTasks.map((task: any) => (
+                  <div key={task.taskId} className="flex items-center justify-between bg-slate-950/70 px-3 py-2 rounded-lg border border-slate-800/80">
+                    <span className="text-[11px] text-slate-300 truncate">{task.name}</span>
+                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                      task.status === 'DONE' ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60'
+                      : task.status === 'FAILED' ? 'bg-rose-950/60 text-rose-300 border-rose-800/60'
+                      : 'bg-slate-900 text-slate-400 border-slate-800'
+                    }`}>{task.status}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Task Decomposition DAG Cards */}
           <div className="space-y-3">
