@@ -74,5 +74,6 @@ RECONCILED  manual resolution after ambiguity — requires human note
 ## 7. What's intentionally NOT in v1
 
 - mTLS/internal service mesh (single-process for now)
+- QUIC/HTTP-3 in-process — Node has no stable QUIC server; h2/h3 is delegated to a terminating edge (ADR-06). Localhost gains nothing from QUIC.
 - SOC2-style controls, SSO/SAML, SCIM
 - Content-security-policy hardening pass on the web app (tracked as debt; Next defaults plus `helmet` on API is the Phase 1 floor)

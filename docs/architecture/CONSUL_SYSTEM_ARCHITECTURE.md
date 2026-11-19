@@ -97,6 +97,18 @@ Hard rule: **no cross-layer imports below the producer's own layer.** `apps/web`
 
 **Why not Cloud Run for everything.** Cloud Run kills instances between requests; an "autonomous agent" that only runs during HTTP requests isn't autonomous. The runtime's checkpoint/resume design makes the split cheap.
 
+### ADR-06 — Transport: HTTP/1.1 in-process; h2/h3 belongs to a terminating edge, not the API
+
+**Decision.** `apps/api` serves plain HTTP/1.1 (Express/`node:http`). HTTP/2 and HTTP/3 are an **edge-termination concern**: when Consul is fronted by a real proxy (Caddy, Cloudflare Tunnel, nginx-quic, Cloud Run's own edge), that terminator serves h2+h3 and translates to h1 behind it. The API never speaks QUIC.
+
+**Why not h3 in-process.** Node has no stable QUIC server (`node:quic` never landed; Express/`node:http`/`node:http2` cannot emit h3). Doing it anyway means a foreign-language QUIC sidecar — wrong complexity for a local-first product. And the payoff profile is inverted: h3's real wins (no TCP head-of-line blocking, 0-RTT resumption, connection migration) target lossy/mobile WAN links — on localhost there is ~zero benefit.
+
+**The actual transport constraint is h1's connection cap.** Browsers allow ~6 concurrent h1 connections per origin; each open SSE stream (`GET /runs/:id/events/stream`) holds one. Mitigations are already in the contract: streams close on `terminal`, a 5-min lifetime cap returns `resumeAfter` for clean reconnect, and the client attaches one stream per run view. A packaged TLS mode would get h2 multiplexing "for free" at the terminator — no API change needed.
+
+**SSE is transport-agnostic** (a chunked body works identically on h1/h2/h3) provided intermediaries don't buffer it. The response therefore sets `Cache-Control: no-cache, no-transform` (prevents compression/transform buffering at real edges), `X-Accel-Buffering: no`, and a 15s heartbeat so idle-stream timeouts don't fire.
+
+**`Alt-Svc` is the terminator's claim, not ours.** The API must not advertise `Alt-Svc: h3` until a proxy actually serves it — advertising an unsupported capability is the kind of fabricated claim this codebase deletes on sight.
+
 ## 4. The AgentContract (the spine everything hangs on)
 
 ```ts
