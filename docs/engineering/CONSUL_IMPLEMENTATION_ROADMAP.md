@@ -51,7 +51,7 @@ Exit criteria: Ask/Research/Plan/Execute modes selectable in UI; a two-agent res
 
 - [x] Mode = `executionPolicy` preset + tool scope + prompt assembly; not new agents — `runtime/modes.ts` `MODE_PRESETS` (ask/research/plan/execute): each maps to a tier ceiling + prompt directives; `resolverRunSpec` carries `mode` + `policy` (persisted on `runs.mode`/`policy_json`); `execute` raises the ceiling to CONSEQUENTIAL only when `policy.approvedVia` carries a vault grant — the preset is a ceiling, approval is the authority; resolve route validates `mode`, `GET /api/v1/modes` exposes presets, workforce page has a mode selector
 - [ ] Supervisor/worker task board; handoff messages with correlation IDs
-- [ ] Streaming run events (SSE) → live UI execution graph
+- [x] Streaming run events (SSE) → live UI execution graph — `GET /api/v1/runs/:id/events/stream` replays the durable `run_events` trail (?after= resumes), polls sqlite for new events, sends a `terminal` frame + closes on DONE/FAILED/CANCELLED, 15s heartbeat, 5min cap with `stream.timeout`+`resumeAfter`; workforce page attaches via `streamRunEvents` (fetch reader — EventSource can't carry the auth header) and renders a live event feed + status badge; runs still in-flight at the POST's wait window (202) drive the UI to terminal through the stream
 - [ ] Agent Studio v1: create/configure/test agents from templates (markdown frontmatter → contract)
 
 ## Phase 5 — Business intelligence + venture surfaces

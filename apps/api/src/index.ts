@@ -14,6 +14,7 @@ import { consulDb } from './db/sqlite.js';
 import { rateLimit } from './middleware/rate-limit.js';
 import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
 import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.js';
+import { RunStatus } from './runtime/types.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -413,6 +414,70 @@ app.get('/api/v1/runs/:runId/events', (req: Request, res: Response) => {
   if (!run) return res.status(404).json({ error: `Run ${req.params.runId} not found` });
   const afterId = Number(req.query.after) || 0;
   res.json({ events: localBackend.getEvents(run.runId, afterId) });
+});
+
+// SSE stream of the durable event trail — replays events already persisted
+// (?after= resumes mid-stream), then polls for new ones until the run is
+// terminal. Poll-based on purpose: state lives in sqlite, so the stream
+// survives restarts and never depends on in-process pub/sub.
+const SSE_MAX_STREAM_MS = 5 * 60 * 1000;
+app.get('/api/v1/runs/:runId/events/stream', (req: Request, res: Response) => {
+  const run = localBackend.getRun(req.params.runId);
+  if (!run) return res.status(404).json({ error: `Run ${req.params.runId} not found` });
+
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  res.flushHeaders();
+
+  let lastId = Number(req.query.after) || 0;
+  let closed = false;
+  const send = (event: string, data: unknown) => {
+    if (!closed) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    clearInterval(poller);
+    clearInterval(heartbeat);
+    clearTimeout(lifetime);
+    res.end();
+  };
+
+  const TERMINAL: RunStatus[] = ['DONE', 'FAILED', 'CANCELLED'];
+  const drain = () => {
+    try {
+      for (const e of localBackend.getEvents(run.runId, lastId)) {
+        lastId = e.id;
+        send('event', e);
+      }
+      const current = localBackend.getRun(run.runId);
+      if (current && TERMINAL.includes(current.status)) {
+        // Final drain so an event appended between polls can't be missed.
+        for (const e of localBackend.getEvents(run.runId, lastId)) {
+          lastId = e.id;
+          send('event', e);
+        }
+        send('terminal', { runId: run.runId, status: current.status });
+        cleanup();
+      }
+    } catch (err: any) {
+      send('error', { message: err.message });
+      cleanup();
+    }
+  };
+
+  const poller = setInterval(drain, 400);
+  const heartbeat = setInterval(() => { if (!closed) res.write(': hb\n\n'); }, 15_000);
+  const lifetime = setTimeout(() => {
+    send('stream.timeout', { runId: run.runId, resumeAfter: lastId });
+    cleanup();
+  }, SSE_MAX_STREAM_MS);
+  req.on('close', cleanup);
+  drain();
 });
 
 app.post('/api/v1/runs/:runId/cancel', (req: Request, res: Response) => {

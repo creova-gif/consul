@@ -24,7 +24,7 @@ import {
   Layers,
 } from 'lucide-react';
 import NodeGraphCanvas from '../../components/NodeGraphCanvas';
-import { apiFetch } from '../../utils/api';
+import { apiFetch, streamRunEvents } from '../../utils/api';
 
 interface SkillItem {
   id: string;
@@ -178,10 +178,44 @@ Validate that economic growth translates into fair, formal employment and verifi
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [runTasks, setRunTasks] = useState<any[]>([]);
   const [execMode, setExecMode] = useState<'ask' | 'research' | 'plan' | 'execute'>('research');
+  const [runEvents, setRunEvents] = useState<{ type: string; createdAt?: string; taskId?: string }[]>([]);
+  const [liveRunStatus, setLiveRunStatus] = useState<string | null>(null);
 
   const handleExecuteResolver = async () => {
     setResolving(true);
     setResolveError(null);
+    setRunEvents([]);
+    setLiveRunStatus(null);
+
+    // Attach to the run's durable event stream once the runId is known —
+    // replay for finished runs, live frames for long-running ones.
+    const attachStream = (runId: string) => {
+      streamRunEvents(
+        runId,
+        async (event, data) => {
+          if (event === 'event') {
+            setRunEvents(prev => [...prev, data as { type: string; createdAt?: string; taskId?: string }]);
+          } else if (event === 'terminal') {
+            setLiveRunStatus(String(data.status));
+            const runRes = await apiFetch(`/api/v1/runs/${runId}`);
+            if (runRes.ok) {
+              const runData = await runRes.json();
+              setRunTasks(runData.tasks || []);
+              if (runData.run?.status === 'DONE' && runData.run?.output) {
+                setResolvedResult({ ...(runData.run.output as object), runId });
+              }
+            }
+            setResolving(false);
+          } else if (event === 'stream.timeout' || event === 'error') {
+            setResolveError('Live run feed ended — refresh the run to see final state.');
+            setResolving(false);
+          }
+        }
+      ).catch(() => {
+        setResolveError('Live run feed unavailable — the run is still persisted; refresh to inspect it.');
+        setResolving(false);
+      });
+    };
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
     try {
@@ -207,7 +241,16 @@ Validate that economic growth translates into fair, formal employment and verifi
         setResolveError(data.error || `Resolver failed (${res.status})`);
         return;
       }
-      setResolvedResult(data);
+      if (data.runId) attachStream(data.runId);
+      if (data.taskDecompositionPlan) {
+        // Fast path — the run finished inside the POST's wait window.
+        setResolvedResult(data);
+        setResolving(false);
+      } else if (data.runId && data.status) {
+        // Still running — live frames will drive the UI to terminal.
+        setLiveRunStatus(String(data.status));
+        return;
+      }
       if (data.runId) {
         const runRes = await apiFetch(`/api/v1/runs/${data.runId}`);
         if (runRes.ok) {
@@ -337,6 +380,38 @@ Validate that economic growth translates into fair, formal employment and verifi
       {resolveError && (
         <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300">
           {resolveError}
+        </div>
+      )}
+
+      {(runEvents.length > 0 || liveRunStatus) && (
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Run Event Stream</h3>
+            {liveRunStatus && (
+              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                liveRunStatus === 'DONE' ? 'text-emerald-400 border-emerald-800/60 bg-emerald-950/40'
+                : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED' ? 'text-rose-400 border-rose-800/60 bg-rose-950/40'
+                : 'text-indigo-400 border-indigo-800/60 bg-indigo-950/40'
+              }`}>
+                {liveRunStatus}
+              </span>
+            )}
+          </div>
+          <div className="space-y-1 max-h-56 overflow-y-auto font-mono text-[11px]">
+            {runEvents.map((ev, i) => (
+              <div key={i} className="flex items-center gap-2 text-slate-400">
+                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                  ev.type.includes('done') || ev.type.includes('completed') ? 'bg-emerald-500'
+                  : ev.type.includes('fail') || ev.type.includes('denied') ? 'bg-rose-500'
+                  : ev.type.includes('start') || ev.type.includes('queued') ? 'bg-indigo-500'
+                  : 'bg-slate-600'
+                }`} />
+                <span className="text-slate-500">{ev.createdAt ? new Date(ev.createdAt).toLocaleTimeString() : ''}</span>
+                <span className="text-slate-300">{ev.type}</span>
+                {ev.taskId && <span className="text-slate-600 truncate">{ev.taskId}</span>}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
