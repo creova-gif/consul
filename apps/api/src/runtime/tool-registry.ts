@@ -43,6 +43,8 @@ export const TOOL_REGISTRY: Record<string, ToolDescriptor> = {
   'vault.confirm': { tier: 'CONSEQUENTIAL', description: 'Attest external settlement and write the transaction reference.' },
   'byok.set': { tier: 'CONSEQUENTIAL', description: 'Store a provider API key (encrypted).' },
   'byok.remove': { tier: 'CONSEQUENTIAL', description: 'Delete a provider API key.' },
+  'delegate.run': { tier: 'WRITE_LOCAL', description: 'Spawn a correlated child run and await its result (policy clamped to parent).' },
+  'supervisor.collect': { tier: 'WRITE_LOCAL', description: 'Fold delegated child outputs into a cited synthesis.' },
 };
 
 export function resolveTaskTier(taskKind: string): ToolTier {

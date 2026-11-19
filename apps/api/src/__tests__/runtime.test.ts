@@ -2,7 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import { consulDb } from '../db/sqlite.js';
 import { LocalBackend, waitForRun } from '../runtime/local-backend.js';
-import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from '../runtime/executors.js';
+import { registerDefaultExecutors, resolverRunSpec, runAgentSync, supervisedResearchSpec } from '../runtime/executors.js';
 import { resolveModePolicy } from '../runtime/modes.js';
 import { ModelGateway, ModelBudgetExceededError } from '../runtime/model-gateway.js';
 import { consulBrain } from '../brain/brain.js';
@@ -272,6 +272,56 @@ describe('ExecutionRuntime — LocalBackend', () => {
     assert.strictEqual(grantedRun.status, 'DONE');
     assert.deepStrictEqual(grantedRun.policy?.allowedTiers, ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ', 'CONSEQUENTIAL']);
     assert.equal(grantedRun.policy?.approvedVia, 'act_approved_123');
+  });
+
+  test('supervisor delegates to a correlated child run and collects cited output', async () => {
+    const backend = makeBackend();
+    const spec = supervisedResearchSpec({ founderGoal: 'delegation test' }, 'simulation', 'research');
+    const submitted = await backend.submit(spec);
+    const run = await waitForRun(submitted.runId, 30_000);
+    assert.equal(run.status, 'DONE', `run failed: ${run.error}`);
+
+    const delegations = backend.getDelegations(run.runId);
+    assert.equal(delegations.length, 1);
+    assert.equal(delegations[0].status, 'COMPLETED');
+    assert.ok(delegations[0].correlationId.includes(run.runId));
+    assert.ok(delegations[0].correlationId.includes(delegations[0].childRunId));
+
+    const child = backend.getRun(delegations[0].childRunId)!;
+    assert.equal(child.status, 'DONE');
+    assert.equal(child.kind, 'RESOLVER_RESOLUTION');
+
+    const types = backend.getEvents(run.runId).map(e => e.type);
+    assert.ok(types.includes('delegate.handoff'));
+    assert.ok(types.includes('delegate.result'));
+
+    const collect = backend.getTasks(run.runId).find(t => t.kind === 'supervisor.collect');
+    const out = collect?.output as { citations?: { childRunId?: string }[] } | undefined;
+    assert.equal(out?.citations?.[0]?.childRunId, child.runId);
+  });
+
+  test('delegated child policy is clamped to the parent tier ceiling', async () => {
+    const backend = makeBackend();
+    backend.registerExecutor('always.ok', async () => ({ ok: true }));
+    const spec = {
+      kind: 'CLAMP_TEST',
+      tasks: [{
+        kind: 'delegate.run',
+        name: 'delegate with escalating child policy',
+        input: {
+          childSpec: {
+            kind: 'CHILD_RUN',
+            tasks: [{ kind: 'always.ok', name: 'child work' }],
+            policy: { allowedTiers: ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ', 'CONSEQUENTIAL'] },
+          },
+        },
+      }],
+    };
+    const submitted = await backend.submit(spec);
+    const run = await waitForRun(submitted.runId);
+    assert.equal(run.status, 'DONE', `run failed: ${run.error}`);
+    const child = backend.getRun(backend.getDelegations(run.runId)[0].childRunId)!;
+    assert.deepStrictEqual(child.policy?.allowedTiers, ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ']);
   });
 
   test('cancel marks run CANCELLED and skips pending tasks', async () => {

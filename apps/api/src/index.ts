@@ -8,7 +8,7 @@ import { aiProviderService } from './ai/provider.js';
 import { requireApiKey, attachPrincipal, consulGuard, requireRole } from './middleware/auth.js';
 import { bootstrap, register, login, logout } from './auth/auth.js';
 import { localBackend, waitForRun } from './runtime/local-backend.js';
-import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from './runtime/executors.js';
+import { registerDefaultExecutors, resolverRunSpec, runAgentSync, supervisedResearchSpec } from './runtime/executors.js';
 import { consulBrain } from './brain/brain.js';
 import { consulDb } from './db/sqlite.js';
 import { rateLimit } from './middleware/rate-limit.js';
@@ -397,6 +397,39 @@ app.post('/api/v1/orchestrator/resolve', async (req: Request, res: Response) => 
   }
 });
 
+// Supervisor/worker delegation: submit a goal; a supervisor run hands the
+// work to a correlated child resolver run and collects the cited output.
+app.post('/api/v1/orchestrator/delegate', async (req: Request, res: Response) => {
+  try {
+    const { request: delegateReq, provider, mode } = req.body;
+    if (!delegateReq || !delegateReq.founderGoal) {
+      return res.status(400).json({ error: 'Missing founderGoal in delegate request' });
+    }
+    const resolvedMode = mode ?? 'research';
+    if (!isExecutionMode(resolvedMode)) {
+      return res.status(400).json({ error: `Unknown mode '${mode}' — expected one of ${EXECUTION_MODES.join(', ')}` });
+    }
+    const spec = supervisedResearchSpec(delegateReq, provider as AIProviderType, resolvedMode);
+    const submitted = await localBackend.submit(spec);
+    const run = await waitForRun(submitted.runId, 120_000);
+
+    if (run.status === 'DONE') {
+      return res.status(200).json({
+        output: run.output,
+        runId: run.runId,
+        simulated: run.simulated,
+        delegations: localBackend.getDelegations(run.runId),
+      });
+    }
+    if (run.status === 'FAILED' || run.status === 'CANCELLED') {
+      return res.status(500).json({ error: run.error || `Run ${run.status.toLowerCase()}`, runId: run.runId });
+    }
+    return res.status(202).json({ runId: run.runId, status: run.status });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message || 'Delegation failure' });
+  }
+});
+
 // --- Execution Runtime: run introspection ---
 app.get('/api/v1/runs', (req: Request, res: Response) => {
   const limit = Math.min(Number(req.query.limit) || 50, 200);
@@ -414,6 +447,12 @@ app.get('/api/v1/runs/:runId/events', (req: Request, res: Response) => {
   if (!run) return res.status(404).json({ error: `Run ${req.params.runId} not found` });
   const afterId = Number(req.query.after) || 0;
   res.json({ events: localBackend.getEvents(run.runId, afterId) });
+});
+
+app.get('/api/v1/runs/:runId/delegations', (req: Request, res: Response) => {
+  const run = localBackend.getRun(req.params.runId);
+  if (!run) return res.status(404).json({ error: `Run ${req.params.runId} not found` });
+  res.json({ delegations: localBackend.getDelegations(run.runId) });
 });
 
 // SSE stream of the durable event trail — replays events already persisted

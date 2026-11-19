@@ -86,6 +86,17 @@ export interface RunEventRow {
   created_at: string;
 }
 
+export interface DelegationRow {
+  delegation_id: string;
+  parent_run_id: string;
+  parent_task_id: string;
+  child_run_id: string;
+  correlation_id: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface TokenTelemetryRow {
   id: string;
   timestamp: string;
@@ -109,6 +120,7 @@ export class ConsulDatabase {
     runs: Map<string, RunRow>;
     runTasks: Map<string, RunTaskRow>;
     runEvents: RunEventRow[];
+    delegations: Map<string, DelegationRow>;
     memories: MemoryRecordRow[];
     audit: AuditEventRow[];
     users: UserRow[];
@@ -124,6 +136,7 @@ export class ConsulDatabase {
     runs: new Map(),
     runTasks: new Map(),
     runEvents: [],
+    delegations: new Map(),
     memories: [] as MemoryRecordRow[],
     audit: [] as AuditEventRow[],
     users: [] as UserRow[],
@@ -267,6 +280,17 @@ export class ConsulDatabase {
           created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_run_events_run ON run_events(run_id, id);
+        CREATE TABLE IF NOT EXISTS delegations (
+          delegation_id TEXT PRIMARY KEY,
+          parent_run_id TEXT NOT NULL,
+          parent_task_id TEXT NOT NULL,
+          child_run_id TEXT NOT NULL,
+          correlation_id TEXT NOT NULL,
+          status TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_delegations_parent ON delegations(parent_run_id);
         CREATE TABLE IF NOT EXISTS memory_records (
           memory_id TEXT PRIMARY KEY,
           org_id TEXT NOT NULL DEFAULT 'local',
@@ -603,6 +627,34 @@ export class ConsulDatabase {
       return this.db.prepare('SELECT * FROM run_events WHERE run_id = ? AND id > ? ORDER BY id').all(runId, afterId) as RunEventRow[];
     }
     return this.memoryFallbackStore.runEvents.filter(e => e.run_id === runId && e.id > afterId);
+  }
+
+  insertDelegation(row: DelegationRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT INTO delegations (delegation_id, parent_run_id, parent_task_id, child_run_id, correlation_id, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(row.delegation_id, row.parent_run_id, row.parent_task_id, row.child_run_id, row.correlation_id, row.status, row.created_at, row.updated_at);
+      return;
+    }
+    this.memoryFallbackStore.delegations.set(row.delegation_id, { ...row });
+  }
+
+  updateDelegationStatus(delegationId: string, status: string) {
+    const updated = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE delegations SET status = ?, updated_at = ? WHERE delegation_id = ?').run(status, updated, delegationId);
+      return;
+    }
+    const row = this.memoryFallbackStore.delegations.get(delegationId);
+    if (row) this.memoryFallbackStore.delegations.set(delegationId, { ...row, status, updated_at: updated });
+  }
+
+  getDelegationsForRun(parentRunId: string): DelegationRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM delegations WHERE parent_run_id = ? ORDER BY created_at').all(parentRunId) as DelegationRow[];
+    }
+    return Array.from(this.memoryFallbackStore.delegations.values()).filter(d => d.parent_run_id === parentRunId);
   }
 
   // ---- Consul Brain (memory) ----------------------------------------------

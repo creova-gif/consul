@@ -9,6 +9,7 @@ import { MODE_PRESETS, resolveModePolicy } from './modes.js';
 import { LocalBackend, waitForRun } from './local-backend.js';
 
 export const RUN_KIND_RESOLVER = 'RESOLVER_RESOLUTION';
+export const RUN_KIND_SUPERVISED_RESEARCH = 'SUPERVISED_RESEARCH';
 
 interface DecomposeOutput {
   plan: Awaited<ReturnType<typeof autonomousResolverAgent.resolveGoal>>;
@@ -167,6 +168,43 @@ export function registerDefaultExecutors(backend: LocalBackend) {
     });
     return output;
   });
+
+  // Supervisor→worker handoff: submit a child run, record the durable
+  // delegation, await the child's terminal state, capture its output with
+  // the correlation id so the result is citeable end-to-end.
+  backend.registerExecutor('delegate.run', async (input, ctx) => {
+    const { childSpec, timeoutMs } = input as { childSpec: RunSpec; timeoutMs?: number };
+    const { delegationId, childRunId, correlationId } = await ctx.delegate(childSpec);
+    const child = await waitForRun(childRunId, timeoutMs ?? 120_000);
+    consulDb.updateDelegationStatus(delegationId, child.status === 'DONE' ? 'COMPLETED' : 'FAILED');
+    ctx.emit('delegate.result', {
+      delegationId,
+      correlationId,
+      childRunId,
+      status: child.status,
+    });
+    if (child.status !== 'DONE') {
+      throw new Error(`Delegated run ${childRunId} ${child.status.toLowerCase()}${child.error ? `: ${child.error}` : ''}`);
+    }
+    return { childRunId, correlationId, output: child.output };
+  });
+
+  // Supervisor collect: fold delegated child outputs into one cited
+  // synthesis — every claim links back to the child run that produced it.
+  backend.registerExecutor('supervisor.collect', async (input, ctx) => {
+    const tasks = ctx.siblings();
+    const delegated = tasks.filter(t => t.kind === 'delegate.run' && t.status === 'DONE');
+    const citations = delegated.map(t => {
+      const out = t.output as { childRunId?: string; correlationId?: string } | undefined;
+      return { taskId: t.taskId, childRunId: out?.childRunId, correlationId: out?.correlationId };
+    });
+    return {
+      delegatedCount: delegated.length,
+      citations,
+      outputs: delegated.map(t => (t.output as { output?: unknown })?.output),
+      synthesisNote: 'Outputs are cited by childRunId — inspect each via GET /api/v1/runs/:id.',
+    };
+  });
 }
 
 const AGENT_MEMORY_KINDS: Record<string, string> = {
@@ -227,6 +265,40 @@ export function resolverRunSpec(
         kind: 'resolver.decompose',
         name: 'Decompose founder goal',
         input: { ...request, provider, promptDirectives: preset.promptDirectives },
+      },
+    ],
+  };
+}
+
+/**
+ * Two-agent research: a supervisor run delegates the research work to a
+ * child resolver run (correlated handoff), then a collect task cites the
+ * child's output. The child's policy is clamped to the parent's ceiling
+ * by ctx.delegate — workers can't exceed the supervisor's grant.
+ */
+export function supervisedResearchSpec(
+  request: ResolverExecutionRequest,
+  provider?: AIProviderType,
+  mode: ExecutionMode = 'research',
+  approvedVia?: string
+): RunSpec {
+  const child = resolverRunSpec(request, provider, mode, approvedVia);
+  return {
+    kind: RUN_KIND_SUPERVISED_RESEARCH,
+    input: { ...request, mode },
+    simulated: child.simulated,
+    mode,
+    policy: resolveModePolicy(mode, approvedVia),
+    tasks: [
+      {
+        kind: 'delegate.run',
+        name: 'Delegate research to resolver worker',
+        input: { childSpec: child },
+      },
+      {
+        kind: 'supervisor.collect',
+        name: 'Collect delegated outputs with citations',
+        input: { founderGoal: request.founderGoal },
       },
     ],
   };

@@ -80,12 +80,24 @@ export interface RunSpec {
   policy?: RunPolicy;
 }
 
+export interface DelegationRecord {
+  delegationId: string;
+  parentRunId: string;
+  parentTaskId: string;
+  childRunId: string;
+  correlationId: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ExecutionBackend {
   submit(spec: RunSpec): Promise<RunRecord>;
   getRun(runId: string): RunRecord | null;
   getTasks(runId: string): RunTask[];
   listRuns(limit?: number): RunRecord[];
   getEvents(runId: string, afterId?: number): RunEvent[];
+  getDelegations(runId: string): DelegationRecord[];
   cancel(runId: string): boolean;
   resumeOrphans(): number;
 }

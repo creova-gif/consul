@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { consulDb, RunRow, RunTaskRow, RunEventRow } from '../db/sqlite.js';
 import { consulBrain } from '../brain/brain.js';
 import {
+  DelegationRecord,
   ExecutionBackend,
   RunEvent,
   RunPolicy,
@@ -22,6 +23,12 @@ export interface TaskContext {
   /** Sibling tasks, freshest state — lets aggregators read upstream outputs. */
   siblings(): RunTask[];
   emit(type: string, payload?: unknown): void;
+  /**
+   * Delegate a child run (supervisor→worker handoff). The child's policy
+   * is clamped to this run's tier ceiling — a worker can never exceed the
+   * permissions its supervisor was granted. Returns the durable handoff ids.
+   */
+  delegate(spec: RunSpec): Promise<{ delegationId: string; childRunId: string; correlationId: string }>;
 }
 
 export type TaskExecutor = (input: unknown, ctx: TaskContext) => Promise<unknown>;
@@ -138,6 +145,19 @@ export class LocalBackend implements ExecutionBackend {
 
   getEvents(runId: string, afterId = 0): RunEvent[] {
     return consulDb.getRunEvents(runId, afterId).map(rowToEvent);
+  }
+
+  getDelegations(runId: string): DelegationRecord[] {
+    return consulDb.getDelegationsForRun(runId).map(d => ({
+      delegationId: d.delegation_id,
+      parentRunId: d.parent_run_id,
+      parentTaskId: d.parent_task_id,
+      childRunId: d.child_run_id,
+      correlationId: d.correlation_id,
+      status: d.status,
+      createdAt: d.created_at,
+      updatedAt: d.updated_at,
+    }));
   }
 
   cancel(runId: string): boolean {
@@ -340,6 +360,36 @@ export class LocalBackend implements ExecutionBackend {
       },
       siblings: () => backend.getTasks(runId),
       emit: (type, payload) => consulDb.appendRunEvent(runId, task.taskId, type, payload),
+      delegate: async (spec) => {
+        const parent = backend.getRun(runId)!;
+        const parentTiers = (parent.policy ?? defaultRunPolicy()).allowedTiers;
+        const requestedTiers = (spec.policy ?? defaultRunPolicy()).allowedTiers;
+        const childPolicy: RunPolicy = {
+          allowedTiers: requestedTiers.filter(t => parentTiers.includes(t)),
+          approvedVia: spec.policy?.approvedVia,
+        };
+        const child = await backend.submit({ ...spec, policy: childPolicy });
+        const delegationId = `del_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+        const correlationId = `${runId}:${task.taskId}:${child.runId}`;
+        consulDb.insertDelegation({
+          delegation_id: delegationId,
+          parent_run_id: runId,
+          parent_task_id: task.taskId,
+          child_run_id: child.runId,
+          correlation_id: correlationId,
+          status: 'DELEGATED',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        });
+        consulDb.appendRunEvent(runId, task.taskId, 'delegate.handoff', {
+          delegationId,
+          correlationId,
+          childRunId: child.runId,
+          childKind: spec.kind,
+          grantedTiers: childPolicy.allowedTiers,
+        });
+        return { delegationId, childRunId: child.runId, correlationId };
+      },
     };
   }
 }
