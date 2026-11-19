@@ -23,7 +23,8 @@ import {
   CheckCircle2,
   Sliders,
   DollarSign,
-  Database
+  Database,
+  Scale
 } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 
@@ -42,6 +43,7 @@ export default function AppSidebar() {
         { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },
         { name: 'Connected Rails', path: '/dashboard/integrations', icon: Layers },
         { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
+        { name: 'Decision Records', path: '/dashboard/decisions', icon: Scale, tag: 'ADR' },
       ],
     },
     {
