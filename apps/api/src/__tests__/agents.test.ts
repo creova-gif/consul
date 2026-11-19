@@ -588,3 +588,45 @@ test('redactPii utility sanitizes phone numbers, emails, cards, and bank IDs', a
   assert.ok(!result.sanitizedText.includes('+254712345678'));
   assert.ok(!result.sanitizedText.includes('john.doe@example.com'));
 });
+
+test('Agent Studio: custom skill create → frontmatter contract → delete; builtins protected', async () => {
+  const { autonomousResolverAgent, parseSkillFrontmatter } = await import('../agents/resolver.js');
+  const fs = await import('node:fs');
+
+  const created = autonomousResolverAgent.createSkill({
+    name: 'ZZ Test Agent',
+    role: 'QA Analyst',
+    category: 'TEST',
+    description: 'Temporary skill for the Agent Studio test.',
+    operatingPrinciple: 'Deterministic verification',
+    markdown: '# ZZ Test Agent\n\nDo test things.',
+  });
+
+  try {
+    assert.equal(created.id, 'zz-test-agent');
+    assert.equal(created.custom, true);
+
+    // Contract is discoverable via the merged registry
+    const contract = autonomousResolverAgent.getSkillContract('zz-test-agent');
+    assert.ok(contract);
+    assert.equal(contract.custom, true);
+    assert.equal(contract.role, 'QA Analyst');
+
+    // Frontmatter round-trip: the file parses back to the same contract
+    const parsed = parseSkillFrontmatter(autonomousResolverAgent.getSkillMarkdown('zz-test-agent'));
+    assert.equal(parsed.attrs.id, 'zz-test-agent');
+    assert.equal(parsed.attrs.role, 'QA Analyst');
+    assert.equal(parsed.attrs.custom, 'true');
+    assert.ok(parsed.body.includes('Do test things.'));
+
+    // Duplicate id rejected
+    assert.throws(() => autonomousResolverAgent.createSkill({ name: 'ZZ Test Agent', role: 'x' }), /already exists/);
+
+    // Builtin protection
+    assert.throws(() => autonomousResolverAgent.deleteSkill('customer-discovery'), /cannot be deleted/);
+  } finally {
+    autonomousResolverAgent.deleteSkill('zz-test-agent');
+  }
+
+  assert.equal(autonomousResolverAgent.getSkillContract('zz-test-agent'), null);
+});

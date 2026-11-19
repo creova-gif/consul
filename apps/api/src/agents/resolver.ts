@@ -7,11 +7,33 @@ export interface SovereignSkillMetadata {
   id: string;
   name: string;
   role: string;
-  category: 'CUSTOMER_DISCOVERY' | 'FINANCE_TREASURY' | 'LEGAL_REGULATORY' | 'GROWTH_SALES' | 'VENTURE_CAPITAL' | 'IMPACT_ESCROW';
+  category: string;
   markdownPath: string;
   description: string;
   operatingPrinciple: string;
   version: string;
+  custom?: boolean;
+}
+
+export interface ParsedSkillFile {
+  attrs: Record<string, string>;
+  body: string;
+}
+
+/** Parse a `---` fenced frontmatter block into flat key: value attrs. */
+export function parseSkillFrontmatter(content: string): ParsedSkillFile {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(content);
+  if (!match) return { attrs: {}, body: content };
+  const attrs: Record<string, string> = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const kv = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(line);
+    if (kv) attrs[kv[1]] = kv[2].trim();
+  }
+  return { attrs, body: content.slice(match[0].length) };
+}
+
+export function slugifySkillId(name: string): string {
+  return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 export interface ResolverExecutionRequest {
@@ -132,11 +154,90 @@ export class AutonomousResolverAgent {
   }
 
   listSkills(): SovereignSkillMetadata[] {
-    return this.defaultSkills;
+    return [...this.defaultSkills, ...this.scanCustomSkills()];
+  }
+
+  getSkillContract(skillId: string): SovereignSkillMetadata | null {
+    return this.listSkills().find(s => s.id === skillId) ?? null;
+  }
+
+  private scanCustomSkills(): SovereignSkillMetadata[] {
+    if (!fs.existsSync(this.skillsDir)) return [];
+    const builtinIds = new Set(this.defaultSkills.map(s => s.id));
+    return fs.readdirSync(this.skillsDir)
+      .filter(f => f.endsWith('.md') && !builtinIds.has(f.replace(/\.md$/, '')))
+      .map(f => {
+        const { attrs } = parseSkillFrontmatter(fs.readFileSync(path.join(this.skillsDir, f), 'utf8'));
+        const id = attrs.id || f.replace(/\.md$/, '');
+        return {
+          id,
+          name: attrs.name || id,
+          role: attrs.role || 'Custom Agent',
+          category: attrs.category || 'CUSTOM',
+          markdownPath: `skills/${f}`,
+          description: attrs.description || '',
+          operatingPrinciple: attrs.operatingPrinciple || '',
+          version: attrs.version || '0.1.0',
+          custom: true,
+        };
+      });
+  }
+
+  createSkill(input: {
+    name: string;
+    role: string;
+    category?: string;
+    description?: string;
+    operatingPrinciple?: string;
+    markdown?: string;
+  }): SovereignSkillMetadata {
+    const id = slugifySkillId(input.name);
+    if (!id) throw new Error('Skill name produces an empty id');
+    if (this.getSkillContract(id)) throw new Error(`Skill '${id}' already exists`);
+
+    const meta: SovereignSkillMetadata = {
+      id,
+      name: input.name,
+      role: input.role,
+      category: input.category || 'CUSTOM',
+      markdownPath: `skills/${id}.md`,
+      description: input.description || '',
+      operatingPrinciple: input.operatingPrinciple || '',
+      version: '0.1.0',
+      custom: true,
+    };
+    const frontmatter = [
+      '---',
+      `id: ${meta.id}`,
+      `name: ${meta.name}`,
+      `role: ${meta.role}`,
+      `category: ${meta.category}`,
+      `description: ${meta.description}`,
+      `operatingPrinciple: ${meta.operatingPrinciple}`,
+      `version: ${meta.version}`,
+      'custom: true',
+      '---',
+      '',
+    ].join('\n');
+    fs.writeFileSync(
+      path.join(this.skillsDir, `${id}.md`),
+      frontmatter + (input.markdown || `# ${meta.name}\n\nRole: ${meta.role}\n\n${meta.description}\n`),
+      'utf8'
+    );
+    return meta;
+  }
+
+  /** Custom skills only — builtins are code-owned, not file-owned. */
+  deleteSkill(skillId: string): boolean {
+    const skill = this.getSkillContract(skillId);
+    if (!skill) throw new Error(`Skill ${skillId} not found.`);
+    if (!skill.custom) throw new Error(`Builtin skill '${skillId}' cannot be deleted — it is code-owned.`);
+    fs.unlinkSync(path.join(this.skillsDir, `${skillId}.md`));
+    return true;
   }
 
   getSkillMarkdown(skillId: string): string {
-    const skill = this.defaultSkills.find(s => s.id === skillId);
+    const skill = this.getSkillContract(skillId);
     if (!skill) {
       throw new Error(`Sovereign skill ${skillId} not found.`);
     }

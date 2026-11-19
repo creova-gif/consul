@@ -259,6 +259,18 @@ export class OrchestratorService {
     return autonomousResolverAgent.updateSkillMarkdown(skillId, content);
   }
 
+  getSovereignSkillContract(skillId: string): SovereignSkillMetadata | null {
+    return autonomousResolverAgent.getSkillContract(skillId);
+  }
+
+  createSovereignSkill(input: Parameters<typeof autonomousResolverAgent.createSkill>[0]): SovereignSkillMetadata {
+    return autonomousResolverAgent.createSkill(input);
+  }
+
+  deleteSovereignSkill(skillId: string): boolean {
+    return autonomousResolverAgent.deleteSkill(skillId);
+  }
+
   async evaluateCofounderProposal(
     request: ProposalEvaluationRequest,
     provider?: AIProviderType

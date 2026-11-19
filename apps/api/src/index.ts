@@ -612,6 +612,72 @@ app.put('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
   }
 });
 
+// --- Agent Studio v1: create/test/delete agents from markdown templates ---
+app.post('/api/v1/orchestrator/skills', (req: Request, res: Response) => {
+  try {
+    const { name, role, category, description, operatingPrinciple, markdown } = req.body || {};
+    if (!name || !role) {
+      return res.status(400).json({ error: 'Missing required fields: name, role' });
+    }
+    const skill = orchestratorService.createSovereignSkill({ name, role, category, description, operatingPrinciple, markdown });
+    res.status(201).json({ skill });
+  } catch (err: any) {
+    const status = /already exists/.test(err.message) ? 409 : 400;
+    res.status(status).json({ error: err.message });
+  }
+});
+
+app.delete('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
+  try {
+    orchestratorService.deleteSovereignSkill(req.params.id);
+    res.json({ deleted: req.params.id });
+  } catch (err: any) {
+    const status = /not found/.test(err.message) ? 404 : /cannot be deleted/.test(err.message) ? 409 : 500;
+    res.status(status).json({ error: err.message });
+  }
+});
+
+// Test an agent: real run through the spine — one execute_skill task with
+// a probe objective, result inspected via the run record.
+app.post('/api/v1/orchestrator/skills/:id/test', async (req: Request, res: Response) => {
+  try {
+    const contract = orchestratorService.getSovereignSkillContract(req.params.id);
+    if (!contract) return res.status(404).json({ error: `Skill ${req.params.id} not found` });
+    const { objective, provider } = req.body || {};
+    const submitted = await localBackend.submit({
+      kind: 'AGENT_SKILL_TEST',
+      input: { skillId: contract.id, objective },
+      tasks: [{
+        kind: 'resolver.execute_skill',
+        name: `Test skill: ${contract.name}`,
+        input: {
+          skill: {
+            skillId: contract.id,
+            skillName: contract.name,
+            assignedRole: contract.role,
+            markdownSkillPath: contract.markdownPath,
+            executionObjective: objective || `Self-test: execute "${contract.name}" on the probe input and return structured output.`,
+            status: 'IN_PROGRESS',
+            keyInsightsOrOutput: [],
+          },
+          founderGoal: objective || `Validate the ${contract.name} agent contract`,
+          provider,
+        },
+        maxAttempts: 1,
+      }],
+    });
+    const run = await waitForRun(submitted.runId, 60_000);
+    res.status(run.status === 'DONE' ? 200 : 500).json({
+      runId: run.runId,
+      status: run.status,
+      output: run.output,
+      error: run.error,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Agentic Co-Founder Endpoints
 app.post('/api/v1/orchestrator/cofounder/evaluate', async (req: Request, res: Response) => {
   try {
