@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Scale, ShieldAlert, CheckCircle2, Globe, Building2, FileText, ArrowRight, Loader2, Sparkles, MapPin } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 
@@ -15,6 +15,19 @@ export default function RegulatoryPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [history, setHistory] = useState<any[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/venture/regulatory-assessment')
+      .then(async res => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (alive) setHistory(data.entities.map((e: any) => ({ entityId: e.entityId, ...e.payload })).reverse());
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const handleAssess = async () => {
     setLoading(true);
@@ -47,6 +60,14 @@ export default function RegulatoryPage() {
         return;
       }
       setResult(data);
+      // Persist the assessment so past audits survive reloads.
+      const assessmentId = `ra_${Date.now()}`;
+      const record = { startupName, operatingRegion: region, complianceReadinessScore: data.complianceReadinessScore, regulatoryCategory: data.regulatoryCategory, assessedAt: new Date().toISOString(), result: data };
+      apiFetch(`/api/v1/venture/regulatory-assessment/${assessmentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload: record }),
+      }).then(() => setHistory(prev => [{ entityId: assessmentId, ...record }, ...prev])).catch(() => {});
     } catch {
       setFetchError(`Regulatory copilot unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -320,6 +341,25 @@ export default function RegulatoryPage() {
                   </ul>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Assessment history — persisted to the venture store */}
+          {history.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Audit History</span>
+              {history.slice(0, 6).map(h => (
+                <div key={h.entityId} className="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs">
+                  <div>
+                    <span className="font-bold text-white">{h.startupName}</span>
+                    <span className="text-slate-500 ml-2">{h.operatingRegion?.replace(/_/g, ' ')}</span>
+                  </div>
+                  <div className="flex items-center gap-3 font-mono text-[11px]">
+                    <span className="text-cyan-400 font-bold">{h.complianceReadinessScore}/100</span>
+                    <span className="text-slate-500">{h.assessedAt ? new Date(h.assessedAt).toLocaleDateString() : ''}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

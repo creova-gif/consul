@@ -24,6 +24,11 @@ describe('Venture domain store', () => {
     const domains = listDomains(ORG);
     assert.deepStrictEqual(domains.map(d => d.domain).sort(), [...VENTURE_DOMAINS].sort());
     for (const d of domains) {
+      if (d.domain === 'regulatory-assessment') {
+        // Write-only domain — seeded empty, populated when assessments are run.
+        assert.strictEqual(d.count, 0);
+        continue;
+      }
       assert.ok(d.count > 0, `${d.domain} should be seeded`);
       assert.ok(d.sources.includes('seed'));
     }

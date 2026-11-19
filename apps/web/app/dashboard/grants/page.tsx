@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DollarSign, CheckCircle2, AlertCircle, FileCheck, Smartphone, ShieldCheck, Loader2 } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
 
@@ -19,51 +19,23 @@ interface MilestoneClaim {
   auditNotes?: string;
 }
 
-const INITIAL_CLAIMS: MilestoneClaim[] = [
-  {
-    id: 'ms_01',
-    startupName: 'TalentGrid East Africa',
-    milestoneTitle: 'Placed 12 Junior Software Engineers in Fair-Wage Apprenticeships',
-    targetDescription: 'Documented placement of 10+ engineers with verified minimum wages exceeding regional benchmarks (SDG 8).',
-    proofDetails: 'Signed tripartite apprenticeship contracts with 4 Nairobi fintech firms, initial pay slips provided.',
-    reportedJobs: 12,
-    grantAmountUSD: 1500,
-    recipientPhone: '+254712345678',
-    carrier: 'MPESA',
-    status: 'DISBURSED',
-    transactionId: 'MPESA-SIM-9481920-41AF8',
-    auditNotes: 'Verified compliant with SDG 8 living-wage standards. 12 formal employment contracts logged.',
-  },
-  {
-    id: 'ms_02',
-    startupName: 'SolarCold Logistics',
-    milestoneTitle: 'Commissioned 3 Solar Cold-Hubs in Naivasha Agricultural Belt',
-    targetDescription: 'Physical hardware commissioning and contracting of 8 cold-chain maintenance technicians.',
-    proofDetails: 'Facility commissioning certs, IoT telemetry uptime report (99.4%), and 8 technician signed payroll agreements.',
-    reportedJobs: 8,
-    grantAmountUSD: 2000,
-    recipientPhone: '+254722123456',
-    carrier: 'MPESA',
-    status: 'PENDING_REVIEW',
-  },
-  {
-    id: 'ms_03',
-    startupName: 'SkillForge Africa',
-    milestoneTitle: 'Certified 20 Industrial Welding Artisans with Micro-Contracts',
-    targetDescription: 'Completion of 60-hour digital credentialing module and signed workshop employment agreements.',
-    proofDetails: 'Accra workshop apprenticeship rosters and living wage guarantee agreements.',
-    reportedJobs: 20,
-    grantAmountUSD: 1800,
-    recipientPhone: '+233241234567',
-    carrier: 'MTN_MOMO',
-    status: 'PENDING_REVIEW',
-  },
-];
-
 export default function GrantsPage() {
-  const [claims, setClaims] = useState<MilestoneClaim[]>(INITIAL_CLAIMS);
+  const [claims, setClaims] = useState<MilestoneClaim[]>([]);
   const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
   const [disburseError, setDisburseError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/venture/milestone-claim')
+      .then(async res => {
+        if (!res.ok) throw new Error(`Venture API ${res.status}`);
+        const data = await res.json();
+        if (alive) setClaims(data.entities.map((e: any) => e.payload));
+      })
+      .catch(err => alive && setLoadError(err.message || 'Failed to load milestone claims'));
+    return () => { alive = false; };
+  }, []);
 
   const handleVerifyAndDisburse = async (claim: MilestoneClaim) => {
     setEvaluatingId(claim.id);
@@ -98,18 +70,19 @@ export default function GrantsPage() {
         return;
       }
 
-      setClaims(prev =>
-        prev.map(c =>
-          c.id === claim.id
-            ? {
-                ...c,
-                status: 'DISBURSED',
-                transactionId: data.disbursement?.transactionId || `MPESA-TXN-${Date.now()}`,
-                auditNotes: data.evaluationRationale || 'Audited and verified compliant with SDG 8 decent work criteria.',
-              }
-            : c
-        )
-      );
+      const updated: MilestoneClaim = {
+        ...claim,
+        status: 'DISBURSED',
+        transactionId: data.disbursement?.transactionId || `MPESA-TXN-${Date.now()}`,
+        auditNotes: data.evaluationRationale || 'Audited and verified compliant with SDG 8 decent work criteria.',
+      };
+      setClaims(prev => prev.map(c => (c.id === claim.id ? updated : c)));
+      // Persist the disbursement state so the claim survives reloads.
+      apiFetch(`/api/v1/venture/milestone-claim/${claim.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload: updated }),
+      }).catch(() => setDisburseError('Disbursement applied but could not be persisted to the venture store.'));
     } catch {
       setDisburseError(`Milestone verification unavailable — Consul API at ${apiUrl} did not respond. No disbursement was made.`);
     } finally {
@@ -134,6 +107,14 @@ export default function GrantsPage() {
         <div className="text-[12px] text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl px-4 py-3">
           {disburseError}
         </div>
+      )}
+      {loadError && (
+        <div className="text-[12px] text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl px-4 py-3">
+          Venture store unreachable: {loadError}
+        </div>
+      )}
+      {!loadError && claims.length === 0 && (
+        <div className="text-xs text-slate-500 font-mono">Loading milestone claims…</div>
       )}
 
       <div className="grid grid-cols-1 gap-4">

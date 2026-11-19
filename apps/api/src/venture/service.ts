@@ -6,6 +6,7 @@ import {
   DATAROOM_DILIGENCE_SEEDS,
   DATAROOM_SLIDE_SEEDS,
   INVESTOR_DEAL_SEEDS,
+  MILESTONE_CLAIM_SEEDS,
 } from './seeds';
 
 /**
@@ -21,7 +22,9 @@ export type VentureDomain =
   | 'covenant'
   | 'dataroom-slide'
   | 'dataroom-diligence'
-  | 'investor-deal';
+  | 'investor-deal'
+  | 'milestone-claim'
+  | 'regulatory-assessment';
 
 export const VENTURE_DOMAINS: VentureDomain[] = [
   'captable-scenario',
@@ -29,6 +32,8 @@ export const VENTURE_DOMAINS: VentureDomain[] = [
   'dataroom-slide',
   'dataroom-diligence',
   'investor-deal',
+  'milestone-claim',
+  'regulatory-assessment',
 ];
 
 export interface VentureEntity {
@@ -64,6 +69,10 @@ function seedRowsFor(domain: VentureDomain): { entityId: string; payload: unknow
       }));
     case 'investor-deal':
       return INVESTOR_DEAL_SEEDS.map((d: any) => ({ entityId: d.id, payload: d }));
+    case 'milestone-claim':
+      return MILESTONE_CLAIM_SEEDS.map((c: any) => ({ entityId: c.id, payload: c }));
+    case 'regulatory-assessment':
+      return [];
     default: {
       const neverDomain: never = domain;
       throw new Error(`Unhandled venture domain: ${neverDomain as string}`);
