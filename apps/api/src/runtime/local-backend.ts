@@ -4,6 +4,7 @@ import { consulBrain } from '../brain/brain.js';
 import {
   ExecutionBackend,
   RunEvent,
+  RunPolicy,
   RunRecord,
   RunSpec,
   RunStatus,
@@ -11,6 +12,7 @@ import {
   TaskSpec,
   TaskStatus,
 } from './types.js';
+import { defaultRunPolicy, resolveTaskTier, ToolPermissionError } from './tool-registry.js';
 
 export interface TaskContext {
   run: RunRecord;
@@ -35,6 +37,7 @@ function rowToRun(r: RunRow): RunRecord {
     output: r.output_json ? JSON.parse(r.output_json) : undefined,
     error: r.error ?? undefined,
     simulated: r.simulated === 1,
+    policy: r.policy_json ? (JSON.parse(r.policy_json) as RunPolicy) : undefined,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     startedAt: r.started_at ?? undefined,
@@ -103,6 +106,7 @@ export class LocalBackend implements ExecutionBackend {
       output_json: null,
       error: null,
       simulated: spec.simulated ? 1 : 0,
+      policy_json: JSON.stringify(spec.policy ?? defaultRunPolicy()),
       created_at: now,
       updated_at: now,
       started_at: null,
@@ -270,6 +274,21 @@ export class LocalBackend implements ExecutionBackend {
         if (!executor) {
           this.setTask(next.taskId, { status: 'FAILED', error: `No executor registered for task kind '${next.kind}'` });
           consulDb.appendRunEvent(runId, next.taskId, 'task.failed', { error: 'unregistered kind' });
+          continue;
+        }
+
+        // Tool-permission gate (security model §3): the task's tool tier must
+        // be inside the run's granted policy. Denial is honest — the task
+        // fails with a permission event, it is never silently skipped.
+        const policy = run.policy ?? defaultRunPolicy();
+        const tier = resolveTaskTier(next.kind);
+        if (!policy.allowedTiers.includes(tier)) {
+          const err = new ToolPermissionError(next.kind, tier, policy.allowedTiers);
+          this.setTask(next.taskId, { status: 'FAILED', error: err.message });
+          consulDb.appendRunEvent(runId, next.taskId, 'task.permission_denied', { kind: next.kind, tier, granted: policy.allowedTiers });
+          for (const t of this.getTasks(runId)) {
+            if (t.status === 'PENDING') this.setTask(t.taskId, { status: 'SKIPPED' });
+          }
           continue;
         }
 

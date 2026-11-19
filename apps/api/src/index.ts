@@ -12,6 +12,7 @@ import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from './runti
 import { consulBrain } from './brain/brain.js';
 import { consulDb } from './db/sqlite.js';
 import { rateLimit } from './middleware/rate-limit.js';
+import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -453,6 +454,11 @@ app.get('/api/v1/audit', (req: Request, res: Response) => {
 
 app.get('/api/v1/audit/verify', (_req: Request, res: Response) => {
   res.json(consulDb.verifyAuditChain());
+});
+
+// --- Tool registry: every runtime capability + its permission tier ---
+app.get('/api/v1/tools', (_req: Request, res: Response) => {
+  res.json({ tools: TOOL_REGISTRY, tiers: TIER_RANK });
 });
 
 app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {

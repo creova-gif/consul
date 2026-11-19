@@ -18,6 +18,7 @@ export interface RunRecord {
   output?: unknown;
   error?: string;
   simulated: boolean;
+  policy?: RunPolicy;
   createdAt: string;
   updatedAt: string;
   startedAt?: string;
@@ -55,6 +56,15 @@ export interface TaskSpec {
   maxAttempts?: number;
 }
 
+export type ToolTier = 'READ' | 'WRITE_LOCAL' | 'EXTERNAL_READ' | 'CONSEQUENTIAL' | 'SANDBOX_ONLY';
+
+/** What a run is allowed to do — persisted so orphan-resume keeps the grant. */
+export interface RunPolicy {
+  allowedTiers: ToolTier[];
+  /** Vault action id authorizing CONSEQUENTIAL tasks, when granted. */
+  approvedVia?: string;
+}
+
 export interface RunSpec {
   kind: string;
   input?: unknown;
@@ -62,6 +72,7 @@ export interface RunSpec {
   orgId?: string;
   userId?: string;
   simulated?: boolean;
+  policy?: RunPolicy;
 }
 
 export interface ExecutionBackend {

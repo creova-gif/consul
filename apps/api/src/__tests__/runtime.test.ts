@@ -208,6 +208,35 @@ describe('ExecutionRuntime — LocalBackend', () => {
     assert.equal(consulDb.verifyAuditChain().intact, true);
   });
 
+  test('tool permission gate: CONSEQUENTIAL task denied under default policy, allowed with grant', async () => {
+    const backend = new LocalBackend();
+    backend.registerExecutor('vault.sign', async () => ({ signed: true }));
+
+    // Default policy grants READ/WRITE_LOCAL/EXTERNAL_READ — vault.sign is CONSEQUENTIAL.
+    const denied = await backend.submit({
+      kind: 'PERM_DENIED',
+      tasks: [{ kind: 'vault.sign', name: 'try to sign' }],
+    });
+    await waitForRun(denied.runId);
+    const deniedRun = backend.getRun(denied.runId)!;
+    assert.strictEqual(deniedRun.status, 'FAILED');
+    const deniedTask = backend.getTasks(denied.runId)[0];
+    assert.strictEqual(deniedTask.status, 'FAILED');
+    assert.ok(deniedTask.error?.includes('CONSEQUENTIAL'));
+    const permEvents = backend.getEvents(denied.runId).filter(e => e.type === 'task.permission_denied');
+    assert.strictEqual(permEvents.length, 1);
+
+    // Explicit grant including CONSEQUENTIAL → same task executes.
+    const granted = await backend.submit({
+      kind: 'PERM_GRANTED',
+      tasks: [{ kind: 'vault.sign', name: 'sign with grant' }],
+      policy: { allowedTiers: ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ', 'CONSEQUENTIAL'], approvedVia: 'act_test_grant' },
+    });
+    await waitForRun(granted.runId);
+    assert.strictEqual(backend.getRun(granted.runId)!.status, 'DONE');
+    assert.deepStrictEqual(backend.getRun(granted.runId)!.policy?.approvedVia, 'act_test_grant');
+  });
+
   test('cancel marks run CANCELLED and skips pending tasks', async () => {
     const backend = new LocalBackend();
     backend.registerExecutor('slow.ok', async () => {
