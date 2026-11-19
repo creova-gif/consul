@@ -205,6 +205,47 @@ export function registerDefaultExecutors(backend: LocalBackend) {
       synthesisNote: 'Outputs are cited by childRunId — inspect each via GET /api/v1/runs/:id.',
     };
   });
+
+  backend.registerExecutor('decision.analyze', async (input, ctx) => {
+    const { question, evidence, provider } = input as {
+      question: string;
+      evidence: unknown[];
+      provider?: AIProviderType;
+    };
+    const { data } = await modelGateway.completeJson<{
+      recommendation?: string;
+      reasoning?: string[];
+      risks?: string[];
+      nextSteps?: string[];
+    }>(
+      ctx.run.runId,
+      [
+        {
+          role: 'system',
+          content:
+            'You are the Consul decision analyst. Weigh the founder question strictly against the cited evidence — ' +
+            'cite evidence refs in your reasoning. Respond ONLY in valid JSON: ' +
+            '{"recommendation":"...","reasoning":["..."],"risks":["..."],"nextSteps":["..."]}',
+        },
+        {
+          role: 'user',
+          content:
+            `FOUNDER QUESTION: "${question}"\n\n` +
+            `EVIDENCE (each item carries a ref you may cite):\n${JSON.stringify(evidence).slice(0, 6000)}`,
+        },
+      ],
+      ['recommendation'],
+      { provider: provider || 'simulation', temperature: 0.3 }
+    );
+    ctx.emit('decision.analyzed', { evidenceCount: evidence.length });
+    return {
+      recommendation: data.recommendation || 'No recommendation produced.',
+      reasoning: Array.isArray(data.reasoning) ? data.reasoning.map(String) : [],
+      risks: Array.isArray(data.risks) ? data.risks.map(String) : [],
+      nextSteps: Array.isArray(data.nextSteps) ? data.nextSteps.map(String) : [],
+      evidenceCount: evidence.length,
+    };
+  });
 }
 
 const AGENT_MEMORY_KINDS: Record<string, string> = {

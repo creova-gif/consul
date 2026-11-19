@@ -34,6 +34,7 @@ export const TOOL_REGISTRY: Record<string, ToolDescriptor> = {
   'resolver.execute_skill': { tier: 'EXTERNAL_READ', description: 'Execute one markdown skill through the model gateway.' },
   'resolver.aggregate': { tier: 'EXTERNAL_READ', description: 'Aggregate executed skill outputs into a resolution (model call).' },
   'agent.invoke': { tier: 'EXTERNAL_READ', description: 'Invoke an orchestrator agent method (model call).' },
+  'decision.analyze': { tier: 'EXTERNAL_READ', description: 'Analyze a founder question against cited evidence (model call).' },
   'brain.remember': { tier: 'WRITE_LOCAL', description: 'Persist a cited memory record.' },
   'brain.correct': { tier: 'WRITE_LOCAL', description: 'Correct/upsert a memory record in place.' },
   'brain.search': { tier: 'READ', description: 'Search tenant-scoped memories.' },

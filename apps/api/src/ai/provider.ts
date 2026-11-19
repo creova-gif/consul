@@ -761,6 +761,36 @@ export class AIProviderService {
       };
     }
 
+    // Sourced decision analyst (Phase 5 decision loop)
+    if (systemPrompt.includes('Consul decision analyst') || userPrompt.includes('FOUNDER QUESTION')) {
+      const simulatedDecision = {
+        recommendation:
+          'Stage the entry: run a 90-day paid-pilot experiment in the higher-friction market while keeping headquarters ' +
+          'in the lower-friction jurisdiction. Commit only after the pilot clears predefined traction and regulatory gates.',
+        reasoning: [
+          'The cited evidence does not establish product-market fit in either geography — reversible sequencing dominates irreversible commitment.',
+          'Regulatory-readiness citations flag material incorporation/compliance lead time in the expansion target; a pilot de-risks this before capital is committed.',
+          'Covenant and runway citations show limited tolerance for a failed full-scale launch; a bounded experiment caps downside.',
+        ],
+        risks: [
+          'Splitting founder attention across two markets can stall both — mitigate with a single weekly decision gate.',
+          'A pilot that never converts burns runway without signal — timebox it to 90 days with kill criteria set in advance.',
+        ],
+        nextSteps: [
+          'Define pilot kill criteria and the covenant budget cap for the experiment.',
+          'File the regulatory pre-assessment for the expansion jurisdiction.',
+          'Update the cap-table scenario with the pilot tranche before committing.',
+        ],
+      };
+
+      return {
+        text: JSON.stringify(simulatedDecision, null, 2),
+        provider: 'simulation',
+        model: 'founderos-expert-simulator-v1',
+        tokensUsed: 380,
+      };
+    }
+
     // Default portfolio analyst
     const simulatedPortfolio = {
       cohortHealthScore: 82,

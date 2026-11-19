@@ -17,6 +17,7 @@ import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.
 import { RunStatus } from './runtime/types.js';
 import { AIProviderType } from './ai/types.js';
 import { getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
+import { decisionService } from './decisions/service.js';
 
 dotenv.config();
 
@@ -594,6 +595,30 @@ app.put('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
   }
   const entity = putEntity('local', domain, entityId, payload, 'user');
   res.json(entity);
+});
+
+// --- Sourced decision records (Phase 5 decision loop) ---
+app.post('/api/v1/decisions', async (req: Request, res: Response) => {
+  const { question, provider, mode } = req.body || {};
+  if (!question || typeof question !== 'string') {
+    return res.status(400).json({ error: 'Missing question' });
+  }
+  try {
+    const decision = await decisionService.ask(question.trim(), { provider, mode });
+    res.status(201).json(decision);
+  } catch (e: any) {
+    res.status(500).json({ error: e.message || 'Decision analysis failed' });
+  }
+});
+
+app.get('/api/v1/decisions', (_req: Request, res: Response) => {
+  res.json({ decisions: decisionService.list() });
+});
+
+app.get('/api/v1/decisions/:id', (req: Request, res: Response) => {
+  const record = decisionService.get(req.params.id);
+  if (!record) return res.status(404).json({ error: 'Decision record not found' });
+  res.json({ ...record, sources: record.sources_json ? JSON.parse(record.sources_json) : [] });
 });
 
 // --- Append-only audit ledger (hash-chained) ---

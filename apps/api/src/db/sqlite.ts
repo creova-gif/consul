@@ -12,6 +12,8 @@ export interface DecisionRecordRow {
   decision: string;
   consequences: string;
   created_at: string;
+  question?: string;
+  sources_json?: string;
 }
 
 export interface ProposalEvaluationRow {
@@ -199,7 +201,9 @@ export class ConsulDatabase {
           context TEXT NOT NULL,
           decision TEXT NOT NULL,
           consequences TEXT NOT NULL,
-          created_at TEXT NOT NULL
+          created_at TEXT NOT NULL,
+          question TEXT,
+          sources_json TEXT
         );
 
         CREATE TABLE IF NOT EXISTS proposal_evaluations (
@@ -380,6 +384,16 @@ export class ConsulDatabase {
       } catch {
         // Column already exists — safe to ignore.
       }
+      try {
+        this.db.exec('ALTER TABLE decision_records ADD COLUMN question TEXT');
+      } catch {
+        // Column already exists — safe to ignore.
+      }
+      try {
+        this.db.exec('ALTER TABLE decision_records ADD COLUMN sources_json TEXT');
+      } catch {
+        // Column already exists — safe to ignore.
+      }
 
       this.seedInitialAdrs();
     } catch (err: any) {
@@ -428,8 +442,8 @@ export class ConsulDatabase {
   insertDecisionRecord(record: DecisionRecordRow) {
     if (this.isNativeSqlite && this.db) {
       const stmt = this.db.prepare(`
-        INSERT OR REPLACE INTO decision_records (id, date, title, status, context, decision, consequences, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO decision_records (id, date, title, status, context, decision, consequences, created_at, question, sources_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       stmt.run(
         record.id,
@@ -439,7 +453,9 @@ export class ConsulDatabase {
         record.context,
         record.decision,
         record.consequences,
-        record.created_at
+        record.created_at,
+        record.question || null,
+        record.sources_json || null
       );
     } else {
       const idx = this.memoryFallbackStore.decisions.findIndex(d => d.id === record.id);
@@ -457,6 +473,13 @@ export class ConsulDatabase {
       return stmt.all() as DecisionRecordRow[];
     }
     return this.memoryFallbackStore.decisions;
+  }
+
+  getDecisionRecord(id: string): DecisionRecordRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM decision_records WHERE id = ?').get(id) as DecisionRecordRow | undefined;
+    }
+    return this.memoryFallbackStore.decisions.find(d => d.id === id);
   }
 
   logTokenSpend(telemetry: { provider: string; model: string; tokensUsed: number; costUSD: number }) {
