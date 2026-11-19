@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { consulDb } from '../db/sqlite.js';
 import { LocalBackend, waitForRun } from '../runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync } from '../runtime/executors.js';
+import { resolveModePolicy } from '../runtime/modes.js';
 import { ModelGateway, ModelBudgetExceededError } from '../runtime/model-gateway.js';
 import { consulBrain } from '../brain/brain.js';
 
@@ -235,6 +236,42 @@ describe('ExecutionRuntime — LocalBackend', () => {
     await waitForRun(granted.runId);
     assert.strictEqual(backend.getRun(granted.runId)!.status, 'DONE');
     assert.deepStrictEqual(backend.getRun(granted.runId)!.policy?.approvedVia, 'act_test_grant');
+  });
+
+  test('execution modes resolve to policy presets; execute needs a grant for CONSEQUENTIAL', async () => {
+    const backend = makeBackend();
+
+    // research mode: base tiers, mode persisted on the run record
+    const spec = resolverRunSpec({ founderGoal: 'mode test' }, 'simulation', 'research');
+    assert.deepStrictEqual(spec.policy?.allowedTiers, ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ']);
+    assert.equal(spec.mode, 'research');
+    const submitted = await backend.submit(spec);
+    const run = await waitForRun(submitted.runId, 30_000);
+    assert.equal(run.mode, 'research');
+
+    // execute mode WITHOUT a vault grant: consequential tasks still denied
+    const denied = await backend.submit({
+      kind: 'EXEC_NO_GRANT',
+      mode: 'execute',
+      policy: resolveModePolicy('execute'),
+      tasks: [{ kind: 'vault.sign', name: 'try to sign' }],
+    });
+    await waitForRun(denied.runId);
+    assert.strictEqual(backend.getRun(denied.runId)!.status, 'FAILED');
+
+    // execute mode WITH a vault grant: consequential ceiling opens
+    backend.registerExecutor('vault.sign', async () => ({ signed: true }));
+    const granted = await backend.submit({
+      kind: 'EXEC_GRANTED',
+      mode: 'execute',
+      policy: resolveModePolicy('execute', 'act_approved_123'),
+      tasks: [{ kind: 'vault.sign', name: 'approved sign' }],
+    });
+    await waitForRun(granted.runId);
+    const grantedRun = backend.getRun(granted.runId)!;
+    assert.strictEqual(grantedRun.status, 'DONE');
+    assert.deepStrictEqual(grantedRun.policy?.allowedTiers, ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ', 'CONSEQUENTIAL']);
+    assert.equal(grantedRun.policy?.approvedVia, 'act_approved_123');
   });
 
   test('cancel marks run CANCELLED and skips pending tasks', async () => {

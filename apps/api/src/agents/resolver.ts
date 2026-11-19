@@ -22,6 +22,8 @@ export interface ResolverExecutionRequest {
     region?: string;
     vertical?: string;
   };
+  /** Mode prompt assembly — injected directives from the run's ExecutionMode preset. */
+  promptDirectives?: string[];
 }
 
 export interface ResolvedSkillTask {
@@ -174,6 +176,7 @@ SOVEREIGN WORKFORCE REGISTRY AVAILABLE:
 ${availableSkillsPrompt}
 
 TASK:
+${(request.promptDirectives && request.promptDirectives.length > 0 ? request.promptDirectives.join('\n') + '\n' : '')}\
 1. Act as the founder's Chief of Staff. Deconstruct the founder's goal into a structured execution plan.
 2. Assign each task to the best matching sovereign Markdown skill employee.
 3. For each task, provide key strategic insights, execution objectives, and concrete deliverables.

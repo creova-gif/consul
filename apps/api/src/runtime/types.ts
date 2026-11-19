@@ -18,6 +18,7 @@ export interface RunRecord {
   output?: unknown;
   error?: string;
   simulated: boolean;
+  mode?: ExecutionMode;
   policy?: RunPolicy;
   createdAt: string;
   updatedAt: string;
@@ -58,6 +59,9 @@ export interface TaskSpec {
 
 export type ToolTier = 'READ' | 'WRITE_LOCAL' | 'EXTERNAL_READ' | 'CONSEQUENTIAL' | 'SANDBOX_ONLY';
 
+/** Founder-facing execution mode — resolved to a policy preset + prompt assembly (see modes.ts). */
+export type ExecutionMode = 'ask' | 'research' | 'plan' | 'execute';
+
 /** What a run is allowed to do — persisted so orphan-resume keeps the grant. */
 export interface RunPolicy {
   allowedTiers: ToolTier[];
@@ -72,6 +76,7 @@ export interface RunSpec {
   orgId?: string;
   userId?: string;
   simulated?: boolean;
+  mode?: ExecutionMode;
   policy?: RunPolicy;
 }
 

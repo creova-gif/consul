@@ -49,7 +49,7 @@ Exit criteria: a consequential action cannot execute without an authenticated pr
 
 Exit criteria: Ask/Research/Plan/Execute modes selectable in UI; a two-agent research task runs with delegated tasks and cited output; co-founder runs on the runtime (not raw HTTP handlers).
 
-- [ ] Mode = `executionPolicy` preset + tool scope + prompt assembly; not new agents
+- [x] Mode = `executionPolicy` preset + tool scope + prompt assembly; not new agents — `runtime/modes.ts` `MODE_PRESETS` (ask/research/plan/execute): each maps to a tier ceiling + prompt directives; `resolverRunSpec` carries `mode` + `policy` (persisted on `runs.mode`/`policy_json`); `execute` raises the ceiling to CONSEQUENTIAL only when `policy.approvedVia` carries a vault grant — the preset is a ceiling, approval is the authority; resolve route validates `mode`, `GET /api/v1/modes` exposes presets, workforce page has a mode selector
 - [ ] Supervisor/worker task board; handoff messages with correlation IDs
 - [ ] Streaming run events (SSE) → live UI execution graph
 - [ ] Agent Studio v1: create/configure/test agents from templates (markdown frontmatter → contract)

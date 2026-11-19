@@ -13,6 +13,7 @@ import { consulBrain } from './brain/brain.js';
 import { consulDb } from './db/sqlite.js';
 import { rateLimit } from './middleware/rate-limit.js';
 import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
+import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.js';
 import { AIProviderType } from './ai/types.js';
 
 dotenv.config();
@@ -367,14 +368,18 @@ app.post('/api/v1/orchestrator/vault/:actionId/confirm', (req: Request, res: Res
 // --- Autonomous Resolver & "Workforce Made of Markdown" Routes ---
 app.post('/api/v1/orchestrator/resolve', async (req: Request, res: Response) => {
   try {
-    const { request: resolverReq, provider } = req.body;
+    const { request: resolverReq, provider, mode } = req.body;
     if (!resolverReq || !resolverReq.founderGoal) {
       return res.status(400).json({ error: 'Missing founderGoal in resolver request' });
+    }
+    const resolvedMode = mode ?? 'research';
+    if (!isExecutionMode(resolvedMode)) {
+      return res.status(400).json({ error: `Unknown mode '${mode}' — expected one of ${EXECUTION_MODES.join(', ')}` });
     }
     // Submit as a durable run: decompose → per-skill execution → aggregate.
     // The run and every task/event persist to sqlite, so the result is real
     // execution state (see /api/v1/runs/:id), not a fabricated plan.
-    const spec = resolverRunSpec(resolverReq, provider as AIProviderType);
+    const spec = resolverRunSpec(resolverReq, provider as AIProviderType, resolvedMode);
     const submitted = await localBackend.submit(spec);
     const run = await waitForRun(submitted.runId, 60_000);
 
@@ -459,6 +464,22 @@ app.get('/api/v1/audit/verify', (_req: Request, res: Response) => {
 // --- Tool registry: every runtime capability + its permission tier ---
 app.get('/api/v1/tools', (_req: Request, res: Response) => {
   res.json({ tools: TOOL_REGISTRY, tiers: TIER_RANK });
+});
+
+// --- Execution modes: policy presets + prompt assembly (Phase 4) ---
+app.get('/api/v1/modes', (_req: Request, res: Response) => {
+  res.json({
+    modes: EXECUTION_MODES.map(m => {
+      const preset = MODE_PRESETS[m];
+      return {
+        mode: preset.mode,
+        label: preset.label,
+        description: preset.description,
+        allowedTiers: preset.allowedTiers,
+        requiresApprovalFor: preset.approvalTier ? [preset.approvalTier] : [],
+      };
+    }),
+  });
 });
 
 app.get('/api/v1/orchestrator/skills', (_req: Request, res: Response) => {

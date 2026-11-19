@@ -4,7 +4,8 @@ import { modelGateway, ModelBudgetExceededError } from './model-gateway.js';
 import { consulBrain } from '../brain/brain.js';
 import { consulDb } from '../db/sqlite.js';
 import { orchestratorService } from '../orchestrator/orchestrator.js';
-import { ExecutionBackend, RunSpec } from './types.js';
+import { ExecutionBackend, ExecutionMode, RunSpec } from './types.js';
+import { MODE_PRESETS, resolveModePolicy } from './modes.js';
 import { LocalBackend, waitForRun } from './local-backend.js';
 
 export const RUN_KIND_RESOLVER = 'RESOLVER_RESOLUTION';
@@ -26,7 +27,7 @@ interface SkillExecInput {
  */
 export function registerDefaultExecutors(backend: LocalBackend) {
   backend.registerExecutor('resolver.decompose', async (input, ctx) => {
-    const request = input as ResolverExecutionRequest & { provider?: AIProviderType };
+    const request = input as ResolverExecutionRequest & { provider?: AIProviderType; mode?: ExecutionMode };
     const plan = await autonomousResolverAgent.resolveGoal(request, request.provider);
 
     // Materialize one real task per decomposed skill — replaces the old
@@ -210,17 +211,22 @@ export async function runAgentSync(
 
 export function resolverRunSpec(
   request: ResolverExecutionRequest,
-  provider?: AIProviderType
+  provider?: AIProviderType,
+  mode: ExecutionMode = 'research',
+  approvedVia?: string
 ): RunSpec {
+  const preset = MODE_PRESETS[mode];
   return {
     kind: RUN_KIND_RESOLVER,
-    input: request,
+    input: { ...request, mode },
     simulated: (provider || process.env.AI_PROVIDER || 'simulation') === 'simulation',
+    mode,
+    policy: resolveModePolicy(mode, approvedVia),
     tasks: [
       {
         kind: 'resolver.decompose',
         name: 'Decompose founder goal',
-        input: { ...request, provider },
+        input: { ...request, provider, promptDirectives: preset.promptDirectives },
       },
     ],
   };

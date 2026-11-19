@@ -177,6 +177,7 @@ Validate that economic growth translates into fair, formal employment and verifi
 
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [runTasks, setRunTasks] = useState<any[]>([]);
+  const [execMode, setExecMode] = useState<'ask' | 'research' | 'plan' | 'execute'>('research');
 
   const handleExecuteResolver = async () => {
     setResolving(true);
@@ -197,6 +198,7 @@ Validate that economic growth translates into fair, formal employment and verifi
               vertical: 'AGRITECH_SUPPLYCHAIN',
             },
           },
+          mode: execMode,
         }),
       });
 
@@ -301,21 +303,34 @@ Validate that economic growth translates into fair, formal employment and verifi
             Delegates across: <span className="text-slate-300">Customer Discovery · CFO Treasury · Regulatory · GTM · Pitch Deck</span>
           </div>
 
-          <button
-            onClick={handleExecuteResolver}
-            disabled={resolving}
-            className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-50"
-          >
-            {resolving ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" /> Resolving Goal Across Workforce...
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 fill-white" /> Resolve & Delegate to Markdown Workforce
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2">
+            <select
+              value={execMode}
+              onChange={e => setExecMode(e.target.value as typeof execMode)}
+              title="Execution mode — Ask / Research / Plan / Execute (policy preset + prompt assembly)"
+              className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="ask">Ask</option>
+              <option value="research">Research</option>
+              <option value="plan">Plan</option>
+              <option value="execute">Execute</option>
+            </select>
+            <button
+              onClick={handleExecuteResolver}
+              disabled={resolving}
+              className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-50"
+            >
+              {resolving ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Resolving Goal Across Workforce...
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 fill-white" /> Resolve & Delegate to Markdown Workforce
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

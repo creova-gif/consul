@@ -54,6 +54,7 @@ export interface RunRow {
   output_json: string | null;
   error: string | null;
   simulated: number;
+  mode?: string | null;
   policy_json?: string | null;
   created_at: string;
   updated_at: string;
@@ -233,6 +234,7 @@ export class ConsulDatabase {
           output_json TEXT,
           error TEXT,
           simulated INTEGER NOT NULL DEFAULT 0,
+          mode TEXT,
           policy_json TEXT,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL,
@@ -321,6 +323,11 @@ export class ConsulDatabase {
       }
       try {
         this.db.exec('ALTER TABLE runs ADD COLUMN policy_json TEXT');
+      } catch {
+        // Column already exists — safe to ignore.
+      }
+      try {
+        this.db.exec('ALTER TABLE runs ADD COLUMN mode TEXT');
       } catch {
         // Column already exists — safe to ignore.
       }
@@ -482,9 +489,9 @@ export class ConsulDatabase {
   insertRun(row: RunRow) {
     if (this.isNativeSqlite && this.db) {
       this.db.prepare(`
-        INSERT INTO runs (run_id, org_id, user_id, kind, status, input_json, output_json, error, simulated, policy_json, created_at, updated_at, started_at, finished_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(row.run_id, row.org_id, row.user_id, row.kind, row.status, row.input_json, row.output_json, row.error, row.simulated, row.policy_json ?? null, row.created_at, row.updated_at, row.started_at, row.finished_at);
+        INSERT INTO runs (run_id, org_id, user_id, kind, status, input_json, output_json, error, simulated, mode, policy_json, created_at, updated_at, started_at, finished_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(row.run_id, row.org_id, row.user_id, row.kind, row.status, row.input_json, row.output_json, row.error, row.simulated, row.mode ?? null, row.policy_json ?? null, row.created_at, row.updated_at, row.started_at, row.finished_at);
     } else {
       this.memoryFallbackStore.runs.set(row.run_id, { ...row });
     }
