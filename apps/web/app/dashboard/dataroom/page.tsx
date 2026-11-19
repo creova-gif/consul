@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../../utils/api';
 import {
   Presentation,
   CheckCircle2,
@@ -20,169 +21,48 @@ import {
   Loader2,
 } from 'lucide-react';
 
+const EMPTY_SLIDE = {
+  slideNumber: 0,
+  title: '',
+  subtitle: '',
+  bulletPoints: [] as string[],
+  keyMetricOrHighlight: '',
+  tag: '',
+};
+
 export default function DataRoomPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [loading, setLoading] = useState(false);
   const [targetRaise, setTargetRaise] = useState(250000);
+  const [slides, setSlides] = useState<any[]>([]);
+  const [diligence, setDiligence] = useState<any[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const defaultSlides = [
-    {
-      slideNumber: 1,
-      title: 'The Hair-on-Fire Problem',
-      subtitle: 'Youth unemployment vs. 4-month tech hiring drag in Africa',
-      bulletPoints: [
-        'Youth unemployment exceeds 35% in East and West Africa.',
-        'Regional tech scale-ups spend 4+ months screening junior candidates with 40% first-year turnover.',
-        'Unverified resumes and lack of real-world Git/testing evaluations cause costly engineering churn.',
-      ],
-      keyMetricOrHighlight: '4-Month Hiring Drag',
-      tag: 'Problem',
-    },
-    {
-      slideNumber: 2,
-      title: 'The Solution: TalentGrid Copilot',
-      subtitle: 'Automated skill verification and living-wage apprenticeship contracts',
-      bulletPoints: [
-        'Automated technical assessment testbench on GCP Cloud Run evaluating real pull requests.',
-        'Living-wage milestone micro-stipends disbursed directly over M-Pesa.',
-        'Guaranteed quality: Employers trial verified talent with zero hiring risk.',
-      ],
-      keyMetricOrHighlight: '72-Hr Placement SLA',
-      tag: 'Solution',
-    },
-    {
-      slideNumber: 3,
-      title: 'Market Opportunity',
-      subtitle: 'Rapidly expanding tech workforce across Sub-Saharan Africa',
-      bulletPoints: [
-        'TAM: $3.8B African developer hiring and upskilling market by 2030.',
-        'SAM: $520M high-growth tech hubs (Kenya, Nigeria, Rwanda, Ghana, South Africa).',
-        'SOM: $45M immediate addressable beachhead across 250 verified startup employers.',
-      ],
-      keyMetricOrHighlight: '$3.8B TAM by 2030',
-      tag: 'Market',
-    },
-    {
-      slideNumber: 4,
-      title: 'Secret Sauce & Technical Moat',
-      subtitle: 'Autonomous AI orchestration & verified SDG 8 wage escrow',
-      bulletPoints: [
-        'Proprietary multi-agent rubric evaluating codebase contributions automatically.',
-        'Integrated mobile money smart-contracts ensuring instant, transparent wage settlement.',
-        'Portable developer proof-of-work passports verified on immutable ledgers.',
-      ],
-      keyMetricOrHighlight: 'Autonomous Testbench',
-      tag: 'Tech Moat',
-    },
-    {
-      slideNumber: 5,
-      title: 'Business Model & Unit Economics',
-      subtitle: 'Employer placement subscription + 12% milestone take rate',
-      bulletPoints: [
-        'Annual employer enterprise SaaS license: $2,400 / year.',
-        '12% transactional take rate on gross apprenticeship contract values.',
-        '84% gross margins with LTV:CAC exceeding 4.2x.',
-      ],
-      keyMetricOrHighlight: '84% Gross Margin (4.2x LTV:CAC)',
-      tag: 'Economics',
-    },
-    {
-      slideNumber: 6,
-      title: 'Traction & Growth Velocity',
-      subtitle: '22.5% MoM revenue expansion and 42 verified SDG 8 placements',
-      bulletPoints: [
-        'Current MRR: $4,800 (+22.5% MoM growth over past 4 months).',
-        '1,200 vetted developers on waiting list; 42 active employer contracts.',
-        '100% on-time payment track record via automated M-Pesa escrow.',
-      ],
-      keyMetricOrHighlight: '$4,800 MRR (+22.5% MoM)',
-      tag: 'Traction',
-    },
-    {
-      slideNumber: 7,
-      title: 'Go-To-Market & Distribution Wedge',
-      subtitle: 'University tech clubs expanding into corporate tech partnerships',
-      bulletPoints: [
-        'Exclusive talent pipelines across 14 top regional university computer science departments.',
-        'Direct integration with African tech accelerators and innovation hubs.',
-        'Viral candidate referral coefficient (K-factor: 1.35).',
-      ],
-      keyMetricOrHighlight: '14 University Pipelines',
-      tag: 'Distribution',
-    },
-    {
-      slideNumber: 8,
-      title: 'Competitive Moat & Defensibility',
-      subtitle: 'Localized rails and verified proof-of-work reputation',
-      bulletPoints: [
-        'Traditional recruiters lack automated code assessment testbenches.',
-        'Global platforms (Upwork, Toptal) lack localized Mobile Money payout rails and AfCFTA compliance.',
-        'High network density: Top companies hire exclusively through vetted TalentGrid cohorts.',
-      ],
-      keyMetricOrHighlight: 'Network Density Moat',
-      tag: 'Competition',
-    },
-    {
-      slideNumber: 9,
-      title: 'Founding Team',
-      subtitle: 'Experienced operators in African tech ecosystems',
-      bulletPoints: [
-        'Kato Mukasa (CEO): Ex-Andela Operations Lead, 6 years building talent marketplaces.',
-        'Grace Njeri (CTO): Senior ML Engineer, M.S. Computer Science, built scaled fintech pipelines.',
-        'Advisory Board includes Former Techstars Managing Director and Google Africa Lead.',
-      ],
-      keyMetricOrHighlight: '10+ Yrs Combined Experience',
-      tag: 'Team',
-    },
-    {
-      slideNumber: 10,
-      title: 'The Ask & 18-Month Runway',
-      subtitle: `Raising $${targetRaise.toLocaleString()} Seed Round to scale across 3 countries`,
-      bulletPoints: [
-        '45% Engineering & Automated Code Evaluation AI models on GCP Cloud Run.',
-        '35% Employer acquisition and Pan-African expansion (Kenya, Nigeria, Rwanda).',
-        '20% Regulatory licensing and escrow treasury reserves.',
-        'Milestone target: Reach $35k MRR and 350 active placements within 14 months.',
-      ],
-      keyMetricOrHighlight: `$${targetRaise.toLocaleString()} Seed Round`,
-      tag: 'The Ask',
-    },
-  ];
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      apiFetch('/api/v1/venture/dataroom-slide'),
+      apiFetch('/api/v1/venture/dataroom-diligence'),
+    ])
+      .then(async ([slideRes, ddRes]) => {
+        if (!slideRes.ok || !ddRes.ok) throw new Error('Venture API unavailable');
+        const slideData = await slideRes.json();
+        const ddData = await ddRes.json();
+        if (!alive) return;
+        setSlides(slideData.entities.map((e: any) => e.payload));
+        setDiligence(ddData.entities.map((e: any) => e.payload));
+      })
+      .catch(err => alive && setLoadError(err.message || 'Failed to load data room'));
+    return () => { alive = false; };
+  }, []);
 
-  const dueDiligenceItems = [
-    {
-      category: 'CORPORATE_LEGAL',
-      title: 'Delaware C-Corp & Regional Subsidiaries',
-      status: 'READY',
-      detail: 'Clean cap table, 4-year vesting with 1-year cliff on 83(b) elections.',
-    },
-    {
-      category: 'IP_TECH',
-      title: 'IP Assignment & Source Repository Security',
-      status: 'READY',
-      detail: '100% of IP and proprietary agent prompts assigned to corporate entity.',
-    },
-    {
-      category: 'FINANCIALS',
-      title: '24-Month Operating Financial Model & Burn Projections',
-      status: 'READY',
-      detail: 'Unit economics, monthly P&L, and Cloud Run server costs mapped to scale.',
-    },
-    {
-      category: 'REGULATORY',
-      title: 'Data Protection Officer Registration & AfCFTA Compliance',
-      status: 'READY',
-      detail: 'Kenya ODPC & Nigeria NDPR registered; local Cloud SQL backup snapshots.',
-    },
-    {
-      category: 'CUSTOMER_PROOF',
-      title: 'Signed Master Service Agreements (MSAs)',
-      status: 'READY',
-      detail: '8 enterprise employers under contract guaranteeing placement volume.',
-    },
-  ];
-
-  const currentSlide = defaultSlides[activeSlide];
+  // Slide payloads carry a {{targetRaise}} placeholder — substituted live so
+  // the Ask slide tracks the runway control.
+  const raiseLabel = `$${targetRaise.toLocaleString()}`;
+  const interpolate = (text: string) => text.replace(/\$\{\{targetRaise\}\}/g, raiseLabel);
+  const currentSlide = { ...EMPTY_SLIDE, ...(slides[activeSlide] || {}) };
+  currentSlide.subtitle = interpolate(currentSlide.subtitle);
+  currentSlide.keyMetricOrHighlight = interpolate(currentSlide.keyMetricOrHighlight);
 
   return (
     <div className="space-y-8">
@@ -200,7 +80,7 @@ export default function DataRoomPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => {
-              const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(defaultSlides, null, 2));
+              const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(slides, null, 2));
               const downloadAnchor = document.createElement('a');
               downloadAnchor.setAttribute('href', dataStr);
               downloadAnchor.setAttribute('download', 'TalentGrid_10_Slide_Deck.json');
@@ -215,6 +95,11 @@ export default function DataRoomPage() {
         </div>
       </div>
 
+      {loadError && (
+        <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300 font-mono">
+          Data room store unreachable: {loadError}
+        </div>
+      )}
       {/* Main Pitch Deck Carousel Card */}
       <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
         {/* Top Control Bar */}
@@ -228,7 +113,7 @@ export default function DataRoomPage() {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setActiveSlide(prev => (prev > 0 ? prev - 1 : defaultSlides.length - 1))}
+              onClick={() => setActiveSlide(prev => (prev > 0 ? prev - 1 : slides.length - 1))}
               className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition"
               aria-label="Previous Slide"
             >
@@ -238,7 +123,7 @@ export default function DataRoomPage() {
               {activeSlide + 1} of 10
             </span>
             <button
-              onClick={() => setActiveSlide(prev => (prev < defaultSlides.length - 1 ? prev + 1 : 0))}
+              onClick={() => setActiveSlide(prev => (prev < slides.length - 1 ? prev + 1 : 0))}
               className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition"
               aria-label="Next Slide"
             >
@@ -263,7 +148,7 @@ export default function DataRoomPage() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               {/* Bullet Points */}
               <div className="md:col-span-8 space-y-3.5">
-                {currentSlide.bulletPoints.map((bullet, idx) => (
+                {currentSlide.bulletPoints.map((bullet: string, idx: number) => (
                   <div key={idx} className="flex items-start gap-3">
                     <span className="w-2 h-2 rounded-full bg-pink-400 mt-2 shrink-0 shadow-sm shadow-pink-500" />
                     <span className="text-slate-200 text-sm leading-relaxed">{bullet}</span>
@@ -288,7 +173,7 @@ export default function DataRoomPage() {
 
           {/* Slide Navigation Thumbnails */}
           <div className="pt-8 mt-8 border-t border-slate-800/60 flex items-center justify-between gap-1 overflow-x-auto pb-1">
-            {defaultSlides.map((s, idx) => (
+            {slides.map((s, idx) => (
               <button
                 key={s.slideNumber}
                 onClick={() => setActiveSlide(idx)}
@@ -319,7 +204,7 @@ export default function DataRoomPage() {
           </div>
 
           <div className="space-y-2.5">
-            {dueDiligenceItems.map((item, idx) => (
+            {diligence.map((item, idx) => (
               <div
                 key={idx}
                 className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80 flex items-start justify-between gap-3"

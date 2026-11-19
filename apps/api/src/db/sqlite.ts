@@ -106,6 +106,16 @@ export interface TokenTelemetryRow {
   cost_usd: number;
 }
 
+export interface VentureEntityRow {
+  entity_id: string;
+  org_id: string;
+  domain: string;
+  payload: string;
+  source: 'seed' | 'user' | 'agent';
+  created_at: string;
+  updated_at: string;
+}
+
 export class ConsulDatabase {
   private dbPath: string;
   private db: any = null;
@@ -126,6 +136,7 @@ export class ConsulDatabase {
     users: UserRow[];
     sessions: SessionRow[];
     signerKeys: SignerKeyRow[];
+    ventureEntities: Map<string, VentureEntityRow>;
   } = {
     decisions: [],
     proposals: [],
@@ -142,6 +153,7 @@ export class ConsulDatabase {
     users: [] as UserRow[],
     sessions: [] as SessionRow[],
     signerKeys: [] as SignerKeyRow[],
+    ventureEntities: new Map(),
   };
 
   constructor() {
@@ -337,6 +349,19 @@ export class ConsulDatabase {
           registered_at TEXT NOT NULL,
           PRIMARY KEY (signer_role, signer_name)
         );
+
+        CREATE TABLE IF NOT EXISTS venture_entities (
+          entity_id TEXT NOT NULL,
+          org_id TEXT NOT NULL,
+          domain TEXT NOT NULL,
+          payload TEXT NOT NULL,
+          source TEXT NOT NULL DEFAULT 'seed',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          PRIMARY KEY (org_id, domain, entity_id)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_venture_domain ON venture_entities(org_id, domain);
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -881,6 +906,58 @@ export class ConsulDatabase {
       return;
     }
     this.memoryFallbackStore.sessions = this.memoryFallbackStore.sessions.filter(s => s.token_hash !== tokenHash);
+  }
+
+  // ---- Venture entities (tenant-scoped domain store) -----------------------
+
+  private ventureKey(orgId: string, domain: string, entityId: string): string {
+    return `${orgId}:${domain}:${entityId}`;
+  }
+
+  listVentureEntities(orgId: string, domain: string): VentureEntityRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare(
+        'SELECT * FROM venture_entities WHERE org_id = ? AND domain = ? ORDER BY created_at ASC'
+      ).all(orgId, domain) as VentureEntityRow[];
+    }
+    return [...this.memoryFallbackStore.ventureEntities.values()]
+      .filter(v => v.org_id === orgId && v.domain === domain)
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  }
+
+  getVentureEntity(orgId: string, domain: string, entityId: string): VentureEntityRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare(
+        'SELECT * FROM venture_entities WHERE org_id = ? AND domain = ? AND entity_id = ?'
+      ).get(orgId, domain, entityId) as VentureEntityRow | undefined;
+    }
+    return this.memoryFallbackStore.ventureEntities.get(this.ventureKey(orgId, domain, entityId));
+  }
+
+  upsertVentureEntity(row: VentureEntityRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT OR REPLACE INTO venture_entities
+          (entity_id, org_id, domain, payload, source, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(row.entity_id, row.org_id, row.domain, row.payload, row.source, row.created_at, row.updated_at);
+      return;
+    }
+    const key = this.ventureKey(row.org_id, row.domain, row.entity_id);
+    const existing = this.memoryFallbackStore.ventureEntities.get(key);
+    this.memoryFallbackStore.ventureEntities.set(key, existing ? { ...existing, ...row } : row);
+  }
+
+  countVentureEntities(orgId: string): { domain: string; count: number }[] {
+    const tally = (rows: VentureEntityRow[]) => {
+      const m = new Map<string, number>();
+      for (const r of rows) m.set(r.domain, (m.get(r.domain) || 0) + 1);
+      return [...m.entries()].map(([domain, count]) => ({ domain, count }));
+    };
+    if (this.isNativeSqlite && this.db) {
+      return tally(this.db.prepare('SELECT domain FROM venture_entities WHERE org_id = ?').all(orgId) as VentureEntityRow[]);
+    }
+    return tally([...this.memoryFallbackStore.ventureEntities.values()].filter(v => v.org_id === orgId));
   }
 
   setByokKey(provider: string, apiKey: string) {

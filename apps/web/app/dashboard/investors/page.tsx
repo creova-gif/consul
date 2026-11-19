@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../../utils/api';
 import { Briefcase, ArrowUpRight, Copy, Check, Download, Sparkles, Filter, ShieldCheck } from 'lucide-react';
 
 interface DealCapsuleItem {
@@ -17,60 +18,26 @@ interface DealCapsuleItem {
   blurb: string;
 }
 
-const DEALS: DealCapsuleItem[] = [
-  {
-    id: 'd1',
-    startupName: 'TalentGrid East Africa',
-    tagline: 'Automated skill verification and apprenticeship marketplace for decent work',
-    sector: 'Future of Work / EdTech',
-    askUSD: 250000,
-    mrrUSD: 4800,
-    momGrowthPct: 22.5,
-    sdg8Jobs: 42,
-    useOfFunds: ['Scale regional tech employer network', 'Expand mobile escrow contracts'],
-    matchedFunds: [
-      { name: 'FutureWork Africa Fund', matchPct: 95, thesisNote: 'Focus on SDG 8 decent work upskilling' },
-      { name: 'Catalyst Seed Ventures', matchPct: 89, thesisNote: 'B2B marketplaces in emerging markets' },
-    ],
-    blurb: 'TalentGrid has demonstrated 22.5% MoM growth with strong unit economics, creating 42 verified living-wage jobs in East Africa.',
-  },
-  {
-    id: 'd2',
-    startupName: 'AgroLogix Africa',
-    tagline: 'Cold-chain IoT logistics micro-hubs for smallholder produce cooperatives',
-    sector: 'AgriTech & Clean Energy',
-    askUSD: 350000,
-    mrrUSD: 8200,
-    momGrowthPct: 15.0,
-    sdg8Jobs: 48,
-    useOfFunds: ['Manufacture 12 solar cooling micro-hubs', 'Expand cooperative IoT sensor telemetry'],
-    matchedFunds: [
-      { name: 'ClimateResilience Ventures', matchPct: 93, thesisNote: 'Clean energy hardware & agricultural value chain' },
-      { name: 'Impact Horizon Fund', matchPct: 88, thesisNote: 'SDG 8 rural employment expansion' },
-    ],
-    blurb: 'AgroLogix reduces post-harvest loss by 40% for 320+ cooperative farmers, backed by verified $8.2k MRR on Cloud Run.',
-  },
-  {
-    id: 'd3',
-    startupName: 'SkillForge Africa',
-    tagline: 'Decent work passports & micro-escrow for certified industrial artisans',
-    sector: 'Vocational HR Tech',
-    askUSD: 200000,
-    mrrUSD: 5200,
-    momGrowthPct: 18.2,
-    sdg8Jobs: 24,
-    useOfFunds: ['Digital certification app launch', 'Artisan micro-stipend escrow guarantees'],
-    matchedFunds: [
-      { name: 'Novastar Seed Fund', matchPct: 91, thesisNote: 'Mass market livelihood formalization' },
-    ],
-    blurb: 'SkillForge guarantees living wages for 24+ certified industrial artisans with verified digital contracts.',
-  },
-];
-
 export default function InvestorsPage() {
-  const [deals] = useState<DealCapsuleItem[]>(DEALS);
-  const [selectedDeal, setSelectedDeal] = useState<DealCapsuleItem>(DEALS[0]);
+  const [deals, setDeals] = useState<DealCapsuleItem[]>([]);
+  const [selectedDeal, setSelectedDeal] = useState<DealCapsuleItem | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/venture/investor-deal')
+      .then(async res => {
+        if (!res.ok) throw new Error(`Venture API ${res.status}`);
+        const data = await res.json();
+        if (!alive) return;
+        const items: DealCapsuleItem[] = data.entities.map((e: any) => e.payload);
+        setDeals(items);
+        setSelectedDeal(items[0] || null);
+      })
+      .catch(err => alive && setLoadError(err.message || 'Failed to load deal capsules'));
+    return () => { alive = false; };
+  }, []);
 
   const handleCopyBlurb = (deal: DealCapsuleItem) => {
     navigator.clipboard.writeText(deal.blurb);
@@ -99,12 +66,20 @@ export default function InvestorsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Deal Cards Column */}
         <div className="lg:col-span-7 space-y-4">
+          {loadError && (
+            <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300 font-mono">
+              Deal room unreachable: {loadError}
+            </div>
+          )}
+          {!loadError && deals.length === 0 && (
+            <div className="text-xs text-slate-500 font-mono">Loading deal capsules…</div>
+          )}
           {deals.map(deal => (
             <div
               key={deal.id}
               onClick={() => setSelectedDeal(deal)}
               className={`p-5 rounded-2xl border transition cursor-pointer space-y-3 ${
-                selectedDeal.id === deal.id
+                selectedDeal?.id === deal.id
                   ? 'bg-slate-900 border-pink-500 shadow-xl shadow-pink-500/10'
                   : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
               }`}
@@ -151,6 +126,12 @@ export default function InvestorsPage() {
 
         {/* Selected Deal Capsule Preview */}
         <div className="lg:col-span-5">
+          {!selectedDeal && (
+            <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 text-xs text-slate-500 font-mono">
+              Select a deal capsule to preview.
+            </div>
+          )}
+          {selectedDeal && (
           <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5 sticky top-24 shadow-xl">
             <div className="flex items-start justify-between pb-3 border-b border-slate-800">
               <div>
@@ -212,6 +193,7 @@ export default function InvestorsPage() {
               <Download className="w-3.5 h-3.5" /> Download Deal Capsule (PDF / MD)
             </button>
           </div>
+          )}
         </div>
       </div>
     </div>

@@ -58,6 +58,13 @@ Exit criteria: Ask/Research/Plan/Execute modes selectable in UI; a two-agent res
 
 Exit criteria: venture pages (cap table, covenants, data room, grants, regulatory, investors) read from Brain + runtime, not seeded constants; a founder question produces a sourced decision record end-to-end (the Canada-vs-East-Africa scenario).
 
+- [x] Venture domain store: `venture_entities` table (tenant-scoped, `source` provenance), seed-once hydration, `GET/PUT /api/v1/venture/*` — captable/covenants/dataroom/investors pages read from it
+- [ ] Grants + regulatory pages: display data still seeded client-side (their POST actions already hit the API); move to `grant-program` / `regulatory-profile` domains
+- [ ] Venture CRUD UI: edit/delete entities from the pages (currently GET + scenario-save only)
+- [ ] Sourced decision record: founder question → Brain evidence + venture entities as citations → runtime analysis run → ADR-style decision record with citations (Canada-vs-East-Africa)
+- [ ] Decision surface UI: list/inspect decision records + their citations
+- [ ] verify-consul feature journeys for venture pages + decision flow
+
 ## Phase 6 — Deployment & ops
 
 Exit criteria: `terraform apply` produces a running Consul on GCP; deploy smoke test passes; backup/restore documented; long-running work on worker service via Cloud Tasks.

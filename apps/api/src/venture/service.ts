@@ -1,0 +1,154 @@
+import crypto from 'node:crypto';
+import { consulDb, VentureEntityRow } from '../db/sqlite';
+import {
+  CAPTABLE_SCENARIO_SEED,
+  COVENANT_SEEDS,
+  DATAROOM_DILIGENCE_SEEDS,
+  DATAROOM_SLIDE_SEEDS,
+  INVESTOR_DEAL_SEEDS,
+} from './seeds';
+
+/**
+ * Venture domains — the persisted backing store behind the dashboard's
+ * venture surfaces. Domains are logical collections of entities; payloads
+ * are domain-specific JSON. `source` records honest provenance:
+ *   seed  — hydrated once from repo constants on first access
+ *   user  — written through the API by a person
+ *   agent — written by a runtime run (e.g. an updated model output)
+ */
+export type VentureDomain =
+  | 'captable-scenario'
+  | 'covenant'
+  | 'dataroom-slide'
+  | 'dataroom-diligence'
+  | 'investor-deal';
+
+export const VENTURE_DOMAINS: VentureDomain[] = [
+  'captable-scenario',
+  'covenant',
+  'dataroom-slide',
+  'dataroom-diligence',
+  'investor-deal',
+];
+
+export interface VentureEntity {
+  entityId: string;
+  orgId: string;
+  domain: VentureDomain;
+  payload: unknown;
+  source: 'seed' | 'user' | 'agent';
+  createdAt: string;
+  updatedAt: string;
+}
+
+function slugify(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+/** Seed tuples per domain: stable entityId + the payload object. */
+function seedRowsFor(domain: VentureDomain): { entityId: string; payload: unknown }[] {
+  switch (domain) {
+    case 'captable-scenario':
+      return [{ entityId: 'captable-scenario', payload: CAPTABLE_SCENARIO_SEED }];
+    case 'covenant':
+      return COVENANT_SEEDS.map((c: any) => ({ entityId: c.id, payload: c }));
+    case 'dataroom-slide':
+      return DATAROOM_SLIDE_SEEDS.map((s: any) => ({
+        entityId: `slide-${String(s.slideNumber).padStart(2, '0')}`,
+        payload: s,
+      }));
+    case 'dataroom-diligence':
+      return DATAROOM_DILIGENCE_SEEDS.map((d: any) => ({
+        entityId: `dd-${slugify(d.title)}`,
+        payload: d,
+      }));
+    case 'investor-deal':
+      return INVESTOR_DEAL_SEEDS.map((d: any) => ({ entityId: d.id, payload: d }));
+    default: {
+      const neverDomain: never = domain;
+      throw new Error(`Unhandled venture domain: ${neverDomain as string}`);
+    }
+  }
+}
+
+function toEntity(row: VentureEntityRow): VentureEntity {
+  let payload: unknown;
+  try {
+    payload = JSON.parse(row.payload);
+  } catch {
+    payload = row.payload;
+  }
+  return {
+    entityId: row.entity_id,
+    orgId: row.org_id,
+    domain: row.domain as VentureDomain,
+    payload,
+    source: row.source,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+/** First-touch hydration: an empty domain is populated from repo seeds exactly once. */
+export function ensureDomainSeeded(orgId: string, domain: VentureDomain): void {
+  if (consulDb.listVentureEntities(orgId, domain).length > 0) return;
+  const now = new Date().toISOString();
+  for (const { entityId, payload } of seedRowsFor(domain)) {
+    consulDb.upsertVentureEntity({
+      entity_id: entityId,
+      org_id: orgId,
+      domain,
+      payload: JSON.stringify(payload),
+      source: 'seed',
+      created_at: now,
+      updated_at: now,
+    });
+  }
+}
+
+export function listDomain(orgId: string, domain: VentureDomain): VentureEntity[] {
+  ensureDomainSeeded(orgId, domain);
+  return consulDb.listVentureEntities(orgId, domain).map(toEntity);
+}
+
+export function listDomains(orgId: string): { domain: VentureDomain; count: number; sources: string[] }[] {
+  for (const d of VENTURE_DOMAINS) ensureDomainSeeded(orgId, d);
+  const counts = new Map(consulDb.countVentureEntities(orgId).map(c => [c.domain, c.count]));
+  return VENTURE_DOMAINS.map(domain => {
+    const sources = [...new Set(consulDb.listVentureEntities(orgId, domain).map(r => r.source))];
+    return { domain, count: counts.get(domain) || 0, sources };
+  });
+}
+
+export function getEntity(orgId: string, domain: VentureDomain, entityId: string): VentureEntity | undefined {
+  ensureDomainSeeded(orgId, domain);
+  const row = consulDb.getVentureEntity(orgId, domain, entityId);
+  return row ? toEntity(row) : undefined;
+}
+
+export function putEntity(
+  orgId: string,
+  domain: VentureDomain,
+  entityId: string,
+  payload: unknown,
+  source: 'user' | 'agent' = 'user',
+): VentureEntity {
+  ensureDomainSeeded(orgId, domain);
+  const existing = consulDb.getVentureEntity(orgId, domain, entityId);
+  const now = new Date().toISOString();
+  const row: VentureEntityRow = {
+    entity_id: entityId,
+    org_id: orgId,
+    domain,
+    payload: JSON.stringify(payload),
+    source,
+    created_at: existing?.created_at || now,
+    updated_at: now,
+  };
+  consulDb.upsertVentureEntity(row);
+  return toEntity(row);
+}
+
+export function newEntityId(prefix = 'ent'): string {
+  return `${prefix}-${crypto.randomBytes(4).toString('hex')}`;
+}

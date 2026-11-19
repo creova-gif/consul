@@ -16,6 +16,7 @@ import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
 import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.js';
 import { RunStatus } from './runtime/types.js';
 import { AIProviderType } from './ai/types.js';
+import { getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
 
 dotenv.config();
 
@@ -553,6 +554,46 @@ app.delete('/api/v1/brain/memories/:memoryId', (req: Request, res: Response) => 
   const deleted = consulDb.deleteMemory('local', req.params.memoryId);
   if (!deleted) return res.status(404).json({ error: `Memory ${req.params.memoryId} not found` });
   res.json({ deleted: req.params.memoryId });
+});
+
+// --- Venture domain store (backs the venture dashboard surfaces) ---
+function isVentureDomain(v: string): v is VentureDomain {
+  return (VENTURE_DOMAINS as string[]).includes(v);
+}
+
+app.get('/api/v1/venture/domains', (_req: Request, res: Response) => {
+  res.json({ domains: listDomains('local') });
+});
+
+app.get('/api/v1/venture/:domain', (req: Request, res: Response) => {
+  const { domain } = req.params;
+  if (!isVentureDomain(domain)) {
+    return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
+  }
+  res.json({ domain, entities: listDomain('local', domain) });
+});
+
+app.get('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
+  const { domain, entityId } = req.params;
+  if (!isVentureDomain(domain)) {
+    return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
+  }
+  const entity = getEntity('local', domain, entityId);
+  if (!entity) return res.status(404).json({ error: `Entity ${entityId} not found in ${domain}` });
+  res.json(entity);
+});
+
+app.put('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
+  const { domain, entityId } = req.params;
+  if (!isVentureDomain(domain)) {
+    return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
+  }
+  const { payload } = req.body || {};
+  if (payload === undefined) {
+    return res.status(400).json({ error: 'Missing payload' });
+  }
+  const entity = putEntity('local', domain, entityId, payload, 'user');
+  res.json(entity);
 });
 
 // --- Append-only audit ledger (hash-chained) ---

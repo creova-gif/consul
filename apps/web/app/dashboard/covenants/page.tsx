@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../../utils/api';
 import {
   ShieldAlert,
   CheckCircle2,
@@ -25,63 +26,20 @@ import EqualizerBarChart from '../../components/EqualizerBarChart';
 export default function CovenantsPage() {
   const [selectedTranche, setSelectedTranche] = useState<'TRANCHE_1' | 'TRANCHE_2' | 'TRANCHE_3'>('TRANCHE_2');
   const [disbursed, setDisbursed] = useState(false);
+  const [covenants, setCovenants] = useState<any[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const covenants = [
-    {
-      id: 'COV_MIN_CASH_BUFFER',
-      name: 'Minimum Cash Runway Covenant',
-      type: 'FINANCIAL',
-      threshold: '>= 3.0 Months Runway',
-      current: '6.0 months ($24,000 cash in bank)',
-      status: 'COMPLIANT',
-      remedy: 'None required.',
-    },
-    {
-      id: 'COV_BURN_MULTIPLE',
-      name: 'Capital Efficiency Burn Multiple',
-      type: 'FINANCIAL',
-      threshold: '<= 2.0x Net Burn / Net New ARR',
-      current: '1.33x (Healthy Series A target zone)',
-      status: 'COMPLIANT',
-      remedy: 'None required.',
-    },
-    {
-      id: 'COV_FOUNDER_SALARY',
-      name: 'Seed-Stage Founder Compensation Cap',
-      type: 'NEGATIVE',
-      threshold: '<= $4,000 / month cash salary',
-      current: '$3,000 / month',
-      status: 'COMPLIANT',
-      remedy: 'None required.',
-    },
-    {
-      id: 'COV_SENIOR_DEBT',
-      name: 'Unapproved Senior Debt Restriction',
-      type: 'NEGATIVE',
-      threshold: 'Zero unapproved liens or loans > $25k',
-      current: '$0 senior debt',
-      status: 'COMPLIANT',
-      remedy: 'None required.',
-    },
-    {
-      id: 'COV_FOUNDER_VESTING',
-      name: 'Standard Founder Equity Vesting',
-      type: 'AFFIRMATIVE',
-      threshold: '4-Year Vesting / 1-Year Cliff (83b filed)',
-      current: 'Executed across all co-founders',
-      status: 'COMPLIANT',
-      remedy: 'None required.',
-    },
-    {
-      id: 'COV_SDG8_LIVING_WAGE',
-      name: 'UN SDG 8 Decent Work Living Wage',
-      type: 'SDG_IMPACT',
-      threshold: '>= 120% Regional Statutory Minimum Wage',
-      current: '100% of staff verified with living wages',
-      status: 'COMPLIANT',
-      remedy: 'None required.',
-    },
-  ];
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/venture/covenant')
+      .then(async res => {
+        if (!res.ok) throw new Error(`Venture API ${res.status}`);
+        const data = await res.json();
+        if (alive) setCovenants(data.entities.map((e: any) => e.payload));
+      })
+      .catch(err => alive && setLoadError(err.message || 'Failed to load covenants'));
+    return () => { alive = false; };
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -344,6 +302,14 @@ export default function CovenantsPage() {
           <FileCheck2 className="w-4 h-4 text-indigo-400" /> Active Venture Covenants Registry
         </h3>
 
+        {loadError && (
+          <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300 font-mono">
+            Covenant store unreachable: {loadError}
+          </div>
+        )}
+        {!loadError && covenants.length === 0 && (
+          <div className="text-xs text-slate-500 font-mono">Loading covenant telemetry…</div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {covenants.map(cov => (
             <div key={cov.id} className="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80 space-y-2">

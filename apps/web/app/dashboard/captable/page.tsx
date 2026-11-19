@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '../../utils/api';
 import {
   PieChart,
   Users,
@@ -23,6 +24,47 @@ export default function CapTablePage() {
   const [simulateSeriesA, setSimulateSeriesA] = useState(true);
   const [seriesAPreMoney, setSeriesAPreMoney] = useState(15000000); // $15M
   const [seriesARaise, setSeriesARaise] = useState(3000000); // $3M
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  // Scenario params hydrate from the persisted venture store — the simulated
+  // table survives reloads and is editable elsewhere via the venture API.
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/venture/captable-scenario')
+      .then(async res => {
+        if (!res.ok) throw new Error(`Venture API ${res.status}`);
+        const data = await res.json();
+        const p = data.entities?.[0]?.payload;
+        if (!alive || !p) return;
+        if (typeof p.safeRaise === 'number') setSafeRaise(p.safeRaise);
+        if (typeof p.valCap === 'number') setValCap(p.valCap);
+        if (typeof p.esopPool === 'number') setEsopPool(p.esopPool);
+        if (typeof p.acceleratorPct === 'number') setAcceleratorPct(p.acceleratorPct);
+        if (typeof p.simulateSeriesA === 'boolean') setSimulateSeriesA(p.simulateSeriesA);
+        if (typeof p.seriesAPreMoney === 'number') setSeriesAPreMoney(p.seriesAPreMoney);
+        if (typeof p.seriesARaise === 'number') setSeriesARaise(p.seriesARaise);
+      })
+      .catch(err => alive && setLoadError(err.message || 'Failed to load cap table scenario'));
+    return () => { alive = false; };
+  }, []);
+
+  const saveScenario = () => {
+    setSaveState('saving');
+    apiFetch('/api/v1/venture/captable-scenario/captable-scenario', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        payload: { safeRaise, valCap, esopPool, acceleratorPct, simulateSeriesA, seriesAPreMoney, seriesARaise },
+      }),
+    })
+      .then(res => {
+        if (!res.ok) throw new Error(`Venture API ${res.status}`);
+        setSaveState('saved');
+        setTimeout(() => setSaveState('idle'), 2000);
+      })
+      .catch(() => setSaveState('error'));
+  };
 
   // Post-Money SAFE Calculations
   const safeOwnershipPct = parseFloat(((safeRaise / valCap) * 100).toFixed(2));
@@ -57,11 +99,24 @@ export default function CapTablePage() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={saveScenario}
+            disabled={saveState === 'saving'}
+            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-semibold transition"
+          >
+            {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved ✓' : saveState === 'error' ? 'Save failed' : 'Save Scenario'}
+          </button>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-pink-950 text-pink-400 border border-pink-800 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> YC Post-Money SAFE Standard
           </span>
         </div>
       </div>
+
+      {loadError && (
+        <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-4 py-3 text-xs text-rose-300 font-mono">
+          Venture store unreachable: {loadError}
+        </div>
+      )}
 
       {/* Control Sliders & Real-Time Cap Table Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
