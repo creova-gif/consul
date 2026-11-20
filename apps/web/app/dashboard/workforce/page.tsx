@@ -24,6 +24,7 @@ import {
   Layers,
 } from 'lucide-react';
 import NodeGraphCanvas from '../../components/NodeGraphCanvas';
+import Sigil from '../../components/brand/Sigil';
 import { apiFetch, streamRunEvents } from '../../utils/api';
 
 interface SkillItem {
@@ -555,7 +556,10 @@ Validate that economic growth translates into fair, formal employment and verifi
                   </span>
                   <span className="text-[10px] font-mono text-indigo-400">{skill.markdownPath}</span>
                 </div>
-                <div className="text-xs font-bold text-white">{skill.role}</div>
+                <div className="flex items-center gap-2.5 mb-1.5">
+                  <Sigil name={skill.role} size={28} active={activeSkillId === skill.id} />
+                  <div className="text-xs font-bold text-white">{skill.role}</div>
+                </div>
                 <div className="text-[11px] text-indigo-300 font-medium mb-1.5">{skill.name}</div>
                 <p className="text-[11px] text-slate-400 leading-relaxed">{skill.description}</p>
               </div>

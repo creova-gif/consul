@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Rocket,
   LayoutDashboard,
   UserCheck,
   Target,
@@ -27,6 +26,7 @@ import {
   Scale
 } from 'lucide-react';
 import SettingsModal from './SettingsModal';
+import Countersign from './brand/Countersign';
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -63,11 +63,9 @@ export default function AppSidebar() {
         <div>
           <div className="p-4 border-b border-slate-800/60">
             <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
-              <span className="p-2 rounded-xl bg-cyan-600/20 text-cyan-400 border border-cyan-500/30 shadow-sm shadow-cyan-500/20">
-                <Rocket className="w-4 h-4 text-cyan-400" />
-              </span>
+              <Countersign size={26} />
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                <span className="font-extrabold text-base tracking-tight text-[#F2F1EC]">
                   Consul
                 </span>
                 <span className="text-[10px] text-slate-500 font-mono -mt-0.5">Sovereign Founder OS</span>

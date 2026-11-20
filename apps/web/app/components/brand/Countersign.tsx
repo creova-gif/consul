@@ -1,0 +1,36 @@
+/**
+ * Consul mark — The Countersign. Two co-signing arc strokes with a deliberate
+ * gap at the spine: cyan = founder signature, ink = agent countersignature.
+ * Canonical export: apps/web/brand/countersign.svg (keep in sync).
+ * Rules: never close the gap, never gradient the strokes, never recolor
+ * outside the semantic contract, never rotate.
+ */
+
+interface CountersignProps {
+  size?: number;
+}
+
+export default function Countersign({ size = 24 }: CountersignProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M38 13.5 A17 17 0 0 0 24 7 C14.6 7 7 14.6 7 24"
+        stroke="var(--consul-attested)"
+        strokeWidth="4"
+        strokeLinecap="square"
+      />
+      <path
+        d="M38 34.5 A17 17 0 0 1 24 41 C14.6 41 7 33.4 7 24"
+        stroke="var(--consul-ink)"
+        strokeWidth="4"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
