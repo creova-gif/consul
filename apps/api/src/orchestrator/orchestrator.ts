@@ -232,6 +232,10 @@ export class OrchestratorService {
     return cryptographicApprovalVault.executeActionRequest(actionId, adapterName);
   }
 
+  listSettlementAdapters() {
+    return cryptographicApprovalVault.listSettlementAdapters();
+  }
+
   confirmVaultSettlement(actionId: string, input: { externalRef: string; proof: string; attestedBy: string }) {
     return cryptographicApprovalVault.confirmSettlement(actionId, input);
   }

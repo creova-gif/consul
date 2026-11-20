@@ -69,7 +69,7 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
     assert.strictEqual(res.request.signatures[0].signatureScheme, 'HMAC');
   });
 
-  test('APPROVED → EXECUTING → CONFIRMED requires attested external proof', () => {
+  test('APPROVED → EXECUTING → CONFIRMED requires attested external proof', async () => {
     const action = makeAction();
     cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
     cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
@@ -81,8 +81,9 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
     // Cannot confirm before executing
     assert.throws(() => cryptographicApprovalVault.confirmSettlement(action.actionId, { externalRef: 'x', proof: 'p', attestedBy: 'op' }), /not EXECUTING/);
 
-    const executing = cryptographicApprovalVault.executeActionRequest(action.actionId);
+    const executing = await cryptographicApprovalVault.executeActionRequest(action.actionId);
     assert.strictEqual(executing.executionState, 'EXECUTING');
+    assert.strictEqual(executing.settlementAdapter, 'manual');
 
     // Proof is required — no fabricated hash
     assert.throws(() => cryptographicApprovalVault.confirmSettlement(action.actionId, { externalRef: '', proof: 'p', attestedBy: 'op' }), /externalRef, proof, and attestedBy/);
@@ -97,8 +98,49 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
     assert.strictEqual(confirmed.settlementAttestation?.attestedBy, 'ops@founderos.local');
 
     // Terminal — cannot re-execute or re-confirm
-    assert.throws(() => cryptographicApprovalVault.executeActionRequest(action.actionId), /not awaiting execution/);
+    await assert.rejects(() => cryptographicApprovalVault.executeActionRequest(action.actionId), /not awaiting execution/);
     assert.throws(() => cryptographicApprovalVault.confirmSettlement(action.actionId, { externalRef: 'x', proof: 'p', attestedBy: 'op' }), /not EXECUTING/);
+  });
+
+  test('sandbox adapter settles programmatically with a labeled simulated reference', async () => {
+    const action = makeAction();
+    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+
+    const adapters = cryptographicApprovalVault.listSettlementAdapters();
+    assert.ok(adapters.some(a => a.name === 'manual' && !a.programmable));
+    assert.ok(adapters.some(a => a.name === 'sandbox' && a.programmable));
+
+    const settled = await cryptographicApprovalVault.executeActionRequest(action.actionId, 'sandbox');
+    assert.strictEqual(settled.executionState, 'CONFIRMED');
+    assert.strictEqual(settled.settlementAdapter, 'sandbox');
+    assert.ok(settled.executionTransactionHash?.startsWith('sandbox_tx_'));
+    assert.ok(settled.settlementAttestation?.proof.includes('[SIMULATED]'));
+    assert.strictEqual(settled.settlementAttestation?.attestedBy, 'adapter:sandbox');
+  });
+
+  test('unknown adapter is rejected; failing adapter records the error and stays EXECUTING', async () => {
+    const action = makeAction();
+    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+
+    await assert.rejects(() => cryptographicApprovalVault.executeActionRequest(action.actionId, 'mercury'), /Unknown settlement adapter 'mercury'/);
+
+    cryptographicApprovalVault.registerSettlementAdapter({
+      name: 'failing-test-adapter',
+      async settle() { throw new Error('rail timeout: no response in 30s'); },
+    });
+    const failed = await cryptographicApprovalVault.executeActionRequest(action.actionId, 'failing-test-adapter');
+    assert.strictEqual(failed.executionState, 'EXECUTING');
+    assert.strictEqual(failed.settlementError, 'rail timeout: no response in 30s');
+
+    // Operator fallback remains available after an adapter failure
+    const confirmed = cryptographicApprovalVault.confirmSettlement(action.actionId, {
+      externalRef: 'fallback-ref-1',
+      proof: 'operator completed disbursement manually',
+      attestedBy: 'ops@founderos.local',
+    });
+    assert.strictEqual(confirmed.executionState, 'CONFIRMED');
   });
 
   test('vault lifecycle events are chained in the audit ledger', () => {

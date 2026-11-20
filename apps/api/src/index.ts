@@ -354,11 +354,17 @@ app.post('/api/v1/orchestrator/vault/keys', requireRole('ADMIN'), (req: Request,
   }
 });
 
+app.get('/api/v1/orchestrator/vault/adapters', (_req: Request, res: Response) => {
+  return res.json({ adapters: orchestratorService.listSettlementAdapters() });
+});
+
 // Settlement lifecycle: APPROVED/AWAITING_EXECUTION → EXECUTING → CONFIRMED.
-// CONFIRMED requires an operator-attested external reference + proof.
-app.post('/api/v1/orchestrator/vault/:actionId/execute', (req: Request, res: Response) => {
+// 'manual' adapter → EXECUTING, operator attests via /confirm.
+// Programmable adapters → settle() auto-confirms with its own ref+proof;
+// failures are recorded in settlementError and stay EXECUTING.
+app.post('/api/v1/orchestrator/vault/:actionId/execute', async (req: Request, res: Response) => {
   try {
-    const request = orchestratorService.executeVaultAction(req.params.actionId, req.body?.adapter);
+    const request = await orchestratorService.executeVaultAction(req.params.actionId, req.body?.adapter);
     return res.json({ request });
   } catch (err: any) {
     return res.status(400).json({ error: err.message });

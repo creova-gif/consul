@@ -40,6 +40,7 @@ interface PendingAction {
   executionState?: 'AWAITING_EXECUTION' | 'EXECUTING' | 'CONFIRMED';
   executionTransactionHash?: string;
   settlementAdapter?: string;
+  settlementError?: string;
   settlementAttestation?: {
     proof: string;
     attestedBy: string;
@@ -117,14 +118,14 @@ export default function VaultPage() {
     }
   };
 
-  const handleExecute = async (actionId: string) => {
+  const handleExecute = async (actionId: string, adapter = 'manual') => {
     setLedgerBusy(actionId);
     setLedgerError(null);
     try {
       const res = await apiFetch(`/api/v1/orchestrator/vault/${actionId}/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adapter: 'manual' }),
+        body: JSON.stringify({ adapter }),
       });
       const data = await res.json();
       if (!res.ok || data.error) {
@@ -365,6 +366,11 @@ export default function VaultPage() {
                       {entry.actionId} · {entry.actionType.replace(/_/g, ' ')}
                       {entry.settlementAdapter ? ` · adapter: ${entry.settlementAdapter}` : ''}
                     </div>
+                    {entry.settlementError && (
+                      <div className="text-[10px] font-mono text-consul-rejected truncate">
+                        adapter failed: {entry.settlementError}
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="font-mono text-consul-secondary">${(entry.amountUSD ?? 0).toLocaleString()}</span>
@@ -386,13 +392,22 @@ export default function VaultPage() {
                           : entry.status}
                     </span>
                     {entry.executionState === 'AWAITING_EXECUTION' && (
-                      <button
-                        onClick={() => handleExecute(entry.actionId)}
-                        disabled={ledgerBusy === entry.actionId}
-                        className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition disabled:opacity-40"
-                      >
-                        {ledgerBusy === entry.actionId ? 'Executing…' : 'Mark Executed'}
-                      </button>
+                      <>
+                        <button
+                          onClick={() => handleExecute(entry.actionId)}
+                          disabled={ledgerBusy === entry.actionId}
+                          className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition disabled:opacity-40"
+                        >
+                          {ledgerBusy === entry.actionId ? 'Executing…' : 'Mark Executed'}
+                        </button>
+                        <button
+                          onClick={() => handleExecute(entry.actionId, 'sandbox')}
+                          disabled={ledgerBusy === entry.actionId}
+                          className="px-2.5 py-1 rounded-lg border border-dashed border-consul-pending/50 text-consul-pending font-semibold transition disabled:opacity-40"
+                        >
+                          Settle via Sandbox
+                        </button>
+                      </>
                     )}
                     {entry.executionState === 'EXECUTING' && (
                       <button

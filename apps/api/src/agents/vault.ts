@@ -11,11 +11,33 @@ export interface SettlementAdapter {
   name: string;
   /**
    * Attempt real external settlement. Returns the external reference +
-   * proof on success; throws on failure. 'manual' is the only adapter
-   * today — settlement is operator-attested via confirmSettlement.
+   * proof on success; throws on failure. Adapters without settle() are
+   * operator-attested — the operator calls /confirm themselves ('manual').
    */
   settle?(request: ConsequentialActionRequest): Promise<{ externalRef: string; proof: string }>;
 }
+
+/**
+ * 'manual' — no programmatic settlement. The operator performs the
+ * disbursement on the real rail and attests it via /confirm. Default.
+ */
+export const manualSettlementAdapter: SettlementAdapter = { name: 'manual' };
+
+/**
+ * 'sandbox' — deterministic simulated rail. Proves the programmatic
+ * settle→confirm chain offline; the reference is labeled [SIMULATED]
+ * and attests to nothing about any external rail.
+ */
+export const sandboxSettlementAdapter: SettlementAdapter = {
+  name: 'sandbox',
+  async settle(request) {
+    const ref = `sandbox_tx_${crypto.createHash('sha256').update(request.actionId).digest('hex').slice(0, 16)}`;
+    return {
+      externalRef: ref,
+      proof: `[SIMULATED] deterministic sandbox settlement of ${request.actionType} ${request.actionId} — no external rail contacted`,
+    };
+  },
+};
 
 export interface ConsequentialActionRequest {
   actionId: string;
@@ -48,6 +70,8 @@ export interface ConsequentialActionRequest {
   /** Set only by a settlement adapter/operator attesting external settlement. */
   executionTransactionHash?: string;
   settlementAdapter?: string;
+  /** Last adapter settle() failure — recorded, never hidden. */
+  settlementError?: string;
   settlementAttestation?: {
     proof: string;
     attestedBy: string;
@@ -59,6 +83,7 @@ export class CryptographicApprovalVault {
   private secretKey: string;
   private pendingQueue: Map<string, ConsequentialActionRequest> = new Map();
   private auditLog: ConsequentialActionRequest[] = [];
+  private adapters = new Map<string, SettlementAdapter>();
 
   constructor(secretKey = process.env.VAULT_HMAC_SECRET) {
     if (secretKey) {
@@ -70,10 +95,21 @@ export class CryptographicApprovalVault {
         'Signatures remain verifiable for this process lifetime only; set VAULT_HMAC_SECRET for stable signatures.'
       );
     }
+    this.registerSettlementAdapter(manualSettlementAdapter);
+    this.registerSettlementAdapter(sandboxSettlementAdapter);
     this.loadPersistedRequests();
     if (this.pendingQueue.size === 0 && this.auditLog.length === 0) {
       this.seedDefaultRequests();
     }
+  }
+
+  /** Register a real settlement rail (e.g. a bank/MS-Pesa client). Later registrations override by name. */
+  registerSettlementAdapter(adapter: SettlementAdapter): void {
+    this.adapters.set(adapter.name, adapter);
+  }
+
+  listSettlementAdapters(): { name: string; programmable: boolean }[] {
+    return [...this.adapters.values()].map(a => ({ name: a.name, programmable: !!a.settle }));
   }
 
   createActionRequest(params: {
@@ -229,22 +265,48 @@ export class CryptographicApprovalVault {
   }
 
   /**
-   * APPROVED → EXECUTING. Marks the action as handed to a settlement
-   * adapter. 'manual' is the honest default: an operator later attests
-   * the external settlement via confirmSettlement.
+   * APPROVED → EXECUTING → (CONFIRMED when the adapter settles).
+   *
+   * 'manual' (default) hands the action to an operator who attests via
+   * confirmSettlement. A programmable adapter runs settle() itself: on
+   * success its returned externalRef + proof auto-confirm the action —
+   * the adapter IS the attestor; on failure the error is recorded in
+   * settlementError and the action stays EXECUTING for operator fallback.
+   * An adapter failure is never silently retried or hidden.
    */
-  executeActionRequest(actionId: string, adapterName = 'manual'): ConsequentialActionRequest {
+  async executeActionRequest(actionId: string, adapterName = 'manual'): Promise<ConsequentialActionRequest> {
     const request = this.getAction(actionId);
     if (!request) throw new Error(`Action request ${actionId} not found.`);
     if (request.status !== 'APPROVED' || request.executionState !== 'AWAITING_EXECUTION') {
       throw new Error(`Action ${actionId} is not awaiting execution (status=${request.status}, executionState=${request.executionState ?? 'none'}).`);
     }
+    const adapter = this.adapters.get(adapterName);
+    if (!adapter) {
+      throw new Error(`Unknown settlement adapter '${adapterName}' — registered: ${[...this.adapters.keys()].join(', ')}`);
+    }
     request.executionState = 'EXECUTING';
     request.settlementAdapter = adapterName;
+    delete request.settlementError;
     this.recordAuditSnapshot(request);
     this.persist(request);
     consulDb.appendAuditEvent('vault.execution_started', { actionId, adapter: adapterName });
-    return request;
+
+    if (!adapter.settle) return request; // operator-attested path
+
+    try {
+      const { externalRef, proof } = await adapter.settle(request);
+      return this.confirmSettlement(actionId, { externalRef, proof, attestedBy: `adapter:${adapter.name}` });
+    } catch (err) {
+      request.settlementError = err instanceof Error ? err.message : String(err);
+      this.recordAuditSnapshot(request);
+      this.persist(request);
+      consulDb.appendAuditEvent('vault.settlement_adapter_failed', {
+        actionId,
+        adapter: adapterName,
+        error: request.settlementError,
+      });
+      return request;
+    }
   }
 
   /**
