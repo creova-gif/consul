@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Agent sigil CF">
+  <!-- Consul agent sigil — CF. Indigo = WHO (identity), never a status. -->
+  <rect x="0.5" y="0.5" width="39" height="39" fill="#101220" stroke="#6366F1" stroke-width="1"/>
+  <text x="50%" y="50%" dy="0.36em" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="700" font-size="13.600000000000001" fill="#A5B4FC">CF</text>
+</svg>
