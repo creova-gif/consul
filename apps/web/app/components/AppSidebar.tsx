@@ -58,30 +58,30 @@ export default function AppSidebar() {
 
   return (
     <>
-      <aside className="w-64 bg-[#0a0c12] border-r border-slate-800/80 flex flex-col justify-between shrink-0 h-screen sticky top-0 z-40 select-none">
+      <aside className="w-64 bg-consul-ground border-r border-consul-hairline flex flex-col justify-between shrink-0 h-screen sticky top-0 z-40 select-none">
         {/* Top: Logo & Workspace Switcher (Sample 4 Matching) */}
         <div>
-          <div className="p-4 border-b border-slate-800/60">
+          <div className="p-4 border-b border-consul-hairline">
             <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
               <Countersign size={26} />
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-[#F2F1EC]">
+                <span className="font-extrabold text-base tracking-tight text-consul-ink">
                   Consul
                 </span>
-                <span className="text-[10px] text-slate-500 font-mono -mt-0.5">Sovereign Founder OS</span>
+                <span className="text-[10px] text-consul-muted font-mono -mt-0.5">Sovereign Founder OS</span>
               </div>
             </Link>
 
             {/* Workspace Selector Button (Efferd Style) */}
-            <div className="mt-3 bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between hover:border-slate-700 cursor-pointer transition">
+            <div className="mt-3 bg-consul-void/80 border border-consul-hairline rounded-xl p-2.5 flex items-center justify-between hover:border-consul-muted cursor-pointer transition">
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
+                <span className="w-2.5 h-2.5 rounded-full bg-consul-settled shadow-sm shadow-consul-settled/50" />
                 <div className="text-left">
-                  <div className="text-xs font-bold text-white tracking-tight">Acme Studio</div>
-                  <div className="text-[10px] font-mono text-cyan-400">Founder Mode</div>
+                  <div className="text-xs font-bold text-consul-ink tracking-tight">Acme Studio</div>
+                  <div className="text-[10px] font-mono text-consul-attested">Founder Mode</div>
                 </div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+              <ChevronDown className="w-3.5 h-3.5 text-consul-muted" />
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export default function AppSidebar() {
           <div className="px-3 py-4 space-y-6 overflow-y-auto max-h-[calc(100vh-280px)]">
             {navigationGroups.map((group) => (
               <div key={group.group} className="space-y-1">
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-consul-muted font-mono">
                   {group.group}
                 </div>
                 <div className="space-y-0.5 pt-1">
@@ -102,21 +102,21 @@ export default function AppSidebar() {
                         href={item.path}
                         className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all duration-150 ${
                           isActive
-                            ? 'bg-slate-900 border border-slate-800 text-white shadow-inner font-semibold'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40 border border-transparent'
+                            ? 'bg-consul-panel border border-consul-hairline text-consul-ink shadow-inner font-semibold'
+                            : 'text-consul-secondary hover:text-consul-ink hover:bg-consul-panel/40 border border-transparent'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-consul-attested' : 'text-consul-muted'}`} />
                           <span>{item.name}</span>
                         </div>
                         {item.tag && (
-                          <span className="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/60 text-[9px] font-mono">
+                          <span className="px-1.5 py-0.2 rounded bg-consul-attested/10 text-consul-attested border border-consul-attested/40 text-[9px] font-mono">
                             {item.tag}
                           </span>
                         )}
                         {item.badge && (
-                          <span className="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60 text-[9px] font-mono">
+                          <span className="px-1.5 py-0.2 rounded bg-consul-settled/10 text-consul-settled border border-consul-settled/40 text-[9px] font-mono">
                             {item.badge}
                           </span>
                         )}
@@ -130,35 +130,35 @@ export default function AppSidebar() {
         </div>
 
         {/* Bottom Area: Update Card & User Profile (Sample 4) */}
-        <div className="p-3 border-t border-slate-800/80 space-y-3 bg-[#08090d]">
+        <div className="p-3 border-t border-consul-hairline space-y-3 bg-consul-void">
           {/* Sovereign Local-First Card */}
-          <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800/80 space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
-              <span className="flex items-center gap-1.5 text-cyan-400">
+          <div className="p-3 rounded-xl bg-consul-panel/80 border border-consul-hairline space-y-1">
+            <div className="flex items-center justify-between text-[11px] font-bold text-consul-secondary">
+              <span className="flex items-center gap-1.5 text-consul-attested">
                 <Sparkles className="w-3.5 h-3.5" /> What's New
               </span>
-              <span className="text-[9px] text-emerald-400 font-mono">v1.2</span>
+              <span className="text-[9px] text-consul-settled font-mono">v1.2</span>
             </div>
-            <p className="text-[10px] text-slate-400 leading-tight">
+            <p className="text-[10px] text-consul-muted leading-tight">
               Obsidian Neo-SaaS layout active with live DAG canvas.
             </p>
           </div>
 
           {/* User Profile Pill (Sample 4 Bottom Widget) */}
-          <div className="p-2 rounded-xl bg-slate-950 border border-slate-800/80 flex items-center justify-between">
+          <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-consul-agent flex items-center justify-center text-white font-bold text-xs shadow-inner">
                 JM
               </div>
               <div className="text-left">
-                <div className="text-xs font-bold text-white tracking-tight">Justin M.</div>
-                <div className="text-[10px] text-slate-400 font-mono">Solo Founder</div>
+                <div className="text-xs font-bold text-consul-ink tracking-tight">Justin M.</div>
+                <div className="text-[10px] text-consul-muted font-mono">Solo Founder</div>
               </div>
             </div>
 
             <button
               onClick={() => setIsSettingsOpen(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
               title="Open Settings"
             >
               <Settings className="w-3.5 h-3.5" />
