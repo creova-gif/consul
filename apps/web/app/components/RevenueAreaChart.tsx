@@ -55,24 +55,24 @@ export default function RevenueAreaChart() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-3xl font-black font-mono text-white tracking-tight">
+            <span className="text-3xl font-black font-mono text-consul-ink tracking-tight">
               ${activePoint.value}K
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800/60 text-emerald-400 font-mono text-xs flex items-center gap-1 font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-consul-settled/10 border border-consul-settled/40 text-consul-settled font-mono text-xs flex items-center gap-1 font-bold">
               <TrendingUp className="w-3 h-3" /> +27.4% vs trailing 30d
             </span>
           </div>
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="text-xs text-consul-secondary mt-1">
             Monthly Recurring Revenue & Capital Solvency Velocity
           </div>
         </div>
 
         {/* Date Filter & Tooling */}
         <div className="flex items-center gap-2">
-          <button className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium flex items-center gap-2 transition">
-            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+          <button className="px-3 py-1.5 rounded-xl bg-consul-panel border border-consul-hairline text-consul-secondary hover:text-consul-ink text-xs font-medium flex items-center gap-2 transition">
+            <Calendar className="w-3.5 h-3.5 text-consul-attested" />
             <span>Apr 16 - May 15, 2026</span>
-            <ChevronDown className="w-3 h-3 text-slate-500" />
+            <ChevronDown className="w-3 h-3 text-consul-muted" />
           </button>
         </div>
       </div>
@@ -82,17 +82,17 @@ export default function RevenueAreaChart() {
         {/* Floating Tooltip Pill (Sample 4) */}
         {activePoint && (
           <div
-            className="absolute z-20 -top-2 bg-slate-950/95 border border-cyan-500/50 rounded-xl px-3 py-1.5 shadow-xl text-xs backdrop-blur-md pointer-events-none transition-all duration-200"
+            className="absolute z-20 -top-2 bg-consul-void border border-consul-attested/50 rounded-xl px-3 py-1.5 shadow-xl text-xs backdrop-blur-md pointer-events-none transition-all duration-200"
             style={{
               left: `${(hoveredIdx / (DEFAULT_SERIES.length - 1)) * 80 + 10}%`,
               transform: 'translateX(-50%)',
             }}
           >
-            <div className="text-[10px] text-slate-400 font-mono">{activePoint.date}</div>
+            <div className="text-[10px] text-consul-secondary font-mono">{activePoint.date}</div>
             <div className="flex items-center gap-2 mt-0.5 font-mono">
-              <span className="text-white font-bold">MRR: ${activePoint.value}K</span>
-              <span className="text-slate-500">|</span>
-              <span className="text-rose-400">Burn: ${activePoint.burn}K</span>
+              <span className="text-consul-ink font-bold">MRR: ${activePoint.value}K</span>
+              <span className="text-consul-muted">|</span>
+              <span className="text-consul-rejected">Burn: ${activePoint.burn}K</span>
             </div>
           </div>
         )}
@@ -153,13 +153,13 @@ export default function RevenueAreaChart() {
         </svg>
 
         {/* Timeline Bottom Axis Labels */}
-        <div className="flex items-center justify-between px-6 pt-1 text-[11px] text-slate-500 font-mono">
+        <div className="flex items-center justify-between px-6 pt-1 text-[11px] text-consul-muted font-mono">
           {DEFAULT_SERIES.map((d, i) => (
             <button
               key={i}
               onClick={() => setHoveredIdx(i)}
-              className={`hover:text-cyan-400 transition ${
-                i === hoveredIdx ? 'text-cyan-400 font-bold' : ''
+              className={`hover:text-consul-attested transition ${
+                i === hoveredIdx ? 'text-consul-attested font-bold' : ''
               }`}
             >
               {d.shortDate}

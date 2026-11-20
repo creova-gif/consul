@@ -92,46 +92,46 @@ export default function GrantsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <DollarSign className="w-6 h-6 text-emerald-400" /> Milestone Verification & Mobile Money Grants
+          <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
+            <DollarSign className="w-6 h-6 text-consul-settled" /> Milestone Verification & Mobile Money Grants
           </h1>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated milestone verification via Agent 5 with instant Mobile Money stipends (M-Pesa / MTN MoMo).
           </p>
         </div>
       </div>
 
       {disburseError && (
-        <div className="text-[12px] text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl px-4 py-3">
+        <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3">
           {disburseError}
         </div>
       )}
       {loadError && (
-        <div className="text-[12px] text-rose-300 bg-rose-950/40 border border-rose-800/60 rounded-xl px-4 py-3">
+        <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3">
           Venture store unreachable: {loadError}
         </div>
       )}
       {!loadError && claims.length === 0 && (
-        <div className="text-xs text-slate-500 font-mono">Loading milestone claims…</div>
+        <div className="text-xs text-consul-muted font-mono">Loading milestone claims…</div>
       )}
 
       <div className="grid grid-cols-1 gap-4">
         {claims.map(claim => (
-          <div key={claim.id} className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div key={claim.id} className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4 shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-consul-hairline">
               <div>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{claim.startupName}</span>
-                <h3 className="text-base font-bold text-white">{claim.milestoneTitle}</h3>
+                <span className="text-[10px] font-bold text-consul-muted uppercase tracking-wider">{claim.startupName}</span>
+                <h3 className="text-base font-bold text-consul-ink">{claim.milestoneTitle}</h3>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-black text-emerald-400">${claim.grantAmountUSD.toLocaleString()}</span>
+                <span className="text-lg font-black text-consul-settled">${claim.grantAmountUSD.toLocaleString()}</span>
                 <span
                   className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
                     claim.status === 'DISBURSED'
-                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                      : 'bg-amber-950 text-amber-400 border border-amber-800'
+                      ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+                      : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
                   }`}
                 >
                   {claim.status.replace(/_/g, ' ')}
@@ -141,31 +141,31 @@ export default function GrantsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="space-y-1">
-                <span className="font-semibold text-slate-400 uppercase tracking-wider text-[10px]">Requirement</span>
-                <p className="text-slate-300 bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
+                <span className="font-semibold text-consul-secondary uppercase tracking-wider text-[10px]">Requirement</span>
+                <p className="text-consul-secondary bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {claim.targetDescription}
                 </p>
               </div>
               <div className="space-y-1">
-                <span className="font-semibold text-slate-400 uppercase tracking-wider text-[10px]">Submitted Evidence & Proof</span>
-                <p className="text-slate-300 bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
+                <span className="font-semibold text-consul-secondary uppercase tracking-wider text-[10px]">Submitted Evidence & Proof</span>
+                <p className="text-consul-secondary bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {claim.proofDetails}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs">
-              <div className="flex items-center gap-4 text-slate-400">
+              <div className="flex items-center gap-4 text-consul-secondary">
                 <span className="flex items-center gap-1">
-                  <Smartphone className="w-3.5 h-3.5 text-slate-500" /> {claim.carrier}: {claim.recipientPhone}
+                  <Smartphone className="w-3.5 h-3.5 text-consul-muted" /> {claim.carrier}: {claim.recipientPhone}
                 </span>
-                <span className="text-blue-400 font-semibold">
+                <span className="text-consul-agent font-semibold">
                   +{claim.reportedJobs} SDG 8 Jobs Reported
                 </span>
               </div>
 
               {claim.status === 'DISBURSED' ? (
-                <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono bg-emerald-950/40 px-3 py-1.5 rounded-lg border border-emerald-800/50">
+                <div className="flex items-center gap-2 text-consul-settled text-xs font-mono bg-consul-settled/10 px-3 py-1.5 rounded-lg border border-consul-settled/40">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Txn: {claim.transactionId}</span>
                 </div>
@@ -173,7 +173,7 @@ export default function GrantsPage() {
                 <button
                   disabled={evaluatingId === claim.id}
                   onClick={() => handleVerifyAndDisburse(claim)}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-consul-settled hover:bg-consul-settled text-consul-ink font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {evaluatingId === claim.id ? (
                     <>
@@ -189,8 +189,8 @@ export default function GrantsPage() {
             </div>
 
             {claim.auditNotes && (
-              <div className="text-[11px] text-slate-400 bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/60 flex items-start gap-2">
-                <FileCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="text-[11px] text-consul-secondary bg-consul-void p-2.5 rounded-lg border border-consul-hairline flex items-start gap-2">
+                <FileCheck className="w-3.5 h-3.5 text-consul-settled shrink-0 mt-0.5" />
                 <span><strong>AI Audit Trail:</strong> {claim.auditNotes}</span>
               </div>
             )}

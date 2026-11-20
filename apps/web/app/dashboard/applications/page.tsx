@@ -75,26 +75,26 @@ export default function AdmissionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <LayoutDashboard className="w-6 h-6 text-blue-400" /> Admissions & Application Board
+          <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
+            <LayoutDashboard className="w-6 h-6 text-consul-agent" /> Admissions & Application Board
           </h1>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated 100-point rubric evaluation and SDG 8 compliance across all cohort applicants.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400 flex items-center gap-1"><Filter className="w-3.5 h-3.5" /> Filter:</span>
+          <span className="text-xs text-consul-secondary flex items-center gap-1"><Filter className="w-3.5 h-3.5" /> Filter:</span>
           {(['ALL', 'ACCEPTED', 'INTERVIEW', 'WAITLIST'] as const).map(filter => (
             <button
               key={filter}
               onClick={() => setSelectedFilter(filter)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                 selectedFilter === filter
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-consul-agent text-consul-ink'
+                  : 'bg-consul-panel text-consul-secondary hover:text-consul-ink border border-consul-hairline'
               }`}
             >
               {filter}
@@ -112,30 +112,30 @@ export default function AdmissionsPage() {
               onClick={() => setSelectedApp(app)}
               className={`p-4 rounded-xl border transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 selectedApp?.id === app.id
-                  ? 'bg-slate-900 border-blue-500 shadow-lg shadow-blue-500/10'
-                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                  ? 'bg-consul-panel border-consul-agent shadow-lg shadow-consul-agent/10'
+                  : 'bg-consul-panel/60 border-consul-hairline hover:border-consul-hairline'
               }`}
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-white text-sm">{app.name}</h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-950 text-slate-400 border border-slate-800">
+                  <h3 className="font-bold text-consul-ink text-sm">{app.name}</h3>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-consul-void text-consul-secondary border border-consul-hairline">
                     {app.sector}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400">Founders: {app.founders}</p>
-                <p className="text-xs text-slate-300">{app.highlight}</p>
+                <p className="text-xs text-consul-secondary">Founders: {app.founders}</p>
+                <p className="text-xs text-consul-secondary">{app.highlight}</p>
               </div>
 
               <div className="flex sm:flex-col items-center sm:items-end justify-between shrink-0">
-                <div className="text-xl font-black text-blue-400">{app.score}<span className="text-[11px] text-slate-500 font-normal">/100</span></div>
+                <div className="text-xl font-black text-consul-agent">{app.score}<span className="text-[11px] text-consul-muted font-normal">/100</span></div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     app.status === 'STRONG_ACCEPT'
-                      ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                      ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
                       : app.status === 'ACCEPT_TO_INTERVIEW'
-                      ? 'bg-blue-950 text-blue-300 border border-blue-800'
-                      : 'bg-amber-950 text-amber-300 border border-amber-800'
+                      ? 'bg-consul-agent/10 text-consul-agent border border-consul-agent/40'
+                      : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
                   }`}
                 >
                   {app.status.replace(/_/g, ' ')}
@@ -148,47 +148,47 @@ export default function AdmissionsPage() {
         {/* Selected Application Details */}
         <div className="lg:col-span-5">
           {selectedApp ? (
-            <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5 sticky top-24">
-              <div className="flex items-start justify-between pb-3 border-b border-slate-800">
+            <div className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-5 sticky top-24">
+              <div className="flex items-start justify-between pb-3 border-b border-consul-hairline">
                 <div>
-                  <h3 className="font-bold text-lg text-white">{selectedApp.name}</h3>
-                  <p className="text-xs text-slate-400">{selectedApp.sector}</p>
+                  <h3 className="font-bold text-lg text-consul-ink">{selectedApp.name}</h3>
+                  <p className="text-xs text-consul-secondary">{selectedApp.sector}</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-black text-blue-400">{selectedApp.score}/100</div>
-                  <span className="text-[10px] font-bold text-emerald-400">{selectedApp.status}</span>
+                  <div className="text-2xl font-black text-consul-agent">{selectedApp.score}/100</div>
+                  <span className="text-[10px] font-bold text-consul-settled">{selectedApp.status}</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                  <div className="text-slate-400">Monthly Revenue</div>
-                  <div className="text-base font-bold text-white mt-0.5">${selectedApp.mrr.toLocaleString()}</div>
+                <div className="p-3 rounded-lg bg-consul-void border border-consul-hairline">
+                  <div className="text-consul-secondary">Monthly Revenue</div>
+                  <div className="text-base font-bold text-consul-ink mt-0.5">${selectedApp.mrr.toLocaleString()}</div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800">
-                  <div className="text-slate-400">SDG 8 Jobs Created</div>
-                  <div className="text-base font-bold text-emerald-400 mt-0.5">+{selectedApp.sdgJobs} verified</div>
+                <div className="p-3 rounded-lg bg-consul-void border border-consul-hairline">
+                  <div className="text-consul-secondary">SDG 8 Jobs Created</div>
+                  <div className="text-base font-bold text-consul-settled mt-0.5">+{selectedApp.sdgJobs} verified</div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Rubric Summary</span>
-                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
+                <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">Rubric Summary</span>
+                <p className="text-xs text-consul-secondary leading-relaxed bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {selectedApp.highlight} Evaluated via Scorer Agent against Problem Grounding (18/20), Feasibility (22/25), and SDG 8 Job Impact (9/10).
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-slate-800 flex items-center gap-2">
-                <button className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+              <div className="pt-2 border-t border-consul-hairline flex items-center gap-2">
+                <button className="flex-1 py-2 rounded-lg bg-consul-agent hover:bg-consul-agent text-xs font-semibold text-consul-ink transition flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Advance to Interview
                 </button>
-                <button className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+                <button className="px-3 py-2 rounded-lg bg-consul-raised hover:bg-consul-raised text-xs font-semibold text-consul-secondary transition">
                   Reject
                 </button>
               </div>
             </div>
           ) : (
-            <div className="p-6 rounded-xl bg-slate-900/40 border border-slate-800 text-center text-slate-400 text-xs">
+            <div className="p-6 rounded-xl bg-consul-panel/40 border border-consul-hairline text-center text-consul-secondary text-xs">
               Select an applicant to view detailed rubric score and audit.
             </div>
           )}

@@ -20,32 +20,32 @@ export default function MetricSparklineTile({
 }: MetricSparklineTileProps) {
   const themeStyles = {
     gold: {
-      border: 'border-amber-500/30',
-      bg: 'bg-amber-950/20',
-      text: 'text-amber-400',
+      border: 'border-consul-pending/30',
+      bg: 'bg-consul-pending/10',
+      text: 'text-consul-pending',
       stroke: '#f59e0b',
-      iconBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      iconBg: 'bg-consul-pending/20 text-consul-pending border-consul-pending/40',
     },
     emerald: {
-      border: 'border-emerald-500/30',
-      bg: 'bg-emerald-950/20',
-      text: 'text-emerald-400',
+      border: 'border-consul-settled/30',
+      bg: 'bg-consul-settled/10',
+      text: 'text-consul-settled',
       stroke: '#10b981',
-      iconBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      iconBg: 'bg-consul-settled/20 text-consul-settled border-consul-settled/40',
     },
     purple: {
-      border: 'border-purple-500/30',
-      bg: 'bg-purple-950/20',
-      text: 'text-purple-400',
+      border: 'border-consul-agent/30',
+      bg: 'bg-consul-agent/10',
+      text: 'text-consul-agent',
       stroke: '#8b5cf6',
-      iconBg: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+      iconBg: 'bg-consul-agent/20 text-consul-agent border-consul-agent/40',
     },
     cyan: {
-      border: 'border-cyan-500/30',
-      bg: 'bg-cyan-950/20',
-      text: 'text-cyan-400',
+      border: 'border-consul-attested/30',
+      bg: 'bg-consul-attested/10',
+      text: 'text-consul-attested',
       stroke: '#06b6d4',
-      iconBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+      iconBg: 'bg-consul-attested/20 text-consul-attested border-consul-attested/40',
     },
   }[theme];
 
@@ -56,11 +56,11 @@ export default function MetricSparklineTile({
           {iconEmoji}
         </div>
         <div>
-          <div className="text-[11px] font-medium text-slate-400">{label}</div>
+          <div className="text-[11px] font-medium text-consul-secondary">{label}</div>
           <div className={`text-base font-extrabold font-mono tracking-tight ${themeStyles.text}`}>
             {value}
           </div>
-          <div className="text-[9px] text-slate-500 font-mono">{subtitle}</div>
+          <div className="text-[9px] text-consul-muted font-mono">{subtitle}</div>
         </div>
       </div>
 

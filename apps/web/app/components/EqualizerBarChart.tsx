@@ -24,13 +24,13 @@ export default function EqualizerBarChart({
   return (
     <div className="obsidian-card rounded-2xl p-6 flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="flex items-center justify-between text-xs text-consul-secondary">
           <span className="font-medium uppercase tracking-wider text-[11px]">{title}</span>
-          <span className="text-emerald-400 font-mono font-bold">{percentage}% Capacity</span>
+          <span className="text-consul-settled font-mono font-bold">{percentage}% Capacity</span>
         </div>
         <div className="flex items-baseline gap-2 mt-2">
-          <span className="text-3xl font-extrabold font-mono text-white tracking-tight">{totalCount}</span>
-          <span className="text-xs text-slate-400">{totalLabel}</span>
+          <span className="text-3xl font-extrabold font-mono text-consul-ink tracking-tight">{totalCount}</span>
+          <span className="text-xs text-consul-secondary">{totalLabel}</span>
         </div>
       </div>
 
@@ -52,8 +52,8 @@ export default function EqualizerBarChart({
                   style={{ height: `${barHeight}%` }}
                   className={`w-full rounded-sm transition-all duration-300 ${
                     isFilled
-                      ? 'bg-gradient-to-t from-cyan-600 to-cyan-400 shadow-sm shadow-cyan-500/20 group-hover:from-cyan-400 group-hover:to-white'
-                      : 'bg-slate-800/80 group-hover:bg-slate-700'
+                      ? 'bg-consul-panel   shadow-sm shadow-consul-attested/20 group-hover: group-hover:to-white'
+                      : 'bg-consul-raised/80 group-hover:bg-consul-raised'
                   }`}
                 />
               </div>
@@ -62,15 +62,15 @@ export default function EqualizerBarChart({
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono mt-2 pt-2 border-t border-slate-800/60">
+        <div className="flex items-center justify-between text-[10px] text-consul-muted font-mono mt-2 pt-2 border-t border-consul-hairline">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-cyan-400" />
-              <span className="text-slate-400">Autonomous</span>
+              <span className="w-2 h-2 rounded-full bg-consul-attested" />
+              <span className="text-consul-secondary">Autonomous</span>
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-slate-700" />
-              <span className="text-slate-500">Reserved</span>
+              <span className="w-2 h-2 rounded-full bg-consul-raised" />
+              <span className="text-consul-muted">Reserved</span>
             </span>
           </div>
           <span>Refreshed 2m ago</span>
@@ -78,9 +78,9 @@ export default function EqualizerBarChart({
       </div>
 
       {/* Bottom Summary Pill */}
-      <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 flex items-center justify-between text-xs">
-        <span className="text-slate-400">Peak Orchestration Velocity</span>
-        <span className="font-mono text-cyan-400 font-semibold">14.2 req/sec</span>
+      <div className="p-2.5 rounded-xl bg-consul-void border border-consul-hairline flex items-center justify-between text-xs">
+        <span className="text-consul-secondary">Peak Orchestration Velocity</span>
+        <span className="font-mono text-consul-attested font-semibold">14.2 req/sec</span>
       </div>
     </div>
   );

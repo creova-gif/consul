@@ -72,17 +72,17 @@ export default function PortfolioPage() {
 
   return (
     <div className="space-y-8">
-      <div className="pb-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pb-4 border-b border-consul-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-purple-400" /> Cohort Runway & SDG 8 Grant Tracker
+          <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
+            <TrendingUp className="w-6 h-6 text-consul-agent" /> Cohort Runway & SDG 8 Grant Tracker
           </h1>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
+          <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Real-time portfolio intelligence, runway burn warnings, and Mobile Money milestone grant reconciliations.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-purple-950 text-purple-300 border border-purple-800 text-xs font-semibold">
+          <span className="px-3 py-1 rounded-full bg-consul-agent/10 text-consul-agent border border-consul-agent/40 text-xs font-semibold">
             Batch 2026-A (Active)
           </span>
         </div>
@@ -90,62 +90,62 @@ export default function PortfolioPage() {
 
       {/* Aggregate KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
+          <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>Portfolio MRR</span>
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <DollarSign className="w-4 h-4 text-consul-settled" />
           </div>
-          <div className="text-2xl font-black text-white">${totalMrr.toLocaleString()}</div>
-          <div className="text-[11px] text-emerald-400 font-medium">+18.4% MoM avg</div>
+          <div className="text-2xl font-black text-consul-ink">${totalMrr.toLocaleString()}</div>
+          <div className="text-[11px] text-consul-settled font-medium">+18.4% MoM avg</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
+          <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>SDG 8 Jobs Created</span>
-            <Briefcase className="w-4 h-4 text-blue-400" />
+            <Briefcase className="w-4 h-4 text-consul-agent" />
           </div>
-          <div className="text-2xl font-black text-blue-400">+{totalJobs}</div>
-          <div className="text-[11px] text-slate-400 font-medium">Verified living-wage</div>
+          <div className="text-2xl font-black text-consul-agent">+{totalJobs}</div>
+          <div className="text-[11px] text-consul-secondary font-medium">Verified living-wage</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
+          <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>Avg Cash Runway</span>
-            <Zap className="w-4 h-4 text-amber-400" />
+            <Zap className="w-4 h-4 text-consul-pending" />
           </div>
-          <div className="text-2xl font-black text-white">{avgRunway} <span className="text-xs font-normal text-slate-500">months</span></div>
-          <div className="text-[11px] text-amber-400 font-medium">1 startup &lt; 90 days</div>
+          <div className="text-2xl font-black text-consul-ink">{avgRunway} <span className="text-xs font-normal text-consul-muted">months</span></div>
+          <div className="text-[11px] text-consul-pending font-medium">1 startup &lt; 90 days</div>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
+          <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>Grants Disbursed</span>
-            <CheckCircle2 className="w-4 h-4 text-purple-400" />
+            <CheckCircle2 className="w-4 h-4 text-consul-agent" />
           </div>
-          <div className="text-2xl font-black text-purple-400">${totalGrants.toLocaleString()}</div>
-          <div className="text-[11px] text-slate-400 font-medium">Mobile Money B2C</div>
+          <div className="text-2xl font-black text-consul-agent">${totalGrants.toLocaleString()}</div>
+          <div className="text-[11px] text-consul-secondary font-medium">Mobile Money B2C</div>
         </div>
       </div>
 
       {/* Critical Runway Warnings */}
-      <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-800/60 flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+      <div className="p-4 rounded-xl bg-consul-pending/10 border border-consul-pending/40 flex items-start gap-3">
+        <ShieldAlert className="w-5 h-5 text-consul-pending shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-xs">
-          <div className="font-bold text-amber-300">Runway Alert Triggered: DevTalentHub has 2.8 months remaining</div>
-          <p className="text-amber-200/80">
+          <div className="font-bold text-consul-pending">Runway Alert Triggered: DevTalentHub has 2.8 months remaining</div>
+          <p className="text-consul-pending/80">
             Monthly burn ($3,800) exceeds current revenue growth. Recommended action: schedule emergency mentor clinic and trigger Investor Matcher Agent for bridge financing.
           </p>
         </div>
       </div>
 
       {/* Cohort Table */}
-      <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-slate-800 font-bold text-sm text-white">
+      <div className="rounded-2xl bg-consul-panel border border-consul-hairline overflow-hidden shadow-xl">
+        <div className="p-4 border-b border-consul-hairline font-bold text-sm text-consul-ink">
           Active Portfolio Startups ({startups.length})
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+            <thead className="bg-consul-void text-consul-secondary uppercase tracking-wider font-semibold border-b border-consul-hairline">
               <tr>
                 <th className="py-3 px-4">Startup</th>
                 <th className="py-3 px-4">MRR</th>
@@ -157,29 +157,29 @@ export default function PortfolioPage() {
                 <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800 text-slate-200">
+            <tbody className="divide-y divide-consul-hairline text-consul-ink">
               {startups.map(s => (
-                <tr key={s.id} className="hover:bg-slate-800/40 transition">
-                  <td className="py-3 px-4 font-bold text-white">{s.name}</td>
+                <tr key={s.id} className="hover:bg-consul-raised/40 transition">
+                  <td className="py-3 px-4 font-bold text-consul-ink">{s.name}</td>
                   <td className="py-3 px-4">${s.mrr.toLocaleString()}</td>
-                  <td className={`py-3 px-4 font-semibold ${s.momGrowth >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                  <td className={`py-3 px-4 font-semibold ${s.momGrowth >= 0 ? 'text-consul-settled' : 'text-consul-rejected'}`}>
                     {s.momGrowth >= 0 ? `+${s.momGrowth}%` : `${s.momGrowth}%`}
                   </td>
                   <td className="py-3 px-4">${s.monthlyBurn.toLocaleString()}</td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded font-bold ${s.cashRunwayMonths < 3 ? 'bg-red-950 text-red-400 border border-red-800' : 'text-slate-300'}`}>
+                    <span className={`px-2 py-0.5 rounded font-bold ${s.cashRunwayMonths < 3 ? 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40' : 'text-consul-secondary'}`}>
                       {s.cashRunwayMonths} mo
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-blue-400 font-bold">+{s.sdg8Jobs}</td>
-                  <td className="py-3 px-4 text-purple-300 font-mono">${s.grantDisbursedUSD.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-consul-agent font-bold">+{s.sdg8Jobs}</td>
+                  <td className="py-3 px-4 text-consul-agent font-mono">${s.grantDisbursedUSD.toLocaleString()}</td>
                   <td className="py-3 px-4">
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                       s.status === 'HIGH_GROWTH'
-                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                        ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
                         : s.status === 'AT_RISK'
-                        ? 'bg-red-950 text-red-400 border border-red-800'
-                        : 'bg-blue-950 text-blue-400 border border-blue-800'
+                        ? 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40'
+                        : 'bg-consul-agent/10 text-consul-agent border border-consul-agent/40'
                     }`}>
                       {s.status.replace(/_/g, ' ')}
                     </span>

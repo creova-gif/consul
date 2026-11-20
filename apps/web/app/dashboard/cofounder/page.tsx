@@ -194,37 +194,37 @@ export default function CofounderDashboardPage() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-consul-hairline pb-6">
         <div>
-          <div className="flex items-center gap-2 text-cyan-400 text-sm font-semibold tracking-wide uppercase">
+          <div className="flex items-center gap-2 text-consul-attested text-sm font-semibold tracking-wide uppercase">
             <UserCheck className="w-4 h-4" />
             Agentic Co-Founder · Equal Equity AI Partner
           </div>
-          <h1 className="text-3xl font-extrabold text-white mt-1">
+          <h1 className="text-3xl font-extrabold text-consul-ink mt-1">
             Co-Founder Office & Adversarial Red-Team
           </h1>
-          <p className="text-slate-400 text-sm mt-1 max-w-2xl">
+          <p className="text-consul-secondary text-sm mt-1 max-w-2xl">
             Solves the solo-founder blindspot. Replaces sycophantic chatbots with a brutal, unvarnished partner who challenges assumptions, kills vanity tasks, and protects your runway.
           </p>
         </div>
 
         {/* Live Company Context Telemetry Pill */}
-        <div className="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs">
+        <div className="flex items-center gap-3 bg-consul-panel border border-consul-hairline rounded-xl p-3 text-xs">
           <div>
-            <div className="text-slate-400">Runway</div>
-            <div className="font-bold text-emerald-400 flex items-center gap-1">
+            <div className="text-consul-secondary">Runway</div>
+            <div className="font-bold text-consul-settled flex items-center gap-1">
               <Clock className="w-3 h-3" /> 8.5 mos
             </div>
           </div>
-          <div className="h-6 w-px bg-slate-800" />
+          <div className="h-6 w-px bg-consul-raised" />
           <div>
-            <div className="text-slate-400">MRR</div>
-            <div className="font-bold text-white">$4,800</div>
+            <div className="text-consul-secondary">MRR</div>
+            <div className="font-bold text-consul-ink">$4,800</div>
           </div>
-          <div className="h-6 w-px bg-slate-800" />
+          <div className="h-6 w-px bg-consul-raised" />
           <div>
-            <div className="text-slate-400">North Star</div>
-            <div className="font-bold text-cyan-400 flex items-center gap-1">
+            <div className="text-consul-secondary">North Star</div>
+            <div className="font-bold text-consul-attested flex items-center gap-1">
               <Target className="w-3 h-3" /> 12 Paid Placements/mo
             </div>
           </div>
@@ -232,30 +232,30 @@ export default function CofounderDashboardPage() {
       </div>
 
       {/* Benchmark Compliance Standards Banner */}
-      <div className="bg-cyan-950/30 border border-cyan-800/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-cyan-300">
-          <BrainCircuit className="w-4 h-4 text-cyan-400" />
+      <div className="bg-consul-attested/10 border border-consul-attested/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 text-consul-attested">
+          <BrainCircuit className="w-4 h-4 text-consul-attested" />
           <span className="font-semibold">Evaluated against Frontier Agentic Benchmarks:</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2.5 py-1 rounded bg-cyan-900/40 border border-cyan-700/50 text-cyan-200">
+          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
             AgentArch (Multi-Agent Alignment)
           </span>
-          <span className="px-2.5 py-1 rounded bg-cyan-900/40 border border-cyan-700/50 text-cyan-200">
+          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
             Reflexion (Self-Critique Loops)
           </span>
-          <span className="px-2.5 py-1 rounded bg-cyan-900/40 border border-cyan-700/50 text-cyan-200">
+          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
             SWE-bench (Zero-Debt Architecture)
           </span>
-          <span className="px-2.5 py-1 rounded bg-cyan-900/40 border border-cyan-700/50 text-cyan-200">
+          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
             MemoryBench (Epistemic ADRs)
           </span>
         </div>
       </div>
 
       {/* Persona Switcher Selector */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+      <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4">
+        <div className="text-xs font-semibold uppercase tracking-wider text-consul-secondary mb-3">
           Select Active Co-Founder Persona
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -263,19 +263,19 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('ADVERSARIAL_CHALLENGER')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'ADVERSARIAL_CHALLENGER'
-                ? 'bg-rose-950/40 border-rose-600/80 text-rose-200 shadow-lg shadow-rose-950/20'
-                : 'bg-slate-800/50 border-slate-700/50 text-slate-400 hover:border-slate-600'
+                ? 'bg-consul-rejected/10 border-consul-rejected/80 text-consul-rejected shadow-lg shadow-consul-rejected/20'
+                : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-rose-400" /> Adversarial Challenger
+              <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
+                <Flame className="w-4 h-4 text-consul-rejected" /> Adversarial Challenger
               </span>
               {selectedPersona === 'ADVERSARIAL_CHALLENGER' && (
-                <span className="h-2 w-2 rounded-full bg-rose-400" />
+                <span className="h-2 w-2 rounded-full bg-consul-rejected" />
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-consul-secondary">
               Red-teams every idea, attacks premature scaling, and enforces 48-hour falsification tests.
             </p>
           </button>
@@ -284,19 +284,19 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('TECHNICAL_CTO')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'TECHNICAL_CTO'
-                ? 'bg-indigo-950/40 border-indigo-600/80 text-indigo-200 shadow-lg shadow-indigo-950/20'
-                : 'bg-slate-800/50 border-slate-700/50 text-slate-400 hover:border-slate-600'
+                ? 'bg-consul-agent/10 border-consul-agent/80 text-consul-agent shadow-lg shadow-consul-agent/20'
+                : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                <Code2 className="w-4 h-4 text-indigo-400" /> Technical CTO
+              <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
+                <Code2 className="w-4 h-4 text-consul-agent" /> Technical CTO
               </span>
               {selectedPersona === 'TECHNICAL_CTO' && (
-                <span className="h-2 w-2 rounded-full bg-indigo-400" />
+                <span className="h-2 w-2 rounded-full bg-consul-agent" />
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-consul-secondary">
               Audits technical debt, prevents over-engineering, and maintains SWE-bench architecture rigor.
             </p>
           </button>
@@ -305,19 +305,19 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('COMMERCIAL_GTM')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'COMMERCIAL_GTM'
-                ? 'bg-emerald-950/40 border-emerald-600/80 text-emerald-200 shadow-lg shadow-emerald-950/20'
-                : 'bg-slate-800/50 border-slate-700/50 text-slate-400 hover:border-slate-600'
+                ? 'bg-consul-settled/10 border-consul-settled/80 text-consul-settled shadow-lg shadow-consul-settled/20'
+                : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-emerald-400" /> Commercial GTM Lead
+              <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
+                <TrendingUp className="w-4 h-4 text-consul-settled" /> Commercial GTM Lead
               </span>
               {selectedPersona === 'COMMERCIAL_GTM' && (
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="h-2 w-2 rounded-full bg-consul-settled" />
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-consul-secondary">
               Optimizes CAC, outbound pipeline velocity, pricing experiments, and conversion metrics.
             </p>
           </button>
@@ -326,19 +326,19 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('PRODUCT_COO')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'PRODUCT_COO'
-                ? 'bg-amber-950/40 border-amber-600/80 text-amber-200 shadow-lg shadow-amber-950/20'
-                : 'bg-slate-800/50 border-slate-700/50 text-slate-400 hover:border-slate-600'
+                ? 'bg-consul-pending/10 border-consul-pending/80 text-consul-pending shadow-lg shadow-consul-pending/20'
+                : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-amber-400" /> Product & Ops COO
+              <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
+                <Target className="w-4 h-4 text-consul-pending" /> Product & Ops COO
               </span>
               {selectedPersona === 'PRODUCT_COO' && (
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                <span className="h-2 w-2 rounded-full bg-consul-pending" />
               )}
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-consul-secondary">
               RICE prioritization, milestone pacing, sprint governance, and operational unblocking.
             </p>
           </button>
@@ -346,13 +346,13 @@ export default function CofounderDashboardPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-800 gap-6 text-sm font-medium">
+      <div className="flex border-b border-consul-hairline gap-6 text-sm font-medium">
         <button
           onClick={() => setActiveTab('RED_TEAM')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'RED_TEAM'
-              ? 'text-cyan-400 border-b-2 border-cyan-400'
-              : 'text-slate-400 hover:text-white'
+              ? 'text-consul-attested border-b-2 border-consul-attested'
+              : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
           <ShieldAlert className="w-4 h-4" /> Adversarial Red-Team Console
@@ -361,8 +361,8 @@ export default function CofounderDashboardPage() {
           onClick={() => setActiveTab('STANDUP')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'STANDUP'
-              ? 'text-cyan-400 border-b-2 border-cyan-400'
-              : 'text-slate-400 hover:text-white'
+              ? 'text-consul-attested border-b-2 border-consul-attested'
+              : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
           <Clock className="w-4 h-4" /> Asynchronous Standup & Heartbeat
@@ -371,8 +371,8 @@ export default function CofounderDashboardPage() {
           onClick={() => setActiveTab('DECISION_LOG')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'DECISION_LOG'
-              ? 'text-cyan-400 border-b-2 border-cyan-400'
-              : 'text-slate-400 hover:text-white'
+              ? 'text-consul-attested border-b-2 border-consul-attested'
+              : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
           <FileText className="w-4 h-4" /> Immutable Decision Log (ADRs)
@@ -383,39 +383,39 @@ export default function CofounderDashboardPage() {
       {activeTab === 'RED_TEAM' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Form */}
-          <div className="lg:col-span-5 space-y-5 bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div className="lg:col-span-5 space-y-5 bg-consul-panel border border-consul-hairline rounded-xl p-5">
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-cyan-400" /> Pitch Your Proposal
+              <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-consul-attested" /> Pitch Your Proposal
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-consul-secondary mt-1">
                 Your Co-Founder will stress-test this proposal for confirmation bias, engineering bloat, and runway risk.
               </p>
             </div>
 
             <div className="space-y-4 text-sm">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-consul-secondary mb-1">
                   Proposal Title
                 </label>
                 <input
                   type="text"
                   value={proposalTitle}
                   onChange={(e) => setProposalTitle(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500 text-sm"
+                  className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-consul-ink focus:outline-none focus:border-consul-attested text-sm"
                   placeholder="e.g. Build mobile app before web launch"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-consul-secondary mb-1">
                   Detailed Scope & Rationale
                 </label>
                 <textarea
                   rows={4}
                   value={proposalDescription}
                   onChange={(e) => setProposalDescription(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500 text-sm"
+                  className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-consul-ink focus:outline-none focus:border-consul-attested text-sm"
                   placeholder="Explain what you plan to build, time required, and why you believe users need it..."
                 />
               </div>
@@ -423,7 +423,7 @@ export default function CofounderDashboardPage() {
               <button
                 onClick={handleEvaluate}
                 disabled={isEvaluating}
-                className="w-full py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-lg shadow-cyan-900/30"
+                className="w-full py-2.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-lg shadow-consul-attested/30"
               >
                 {isEvaluating ? (
                   <>
@@ -437,7 +437,7 @@ export default function CofounderDashboardPage() {
               </button>
 
               {apiError && (
-                <p className="text-[11px] text-rose-400 bg-rose-950/40 border border-rose-800/60 rounded-lg px-3 py-2">
+                <p className="text-[11px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -447,24 +447,24 @@ export default function CofounderDashboardPage() {
           {/* Right Evaluation Result */}
           <div className="lg:col-span-7 space-y-6">
             {evalResult && (
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
+              <div className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-6">
                 {/* Header & Verdict */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-consul-hairline pb-4">
                   <div>
-                    <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold">
+                    <span className="text-xs text-consul-secondary uppercase tracking-wider font-semibold">
                       {evalResult.personaTitle}
                     </span>
-                    <h3 className="text-xl font-bold text-white mt-0.5">
+                    <h3 className="text-xl font-bold text-consul-ink mt-0.5">
                       {evalResult.proposalTitle}
                     </h3>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                       evalResult.verdict === 'GREENLIGHT'
-                        ? 'bg-emerald-950/60 border-emerald-500 text-emerald-300'
+                        ? 'bg-consul-settled/10 border-consul-settled text-consul-settled'
                         : evalResult.verdict === 'CONDITIONAL_APPROVAL'
-                        ? 'bg-amber-950/60 border-amber-500 text-amber-300'
-                        : 'bg-rose-950/60 border-rose-500 text-rose-300'
+                        ? 'bg-consul-pending/10 border-consul-pending text-consul-pending'
+                        : 'bg-consul-rejected/10 border-consul-rejected text-consul-rejected'
                     }`}>
                       Verdict: {evalResult.verdict.replace('_', ' ')}
                     </span>
@@ -473,35 +473,35 @@ export default function CofounderDashboardPage() {
 
                 {/* Score Meters */}
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-3">
-                    <div className="text-xs text-slate-400">Strategic Alignment</div>
-                    <div className="text-2xl font-black text-cyan-400 mt-1">
-                      {evalResult.strategicAlignmentScore}<span className="text-sm font-normal text-slate-400">/100</span>
+                  <div className="bg-consul-raised/40 border border-consul-hairline rounded-lg p-3">
+                    <div className="text-xs text-consul-secondary">Strategic Alignment</div>
+                    <div className="text-2xl font-black text-consul-attested mt-1">
+                      {evalResult.strategicAlignmentScore}<span className="text-sm font-normal text-consul-secondary">/100</span>
                     </div>
                   </div>
-                  <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-3">
-                    <div className="text-xs text-slate-400">Feasibility & Runway Risk</div>
-                    <div className="text-2xl font-black text-amber-400 mt-1">
-                      {evalResult.feasibilityRiskScore}<span className="text-sm font-normal text-slate-400">/100 (Low)</span>
+                  <div className="bg-consul-raised/40 border border-consul-hairline rounded-lg p-3">
+                    <div className="text-xs text-consul-secondary">Feasibility & Runway Risk</div>
+                    <div className="text-2xl font-black text-consul-pending mt-1">
+                      {evalResult.feasibilityRiskScore}<span className="text-sm font-normal text-consul-secondary">/100 (Low)</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Executive Summary */}
-                <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-sm text-slate-200 leading-relaxed">
-                  <span className="font-bold text-white">Co-Founder Critique: </span>
+                <div className="bg-consul-raised/60 border border-consul-hairline rounded-xl p-4 text-sm text-consul-ink leading-relaxed">
+                  <span className="font-bold text-consul-ink">Co-Founder Critique: </span>
                   {evalResult.executiveSummary}
                 </div>
 
                 {/* Adversarial Red Flags */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-consul-rejected flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" /> Adversarial Red Flags Detected
                   </h4>
                   <div className="space-y-2">
                     {evalResult.adversarialRedFlags.map((flag: string, idx: number) => (
-                      <div key={idx} className="bg-rose-950/20 border border-rose-900/40 rounded-lg p-3 text-xs text-rose-200 flex items-start gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-rose-400 mt-1 shrink-0" />
+                      <div key={idx} className="bg-consul-rejected/10 border border-consul-rejected/40 rounded-lg p-3 text-xs text-consul-rejected flex items-start gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-consul-rejected mt-1 shrink-0" />
                         <span>{flag}</span>
                       </div>
                     ))}
@@ -509,12 +509,12 @@ export default function CofounderDashboardPage() {
                 </div>
 
                 {/* 48-Hour Falsification Test */}
-                <div className="bg-gradient-to-r from-cyan-950/40 to-blue-950/40 border border-cyan-800/50 rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase tracking-wider">
-                    <CheckCircle2 className="w-4 h-4 text-cyan-400" />
+                <div className="bg-consul-panel border border-consul-attested/40 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-consul-attested uppercase tracking-wider">
+                    <CheckCircle2 className="w-4 h-4 text-consul-attested" />
                     Mandatory 48-Hour Falsification Test (Run Before Writing Code)
                   </div>
-                  <p className="text-sm text-slate-200 font-medium leading-relaxed">
+                  <p className="text-sm text-consul-ink font-medium leading-relaxed">
                     "{evalResult.recommended48HourFalsificationTest}"
                   </p>
                 </div>
@@ -528,57 +528,57 @@ export default function CofounderDashboardPage() {
       {activeTab === 'STANDUP' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Standup Input Form */}
-          <div className="lg:col-span-5 space-y-5 bg-slate-900 border border-slate-800 rounded-xl p-5">
+          <div className="lg:col-span-5 space-y-5 bg-consul-panel border border-consul-hairline rounded-xl p-5">
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <Clock className="w-4 h-4 text-cyan-400" /> Daily Morning Sync
+              <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
+                <Clock className="w-4 h-4 text-consul-attested" /> Daily Morning Sync
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-consul-secondary mt-1">
                 Log what you shipped and what you plan to do today. Your Co-Founder will cut the fluff and keep you on the North Star.
               </p>
             </div>
 
             <div className="space-y-4 text-sm">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-consul-secondary mb-1">
                   What did you ship yesterday?
                 </label>
                 <input
                   type="text"
                   value={yesterdayShipped}
                   onChange={(e) => setYesterdayShipped(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500 text-sm"
+                  className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-consul-ink focus:outline-none focus:border-consul-attested text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-consul-secondary mb-1">
                   Today's Planned Focus (semicolon separated)
                 </label>
                 <textarea
                   rows={3}
                   value={todayFocus}
                   onChange={(e) => setTodayFocus(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500 text-sm"
+                  className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-consul-ink focus:outline-none focus:border-consul-attested text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-consul-secondary mb-1">
                   Active Blockers
                 </label>
                 <input
                   type="text"
                   value={activeBlockers}
                   onChange={(e) => setActiveBlockers(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500 text-sm"
+                  className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-consul-ink focus:outline-none focus:border-consul-attested text-sm"
                 />
               </div>
 
               <button
                 onClick={handleStandup}
                 disabled={isSyncingStandup}
-                className="w-full py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-lg shadow-cyan-900/30"
+                className="w-full py-2.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-lg shadow-consul-attested/30"
               >
                 {isSyncingStandup ? (
                   <>
@@ -592,7 +592,7 @@ export default function CofounderDashboardPage() {
               </button>
 
               {apiError && (
-                <p className="text-[11px] text-rose-400 bg-rose-950/40 border border-rose-800/60 rounded-lg px-3 py-2">
+                <p className="text-[11px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -602,54 +602,54 @@ export default function CofounderDashboardPage() {
           {/* Standup Review Output */}
           <div className="lg:col-span-7 space-y-6">
             {standupResult && (
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-6">
+                <div className="flex items-center justify-between border-b border-consul-hairline pb-4">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="w-5 h-5 text-cyan-400" />
-                    <span className="font-bold text-white">Co-Founder Daily Review</span>
+                    <UserCheck className="w-5 h-5 text-consul-attested" />
+                    <span className="font-bold text-consul-ink">Co-Founder Daily Review</span>
                   </div>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-consul-secondary">
                     {new Date(standupResult.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
 
                 {/* Priority Drift Warning Banner */}
                 {standupResult.northStarDriftDetected && (
-                  <div className="bg-amber-950/40 border border-amber-600/60 rounded-xl p-4 flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                    <div className="text-xs text-amber-200">
-                      <div className="font-bold text-amber-300 text-sm">North Star Drift Detected</div>
+                  <div className="bg-consul-pending/10 border border-consul-pending/60 rounded-xl p-4 flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-consul-pending shrink-0 mt-0.5" />
+                    <div className="text-xs text-consul-pending">
+                      <div className="font-bold text-consul-pending text-sm">North Star Drift Detected</div>
                       {standupResult.driftWarningMessage}
                     </div>
                   </div>
                 )}
 
                 {/* Unforgiving Feedback */}
-                <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-sm text-slate-200 leading-relaxed">
-                  <div className="text-xs uppercase font-bold text-slate-400 mb-1">Co-Founder Direct Feedback</div>
+                <div className="bg-consul-raised/60 border border-consul-hairline rounded-xl p-4 text-sm text-consul-ink leading-relaxed">
+                  <div className="text-xs uppercase font-bold text-consul-secondary mb-1">Co-Founder Direct Feedback</div>
                   <p>"{standupResult.unforgivingFeedback}"</p>
                 </div>
 
                 {/* Singular Focus for Today */}
-                <div className="bg-cyan-950/40 border border-cyan-800/60 rounded-xl p-4 space-y-1">
-                  <div className="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="bg-consul-attested/10 border border-consul-attested/40 rounded-xl p-4 space-y-1">
+                  <div className="text-xs font-bold text-consul-attested uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
                   </div>
-                  <div className="text-base font-extrabold text-white">
+                  <div className="text-base font-extrabold text-consul-ink">
                     {standupResult.singularPriorityForToday}
                   </div>
                 </div>
 
                 {/* Delegations to Markdown Workforce */}
                 <div className="space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-xs font-bold uppercase tracking-wider text-consul-secondary">
                     Auto-Delegated to Markdown Workforce
                   </div>
                   <div className="space-y-2">
                     {standupResult.suggestedDelegations.map((del: any, idx: number) => (
-                      <div key={idx} className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-3 text-xs flex items-center justify-between">
-                        <div className="font-semibold text-indigo-300">{del.role}</div>
-                        <div className="text-slate-300 text-right max-w-xs">{del.action}</div>
+                      <div key={idx} className="bg-consul-raised/40 border border-consul-hairline rounded-lg p-3 text-xs flex items-center justify-between">
+                        <div className="font-semibold text-consul-agent">{del.role}</div>
+                        <div className="text-consul-secondary text-right max-w-xs">{del.action}</div>
                       </div>
                     ))}
                   </div>
@@ -662,15 +662,15 @@ export default function CofounderDashboardPage() {
           <div className="lg:col-span-12 space-y-3 pt-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-cyan-400" />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-consul-secondary flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-consul-attested" />
                   Active Founder Priority Triage (Sample 1 Indexed Flow)
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-consul-secondary">
                   Ranked by opportunity cost and impact on weekly retention metric
                 </p>
               </div>
-              <span className="text-xs font-mono text-cyan-400 bg-cyan-950/70 border border-cyan-800/50 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-mono text-consul-attested bg-consul-attested/10 border border-consul-attested/40 px-2.5 py-1 rounded-full">
                 4 Active Tasks
               </span>
             </div>
@@ -732,52 +732,52 @@ export default function CofounderDashboardPage() {
       {/* Tab 3: Immutable Decision Log (ADRs) */}
       {activeTab === 'DECISION_LOG' && (
         <div className="space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-consul-panel border border-consul-hairline rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <FileText className="w-4 h-4 text-cyan-400" /> Architectural & Strategic Decision Records (ADRs)
+              <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
+                <FileText className="w-4 h-4 text-consul-attested" /> Architectural & Strategic Decision Records (ADRs)
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-consul-secondary mt-1">
                 Persistent company memory stored in git markdown. Ensures you never forget why a trade-off was made or repeat failed experiments.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
-              <GitCommit className="w-4 h-4 text-indigo-400" /> Stored in /skills & repo root
+            <div className="flex items-center gap-2 text-xs font-semibold text-consul-secondary">
+              <GitCommit className="w-4 h-4 text-consul-agent" /> Stored in /skills & repo root
             </div>
           </div>
 
           <div className="space-y-4">
             {decisionLog.map((adr) => (
-              <div key={adr.id} className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div key={adr.id} className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-consul-hairline pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 font-mono text-xs font-bold">
+                    <span className="px-2 py-0.5 rounded bg-consul-attested/10 border border-consul-attested/40 text-consul-attested font-mono text-xs font-bold">
                       {adr.id}
                     </span>
-                    <h3 className="font-bold text-white text-base">
+                    <h3 className="font-bold text-consul-ink text-base">
                       {adr.title}
                     </h3>
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-400">
+                  <div className="flex items-center gap-3 text-xs text-consul-secondary">
                     <span>{adr.date}</span>
-                    <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-600/60 text-emerald-300 font-semibold text-xs">
+                    <span className="px-2 py-0.5 rounded bg-consul-settled/10 border border-consul-settled/60 text-consul-settled font-semibold text-xs">
                       {adr.status}
                     </span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                  <div className="bg-slate-800/40 p-3 rounded-lg border border-slate-700/40 space-y-1">
-                    <div className="font-bold text-slate-300 uppercase tracking-wider text-[10px]">Context & Pain Point</div>
-                    <div className="text-slate-400 leading-relaxed">{adr.context}</div>
+                  <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
+                    <div className="font-bold text-consul-secondary uppercase tracking-wider text-[10px]">Context & Pain Point</div>
+                    <div className="text-consul-secondary leading-relaxed">{adr.context}</div>
                   </div>
-                  <div className="bg-slate-800/40 p-3 rounded-lg border border-slate-700/40 space-y-1">
-                    <div className="font-bold text-cyan-300 uppercase tracking-wider text-[10px]">Decision Taken</div>
-                    <div className="text-slate-200 leading-relaxed">{adr.decision}</div>
+                  <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
+                    <div className="font-bold text-consul-attested uppercase tracking-wider text-[10px]">Decision Taken</div>
+                    <div className="text-consul-ink leading-relaxed">{adr.decision}</div>
                   </div>
-                  <div className="bg-slate-800/40 p-3 rounded-lg border border-slate-700/40 space-y-1">
-                    <div className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
-                    <div className="text-slate-400 leading-relaxed">{adr.consequences}</div>
+                  <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
+                    <div className="font-bold text-consul-pending uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
+                    <div className="text-consul-secondary leading-relaxed">{adr.consequences}</div>
                   </div>
                 </div>
               </div>

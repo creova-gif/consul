@@ -147,7 +147,7 @@ export default function AppSidebar() {
           {/* User Profile Pill (Sample 4 Bottom Widget) */}
           <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-consul-agent flex items-center justify-center text-white font-bold text-xs shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-consul-agent flex items-center justify-center text-consul-ink font-bold text-xs shadow-inner">
                 JM
               </div>
               <div className="text-left">

@@ -71,14 +71,14 @@ export default function SettlementCertificatePage() {
   }, [actionId]);
 
   if (loading) {
-    return <div className="text-xs font-mono text-slate-500 py-16 text-center">LOADING ATTESTED RECORD…</div>;
+    return <div className="text-xs font-mono text-consul-muted py-16 text-center">LOADING ATTESTED RECORD…</div>;
   }
 
   if (error || !action) {
     return (
       <div className="max-w-2xl mx-auto py-16 text-center">
-        <p className="text-xs font-mono uppercase tracking-[0.2em] text-rose-400">CERTIFICATE UNAVAILABLE</p>
-        <p className="mt-3 text-sm text-slate-400">{error || 'Action not found in the vault ledger.'}</p>
+        <p className="text-xs font-mono uppercase tracking-[0.2em] text-consul-rejected">CERTIFICATE UNAVAILABLE</p>
+        <p className="mt-3 text-sm text-consul-secondary">{error || 'Action not found in the vault ledger.'}</p>
       </div>
     );
   }
@@ -116,10 +116,10 @@ export default function SettlementCertificatePage() {
           <span
             className={`border px-2.5 py-1 text-[10px] font-mono uppercase tracking-[0.2em] ${
               settled
-                ? 'border-emerald-700 text-emerald-800'
+                ? 'border-consul-day-settled text-consul-day-settled'
                 : action.status === 'APPROVED'
-                  ? 'border-cyan-700 text-cyan-800'
-                  : 'border-amber-700 text-amber-800'
+                  ? 'border-consul-day-attested text-consul-day-attested'
+                  : 'border-consul-day-pending text-consul-day-pending'
             }`}
           >
             [{statusLabel}]

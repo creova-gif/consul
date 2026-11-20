@@ -65,52 +65,52 @@ export default function MentorsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="pb-4 border-b border-slate-800">
-        <h1 className="text-2xl font-black text-white flex items-center gap-2">
-          <Users className="w-6 h-6 text-indigo-400" /> Mentor Matcher & Pairing Matrix
+      <div className="pb-4 border-b border-consul-hairline">
+        <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
+          <Users className="w-6 h-6 text-consul-agent" /> Mentor Matcher & Pairing Matrix
         </h1>
-        <p className="text-slate-400 text-xs sm:text-sm mt-1">
+        <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Semantic pairing of accepted founders with industry domain leaders and pre-populated 1-on-1 meeting agendas.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {pairings.map(pair => (
-          <div key={pair.id} className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 shadow-xl flex flex-col justify-between">
+          <div key={pair.id} className="p-5 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4 shadow-xl flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-bold text-white text-base">{pair.mentorName}</h3>
-                  <p className="text-xs text-slate-400">{pair.mentorTitle} · <span className="text-slate-300 font-medium">{pair.mentorCompany}</span></p>
+                  <h3 className="font-bold text-consul-ink text-base">{pair.mentorName}</h3>
+                  <p className="text-xs text-consul-secondary">{pair.mentorTitle} · <span className="text-consul-secondary font-medium">{pair.mentorCompany}</span></p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-800 font-bold">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-consul-agent/10 text-consul-agent border border-consul-agent/40 font-bold">
                     {pair.matchScore}% Match
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Paired Startup</div>
-                <div className="text-sm font-bold text-indigo-300">{pair.startupName}</div>
-                <div className="text-xs text-slate-400">{pair.domain}</div>
+              <div className="p-3 rounded-xl bg-consul-void border border-consul-hairline space-y-1">
+                <div className="text-[10px] uppercase font-bold tracking-wider text-consul-muted">Paired Startup</div>
+                <div className="text-sm font-bold text-consul-agent">{pair.startupName}</div>
+                <div className="text-xs text-consul-secondary">{pair.domain}</div>
               </div>
 
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Match Rationale</span>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/60">
+                <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">Match Rationale</span>
+                <p className="text-xs text-consul-secondary mt-1 leading-relaxed bg-consul-void p-2.5 rounded-lg border border-consul-hairline">
                   {pair.rationale}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                  <MessageSquare className="w-3.5 h-3.5 text-indigo-400" /> Suggested Kickoff Agenda
+                <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary flex items-center gap-1">
+                  <MessageSquare className="w-3.5 h-3.5 text-consul-agent" /> Suggested Kickoff Agenda
                 </span>
-                <ul className="space-y-1 text-xs text-slate-300">
+                <ul className="space-y-1 text-xs text-consul-secondary">
                   {pair.agendaTopics.map((topic, i) => (
                     <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-indigo-400 font-bold shrink-0">{i + 1}.</span>
+                      <span className="text-consul-agent font-bold shrink-0">{i + 1}.</span>
                       <span>{topic}</span>
                     </li>
                   ))}
@@ -118,8 +118,8 @@ export default function MentorsPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-800 flex items-center gap-2">
-              <button className="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+            <div className="pt-3 border-t border-consul-hairline flex items-center gap-2">
+              <button className="flex-1 py-2 rounded-lg bg-consul-agent hover:bg-consul-agent text-xs font-semibold text-consul-ink transition flex items-center justify-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5" /> Schedule 1-on-1 Kickoff
               </button>
             </div>

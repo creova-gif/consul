@@ -168,11 +168,11 @@ export default function CommandPalette() {
       <div className="flex items-center gap-1.5">
         <button
           onClick={() => setIsOpen(true)}
-          className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-slate-200 transition text-xs font-medium shadow-inner"
+          className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-consul-raised/80 hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink transition text-xs font-medium shadow-inner"
         >
-          <Search className="w-3.5 h-3.5 text-slate-400" />
+          <Search className="w-3.5 h-3.5 text-consul-secondary" />
           <span>Command Menu...</span>
-          <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-400">
+          <kbd className="px-1.5 py-0.5 rounded bg-consul-panel border border-consul-hairline text-[10px] font-mono text-consul-secondary">
             ⌘K
           </kbd>
         </button>
@@ -180,33 +180,33 @@ export default function CommandPalette() {
         {/* BYOK Settings Trigger */}
         <button
           onClick={() => setIsSettingsOpen(true)}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-400 hover:text-cyan-400 transition text-xs font-medium"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-consul-raised/80 hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-attested transition text-xs font-medium"
           title="Configure API Keys & Local Settings"
         >
-          <Key className="w-3.5 h-3.5 text-cyan-400" />
+          <Key className="w-3.5 h-3.5 text-consul-attested" />
           <span className="hidden sm:inline font-mono">BYOK</span>
         </button>
 
         {/* Mobile Floating / Compact Trigger */}
         <button
           onClick={() => setIsOpen(true)}
-          className="flex md:hidden p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white"
+          className="flex md:hidden p-2 rounded-lg bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink"
           aria-label="Open Command Menu"
         >
-          <Search className="w-4 h-4 text-cyan-400" />
+          <Search className="w-4 h-4 text-consul-attested" />
         </button>
       </div>
 
       {/* Modal Backdrop */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center pt-20 px-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 bg-consul-void backdrop-blur-md flex items-start justify-center pt-20 px-4 animate-in fade-in duration-150">
           <div
-            className="w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+            className="w-full max-w-2xl bg-consul-panel border border-consul-hairline rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
             onClick={e => e.stopPropagation()}
           >
             {/* Input Header */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800 bg-slate-900/90">
-              <Search className="w-5 h-5 text-cyan-400 shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-consul-hairline bg-consul-panel/90">
+              <Search className="w-5 h-5 text-consul-attested shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -217,19 +217,19 @@ export default function CommandPalette() {
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Type a command or jump to screen (e.g. cofounder, runway, safe, mpesa)..."
-                className="w-full bg-transparent text-white placeholder-slate-500 focus:outline-none text-sm font-medium"
+                className="w-full bg-transparent text-consul-ink placeholder-consul-muted focus:outline-none text-sm font-medium"
               />
-              <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 text-[11px] font-mono">
+              <kbd className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary text-[11px] font-mono">
                 ESC
               </kbd>
             </div>
 
             {/* List Results */}
-            <div className="overflow-y-auto p-2 divide-y divide-slate-800/40 text-sm">
+            <div className="overflow-y-auto p-2 divide-y divide-consul-hairline text-sm">
               {/* Quick Actions Group */}
               {filteredActions.length > 0 && (
                 <div className="pb-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-consul-attested flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3" /> Quick AI Actions
                   </div>
                   {filteredActions.map((action, idx) => {
@@ -243,20 +243,20 @@ export default function CommandPalette() {
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`px-3 py-2.5 rounded-xl cursor-pointer flex items-center justify-between transition ${
                           isSelected
-                            ? 'bg-cyan-950/60 border border-cyan-700/70 text-white'
-                            : 'text-slate-300 hover:bg-slate-800/50 border border-transparent'
+                            ? 'bg-consul-attested/10 border border-consul-attested/70 text-consul-ink'
+                            : 'text-consul-secondary hover:bg-consul-raised/50 border border-transparent'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-cyan-900/80 text-cyan-300' : 'bg-slate-800 text-slate-400'}`}>
+                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-attested/10 text-consul-attested' : 'bg-consul-raised text-consul-secondary'}`}>
                             <Icon className="w-4 h-4" />
                           </span>
                           <div>
-                            <div className="font-semibold text-xs text-white">{action.title}</div>
-                            <div className="text-[11px] text-slate-400">{action.detail}</div>
+                            <div className="font-semibold text-xs text-consul-ink">{action.title}</div>
+                            <div className="text-[11px] text-consul-secondary">{action.detail}</div>
                           </div>
                         </div>
-                        <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-cyan-400 translate-x-0.5 transition' : 'text-slate-600'}`} />
+                        <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-consul-attested translate-x-0.5 transition' : 'text-consul-muted'}`} />
                       </div>
                     );
                   })}
@@ -266,7 +266,7 @@ export default function CommandPalette() {
               {/* Navigation Items Group */}
               {filteredNav.length > 0 && (
                 <div className="pt-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
                     <Terminal className="w-3 h-3" /> Navigation & Workspaces
                   </div>
                   {filteredNav.map((item, idx) => {
@@ -281,25 +281,25 @@ export default function CommandPalette() {
                         onMouseEnter={() => setSelectedIndex(actualIndex)}
                         className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between transition ${
                           isSelected
-                            ? 'bg-indigo-950/60 border border-indigo-700/70 text-white'
-                            : 'text-slate-300 hover:bg-slate-800/50 border border-transparent'
+                            ? 'bg-consul-agent/10 border border-consul-agent/70 text-consul-ink'
+                            : 'text-consul-secondary hover:bg-consul-raised/50 border border-transparent'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-indigo-900/80 text-indigo-300' : 'bg-slate-800 text-slate-400'}`}>
+                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-agent/10 text-consul-agent' : 'bg-consul-raised text-consul-secondary'}`}>
                             <Icon className="w-4 h-4" />
                           </span>
                           <div>
-                            <div className="font-semibold text-xs text-white flex items-center gap-2">
+                            <div className="font-semibold text-xs text-consul-ink flex items-center gap-2">
                               {item.name}
-                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline">
                                 {item.tag}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-400">{item.category}</div>
+                            <div className="text-[11px] text-consul-secondary">{item.category}</div>
                           </div>
                         </div>
-                        <span className="text-xs font-mono text-slate-500">{item.path}</span>
+                        <span className="text-xs font-mono text-consul-muted">{item.path}</span>
                       </div>
                     );
                   })}
@@ -307,14 +307,14 @@ export default function CommandPalette() {
               )}
 
               {totalResults.length === 0 && (
-                <div className="py-12 text-center text-slate-500 text-xs">
+                <div className="py-12 text-center text-consul-muted text-xs">
                   No commands or pages matching "{query}".
                 </div>
               )}
             </div>
 
             {/* Footer Hints */}
-            <div className="px-4 py-2 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+            <div className="px-4 py-2 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-[11px] text-consul-muted font-mono">
               <div className="flex items-center gap-3">
                 <span>↑↓ Navigate</span>
                 <span>↵ Open</span>

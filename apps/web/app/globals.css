@@ -35,9 +35,14 @@
   /* Identity hue — agent sigils, workforce surfaces. WHO, never WHAT STATE */
   --consul-agent: #6366F1;
   --consul-agent-ink: #A5B4FC;
-  /* Day register — documents only, shared family surface with OpsGraph */
+  /* Day register — documents only, shared family surface with OpsGraph.
+     Same hue contract, ink-depth values for paper contrast. */
   --consul-day-paper: #F7F5F0;
   --consul-day-ink: #1B1A17;
+  --consul-day-attested: #0E7490;
+  --consul-day-pending: #B45309;
+  --consul-day-rejected: #BE123C;
+  --consul-day-settled: #047857;
 }
 
 body {

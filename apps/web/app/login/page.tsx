@@ -53,25 +53,25 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto mt-16 rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
+    <div className="max-w-md mx-auto mt-16 rounded-2xl border border-consul-hairline bg-consul-panel/60 p-8">
       <div className="flex items-center gap-3 mb-6">
-        <ShieldCheck className="w-6 h-6 text-emerald-400" />
+        <ShieldCheck className="w-6 h-6 text-consul-settled" />
         <div>
           <h1 className="text-lg font-semibold">Consul Sign-in</h1>
-          <p className="text-xs text-slate-400">This Consul instance has accounts enabled.</p>
+          <p className="text-xs text-consul-secondary">This Consul instance has accounts enabled.</p>
         </div>
       </div>
 
       <div className="flex gap-2 mb-6 text-xs">
         <button
           onClick={() => setMode('signin')}
-          className={`px-3 py-1.5 rounded-lg border ${mode === 'signin' ? 'border-emerald-500/60 text-emerald-300' : 'border-slate-700 text-slate-400'}`}
+          className={`px-3 py-1.5 rounded-lg border ${mode === 'signin' ? 'border-consul-settled/60 text-consul-settled' : 'border-consul-hairline text-consul-secondary'}`}
         >
           Sign in
         </button>
         <button
           onClick={() => setMode('bootstrap')}
-          className={`px-3 py-1.5 rounded-lg border ${mode === 'bootstrap' ? 'border-emerald-500/60 text-emerald-300' : 'border-slate-700 text-slate-400'}`}
+          className={`px-3 py-1.5 rounded-lg border ${mode === 'bootstrap' ? 'border-consul-settled/60 text-consul-settled' : 'border-consul-hairline text-consul-secondary'}`}
         >
           Create first account
         </button>
@@ -80,38 +80,38 @@ export default function LoginPage() {
       <div className="space-y-4">
         {mode === 'bootstrap' && (
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Name</label>
+            <label className="block text-xs text-consul-secondary mb-1">Name</label>
             <input
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
+              className="w-full rounded-lg bg-consul-void border border-consul-hairline px-3 py-2 text-sm"
               placeholder="Founder name"
             />
           </div>
         )}
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Email</label>
+          <label className="block text-xs text-consul-secondary mb-1">Email</label>
           <input
             value={email}
             onChange={e => setEmail(e.target.value)}
             type="email"
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-consul-void border border-consul-hairline px-3 py-2 text-sm"
             placeholder="you@company.com"
           />
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Password</label>
+          <label className="block text-xs text-consul-secondary mb-1">Password</label>
           <input
             value={password}
             onChange={e => setPassword(e.target.value)}
             type="password"
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-consul-void border border-consul-hairline px-3 py-2 text-sm"
             placeholder="••••••••"
           />
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+          <div className="flex items-start gap-2 rounded-lg border border-consul-rejected/40 bg-consul-rejected/10 px-3 py-2 text-xs text-consul-rejected">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -120,14 +120,14 @@ export default function LoginPage() {
         <button
           onClick={submit}
           disabled={busy || !email || !password || (mode === 'bootstrap' && !name)}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 px-4 py-2 text-sm font-medium"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-consul-settled hover:bg-consul-settled disabled:opacity-40 px-4 py-2 text-sm font-medium"
         >
           <KeyRound className="w-4 h-4" />
           {busy ? 'Working…' : mode === 'bootstrap' ? 'Create admin & sign in' : 'Sign in'}
         </button>
 
         {mode === 'bootstrap' && (
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-consul-muted">
             Bootstrap only works while the instance has zero users — it creates the first ADMIN.
             Afterwards, admins register additional users via the API.
           </p>

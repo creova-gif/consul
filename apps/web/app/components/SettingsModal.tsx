@@ -111,38 +111,38 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-consul-void backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
       <div
-        className="w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-2xl bg-consul-panel border border-consul-hairline rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-consul-hairline bg-consul-panel/90">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-cyan-600/20 text-cyan-400 border border-cyan-500/30">
+            <div className="p-2 rounded-lg bg-consul-attested/20 text-consul-attested border border-consul-attested/30">
               <Key className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Consul Developer Settings</h2>
-              <p className="text-xs text-slate-400">Bring Your Own Key (BYOK) · Token Observability · 83(b) Guardrails</p>
+              <h2 className="text-base font-bold text-consul-ink">Consul Developer Settings</h2>
+              <p className="text-xs text-consul-secondary">Bring Your Own Key (BYOK) · Token Observability · 83(b) Guardrails</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-consul-secondary hover:text-consul-ink hover:bg-consul-raised transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 px-6 gap-6 text-xs font-semibold">
+        <div className="flex border-b border-consul-hairline px-6 gap-6 text-xs font-semibold">
           <button
             onClick={() => setActiveTab('BYOK')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'BYOK'
-                ? 'text-cyan-400 border-b-2 border-cyan-400'
-                : 'text-slate-400 hover:text-white'
+                ? 'text-consul-attested border-b-2 border-consul-attested'
+                : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
             <Key className="w-3.5 h-3.5" /> Frontier Model Keys (BYOK)
@@ -151,8 +151,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             onClick={() => setActiveTab('TELEMETRY')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'TELEMETRY'
-                ? 'text-cyan-400 border-b-2 border-cyan-400'
-                : 'text-slate-400 hover:text-white'
+                ? 'text-consul-attested border-b-2 border-consul-attested'
+                : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
             <Zap className="w-3.5 h-3.5" /> Token Cost Meter
@@ -161,8 +161,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             onClick={() => setActiveTab('COMPLIANCE')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'COMPLIANCE'
-                ? 'text-cyan-400 border-b-2 border-cyan-400'
-                : 'text-slate-400 hover:text-white'
+                ? 'text-consul-attested border-b-2 border-consul-attested'
+                : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
             <Shield className="w-3.5 h-3.5" /> 83(b) & Legal Guardrails
@@ -173,28 +173,28 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="p-6 overflow-y-auto space-y-6 text-xs">
           {activeTab === 'BYOK' && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-300 flex items-start gap-3">
-                <Shield className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-xl bg-consul-void border border-consul-hairline text-consul-secondary flex items-start gap-3">
+                <Shield className="w-4 h-4 text-consul-settled shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <div className="font-bold text-white">Zero-SaaS Leak Guarantee</div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                  <div className="font-bold text-consul-ink">Zero-SaaS Leak Guarantee</div>
+                  <p className="text-[11px] text-consul-secondary leading-relaxed">
                     By default, Consul runs 100% offline via local deterministic simulation. You can optionally plug in your own API keys. Keys are stored locally and never sent to third-party tracking services.
                   </p>
                 </div>
               </div>
 
               {/* Anthropic Claude */}
-              <div className="space-y-1.5 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+              <div className="space-y-1.5 bg-consul-void p-3.5 rounded-xl border border-consul-hairline">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
+                  <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Anthropic Claude 3.5 Sonnet
                     {keyStatus.anthropic?.configured && (
-                      <span className="text-[10px] text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                      <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
                         Configured: {keyStatus.anthropic.masked}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">$3.00 / 1M tokens</span>
+                  <span className="text-[11px] font-mono text-consul-muted">$3.00 / 1M tokens</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -202,27 +202,27 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     value={anthropicKey}
                     onChange={e => setAnthropicKey(e.target.value)}
                     placeholder="sk-ant-api03-..."
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
+                    className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   {saveStatus.anthropic === 'saving' ? (
-                    <button disabled className="px-3 py-1.5 rounded-lg bg-cyan-800 text-white font-bold text-xs flex items-center gap-1 opacity-70">
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-attested/10 text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.anthropic === 'saved' ? (
-                    <span className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold text-xs flex items-center gap-1">
+                    <span className="px-3 py-1.5 rounded-lg bg-consul-settled/10 border border-consul-settled text-consul-settled font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.anthropic === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 font-bold text-white text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-consul-ink text-xs flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" /> Retry
                     </button>
                   ) : (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -231,17 +231,17 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               </div>
 
               {/* OpenAI */}
-              <div className="space-y-1.5 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+              <div className="space-y-1.5 bg-consul-void p-3.5 rounded-xl border border-consul-hairline">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
+                  <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     OpenAI GPT-4o / o1
                     {keyStatus.openai?.configured && (
-                      <span className="text-[10px] text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                      <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
                         Configured: {keyStatus.openai.masked}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">$5.00 / 1M tokens</span>
+                  <span className="text-[11px] font-mono text-consul-muted">$5.00 / 1M tokens</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -249,27 +249,27 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     value={openaiKey}
                     onChange={e => setOpenaiKey(e.target.value)}
                     placeholder="sk-proj-..."
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
+                    className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   {saveStatus.openai === 'saving' ? (
-                    <button disabled className="px-3 py-1.5 rounded-lg bg-cyan-800 text-white font-bold text-xs flex items-center gap-1 opacity-70">
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-attested/10 text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.openai === 'saved' ? (
-                    <span className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold text-xs flex items-center gap-1">
+                    <span className="px-3 py-1.5 rounded-lg bg-consul-settled/10 border border-consul-settled text-consul-settled font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.openai === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 font-bold text-white text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-consul-ink text-xs flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" /> Retry
                     </button>
                   ) : (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -278,17 +278,17 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               </div>
 
               {/* Google Gemini */}
-              <div className="space-y-1.5 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+              <div className="space-y-1.5 bg-consul-void p-3.5 rounded-xl border border-consul-hairline">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
+                  <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Google Gemini 1.5 Pro / Flash
                     {keyStatus.gemini?.configured && (
-                      <span className="text-[10px] text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                      <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
                         Configured: {keyStatus.gemini.masked}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">$1.25 / 1M tokens</span>
+                  <span className="text-[11px] font-mono text-consul-muted">$1.25 / 1M tokens</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -296,27 +296,27 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     value={geminiKey}
                     onChange={e => setGeminiKey(e.target.value)}
                     placeholder="AIzaSy..."
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
+                    className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   {saveStatus.gemini === 'saving' ? (
-                    <button disabled className="px-3 py-1.5 rounded-lg bg-cyan-800 text-white font-bold text-xs flex items-center gap-1 opacity-70">
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-attested/10 text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.gemini === 'saved' ? (
-                    <span className="px-3 py-1.5 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 font-bold text-xs flex items-center gap-1">
+                    <span className="px-3 py-1.5 rounded-lg bg-consul-settled/10 border border-consul-settled text-consul-settled font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.gemini === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 font-bold text-white text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-consul-ink text-xs flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" /> Retry
                     </button>
                   ) : (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-bold text-white transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -325,12 +325,12 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               </div>
 
               {/* Local Ollama */}
-              <div className="space-y-1.5 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800">
+              <div className="space-y-1.5 bg-consul-void p-3.5 rounded-xl border border-consul-hairline">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-white flex items-center gap-1.5">
+                  <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Local Ollama (100% Air-Gapped / DeepSeek-R1)
                   </span>
-                  <span className="text-[10px] text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
+                  <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
                     $0.00 (Self-Hosted)
                   </span>
                 </div>
@@ -340,11 +340,11 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     value={ollamaUrl}
                     onChange={e => setOllamaUrl(e.target.value)}
                     placeholder="http://localhost:11434"
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-cyan-500"
+                    className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   <button
                     onClick={() => handleSaveKey('ollama', ollamaUrl)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition"
+                    className="px-3 py-1.5 rounded-lg bg-consul-raised hover:bg-consul-raised text-consul-ink font-semibold transition"
                   >
                     Save URL
                   </button>
@@ -356,28 +356,28 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {activeTab === 'TELEMETRY' && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-slate-400">Tokens Processed Today</div>
-                  <div className="text-2xl font-black text-cyan-400">
+                <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-1">
+                  <div className="text-consul-secondary">Tokens Processed Today</div>
+                  <div className="text-2xl font-black text-consul-attested">
                     {telemetry.totalTokens?.toLocaleString()}
                   </div>
-                  <div className="text-[10px] text-slate-500">Tracked in local SQLite</div>
+                  <div className="text-[10px] text-consul-muted">Tracked in local SQLite</div>
                 </div>
-                <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-slate-400">Estimated Daily Compute Cost</div>
-                  <div className="text-2xl font-black text-emerald-400">
+                <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-1">
+                  <div className="text-consul-secondary">Estimated Daily Compute Cost</div>
+                  <div className="text-2xl font-black text-consul-settled">
                     ${telemetry.todayEstimatedSpendUSD?.toFixed(2)}
                   </div>
-                  <div className="text-[10px] text-slate-500">85%+ cheaper than human headcount</div>
+                  <div className="text-[10px] text-consul-muted">85%+ cheaper than human headcount</div>
                 </div>
               </div>
 
-              <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-800 space-y-2">
-                <div className="font-bold text-white flex items-center justify-between">
+              <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
+                <div className="font-bold text-consul-ink flex items-center justify-between">
                   <span>Cumulative Burn Saved This Month</span>
-                  <span className="text-emerald-400 font-mono font-bold">+$36,000 / mo</span>
+                  <span className="text-consul-settled font-mono font-bold">+$36,000 / mo</span>
                 </div>
-                <p className="text-slate-400 text-[11px] leading-relaxed">
+                <p className="text-consul-secondary text-[11px] leading-relaxed">
                   Calculated against standard outsourced legal retainer ($3k/mo), fractional CFO modeling ($5k/mo), outsourced customer research agency ($8k/mo), and junior developer burn ($20k/mo).
                 </p>
               </div>
@@ -388,21 +388,21 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div className="space-y-4">
               <div className={`rounded-xl p-4 flex items-start gap-3 border ${
                 daysRemaining83b <= 5
-                  ? 'bg-rose-950/40 border-rose-600/60 text-rose-200'
-                  : 'bg-amber-950/40 border-amber-600/60 text-amber-200'
+                  ? 'bg-consul-rejected/10 border-consul-rejected/60 text-consul-rejected'
+                  : 'bg-consul-pending/10 border-consul-pending/60 text-consul-pending'
               }`}>
-                <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-rose-400' : 'text-amber-400'}`} />
+                <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected' : 'text-consul-pending'}`} />
                 <div className="space-y-2 flex-1">
                   <div className="font-bold flex items-center justify-between">
-                    <span className={daysRemaining83b <= 5 ? 'text-rose-300' : 'text-amber-300'}>
+                    <span className={daysRemaining83b <= 5 ? 'text-consul-rejected' : 'text-consul-pending'}>
                       IRS Section 83(b) Election Statutory Deadline
                     </span>
                     <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
                       daysRemaining83b === 0
-                        ? 'bg-rose-900 border border-rose-600 text-rose-200'
+                        ? 'bg-consul-rejected/10 border border-consul-rejected text-consul-rejected'
                         : daysRemaining83b <= 5
-                        ? 'bg-rose-900/60 border border-rose-700 text-rose-200 animate-pulse'
-                        : 'bg-amber-900/60 border border-amber-700 text-amber-200'
+                        ? 'bg-consul-rejected/10 border border-consul-rejected text-consul-rejected animate-pulse'
+                        : 'bg-consul-pending/10 border border-consul-pending text-consul-pending'
                     }`}>
                       {daysRemaining83b === 0 ? 'DEADLINE EXPIRED' : `${daysRemaining83b} DAYS REMAINING`}
                     </span>
@@ -412,24 +412,24 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   </p>
                   <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                     <div className="flex items-center gap-2">
-                      <label className="text-[10px] text-slate-400 font-mono">Stock Issuance Date:</label>
+                      <label className="text-[10px] text-consul-secondary font-mono">Stock Issuance Date:</label>
                       <input
                         type="date"
                         value={stockIssuanceDate}
                         onChange={e => setStockIssuanceDate(e.target.value)}
-                        className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white font-mono focus:outline-none focus:border-cyan-500"
+                        className="bg-consul-panel border border-consul-hairline rounded px-2 py-1 text-[11px] text-consul-ink font-mono focus:outline-none focus:border-consul-attested"
                       />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-[10px] text-consul-secondary font-mono">
                       Strict statutory limit: 30 days
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-800 space-y-2">
-                <div className="font-bold text-white">Delaware Franchise Tax Safety Checker</div>
-                <p className="text-slate-400 text-[11px] leading-relaxed">
+              <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
+                <div className="font-bold text-consul-ink">Delaware Franchise Tax Safety Checker</div>
+                <p className="text-consul-secondary text-[11px] leading-relaxed">
                   Delaware uses the "Authorized Shares Method" by default, generating bills over $100,000 for early startups with 10M shares. Consul automatically recalculates your filing under the <strong>Assumed Par Value Capital Method</strong>, reducing liability to the minimum $400 statutory fee.
                 </p>
               </div>
@@ -438,11 +438,11 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+        <div className="px-6 py-3 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-[11px] text-consul-muted font-mono">
           <span>Consul Local-First Architecture · SQLite WAL Active</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition"
+            className="px-4 py-1.5 rounded-lg bg-consul-raised hover:bg-consul-raised text-consul-ink font-semibold transition"
           >
             Done
           </button>

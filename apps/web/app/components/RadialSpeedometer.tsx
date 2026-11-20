@@ -20,8 +20,8 @@ export default function RadialSpeedometer({
   subtitle = 'Solvency Threshold Safe',
   statusLabel = 'View Detail →',
   categoryLabels = [
-    { label: 'Uncapped SAFE', dotColor: 'bg-cyan-400' },
-    { label: 'MFN Rights', dotColor: 'bg-indigo-400' },
+    { label: 'Uncapped SAFE', dotColor: 'bg-consul-attested' },
+    { label: 'MFN Rights', dotColor: 'bg-consul-agent' },
   ],
 }: RadialSpeedometerProps) {
   // Generate 32 radial tick marks around an arc of 240 degrees (from 150 deg to 390 deg)
@@ -32,12 +32,12 @@ export default function RadialSpeedometer({
   return (
     <div className="obsidian-card rounded-2xl p-6 flex flex-col items-center justify-between relative overflow-hidden">
       {/* Background radial glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-cyan-500/5 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-consul-attested/5 rounded-full blur-2xl pointer-events-none" />
 
       {/* Top Header */}
-      <div className="w-full flex items-center justify-between text-xs text-slate-400 mb-2 font-medium">
-        <span className="uppercase tracking-wider text-[11px] font-semibold text-slate-400">{title}</span>
-        <span className="px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-800/60 text-emerald-400 font-mono text-[10px]">
+      <div className="w-full flex items-center justify-between text-xs text-consul-secondary mb-2 font-medium">
+        <span className="uppercase tracking-wider text-[11px] font-semibold text-consul-secondary">{title}</span>
+        <span className="px-2 py-0.5 rounded-full bg-consul-settled/10 border border-consul-settled/40 text-consul-settled font-mono text-[10px]">
           {percentage.toFixed(0)}% Solvency
         </span>
       </div>
@@ -84,17 +84,17 @@ export default function RadialSpeedometer({
 
         {/* Center Readout (Matching Efferd Sample 4) */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center mt-3">
-          <div className="w-8 h-8 rounded-full bg-slate-900/90 border border-slate-700/60 flex items-center justify-center mb-1 shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+          <div className="w-8 h-8 rounded-full bg-consul-panel/90 border border-consul-hairline flex items-center justify-center mb-1 shadow-inner">
+            <span className="w-2 h-2 rounded-full bg-consul-attested animate-pulse" />
           </div>
-          <div className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Runway Solvency</div>
-          <div className="text-xl font-bold font-mono tracking-tight text-white">{formattedValue}</div>
-          <div className="text-[10px] text-slate-500 mt-0.5">{subtitle}</div>
+          <div className="text-[10px] text-consul-secondary uppercase tracking-widest font-mono">Runway Solvency</div>
+          <div className="text-xl font-bold font-mono tracking-tight text-consul-ink">{formattedValue}</div>
+          <div className="text-[10px] text-consul-muted mt-0.5">{subtitle}</div>
         </div>
       </div>
 
       {/* Category Dots */}
-      <div className="w-full flex items-center justify-center gap-4 text-[11px] text-slate-400 pt-2 border-t border-slate-800/60">
+      <div className="w-full flex items-center justify-center gap-4 text-[11px] text-consul-secondary pt-2 border-t border-consul-hairline">
         {categoryLabels.map((cat, idx) => (
           <div key={idx} className="flex items-center gap-1.5">
             <span className={`w-2 h-2 rounded-full ${cat.dotColor}`} />
@@ -104,7 +104,7 @@ export default function RadialSpeedometer({
       </div>
 
       {/* Action link */}
-      <button className="mt-3 text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center gap-1 transition">
+      <button className="mt-3 text-xs text-consul-attested hover:text-consul-attested font-medium flex items-center gap-1 transition">
         {statusLabel}
       </button>
     </div>
