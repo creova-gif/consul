@@ -43,6 +43,7 @@ interface PendingAction {
 
 export default function VaultPage() {
   const [actions, setActions] = useState<PendingAction[]>([]);
+  const [audit, setAudit] = useState<PendingAction[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [signingId, setSigningId] = useState<string | null>(null);
@@ -61,6 +62,9 @@ export default function VaultPage() {
         return;
       }
       setActions(data.pendingActions || []);
+      const auditRes = await apiFetch('/api/v1/orchestrator/vault/audit');
+      const auditData = await auditRes.json();
+      if (auditRes.ok) setAudit(auditData.auditLedger || []);
     } catch {
       setFetchError(`Vault unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -257,16 +261,8 @@ export default function VaultPage() {
               {/* Action Buttons */}
               <div className="flex items-center justify-between pt-2">
                 {action.executionTransactionHash ? (
-                  <div className="text-xs text-emerald-400 font-mono flex items-center gap-3">
-                    <span className="flex items-center gap-1.5">
-                      <Hash className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
-                    </span>
-                    <Link
-                      href={`/certificate/${action.actionId}`}
-                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 font-sans"
-                    >
-                      Settlement certificate
-                    </Link>
+                  <div className="text-xs text-emerald-400 font-mono flex items-center gap-1.5">
+                    <Hash className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
                   </div>
                 ) : action.status === 'APPROVED' ? (
                   <div className="text-xs text-amber-400 flex items-center gap-1.5">
@@ -292,6 +288,47 @@ export default function VaultPage() {
           ))}
         </div>
       </div>
+
+      {/* Settlement Ledger — authorized actions live in the audit trail */}
+      {audit.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" /> Settlement Ledger
+          </h2>
+          <div className="bg-slate-900/60 rounded-xl border border-slate-800 divide-y divide-slate-800/80">
+            {audit.map((entry) => (
+              <div key={entry.actionId} className="flex items-center justify-between gap-4 px-4 py-3 text-xs">
+                <div className="min-w-0">
+                  <div className="text-slate-200 font-semibold truncate">{entry.startupName}</div>
+                  <div className="text-[10px] font-mono text-slate-500 truncate">
+                    {entry.actionId} · {entry.actionType.replace(/_/g, ' ')}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono text-slate-300">${(entry.amountUSD ?? 0).toLocaleString()}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${
+                      entry.executionState === 'CONFIRMED'
+                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                        : entry.status === 'APPROVED'
+                          ? 'bg-cyan-950 text-cyan-400 border border-cyan-800'
+                          : 'bg-rose-950 text-rose-400 border border-rose-800'
+                    }`}
+                  >
+                    {entry.executionState === 'CONFIRMED' ? 'SETTLED' : entry.status}
+                  </span>
+                  <Link
+                    href={`/certificate/${entry.actionId}`}
+                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                  >
+                    Certificate
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
