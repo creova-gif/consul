@@ -1,0 +1,86 @@
+import { test, describe, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert';
+import { cryptographicApprovalVault } from '../agents/vault.js';
+import { createStripeAdapter } from '../agents/settlement-adapters.js';
+
+const realFetch = globalThis.fetch;
+let lastRequest: { url: string; init: RequestInit } | null = null;
+let stubResponse: { status: number; body: unknown } = { status: 200, body: { id: 'plink_test_1', url: 'https://buy.stripe.com/test_abc' } };
+
+function stubFetch() {
+  lastRequest = null;
+  globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+    lastRequest = { url: String(input), init: init ?? {} };
+    return new Response(JSON.stringify(stubResponse.body), { status: stubResponse.status });
+  }) as typeof fetch;
+}
+
+function makeAction(amountUSD = 1000, approve = true) {
+  const action = cryptographicApprovalVault.createActionRequest({
+    actionType: 'GRANT_DISBURSEMENT',
+    startupId: `s_stripe_${Date.now()}`,
+    startupName: 'Stripe Rail TestCo',
+    beneficiaryDetails: 'acct_us_001',
+    amountUSD,
+    generatedByAgent: 'test',
+    agentEvaluationSummary: 'test eval',
+    verifiableEvidenceProof: 'test proof',
+  });
+  if (approve) {
+    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+  }
+  return action;
+}
+
+describe('Settlement adapters — Stripe rail', () => {
+  beforeEach(() => stubFetch());
+  afterEach(() => { globalThis.fetch = realFetch; });
+
+  test('unconfigured key returns null — the rail never registers', () => {
+    assert.strictEqual(createStripeAdapter(''), null);
+    assert.strictEqual(createStripeAdapter(undefined), null);
+  });
+
+  test('settle issues a Payment Link: correct endpoint, auth, amount, and honest proof', async () => {
+    const adapter = createStripeAdapter('sk_test_123')!;
+    const action = makeAction(2500);
+    const settled = await adapter.settle!(action);
+
+    assert.strictEqual(lastRequest!.url, 'https://api.stripe.com/v1/payment_links');
+    const headers = lastRequest!.init.headers as Record<string, string>;
+    assert.strictEqual(headers.Authorization, 'Bearer sk_test_123');
+    const body = String(lastRequest!.init.body);
+    assert.ok(body.includes('unit_amount%5D=250000')); // cents
+    assert.ok(body.includes(`metadata%5BactionId%5D=${action.actionId}`));
+
+    assert.strictEqual(settled.externalRef, 'plink_test_1');
+    assert.ok(settled.proof.includes('https://buy.stripe.com/test_abc'));
+    assert.ok(settled.proof.includes('NOT confirmed')); // issuance attested, not receipt
+  });
+
+  test('a non-OK Stripe response throws — failure is never hidden', async () => {
+    stubResponse = { status: 402, body: { error: { message: 'Your card was declined.' } } };
+    const adapter = createStripeAdapter('sk_test_123')!;
+    await assert.rejects(() => adapter.settle!(makeAction()), /Stripe API 402/);
+    stubResponse = { status: 200, body: { id: 'plink_test_1', url: 'https://buy.stripe.com/test_abc' } };
+  });
+
+  test('zero/missing amount is refused before any rail call', async () => {
+    const adapter = createStripeAdapter('sk_test_123')!;
+    const action = makeAction(0, false);
+    await assert.rejects(() => adapter.settle!(action), /positive amountUSD/);
+    assert.strictEqual(lastRequest, null); // no outbound call was made
+  });
+
+  test('end-to-end through the vault: registered stripe adapter auto-confirms', async () => {
+    const adapter = createStripeAdapter('sk_test_123')!;
+    cryptographicApprovalVault.registerSettlementAdapter(adapter);
+    const action = makeAction(750);
+    const settled = await cryptographicApprovalVault.executeActionRequest(action.actionId, 'stripe');
+    assert.strictEqual(settled.executionState, 'CONFIRMED');
+    assert.strictEqual(settled.settlementAdapter, 'stripe');
+    assert.strictEqual(settled.executionTransactionHash, 'plink_test_1');
+    assert.strictEqual(settled.settlementAttestation?.attestedBy, 'adapter:stripe');
+  });
+});

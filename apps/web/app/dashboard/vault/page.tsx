@@ -59,6 +59,7 @@ export default function VaultPage() {
   const [ledgerError, setLedgerError] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [attestForm, setAttestForm] = useState({ externalRef: '', proof: '', attestedBy: '' });
+  const [adapters, setAdapters] = useState<{ name: string; programmable: boolean }[]>([]);
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -76,6 +77,9 @@ export default function VaultPage() {
       const auditRes = await apiFetch('/api/v1/orchestrator/vault/audit');
       const auditData = await auditRes.json();
       if (auditRes.ok) setAudit(auditData.auditLedger || []);
+      const adapterRes = await apiFetch('/api/v1/orchestrator/vault/adapters');
+      const adapterData = await adapterRes.json();
+      if (adapterRes.ok) setAdapters(adapterData.adapters || []);
     } catch {
       setFetchError(`Vault unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -400,13 +404,22 @@ export default function VaultPage() {
                         >
                           {ledgerBusy === entry.actionId ? 'Executing…' : 'Mark Executed'}
                         </button>
-                        <button
-                          onClick={() => handleExecute(entry.actionId, 'sandbox')}
-                          disabled={ledgerBusy === entry.actionId}
-                          className="px-2.5 py-1 rounded-lg border border-dashed border-consul-pending/50 text-consul-pending font-semibold transition disabled:opacity-40"
-                        >
-                          Settle via Sandbox
-                        </button>
+                        {adapters
+                          .filter(a => a.programmable)
+                          .map(a => (
+                            <button
+                              key={a.name}
+                              onClick={() => handleExecute(entry.actionId, a.name)}
+                              disabled={ledgerBusy === entry.actionId}
+                              className={`px-2.5 py-1 rounded-lg font-semibold transition disabled:opacity-40 ${
+                                a.name === 'sandbox'
+                                  ? 'border border-dashed border-consul-pending/50 text-consul-pending'
+                                  : 'bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline'
+                              }`}
+                            >
+                              Settle via {a.name}
+                            </button>
+                          ))}
                       </>
                     )}
                     {entry.executionState === 'EXECUTING' && (

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { consulDb } from '../db/sqlite.js';
+import { createStripeAdapter, manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
 
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
@@ -17,27 +18,7 @@ export interface SettlementAdapter {
   settle?(request: ConsequentialActionRequest): Promise<{ externalRef: string; proof: string }>;
 }
 
-/**
- * 'manual' — no programmatic settlement. The operator performs the
- * disbursement on the real rail and attests it via /confirm. Default.
- */
-export const manualSettlementAdapter: SettlementAdapter = { name: 'manual' };
-
-/**
- * 'sandbox' — deterministic simulated rail. Proves the programmatic
- * settle→confirm chain offline; the reference is labeled [SIMULATED]
- * and attests to nothing about any external rail.
- */
-export const sandboxSettlementAdapter: SettlementAdapter = {
-  name: 'sandbox',
-  async settle(request) {
-    const ref = `sandbox_tx_${crypto.createHash('sha256').update(request.actionId).digest('hex').slice(0, 16)}`;
-    return {
-      externalRef: ref,
-      proof: `[SIMULATED] deterministic sandbox settlement of ${request.actionType} ${request.actionId} — no external rail contacted`,
-    };
-  },
-};
+export { manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
 
 export interface ConsequentialActionRequest {
   actionId: string;
@@ -97,6 +78,10 @@ export class CryptographicApprovalVault {
     }
     this.registerSettlementAdapter(manualSettlementAdapter);
     this.registerSettlementAdapter(sandboxSettlementAdapter);
+    // Real rails register only when their credentials are configured —
+    // an unconfigured rail never appears as an available settlement path.
+    const stripe = createStripeAdapter();
+    if (stripe) this.registerSettlementAdapter(stripe);
     this.loadPersistedRequests();
     if (this.pendingQueue.size === 0 && this.auditLog.length === 0) {
       this.seedDefaultRequests();
