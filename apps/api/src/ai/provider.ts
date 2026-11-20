@@ -1,5 +1,6 @@
 import { AICompletionOptions, AICompletionResult, AIMessage, AIProviderType } from './types.js';
 import { consulDb } from '../db/sqlite.js';
+import { providerEgressFetch } from '../runtime/egress.js';
 
 export class AIProviderService {
   private defaultProvider: AIProviderType;
@@ -91,7 +92,7 @@ export class AIProviderService {
     const baseUrl = process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1';
     const model = options.model || process.env.NVIDIA_MODEL || 'meta/llama-3.1-70b-instruct';
 
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const response = await providerEgressFetch()(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -137,7 +138,7 @@ export class AIProviderService {
     }));
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const response = await fetch(url, {
+    const response = await providerEgressFetch()(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -179,7 +180,7 @@ export class AIProviderService {
       .filter(m => m.role !== 'system')
       .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await providerEgressFetch()('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

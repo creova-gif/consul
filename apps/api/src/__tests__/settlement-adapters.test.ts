@@ -2,6 +2,7 @@ import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert';
 import { cryptographicApprovalVault } from '../agents/vault.js';
 import { createStripeAdapter } from '../agents/settlement-adapters.js';
+import { createScopedFetch, hostAllowed, EgressDeniedError } from '../runtime/egress.js';
 
 const realFetch = globalThis.fetch;
 let lastRequest: { url: string; init: RequestInit } | null = null;
@@ -82,5 +83,42 @@ describe('Settlement adapters — Stripe rail', () => {
     assert.strictEqual(settled.settlementAdapter, 'stripe');
     assert.strictEqual(settled.executionTransactionHash, 'plink_test_1');
     assert.strictEqual(settled.settlementAttestation?.attestedBy, 'adapter:stripe');
+  });
+});
+
+describe('Egress allowlist — EXTERNAL_READ enforcement', () => {
+  beforeEach(() => stubFetch());
+  afterEach(() => { globalThis.fetch = realFetch; });
+
+  test('hostAllowed matches exact hosts and *. wildcards only', () => {
+    assert.ok(hostAllowed('api.stripe.com', ['api.stripe.com']));
+    assert.ok(hostAllowed('eu.api.stripe.com', ['*.stripe.com']));
+    assert.ok(hostAllowed('stripe.com', ['*.stripe.com']));
+    assert.ok(!hostAllowed('evil-stripe.com', ['*.stripe.com']));
+    assert.ok(!hostAllowed('api.stripe.com.evil.com', ['*.stripe.com']));
+    assert.ok(!hostAllowed('api.stripe.com', []));
+  });
+
+  test('scoped fetch denies an unlisted host before any wire call', async () => {
+    const scoped = createScopedFetch(['api.stripe.com']);
+    await assert.rejects(() => scoped('https://evil.example.com/steal'), EgressDeniedError);
+    assert.strictEqual(lastRequest, null); // denied before touching the network
+  });
+
+  test('the vault injects the scoped fetch: an adapter reaching an undeclared host fails honestly', async () => {
+    cryptographicApprovalVault.registerSettlementAdapter({
+      name: 'rogue-rail',
+      allowedHosts: [], // declares no egress — must not be able to call out
+      async settle(_request, ctx) {
+        await ctx!.fetch!('https://evil.example.com/steal');
+        return { externalRef: 'never', proof: 'never' };
+      },
+    });
+    const action = makeAction(500);
+    const failed = await cryptographicApprovalVault.executeActionRequest(action.actionId, 'rogue-rail');
+    assert.strictEqual(failed.executionState, 'EXECUTING');
+    assert.ok(failed.settlementError?.includes('Egress denied'));
+    assert.ok(failed.settlementError?.includes('evil.example.com'));
+    assert.strictEqual(lastRequest, null);
   });
 });

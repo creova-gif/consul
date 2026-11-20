@@ -19,7 +19,7 @@ import type { ConsequentialActionRequest, SettlementAdapter } from './vault.js';
  * 'manual' — the operator performs the disbursement on a real rail and
  * attests the external reference via /confirm. Default, always available.
  */
-export const manualSettlementAdapter: SettlementAdapter = { name: 'manual' };
+export const manualSettlementAdapter: SettlementAdapter = { name: 'manual', allowedHosts: [] };
 
 /**
  * 'sandbox' — deterministic simulated rail. Proves the programmatic
@@ -28,6 +28,7 @@ export const manualSettlementAdapter: SettlementAdapter = { name: 'manual' };
  */
 export const sandboxSettlementAdapter: SettlementAdapter = {
   name: 'sandbox',
+  allowedHosts: [], // offline rail — no egress declared, none possible
   async settle(request) {
     const ref = `sandbox_tx_${crypto.createHash('sha256').update(request.actionId).digest('hex').slice(0, 16)}`;
     return {
@@ -54,7 +55,9 @@ export function createStripeAdapter(secretKey = process.env.STRIPE_SECRET_KEY): 
   if (!secretKey) return null;
   return {
     name: 'stripe',
-    async settle(request) {
+    allowedHosts: ['api.stripe.com'],
+    async settle(request, ctx) {
+      const railFetch = ctx?.fetch ?? fetch;
       if (!request.amountUSD || request.amountUSD <= 0) {
         throw new Error('stripe settlement requires a positive amountUSD on the action');
       }
@@ -67,7 +70,7 @@ export function createStripeAdapter(secretKey = process.env.STRIPE_SECRET_KEY): 
       params.set('metadata[startupId]', request.startupId);
       params.set('metadata[beneficiary]', request.beneficiaryDetails.slice(0, 200));
 
-      const res = await fetch('https://api.stripe.com/v1/payment_links', {
+      const res = await railFetch('https://api.stripe.com/v1/payment_links', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${secretKey}`,

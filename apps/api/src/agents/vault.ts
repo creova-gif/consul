@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { consulDb } from '../db/sqlite.js';
 import { createStripeAdapter, manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
+import { createScopedFetch } from '../runtime/egress.js';
 
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
@@ -11,11 +12,18 @@ export type SignatureScheme = 'HMAC' | 'ED25519';
 export interface SettlementAdapter {
   name: string;
   /**
+   * Outbound hosts this rail may call — enforced by the vault injecting
+   * a scoped fetch into settle(). Empty/omitted = the rail may not call
+   * out at all (operator-attested or offline rails).
+   */
+  allowedHosts?: string[];
+  /**
    * Attempt real external settlement. Returns the external reference +
    * proof on success; throws on failure. Adapters without settle() are
    * operator-attested — the operator calls /confirm themselves ('manual').
+   * ctx.fetch is egress-scoped to allowedHosts — use it, not global fetch.
    */
-  settle?(request: ConsequentialActionRequest): Promise<{ externalRef: string; proof: string }>;
+  settle?(request: ConsequentialActionRequest, ctx?: { fetch?: typeof fetch }): Promise<{ externalRef: string; proof: string }>;
 }
 
 export { manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
@@ -279,7 +287,8 @@ export class CryptographicApprovalVault {
     if (!adapter.settle) return request; // operator-attested path
 
     try {
-      const { externalRef, proof } = await adapter.settle(request);
+      const railFetch = createScopedFetch(adapter.allowedHosts ?? []);
+      const { externalRef, proof } = await adapter.settle(request, { fetch: railFetch });
       return this.confirmSettlement(actionId, { externalRef, proof, attestedBy: `adapter:${adapter.name}` });
     } catch (err) {
       request.settlementError = err instanceof Error ? err.message : String(err);
