@@ -26,6 +26,8 @@ module.exports = {
           pending: 'var(--consul-pending)',
           rejected: 'var(--consul-rejected)',
           settled: 'var(--consul-settled)',
+          agent: 'var(--consul-agent)',
+          'agent-ink': 'var(--consul-agent-ink)',
           'day-paper': 'var(--consul-day-paper)',
           'day-ink': 'var(--consul-day-ink)',
         },

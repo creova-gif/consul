@@ -32,6 +32,9 @@
   --consul-pending: #F59E0B;
   --consul-rejected: #FB7185;
   --consul-settled: #34D399;
+  /* Identity hue — agent sigils, workforce surfaces. WHO, never WHAT STATE */
+  --consul-agent: #6366F1;
+  --consul-agent-ink: #A5B4FC;
   /* Day register — documents only, shared family surface with OpsGraph */
   --consul-day-paper: #F7F5F0;
   --consul-day-ink: #1B1A17;
