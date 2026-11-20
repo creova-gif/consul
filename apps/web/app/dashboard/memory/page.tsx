@@ -13,11 +13,11 @@ interface MemoryHit {
 }
 
 const KIND_COLORS: Record<string, string> = {
-  run_summary: 'bg-consul-agent/10 text-consul-agent border-consul-agent/40',
-  evaluation: 'bg-consul-settled/10 text-consul-settled border-consul-settled/40',
-  decision: 'bg-consul-pending/10 text-consul-pending border-consul-pending/40',
-  standup: 'bg-consul-attested/10 text-consul-attested border-consul-attested/40',
-  disbursement: 'bg-consul-rejected/10 text-consul-rejected border-consul-rejected/40',
+  run_summary: 'bg-consul-panel text-consul-secondary border-consul-hairline',
+  evaluation: 'bg-consul-panel text-consul-secondary border-consul-hairline',
+  decision: 'bg-consul-panel text-consul-secondary border-consul-hairline',
+  standup: 'bg-consul-panel text-consul-secondary border-consul-hairline',
+  disbursement: 'bg-consul-panel text-consul-secondary border-consul-hairline',
 };
 
 export default function MemoryExplorerPage() {

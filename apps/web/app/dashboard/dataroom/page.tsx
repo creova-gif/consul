@@ -133,7 +133,7 @@ export default function DataRoomPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Presentation className="w-6 h-6 text-consul-rejected" /> Venture Pitch Deck & Data Room
+            <Presentation className="w-6 h-6 text-consul-secondary" /> Venture Pitch Deck & Data Room
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Agent 8: Automated 10-slide venture narrative, due diligence audit, and financial runway allocation.
@@ -168,7 +168,7 @@ export default function DataRoomPage() {
         {/* Top Control Bar */}
         <div className="bg-consul-void px-5 py-3 border-b border-consul-hairline flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40 font-bold text-[10px]">
+            <span className="px-2 py-0.5 rounded-md bg-consul-raised text-consul-secondary border border-consul-hairline font-bold text-[10px]">
               SLIDE {currentSlide.slideNumber} / 10
             </span>
             <span className="text-consul-secondary font-medium">{currentSlide.tag}</span>
@@ -198,7 +198,7 @@ export default function DataRoomPage() {
         {/* Slide Canvas */}
         <div className="p-8 sm:p-12 min-h-[380px] flex flex-col justify-between bg-consul-panel">
           <div>
-            <div className="text-xs uppercase font-bold tracking-widest text-consul-rejected mb-1">
+            <div className="text-xs uppercase font-bold tracking-widest text-consul-muted mb-1">
               TalentGrid East Africa · Series Seed
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-consul-ink tracking-tight">
@@ -213,7 +213,7 @@ export default function DataRoomPage() {
               <div className="md:col-span-8 space-y-3.5">
                 {currentSlide.bulletPoints.map((bullet: string, idx: number) => (
                   <div key={idx} className="flex items-start gap-3">
-                    <span className="w-2 h-2 rounded-full bg-consul-rejected mt-2 shrink-0 shadow-sm shadow-consul-rejected" />
+                    <span className="w-2 h-2 rounded-full bg-consul-secondary mt-2 shrink-0" />
                     <span className="text-consul-ink text-sm leading-relaxed">{bullet}</span>
                   </div>
                 ))}
@@ -224,7 +224,7 @@ export default function DataRoomPage() {
                 <div className="text-[10px] uppercase font-bold text-consul-secondary tracking-wider mb-1">
                   Key Investment Metric
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-consul-ink bg-consul-panel bg-clip-text text-transparent">
+                <div className="text-xl sm:text-2xl font-black text-consul-attested">
                   {currentSlide.keyMetricOrHighlight}
                 </div>
                 <div className="text-[11px] text-consul-muted mt-2">
@@ -242,7 +242,7 @@ export default function DataRoomPage() {
                 onClick={() => setActiveSlide(idx)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                   activeSlide === idx
-                    ? 'bg-consul-rejected text-consul-ink shadow-md shadow-consul-rejected'
+                    ? 'bg-consul-ink text-consul-void shadow-md'
                     : 'bg-consul-void text-consul-secondary hover:text-consul-ink border border-consul-hairline'
                 }`}
               >
@@ -357,7 +357,7 @@ export default function DataRoomPage() {
         {/* Financial Runway & Allocation */}
         <div className="lg:col-span-5 bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-5">
           <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-consul-agent" /> Capital Allocation ($250k Seed)
+            <PieChart className="w-4 h-4 text-consul-secondary" /> Capital Allocation ($250k Seed)
           </h3>
 
           <div className="space-y-3">
@@ -367,7 +367,7 @@ export default function DataRoomPage() {
                 <span className="font-mono text-consul-ink font-bold">$112,500</span>
               </div>
               <div className="w-full h-2 rounded-full bg-consul-void overflow-hidden">
-                <div className="h-full bg-consul-agent rounded-full" style={{ width: '45%' }} />
+                <div className="h-full bg-consul-ink rounded-full" style={{ width: '45%' }} />
               </div>
             </div>
 
@@ -377,7 +377,7 @@ export default function DataRoomPage() {
                 <span className="font-mono text-consul-ink font-bold">$87,500</span>
               </div>
               <div className="w-full h-2 rounded-full bg-consul-void overflow-hidden">
-                <div className="h-full bg-consul-rejected rounded-full" style={{ width: '35%' }} />
+                <div className="h-full bg-consul-secondary rounded-full" style={{ width: '35%' }} />
               </div>
             </div>
 
@@ -387,7 +387,7 @@ export default function DataRoomPage() {
                 <span className="font-mono text-consul-ink font-bold">$50,000</span>
               </div>
               <div className="w-full h-2 rounded-full bg-consul-void overflow-hidden">
-                <div className="h-full bg-consul-settled rounded-full" style={{ width: '20%' }} />
+                <div className="h-full bg-consul-muted rounded-full" style={{ width: '20%' }} />
               </div>
             </div>
           </div>
@@ -399,7 +399,7 @@ export default function DataRoomPage() {
             </div>
             <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
               <div className="text-[10px] text-consul-secondary">Breakeven Target</div>
-              <div className="text-lg font-black text-consul-settled mt-0.5">Month 14</div>
+              <div className="text-lg font-black text-consul-ink mt-0.5">Month 14</div>
             </div>
           </div>
         </div>

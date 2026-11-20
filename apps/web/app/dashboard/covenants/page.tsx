@@ -168,7 +168,7 @@ export default function CovenantsPage() {
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
           <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Quick Ratio</span>
-            <span className="text-consul-agent font-bold">EXCELLENT</span>
+            <span className="text-consul-settled font-bold">EXCELLENT</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">4.2x</div>
           <p className="text-[11px] text-consul-secondary mt-1">

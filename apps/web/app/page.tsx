@@ -138,14 +138,14 @@ export default function ConsulHomePage() {
           {activeMode === 'FOUNDER' ? (
             <>
               Run a 15-Person Startup <br className="hidden sm:inline" />
-              <span className="bg-consul-panel bg-clip-text text-transparent">
+              <span className="text-consul-attested">
                 As a Company of One.
               </span>
             </>
           ) : (
             <>
               Supervise 50 Cohort Startups <br className="hidden sm:inline" />
-              <span className="bg-consul-panel bg-clip-text text-transparent">
+              <span className="text-consul-attested">
                 With Venture Covenants.
               </span>
             </>
