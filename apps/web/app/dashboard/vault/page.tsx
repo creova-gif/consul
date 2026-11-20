@@ -39,6 +39,12 @@ interface PendingAction {
   authorizedAt?: string;
   executionState?: 'AWAITING_EXECUTION' | 'EXECUTING' | 'CONFIRMED';
   executionTransactionHash?: string;
+  settlementAdapter?: string;
+  settlementAttestation?: {
+    proof: string;
+    attestedBy: string;
+    confirmedAt: string;
+  };
 }
 
 export default function VaultPage() {
@@ -48,6 +54,10 @@ export default function VaultPage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [signingId, setSigningId] = useState<string | null>(null);
   const [signError, setSignError] = useState<string | null>(null);
+  const [ledgerBusy, setLedgerBusy] = useState<string | null>(null);
+  const [ledgerError, setLedgerError] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [attestForm, setAttestForm] = useState({ externalRef: '', proof: '', attestedBy: '' });
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -97,14 +107,59 @@ export default function VaultPage() {
       }
       if (!data.success) {
         setSignError(data.message || 'Signature rejected by the vault.');
+        return;
       }
-      setActions(prev =>
-        prev.map(a => (a.actionId === actionId ? data.request : a))
-      );
+      await loadPending();
     } catch {
       setSignError(`Signing failed — Consul API at ${apiUrl} did not respond.`);
     } finally {
       setSigningId(null);
+    }
+  };
+
+  const handleExecute = async (actionId: string) => {
+    setLedgerBusy(actionId);
+    setLedgerError(null);
+    try {
+      const res = await apiFetch(`/api/v1/orchestrator/vault/${actionId}/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adapter: 'manual' }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setLedgerError(data.error || `Execute failed (${res.status})`);
+        return;
+      }
+      await loadPending();
+    } catch {
+      setLedgerError(`Execute failed — Consul API at ${apiUrl} did not respond.`);
+    } finally {
+      setLedgerBusy(null);
+    }
+  };
+
+  const handleConfirm = async (actionId: string) => {
+    setLedgerBusy(actionId);
+    setLedgerError(null);
+    try {
+      const res = await apiFetch(`/api/v1/orchestrator/vault/${actionId}/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(attestForm),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setLedgerError(data.error || `Confirm failed (${res.status})`);
+        return;
+      }
+      setConfirmingId(null);
+      setAttestForm({ externalRef: '', proof: '', attestedBy: '' });
+      await loadPending();
+    } catch {
+      setLedgerError(`Confirm failed — Consul API at ${apiUrl} did not respond.`);
+    } finally {
+      setLedgerBusy(null);
     }
   };
 
@@ -212,7 +267,7 @@ export default function VaultPage() {
 
                 <div className="text-right">
                   <div className="text-xs text-consul-secondary">Authorized Capital</div>
-                  <div className="text-xl font-black text-consul-settled">${(action.amountUSD ?? 0).toLocaleString()}</div>
+                  <div className="text-xl font-black text-consul-ink">${(action.amountUSD ?? 0).toLocaleString()}</div>
                   <span
                     className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                       action.status === 'APPROVED'
@@ -278,7 +333,7 @@ export default function VaultPage() {
                   <button
                     onClick={() => handleSign(action.actionId)}
                     disabled={signingId === action.actionId || action.signatures.some(s => s.signerRole === selectedRole)}
-                    className="px-4 py-2 bg-consul-panel hover: hover: text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-40"
+                    className="px-4 py-2 bg-consul-panel hover:bg-consul-raised text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-40"
                   >
                     <KeyRound className="w-3.5 h-3.5" /> {signingId === action.actionId ? 'Signing…' : `Sign with ${selectedRole} Key`}
                   </button>
@@ -295,35 +350,109 @@ export default function VaultPage() {
           <h2 className="text-sm font-bold text-consul-ink uppercase tracking-wider flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-consul-settled" /> Settlement Ledger
           </h2>
+          {ledgerError && (
+            <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3">
+              {ledgerError}
+            </div>
+          )}
           <div className="bg-consul-panel/60 rounded-xl border border-consul-hairline divide-y divide-consul-hairline">
             {audit.map((entry) => (
-              <div key={entry.actionId} className="flex items-center justify-between gap-4 px-4 py-3 text-xs">
-                <div className="min-w-0">
-                  <div className="text-consul-ink font-semibold truncate">{entry.startupName}</div>
-                  <div className="text-[10px] font-mono text-consul-muted truncate">
-                    {entry.actionId} · {entry.actionType.replace(/_/g, ' ')}
+              <div key={entry.actionId} className="px-4 py-3 text-xs space-y-3">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="text-consul-ink font-semibold truncate">{entry.startupName}</div>
+                    <div className="text-[10px] font-mono text-consul-muted truncate">
+                      {entry.actionId} · {entry.actionType.replace(/_/g, ' ')}
+                      {entry.settlementAdapter ? ` · adapter: ${entry.settlementAdapter}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="font-mono text-consul-secondary">${(entry.amountUSD ?? 0).toLocaleString()}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${
+                        entry.executionState === 'CONFIRMED'
+                          ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+                          : entry.executionState === 'EXECUTING'
+                            ? 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
+                            : entry.status === 'APPROVED'
+                              ? 'bg-consul-attested/10 text-consul-attested border border-consul-attested/40'
+                              : 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40'
+                      }`}
+                    >
+                      {entry.executionState === 'CONFIRMED'
+                        ? 'SETTLED'
+                        : entry.executionState === 'EXECUTING'
+                          ? 'EXECUTING'
+                          : entry.status}
+                    </span>
+                    {entry.executionState === 'AWAITING_EXECUTION' && (
+                      <button
+                        onClick={() => handleExecute(entry.actionId)}
+                        disabled={ledgerBusy === entry.actionId}
+                        className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition disabled:opacity-40"
+                      >
+                        {ledgerBusy === entry.actionId ? 'Executing…' : 'Mark Executed'}
+                      </button>
+                    )}
+                    {entry.executionState === 'EXECUTING' && (
+                      <button
+                        onClick={() => {
+                          const opening = confirmingId !== entry.actionId;
+                          setConfirmingId(opening ? entry.actionId : null);
+                          if (opening) setAttestForm(f => ({ ...f, attestedBy: f.attestedBy || signerName }));
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition"
+                      >
+                        {confirmingId === entry.actionId ? 'Cancel' : 'Attest Settlement'}
+                      </button>
+                    )}
+                    <Link
+                      href={`/certificate/${entry.actionId}`}
+                      className="text-consul-attested hover:text-consul-attested underline underline-offset-2"
+                    >
+                      Certificate
+                    </Link>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono text-consul-secondary">${(entry.amountUSD ?? 0).toLocaleString()}</span>
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${
-                      entry.executionState === 'CONFIRMED'
-                        ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
-                        : entry.status === 'APPROVED'
-                          ? 'bg-consul-attested/10 text-consul-attested border border-consul-attested/40'
-                          : 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40'
-                    }`}
-                  >
-                    {entry.executionState === 'CONFIRMED' ? 'SETTLED' : entry.status}
-                  </span>
-                  <Link
-                    href={`/certificate/${entry.actionId}`}
-                    className="text-consul-attested hover:text-consul-attested underline underline-offset-2"
-                  >
-                    Certificate
-                  </Link>
-                </div>
+                {entry.executionState === 'EXECUTING' && confirmingId === entry.actionId && (
+                  <div className="bg-consul-void rounded-xl border border-consul-hairline p-3.5 space-y-2.5">
+                    <div className="text-[10px] font-bold uppercase text-consul-secondary tracking-wider">
+                      Operator Settlement Attestation
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <input
+                        value={attestForm.externalRef}
+                        onChange={e => setAttestForm(f => ({ ...f, externalRef: e.target.value }))}
+                        placeholder="External ref / tx hash"
+                        className="bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink font-mono focus:outline-none focus:border-consul-settled"
+                      />
+                      <input
+                        value={attestForm.proof}
+                        onChange={e => setAttestForm(f => ({ ...f, proof: e.target.value }))}
+                        placeholder="Settlement proof (bank ref, receipt hash…)"
+                        className="bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink font-mono focus:outline-none focus:border-consul-settled"
+                      />
+                      <input
+                        value={attestForm.attestedBy}
+                        onChange={e => setAttestForm(f => ({ ...f, attestedBy: e.target.value }))}
+                        placeholder="Attested by"
+                        className="bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink focus:outline-none focus:border-consul-settled"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] text-consul-muted">
+                        CONFIRMED is recorded only on operator attestation — never assumed by the vault.
+                      </span>
+                      <button
+                        onClick={() => handleConfirm(entry.actionId)}
+                        disabled={ledgerBusy === entry.actionId || !attestForm.externalRef.trim() || !attestForm.proof.trim() || !attestForm.attestedBy.trim()}
+                        className="px-3 py-1.5 rounded-lg bg-consul-settled/10 hover:bg-consul-settled/20 text-consul-settled border border-consul-settled/40 text-xs font-bold transition disabled:opacity-40 flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" /> {ledgerBusy === entry.actionId ? 'Confirming…' : 'Confirm Settlement'}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
