@@ -98,9 +98,19 @@ function toEntity(row: VentureEntityRow): VentureEntity {
   };
 }
 
-/** First-touch hydration: an empty domain is populated from repo seeds exactly once. */
+/**
+ * First-touch hydration: an untouched domain is populated from repo seeds
+ * exactly once. The venture_hydration flag — not entity count — decides, so
+ * deleting every entity does not resurrect seeds on the next read. Databases
+ * created before the flag existed self-heal: a domain with entities is marked
+ * hydrated without re-seeding (preserving user edits).
+ */
 export function ensureDomainSeeded(orgId: string, domain: VentureDomain): void {
-  if (consulDb.listVentureEntities(orgId, domain).length > 0) return;
+  if (consulDb.isVentureDomainHydrated(orgId, domain)) return;
+  if (consulDb.listVentureEntities(orgId, domain).length > 0) {
+    consulDb.markVentureDomainHydrated(orgId, domain);
+    return;
+  }
   const now = new Date().toISOString();
   for (const { entityId, payload } of seedRowsFor(domain)) {
     consulDb.upsertVentureEntity({
@@ -113,6 +123,7 @@ export function ensureDomainSeeded(orgId: string, domain: VentureDomain): void {
       updated_at: now,
     });
   }
+  consulDb.markVentureDomainHydrated(orgId, domain);
 }
 
 export function listDomain(orgId: string, domain: VentureDomain): VentureEntity[] {
@@ -156,6 +167,11 @@ export function putEntity(
   };
   consulDb.upsertVentureEntity(row);
   return toEntity(row);
+}
+
+/** Delete a tenant's entity — returns false when absent (or foreign). Seeded domains stay deletable; re-seed happens only if the domain is fully emptied and re-listed. */
+export function deleteEntity(orgId: string, domain: VentureDomain, entityId: string): boolean {
+  return consulDb.deleteVentureEntity(orgId, domain, entityId);
 }
 
 export function newEntityId(prefix = 'ent'): string {

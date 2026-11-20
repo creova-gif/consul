@@ -139,6 +139,7 @@ export class ConsulDatabase {
     sessions: SessionRow[];
     signerKeys: SignerKeyRow[];
     ventureEntities: Map<string, VentureEntityRow>;
+    ventureHydrated: Set<string>;
   } = {
     decisions: [],
     proposals: [],
@@ -156,6 +157,7 @@ export class ConsulDatabase {
     sessions: [] as SessionRow[],
     signerKeys: [] as SignerKeyRow[],
     ventureEntities: new Map(),
+    ventureHydrated: new Set(),
   };
 
   constructor() {
@@ -366,6 +368,13 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_venture_domain ON venture_entities(org_id, domain);
+
+        CREATE TABLE IF NOT EXISTS venture_hydration (
+          org_id TEXT NOT NULL,
+          domain TEXT NOT NULL,
+          hydrated_at TEXT NOT NULL,
+          PRIMARY KEY (org_id, domain)
+        );
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -937,6 +946,26 @@ export class ConsulDatabase {
     return `${orgId}:${domain}:${entityId}`;
   }
 
+  isVentureDomainHydrated(orgId: string, domain: string): boolean {
+    if (this.isNativeSqlite && this.db) {
+      return !!this.db.prepare(
+        'SELECT 1 FROM venture_hydration WHERE org_id = ? AND domain = ?'
+      ).get(orgId, domain);
+    }
+    return this.memoryFallbackStore.ventureHydrated.has(`${orgId}:${domain}`);
+  }
+
+  markVentureDomainHydrated(orgId: string, domain: string): void {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(
+        'INSERT OR IGNORE INTO venture_hydration (org_id, domain, hydrated_at) VALUES (?, ?, ?)'
+      ).run(orgId, domain, now);
+      return;
+    }
+    this.memoryFallbackStore.ventureHydrated.add(`${orgId}:${domain}`);
+  }
+
   listVentureEntities(orgId: string, domain: string): VentureEntityRow[] {
     if (this.isNativeSqlite && this.db) {
       return this.db.prepare(
@@ -969,6 +998,17 @@ export class ConsulDatabase {
     const key = this.ventureKey(row.org_id, row.domain, row.entity_id);
     const existing = this.memoryFallbackStore.ventureEntities.get(key);
     this.memoryFallbackStore.ventureEntities.set(key, existing ? { ...existing, ...row } : row);
+  }
+
+  /** Tenant-scoped delete — returns false if the entity is absent or belongs to another org. */
+  deleteVentureEntity(orgId: string, domain: string, entityId: string): boolean {
+    if (this.isNativeSqlite && this.db) {
+      const res = this.db.prepare(
+        'DELETE FROM venture_entities WHERE org_id = ? AND domain = ? AND entity_id = ?'
+      ).run(orgId, domain, entityId);
+      return (res.changes as number) > 0;
+    }
+    return this.memoryFallbackStore.ventureEntities.delete(this.ventureKey(orgId, domain, entityId));
   }
 
   countVentureEntities(orgId: string): { domain: string; count: number }[] {

@@ -19,6 +19,8 @@ import {
   ArrowUpRight,
   Layers,
   Loader2,
+  Trash2,
+  Plus,
 } from 'lucide-react';
 
 const EMPTY_SLIDE = {
@@ -37,6 +39,67 @@ export default function DataRoomPage() {
   const [slides, setSlides] = useState<any[]>([]);
   const [diligence, setDiligence] = useState<any[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [mutError, setMutError] = useState<string | null>(null);
+  const [newItem, setNewItem] = useState({ category: '', title: '', detail: '' });
+  const [saving, setSaving] = useState(false);
+
+  const updateDiligence = async (entityId: string, payload: any) => {
+    setMutError(null);
+    const res = await apiFetch(`/api/v1/venture/dataroom-diligence/${encodeURIComponent(entityId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload }),
+    });
+    if (!res.ok) throw new Error(`Update failed (${res.status})`);
+    return res.json();
+  };
+
+  const toggleStatus = async (item: any) => {
+    const next = item.status === 'READY' ? 'PENDING' : 'READY';
+    const payload = { ...item, status: next };
+    delete payload.entityId;
+    try {
+      await updateDiligence(item.entityId, payload);
+      setDiligence(d => d.map(x => (x.entityId === item.entityId ? { ...x, status: next } : x)));
+    } catch (e: any) {
+      setMutError(e.message || 'Failed to update item');
+    }
+  };
+
+  const removeItem = async (entityId: string) => {
+    setMutError(null);
+    try {
+      const res = await apiFetch(`/api/v1/venture/dataroom-diligence/${encodeURIComponent(entityId)}`, { method: 'DELETE' });
+      if (!res.ok && res.status !== 404) throw new Error(`Delete failed (${res.status})`);
+      setDiligence(d => d.filter(x => x.entityId !== entityId));
+    } catch (e: any) {
+      setMutError(e.message || 'Failed to delete item');
+    }
+  };
+
+  const addItem = async () => {
+    if (!newItem.title.trim()) return;
+    setSaving(true);
+    setMutError(null);
+    const entityId = `dd-${Date.now().toString(36)}`;
+    const payload = {
+      category: newItem.category.trim() || 'GENERAL',
+      title: newItem.title.trim(),
+      detail: newItem.detail.trim(),
+      status: 'PENDING',
+    };
+    try {
+      await updateDiligence(entityId, payload);
+      setDiligence(d => [...d, { entityId, ...payload }]);
+      setNewItem({ category: '', title: '', detail: '' });
+    } catch (e: any) {
+      setMutError(e.message || 'Failed to add item');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const readyCount = diligence.filter(d => d.status === 'READY').length;
 
   useEffect(() => {
     let alive = true;
@@ -50,7 +113,7 @@ export default function DataRoomPage() {
         const ddData = await ddRes.json();
         if (!alive) return;
         setSlides(slideData.entities.map((e: any) => e.payload));
-        setDiligence(ddData.entities.map((e: any) => e.payload));
+        setDiligence(ddData.entities.map((e: any) => ({ entityId: e.entityId, ...e.payload })));
       })
       .catch(err => alive && setLoadError(err.message || 'Failed to load data room'));
     return () => { alive = false; };
@@ -198,15 +261,25 @@ export default function DataRoomPage() {
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <FileCheck2 className="w-4 h-4 text-emerald-400" /> Automated Due Diligence Room
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800">
-              5/5 READY
+            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+              diligence.length > 0 && readyCount === diligence.length
+                ? 'bg-emerald-950 text-emerald-400 border-emerald-800'
+                : 'bg-amber-950 text-amber-400 border-amber-800'
+            }`}>
+              {readyCount}/{diligence.length} READY
             </span>
           </div>
 
+          {mutError && (
+            <div className="rounded-xl border border-rose-800/60 bg-rose-950/40 px-3 py-2 text-[11px] text-rose-300 font-mono">
+              {mutError}
+            </div>
+          )}
+
           <div className="space-y-2.5">
-            {diligence.map((item, idx) => (
+            {diligence.map((item) => (
               <div
-                key={idx}
+                key={item.entityId}
                 className="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800/80 flex items-start justify-between gap-3"
               >
                 <div className="space-y-1">
@@ -219,11 +292,65 @@ export default function DataRoomPage() {
                   <p className="text-[11px] text-slate-400 leading-relaxed">{item.detail}</p>
                 </div>
 
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800/60 shrink-0">
-                  {item.status}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => toggleStatus(item)}
+                    title="Toggle readiness — persists to the venture store"
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                      item.status === 'READY'
+                        ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60 hover:bg-emerald-900'
+                        : 'bg-amber-950 text-amber-400 border-amber-800/60 hover:bg-amber-900'
+                    }`}
+                  >
+                    {item.status}
+                  </button>
+                  <button
+                    onClick={() => removeItem(item.entityId)}
+                    aria-label={`Delete ${item.title}`}
+                    className="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-900 transition"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
+            {diligence.length === 0 && !loadError && (
+              <div className="text-[11px] text-slate-500 font-mono px-1">
+                No diligence items — add the first requirement below.
+              </div>
+            )}
+          </div>
+
+          <div className="pt-3 mt-1 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-[110px_1fr_auto] gap-2">
+            <input
+              value={newItem.category}
+              onChange={e => setNewItem(n => ({ ...n, category: e.target.value }))}
+              placeholder="CATEGORY"
+              aria-label="New item category"
+              className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-slate-600"
+            />
+            <input
+              value={newItem.title}
+              onChange={e => setNewItem(n => ({ ...n, title: e.target.value }))}
+              placeholder="Requirement title"
+              aria-label="New item title"
+              className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-slate-600"
+            />
+            <button
+              onClick={addItem}
+              disabled={saving || !newItem.title.trim()}
+              className="px-2.5 py-1.5 rounded-lg bg-emerald-950 text-emerald-400 border border-emerald-800/60 text-[11px] font-bold hover:bg-emerald-900 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+            >
+              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+              Add
+            </button>
+            <input
+              value={newItem.detail}
+              onChange={e => setNewItem(n => ({ ...n, detail: e.target.value }))}
+              placeholder="Detail / evidence expected (optional)"
+              aria-label="New item detail"
+              className="sm:col-span-3 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-[11px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-slate-600"
+            />
           </div>
         </div>
 

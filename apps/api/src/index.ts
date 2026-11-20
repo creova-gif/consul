@@ -16,7 +16,7 @@ import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
 import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.js';
 import { RunStatus } from './runtime/types.js';
 import { AIProviderType } from './ai/types.js';
-import { getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
+import { deleteEntity, getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
 import { decisionService } from './decisions/service.js';
 
 dotenv.config();
@@ -595,6 +595,17 @@ app.put('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
   }
   const entity = putEntity('local', domain, entityId, payload, 'user');
   res.json(entity);
+});
+
+app.delete('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
+  const { domain, entityId } = req.params;
+  if (!isVentureDomain(domain)) {
+    return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
+  }
+  if (!deleteEntity('local', domain, entityId)) {
+    return res.status(404).json({ error: `Entity ${entityId} not found in ${domain}` });
+  }
+  res.status(204).end();
 });
 
 // --- Sourced decision records (Phase 5 decision loop) ---

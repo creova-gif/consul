@@ -18,6 +18,23 @@
   --accent-emerald: #10b981;
   --accent-amber: #f59e0b;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Consul brand tokens — source of truth: apps/web/brand/tokens.json */
+  --consul-void: #08090D;
+  --consul-ground: #0B0D12;
+  --consul-panel: #12151D;
+  --consul-raised: #1A1E28;
+  --consul-hairline: #23262F;
+  --consul-muted: #8A8D98;
+  --consul-secondary: #C9CBD4;
+  --consul-ink: #F2F1EC;
+  --consul-attested: #22D3EE;
+  --consul-pending: #F59E0B;
+  --consul-rejected: #FB7185;
+  --consul-settled: #34D399;
+  /* Day register — documents only, shared family surface with OpsGraph */
+  --consul-day-paper: #F7F5F0;
+  --consul-day-ink: #1B1A17;
 }
 
 body {

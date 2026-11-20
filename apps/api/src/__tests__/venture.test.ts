@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import {
+  deleteEntity,
   ensureDomainSeeded,
   getEntity,
   listDomain,
@@ -62,5 +63,28 @@ describe('Venture domain store', () => {
     const ask = slides.find((s: any) => (s.payload as any).tag === 'The Ask');
     assert.ok(ask);
     assert.match((ask.payload as any).keyMetricOrHighlight, /\{\{targetRaise\}\}/);
+  });
+
+  test('deleteEntity removes a row tenant-scoped and reports missing entities', () => {
+    const seeded = listDomain(ORG, 'dataroom-diligence');
+    const victim = seeded[0];
+    assert.ok(deleteEntity(ORG, 'dataroom-diligence', victim.entityId));
+    assert.strictEqual(getEntity(ORG, 'dataroom-diligence', victim.entityId), undefined);
+    assert.strictEqual(deleteEntity(ORG, 'dataroom-diligence', victim.entityId), false);
+    // Cross-tenant delete is a miss, not a leak.
+    assert.strictEqual(deleteEntity('other-org', 'dataroom-diligence', victim.entityId), false);
+    // The other org's own copy is untouched.
+    assert.ok(listDomain('other-org', 'dataroom-diligence').length >= seeded.length);
+  });
+
+  test('deleting every entity does not resurrect seeds on next read', () => {
+    const org = 'delete-all-org';
+    const seeded = listDomain(org, 'milestone-claim');
+    assert.ok(seeded.length > 0);
+    for (const e of seeded) assert.ok(deleteEntity(org, 'milestone-claim', e.entityId));
+    const after = listDomain(org, 'milestone-claim');
+    assert.strictEqual(after.length, 0);
+    // A fresh org still hydrates normally.
+    assert.ok(listDomain('fresh-org', 'milestone-claim').length > 0);
   });
 });
