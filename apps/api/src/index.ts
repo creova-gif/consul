@@ -318,6 +318,13 @@ app.get('/api/v1/orchestrator/vault/audit', (_req: Request, res: Response) => {
   res.json({ auditLedger: orchestratorService.getVaultAuditLog() });
 });
 
+app.get('/api/v1/orchestrator/vault/action/:actionId', (req: Request, res: Response) => {
+  const all = [...orchestratorService.getVaultPendingActions(), ...orchestratorService.getVaultAuditLog()];
+  const request = all.find((a) => a.actionId === req.params.actionId);
+  if (!request) return res.status(404).json({ error: 'Vault action not found' });
+  res.json({ request });
+});
+
 // Ed25519 signer-key registry — ADMIN registers a signer's public key;
 // afterwards that role+name must present a valid signature to sign.
 app.get('/api/v1/orchestrator/vault/keys', (_req: Request, res: Response) => {

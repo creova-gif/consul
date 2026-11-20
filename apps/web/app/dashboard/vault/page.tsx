@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   KeyRound,
   ShieldCheck,
@@ -256,8 +257,16 @@ export default function VaultPage() {
               {/* Action Buttons */}
               <div className="flex items-center justify-between pt-2">
                 {action.executionTransactionHash ? (
-                  <div className="text-xs text-emerald-400 font-mono flex items-center gap-1.5">
-                    <Hash className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
+                  <div className="text-xs text-emerald-400 font-mono flex items-center gap-3">
+                    <span className="flex items-center gap-1.5">
+                      <Hash className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
+                    </span>
+                    <Link
+                      href={`/certificate/${action.actionId}`}
+                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 font-sans"
+                    >
+                      Settlement certificate
+                    </Link>
                   </div>
                 ) : action.status === 'APPROVED' ? (
                   <div className="text-xs text-amber-400 flex items-center gap-1.5">
