@@ -16,7 +16,9 @@ import {
   Sparkles,
   UserCheck,
   Hash,
+  Fingerprint,
 } from 'lucide-react';
+import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { apiFetch } from '../../utils/api';
 
 interface PendingAction {
@@ -32,6 +34,7 @@ interface PendingAction {
     signerRole: string;
     signerName: string;
     signatureHash: string;
+    signatureScheme?: string;
     signedAt: string;
   }[];
   requiredSignaturesCount: number;
@@ -60,6 +63,7 @@ export default function VaultPage() {
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [attestForm, setAttestForm] = useState({ externalRef: '', proof: '', attestedBy: '' });
   const [adapters, setAdapters] = useState<{ name: string; programmable: boolean }[]>([]);
+  const [hardwareKeys, setHardwareKeys] = useState<{ credentialId: string; signerRole: string; signerName: string }[]>([]);
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -80,6 +84,9 @@ export default function VaultPage() {
       const adapterRes = await apiFetch('/api/v1/orchestrator/vault/adapters');
       const adapterData = await adapterRes.json();
       if (adapterRes.ok) setAdapters(adapterData.adapters || []);
+      const credRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/credentials');
+      const credData = await credRes.json();
+      if (credRes.ok) setHardwareKeys(credData.credentials || []);
     } catch {
       setFetchError(`Vault unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -96,14 +103,34 @@ export default function VaultPage() {
   );
   const [signerName, setSignerName] = useState('Dr. Sarah Kiprotich');
 
+  const signerHasHardwareKey = hardwareKeys.some(c => c.signerRole === selectedRole && c.signerName === signerName);
+
+  // WebAuthn ceremony: when the signer has a hardware credential, the sign
+  // flow becomes challenge → browser assertion → vault verification. The
+  // role selector alone is not proof — the hardware key must sign.
   const handleSign = async (actionId: string) => {
     setSigningId(actionId);
     setSignError(null);
     try {
+      let webauthn: { challenge: string; response: unknown } | undefined;
+      if (signerHasHardwareKey) {
+        const optRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/sign/options', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ actionId, signerRole: selectedRole, signerName }),
+        });
+        const optData = await optRes.json();
+        if (!optRes.ok || optData.error) {
+          setSignError(optData.error || `Ceremony options failed (${optRes.status})`);
+          return;
+        }
+        const assertion = await startAuthentication({ optionsJSON: optData.options });
+        webauthn = { challenge: optData.options.challenge, response: assertion };
+      }
       const res = await apiFetch('/api/v1/orchestrator/vault/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ actionId, signer: { signerRole: selectedRole, signerName } }),
+        body: JSON.stringify({ actionId, signer: { signerRole: selectedRole, signerName, webauthn } }),
       });
       const data = await res.json();
       if (!res.ok || data.error) {
@@ -115,10 +142,46 @@ export default function VaultPage() {
         return;
       }
       await loadPending();
-    } catch {
-      setSignError(`Signing failed — Consul API at ${apiUrl} did not respond.`);
+    } catch (err) {
+      const msg = err instanceof Error && err.name === 'NotAllowedError'
+        ? 'Hardware ceremony cancelled or timed out — no signature was recorded.'
+        : `Signing failed — Consul API at ${apiUrl} did not respond.`;
+      setSignError(msg);
     } finally {
       setSigningId(null);
+    }
+  };
+
+  const handleRegisterKey = async () => {
+    setSignError(null);
+    try {
+      const optRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/register/options', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ signerRole: selectedRole, signerName }),
+      });
+      const optData = await optRes.json();
+      if (!optRes.ok || optData.error) {
+        setSignError(optData.error || `Registration options failed (${optRes.status})`);
+        return;
+      }
+      const attestation = await startRegistration({ optionsJSON: optData.options });
+      const verifyRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/register/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challenge: optData.options.challenge, response: attestation }),
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || verifyData.error) {
+        setSignError(verifyData.error || `Key registration failed (${verifyRes.status})`);
+        return;
+      }
+      await loadPending();
+    } catch (err) {
+      const msg = err instanceof Error && err.name === 'NotAllowedError'
+        ? 'Key registration ceremony cancelled — nothing was registered.'
+        : `Registration failed — Consul API at ${apiUrl} did not respond.`;
+      setSignError(msg);
     }
   };
 
@@ -199,6 +262,19 @@ export default function VaultPage() {
         </div>
 
         <div className="flex items-center gap-2">
+          {signerHasHardwareKey ? (
+            <span className="flex items-center gap-1.5 text-consul-attested font-semibold" title="Hardware credential registered — signatures require a WebAuthn ceremony">
+              <Fingerprint className="w-3.5 h-3.5" /> Hardware Key
+            </span>
+          ) : (
+            <button
+              onClick={handleRegisterKey}
+              className="flex items-center gap-1.5 bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-consul-secondary hover:text-consul-ink hover:border-consul-attested/60 transition-colors"
+              title="Bind a passkey / hardware credential to this signer role"
+            >
+              <Fingerprint className="w-3.5 h-3.5" /> Register Key
+            </button>
+          )}
           <select
             value={selectedRole}
             onChange={e => {
@@ -310,8 +386,21 @@ export default function VaultPage() {
                 {action.signatures.map((sig, idx) => (
                   <div key={idx} className="flex items-center justify-between text-xs font-mono">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled" />
+                      {sig.signatureScheme === 'WEBAUTHN' ? (
+                        <Fingerprint className="w-3.5 h-3.5 text-consul-attested" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled" />
+                      )}
                       <span className="text-consul-secondary font-bold">{sig.signerName} ({sig.signerRole})</span>
+                      {sig.signatureScheme && (
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded border ${
+                          sig.signatureScheme === 'WEBAUTHN'
+                            ? 'text-consul-attested border-consul-attested/40'
+                            : 'text-consul-muted border-consul-hairline'
+                        }`}>
+                          [{sig.signatureScheme}]
+                        </span>
+                      )}
                     </div>
                     <span className="text-[10px] text-consul-muted">{sig.signatureHash.slice(0, 16)}...</span>
                   </div>
@@ -340,7 +429,8 @@ export default function VaultPage() {
                     disabled={signingId === action.actionId || action.signatures.some(s => s.signerRole === selectedRole)}
                     className="px-4 py-2 bg-consul-panel hover:bg-consul-raised text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-40"
                   >
-                    <KeyRound className="w-3.5 h-3.5" /> {signingId === action.actionId ? 'Signing…' : `Sign with ${selectedRole} Key`}
+                    {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
+                    {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : `Sign with ${selectedRole} Key`}
                   </button>
                 )}
               </div>

@@ -433,7 +433,7 @@ test('CryptographicApprovalVault enforces dual-signature consensus and HMAC veri
   assert.equal(action.status, 'PENDING_APPROVAL');
 
   // Sign 1: Managing Director
-  const sig1 = vault.signActionRequest(action.actionId, {
+  const sig1 = await vault.signActionRequest(action.actionId, {
     signerRole: 'MANAGING_DIRECTOR',
     signerName: 'Director Alice',
   });
@@ -443,14 +443,14 @@ test('CryptographicApprovalVault enforces dual-signature consensus and HMAC veri
   assert.ok(sig1.request.signatures[0].signatureHash.length === 64);
 
   // Duplicate sign attempt by same role must fail
-  const dupSig = vault.signActionRequest(action.actionId, {
+  const dupSig = await vault.signActionRequest(action.actionId, {
     signerRole: 'MANAGING_DIRECTOR',
     signerName: 'Director Alice',
   });
   assert.equal(dupSig.success, false);
 
   // Sign 2: Investment Director -> Reaches Dual-Sig Consensus
-  const sig2 = vault.signActionRequest(action.actionId, {
+  const sig2 = await vault.signActionRequest(action.actionId, {
     signerRole: 'INVESTMENT_DIRECTOR',
     signerName: 'Director Bob',
   });

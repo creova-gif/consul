@@ -11,6 +11,7 @@
     "test": "npm run build && rm -f ../../data/consul-test.db ../../data/consul-test.db-shm ../../data/consul-test.db-wal && CONSUL_DB_PATH=consul-test.db node --test --test-concurrency=1 \"dist/__tests__/*.test.js\""
   },
   "dependencies": {
+    "@simplewebauthn/server": "^13.3.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

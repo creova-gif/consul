@@ -2,11 +2,12 @@ import crypto from 'node:crypto';
 import { consulDb } from '../db/sqlite.js';
 import { createStripeAdapter, manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
 import { createScopedFetch } from '../runtime/egress.js';
+import { VaultWebAuthnService, vaultWebAuthn } from './webauthn.js';
 
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
 export type ExecutionState = 'AWAITING_EXECUTION' | 'EXECUTING' | 'CONFIRMED';
-export type SignatureScheme = 'HMAC' | 'ED25519';
+export type SignatureScheme = 'HMAC' | 'ED25519' | 'WEBAUTHN';
 
 /** An external rail that can settle an APPROVED action and return proof. */
 export interface SettlementAdapter {
@@ -74,7 +75,10 @@ export class CryptographicApprovalVault {
   private auditLog: ConsequentialActionRequest[] = [];
   private adapters = new Map<string, SettlementAdapter>();
 
-  constructor(secretKey = process.env.VAULT_HMAC_SECRET) {
+  constructor(
+    secretKey = process.env.VAULT_HMAC_SECRET,
+    private webauthn: Pick<VaultWebAuthnService, 'hasCredentials' | 'verifySignAssertion'> = vaultWebAuthn
+  ) {
     if (secretKey) {
       this.secretKey = secretKey;
     } else {
@@ -151,7 +155,7 @@ export class CryptographicApprovalVault {
     return `${request.actionId}:${request.amountUSD}:${signerRole}:${signerName}:${request.createdAt}`;
   }
 
-  signActionRequest(
+  async signActionRequest(
     actionId: string,
     signer: {
       signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
@@ -159,8 +163,10 @@ export class CryptographicApprovalVault {
       signerSecretOrPassword?: string;
       /** Base64 Ed25519 signature over signaturePayloadFor — required when a signer key is registered. */
       signature?: string;
+      /** WebAuthn ceremony proof — required when a hardware credential is registered for this signer. */
+      webauthn?: { challenge: string; response: { id: string; response: { signature: string } } & Record<string, unknown> };
     }
-  ): { success: boolean; request: ConsequentialActionRequest; message: string } {
+  ): Promise<{ success: boolean; request: ConsequentialActionRequest; message: string }> {
     const request = this.pendingQueue.get(actionId);
     if (!request) {
       throw new Error(`Action request ${actionId} not found in pending vault.`);
@@ -182,18 +188,32 @@ export class CryptographicApprovalVault {
       return { success: false, request, message: `Role ${signer.signerRole} has already signed this request.` };
     }
 
-    // Asymmetric-first: if this role+name has a registered Ed25519 public
-    // key, a valid signature over the canonical payload is REQUIRED — the
-    // signer proves key possession. Without a registered key we fall back
-    // to the HMAC dev scheme and record that honestly on the signature.
+    // Asymmetric-first, strongest ceremony wins: a registered WebAuthn
+    // credential requires a verified hardware assertion bound to this
+    // action; a registered Ed25519 key requires a signature over the
+    // canonical payload; with neither we fall back to the HMAC dev
+    // scheme and record that honestly on the signature.
     const signaturePayload = this.signaturePayloadFor(request, signer.signerRole, signer.signerName);
+    const hasWebAuthn = this.webauthn.hasCredentials(signer.signerRole, signer.signerName);
     const registeredKey = consulDb.getSignerKey(signer.signerRole, signer.signerName);
 
     let signatureHash: string;
     let signatureScheme: SignatureScheme;
     let signerPublicKey: string | undefined;
 
-    if (registeredKey) {
+    if (hasWebAuthn) {
+      if (!signer.webauthn) {
+        return {
+          success: false,
+          request,
+          message: `Role ${signer.signerRole} (${signer.signerName}) has a registered hardware credential — a WebAuthn sign ceremony is required.`,
+        };
+      }
+      const assertion = await this.webauthn.verifySignAssertion(signer.webauthn.challenge, actionId, signer.webauthn.response);
+      signatureHash = assertion.signatureHash;
+      signatureScheme = 'WEBAUTHN';
+      signerPublicKey = assertion.signerPublicKey;
+    } else if (registeredKey) {
       if (!signer.signature) {
         return {
           success: false,

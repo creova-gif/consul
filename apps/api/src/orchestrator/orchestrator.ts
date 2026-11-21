@@ -223,6 +223,7 @@ export class OrchestratorService {
       signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
       signerName: string;
       signature?: string;
+      webauthn?: { challenge: string; response: { id: string; response: { signature: string } } & Record<string, unknown> };
     }
   ) {
     return cryptographicApprovalVault.signActionRequest(actionId, signer);

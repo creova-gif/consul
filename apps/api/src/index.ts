@@ -19,6 +19,7 @@ import { RunStatus } from './runtime/types.js';
 import { AIProviderType } from './ai/types.js';
 import { deleteEntity, getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
 import { decisionService } from './decisions/service.js';
+import { vaultWebAuthn } from './agents/webauthn.js';
 
 dotenv.config();
 
@@ -331,13 +332,13 @@ app.get('/api/v1/orchestrator/vault/pending', (_req: Request, res: Response) => 
   res.json({ pendingActions: orchestratorService.getVaultPendingActions() });
 });
 
-app.post('/api/v1/orchestrator/vault/sign', (req: Request, res: Response) => {
+app.post('/api/v1/orchestrator/vault/sign', async (req: Request, res: Response) => {
   try {
     const { actionId, signer } = req.body;
     if (!actionId || !signer || !signer.signerRole || !signer.signerName) {
       return res.status(400).json({ error: 'Missing actionId or signer credentials' });
     }
-    const result = orchestratorService.signVaultAction(actionId, signer);
+    const result = await orchestratorService.signVaultAction(actionId, signer);
     return res.status(200).json(result);
   } catch (err: any) {
     console.error('[API] Error signing action request:', err);
@@ -387,6 +388,51 @@ app.post('/api/v1/orchestrator/vault/keys', requireRole('ADMIN'), (req: Request,
 
 app.get('/api/v1/orchestrator/vault/adapters', (_req: Request, res: Response) => {
   return res.json({ adapters: orchestratorService.listSettlementAdapters() });
+});
+
+// WebAuthn signing ceremonies — hardware-bound vault signatures.
+// Register: issue a credential for a signer role+name (MEMBER+ can register
+// their own hardware key). Sign: the vault requires a verified assertion
+// bound to the actionId once a credential exists for that signer.
+app.get('/api/v1/orchestrator/vault/webauthn/credentials', (_req: Request, res: Response) => {
+  return res.json({ credentials: vaultWebAuthn.listCredentials() });
+});
+
+app.post('/api/v1/orchestrator/vault/webauthn/register/options', async (req: Request, res: Response) => {
+  try {
+    const { signerRole, signerName } = req.body ?? {};
+    if (!signerRole || !signerName) {
+      return res.status(400).json({ error: 'signerRole and signerName are required' });
+    }
+    return res.json({ options: await vaultWebAuthn.issueRegistrationOptions(signerRole, signerName) });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/orchestrator/vault/webauthn/register/verify', async (req: Request, res: Response) => {
+  try {
+    const { challenge, response } = req.body ?? {};
+    if (!challenge || !response) {
+      return res.status(400).json({ error: 'challenge and attestation response are required' });
+    }
+    const credential = await vaultWebAuthn.verifyRegistration(challenge, response);
+    return res.status(201).json({ credential });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/orchestrator/vault/webauthn/sign/options', async (req: Request, res: Response) => {
+  try {
+    const { actionId, signerRole, signerName } = req.body ?? {};
+    if (!actionId || !signerRole || !signerName) {
+      return res.status(400).json({ error: 'actionId, signerRole, and signerName are required' });
+    }
+    return res.json({ options: await vaultWebAuthn.issueSignOptions(actionId, signerRole, signerName) });
+  } catch (err: any) {
+    return res.status(400).json({ error: err.message });
+  }
 });
 
 // Settlement lifecycle: APPROVED/AWAITING_EXECUTION → EXECUTING → CONFIRMED.

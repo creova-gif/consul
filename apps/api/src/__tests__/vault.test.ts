@@ -18,7 +18,7 @@ function makeAction() {
 }
 
 describe('Vault — asymmetric signatures + settlement lifecycle', () => {
-  test('registered Ed25519 key: signature required and verified', () => {
+  test('registered Ed25519 key: signature required and verified', async () => {
     const action = makeAction();
     const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
     const pubHex = (publicKey.export({ format: 'der', type: 'spki' }) as Buffer).toString('hex');
@@ -31,14 +31,14 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
     });
 
     // No signature → rejected
-    const noSig = cryptographicApprovalVault.signActionRequest(action.actionId, {
+    const noSig = await cryptographicApprovalVault.signActionRequest(action.actionId, {
       signerRole: 'MANAGING_DIRECTOR',
       signerName: 'Ed Signer',
     });
     assert.strictEqual(noSig.success, false);
 
     // Forged signature → rejected
-    const forged = cryptographicApprovalVault.signActionRequest(action.actionId, {
+    const forged = await cryptographicApprovalVault.signActionRequest(action.actionId, {
       signerRole: 'MANAGING_DIRECTOR',
       signerName: 'Ed Signer',
       signature: Buffer.from('not a real sig').toString('base64'),
@@ -49,7 +49,7 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
     const payload = cryptographicApprovalVault.signaturePayloadFor(action, 'MANAGING_DIRECTOR', 'Ed Signer');
     const priv = crypto.createPrivateKey({ key: (privateKey.export({ format: 'der', type: 'pkcs8' }) as Buffer), format: 'der', type: 'pkcs8' });
     const sig = crypto.sign(null, Buffer.from(payload), priv).toString('base64');
-    const ok = cryptographicApprovalVault.signActionRequest(action.actionId, {
+    const ok = await cryptographicApprovalVault.signActionRequest(action.actionId, {
       signerRole: 'MANAGING_DIRECTOR',
       signerName: 'Ed Signer',
       signature: sig,
@@ -59,9 +59,9 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
     assert.strictEqual(ok.request.signatures[0].signerPublicKey, pubHex);
   });
 
-  test('unregistered signer falls back to HMAC with scheme recorded', () => {
+  test('unregistered signer falls back to HMAC with scheme recorded', async () => {
     const action = makeAction();
-    const res = cryptographicApprovalVault.signActionRequest(action.actionId, {
+    const res = await cryptographicApprovalVault.signActionRequest(action.actionId, {
       signerRole: 'INVESTMENT_DIRECTOR',
       signerName: 'Hmac Signer',
     });
@@ -71,8 +71,8 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
 
   test('APPROVED → EXECUTING → CONFIRMED requires attested external proof', async () => {
     const action = makeAction();
-    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
-    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
     const approved = cryptographicApprovalVault.getAction(action.actionId)!;
     assert.strictEqual(approved.status, 'APPROVED');
     assert.strictEqual(approved.executionState, 'AWAITING_EXECUTION');
@@ -104,8 +104,8 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
 
   test('sandbox adapter settles programmatically with a labeled simulated reference', async () => {
     const action = makeAction();
-    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
-    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
 
     const adapters = cryptographicApprovalVault.listSettlementAdapters();
     assert.ok(adapters.some(a => a.name === 'manual' && !a.programmable));
@@ -121,8 +121,8 @@ describe('Vault — asymmetric signatures + settlement lifecycle', () => {
 
   test('unknown adapter is rejected; failing adapter records the error and stays EXECUTING', async () => {
     const action = makeAction();
-    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
-    cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
 
     await assert.rejects(() => cryptographicApprovalVault.executeActionRequest(action.actionId, 'mercury'), /Unknown settlement adapter 'mercury'/);
 

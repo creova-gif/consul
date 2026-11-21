@@ -138,6 +138,8 @@ export class ConsulDatabase {
     users: UserRow[];
     sessions: SessionRow[];
     signerKeys: SignerKeyRow[];
+    webauthnCredentials: Map<string, WebAuthnCredentialRow>;
+    webauthnChallenges: Map<string, WebAuthnChallengeRow>;
     ventureEntities: Map<string, VentureEntityRow>;
     ventureHydrated: Set<string>;
   } = {
@@ -156,6 +158,8 @@ export class ConsulDatabase {
     users: [] as UserRow[],
     sessions: [] as SessionRow[],
     signerKeys: [] as SignerKeyRow[],
+    webauthnCredentials: new Map(),
+    webauthnChallenges: new Map(),
     ventureEntities: new Map(),
     ventureHydrated: new Set(),
   };
@@ -354,6 +358,24 @@ export class ConsulDatabase {
           registered_by TEXT,
           registered_at TEXT NOT NULL,
           PRIMARY KEY (signer_role, signer_name)
+        );
+
+        CREATE TABLE IF NOT EXISTS webauthn_credentials (
+          credential_id TEXT PRIMARY KEY,
+          signer_role TEXT NOT NULL,
+          signer_name TEXT NOT NULL,
+          public_key TEXT NOT NULL,
+          counter INTEGER NOT NULL DEFAULT 0,
+          transports TEXT,
+          registered_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS webauthn_challenges (
+          challenge TEXT PRIMARY KEY,
+          purpose TEXT NOT NULL,
+          context_json TEXT NOT NULL,
+          expires_at TEXT NOT NULL,
+          created_at TEXT NOT NULL
         );
 
         CREATE TABLE IF NOT EXISTS venture_entities (
@@ -932,6 +954,70 @@ export class ConsulDatabase {
     return this.memoryFallbackStore.signerKeys;
   }
 
+  saveWebAuthnCredential(row: WebAuthnCredentialRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(
+        'INSERT OR REPLACE INTO webauthn_credentials (credential_id, signer_role, signer_name, public_key, counter, transports, registered_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).run(row.credential_id, row.signer_role, row.signer_name, row.public_key, row.counter, row.transports, row.registered_at);
+      return row;
+    }
+    this.memoryFallbackStore.webauthnCredentials.set(row.credential_id, row);
+    return row;
+  }
+
+  getWebAuthnCredential(credentialId: string): WebAuthnCredentialRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM webauthn_credentials WHERE credential_id = ?').get(credentialId) as WebAuthnCredentialRow | undefined;
+    }
+    return this.memoryFallbackStore.webauthnCredentials.get(credentialId);
+  }
+
+  listWebAuthnCredentials(role?: string, name?: string): WebAuthnCredentialRow[] {
+    if (this.isNativeSqlite && this.db) {
+      if (role && name) {
+        return this.db.prepare('SELECT * FROM webauthn_credentials WHERE signer_role = ? AND signer_name = ?').all(role, name) as WebAuthnCredentialRow[];
+      }
+      return this.db.prepare('SELECT * FROM webauthn_credentials ORDER BY registered_at').all() as WebAuthnCredentialRow[];
+    }
+    const all = [...this.memoryFallbackStore.webauthnCredentials.values()];
+    return role && name ? all.filter(c => c.signer_role === role && c.signer_name === name) : all;
+  }
+
+  bumpWebAuthnCounter(credentialId: string, counter: number) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE webauthn_credentials SET counter = ? WHERE credential_id = ?').run(counter, credentialId);
+      return;
+    }
+    const row = this.memoryFallbackStore.webauthnCredentials.get(credentialId);
+    if (row) row.counter = counter;
+  }
+
+  saveWebAuthnChallenge(row: WebAuthnChallengeRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(
+        'INSERT OR REPLACE INTO webauthn_challenges (challenge, purpose, context_json, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(row.challenge, row.purpose, row.context_json, row.expires_at, row.created_at);
+      return row;
+    }
+    this.memoryFallbackStore.webauthnChallenges.set(row.challenge, row);
+    return row;
+  }
+
+  /** Consumes a challenge row — each challenge is single-use. */
+  takeWebAuthnChallenge(challenge: string, purpose: string): WebAuthnChallengeRow | undefined {
+    const row = this.isNativeSqlite && this.db
+      ? this.db.prepare('SELECT * FROM webauthn_challenges WHERE challenge = ? AND purpose = ?').get(challenge, purpose) as WebAuthnChallengeRow | undefined
+      : [...this.memoryFallbackStore.webauthnChallenges.values()].find(c => c.challenge === challenge && c.purpose === purpose);
+    if (!row) return undefined;
+    if (row.expires_at < new Date().toISOString()) return undefined;
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM webauthn_challenges WHERE challenge = ?').run(challenge);
+    } else {
+      this.memoryFallbackStore.webauthnChallenges.delete(challenge);
+    }
+    return row;
+  }
+
   deleteSession(tokenHash: string) {
     if (this.isNativeSqlite && this.db) {
       this.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
@@ -1129,6 +1215,25 @@ export interface SessionRow {
   token_hash: string;
   created_at: string;
   expires_at: string;
+}
+
+export interface WebAuthnCredentialRow {
+  credential_id: string;
+  signer_role: string;
+  signer_name: string;
+  /** COSE public key bytes, hex-encoded. */
+  public_key: string;
+  counter: number;
+  transports: string | null;
+  registered_at: string;
+}
+
+export interface WebAuthnChallengeRow {
+  challenge: string;
+  purpose: string;
+  context_json: string;
+  expires_at: string;
+  created_at: string;
 }
 
 export interface MemoryRecordRow {
