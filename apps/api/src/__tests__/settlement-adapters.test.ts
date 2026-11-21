@@ -57,7 +57,8 @@ describe('Settlement adapters — Stripe rail', () => {
 
     assert.strictEqual(settled.externalRef, 'plink_test_1');
     assert.ok(settled.proof.includes('https://buy.stripe.com/test_abc'));
-    assert.ok(settled.proof.includes('NOT confirmed')); // issuance attested, not receipt
+    assert.ok(settled.proof.includes('issuance, not receipt'));
+    assert.strictEqual(settled.confirm, false); // stays EXECUTING until the signed webhook
   });
 
   test('a non-OK Stripe response throws — failure is never hidden', async () => {
@@ -74,15 +75,23 @@ describe('Settlement adapters — Stripe rail', () => {
     assert.strictEqual(lastRequest, null); // no outbound call was made
   });
 
-  test('end-to-end through the vault: registered stripe adapter auto-confirms', async () => {
+  test('end-to-end through the vault: link issuance stays EXECUTING with settlementRef — receipt is a webhook', async () => {
     const adapter = createStripeAdapter('sk_test_123')!;
     cryptographicApprovalVault.registerSettlementAdapter(adapter);
     const action = await makeAction(750);
     const settled = await cryptographicApprovalVault.executeActionRequest(action.actionId, 'stripe');
-    assert.strictEqual(settled.executionState, 'CONFIRMED');
+    assert.strictEqual(settled.executionState, 'EXECUTING'); // issuance ≠ receipt
     assert.strictEqual(settled.settlementAdapter, 'stripe');
-    assert.strictEqual(settled.executionTransactionHash, 'plink_test_1');
-    assert.strictEqual(settled.settlementAttestation?.attestedBy, 'adapter:stripe');
+    assert.strictEqual(settled.settlementRef, 'plink_test_1');
+    assert.ok(settled.settlementIssuedProof?.includes('issuance, not receipt'));
+    assert.ok(!settled.settlementAttestation); // not confirmed yet
+    // Operator fallback still works while awaiting the webhook.
+    const manual = await cryptographicApprovalVault.confirmSettlement(action.actionId, {
+      externalRef: 'pi_manual_fallback',
+      proof: 'operator attested receipt',
+      attestedBy: 'ops',
+    });
+    assert.strictEqual(manual.executionState, 'CONFIRMED');
   });
 });
 

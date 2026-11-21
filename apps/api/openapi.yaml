@@ -664,11 +664,13 @@ paths:
       summary: Execute an approved action through a settlement adapter
       description: |
         `manual` → EXECUTING (operator attests via `/confirm`).
-        Programmable adapters (`sandbox`, `stripe`) call `settle()` and
-        auto-confirm with `attestedBy: adapter:<name>`. A failure records
-        `settlementError`, stays EXECUTING, and manual fallback still
-        works. Stripe proof attests Payment-Link issuance, NOT payment
-        receipt.
+        Programmable adapters call `settle()` — `sandbox` auto-confirms
+        with `attestedBy: adapter:sandbox`; `stripe` ISSUES a Payment
+        Link and stays EXECUTING with `settlementRef` (the `plink_` id)
+        recorded — receipt is attested only by the signed
+        `/webhooks/stripe` `checkout.session.completed` event or an
+        operator `/confirm`. A failure records `settlementError` and
+        stays EXECUTING with manual fallback intact.
       parameters:
         - { name: actionId, in: path, required: true, schema: { type: string } }
       requestBody:
@@ -908,6 +910,31 @@ paths:
       security: []
       responses:
         '200': { description: Accepted }
+  /api/v1/webhooks/stripe:
+    post:
+      tags: [Webhooks]
+      summary: Stripe settlement receipt — signed event confirms an issued link
+      description: |
+        The receipt half of the stripe rail. Requires `STRIPE_WEBHOOK_SECRET`
+        (503 if unarmed — unsigned webhooks are never trusted). Verifies
+        `Stripe-Signature` (HMAC-SHA256 over `t.payload`, 5-minute
+        tolerance). On `checkout.session.completed`, the action whose
+        `settlementRef` matches `session.payment_link` moves EXECUTING →
+        CONFIRMED with `attestedBy: webhook:stripe`. Unmatched links and
+        other event types are acked without matching (no retry storms).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Stripe event envelope (raw body — verified, not trusted)
+      responses:
+        '200': { description: 'Event acked: {received, matched?, alreadySettled?}' }
+        '400': { description: 'Missing header, malformed signature, replay, or bad signature' }
+        '503': { description: 'STRIPE_WEBHOOK_SECRET not configured — endpoint unarmed' }
+
   /api/v1/webhooks/ingest:
     post:
       tags: [Webhooks]
@@ -1074,6 +1101,8 @@ components:
         signatures:
           type: array
           items: { $ref: '#/components/schemas/VaultSignature' }
+        settlementRef: { type: string, description: 'Rail-issued ref awaiting receipt (plink_…) — matched by the settlement webhook' }
+        settlementIssuedProof: { type: string }
         externalRef: { type: string, description: 'Settlement reference (e.g. plink_…, sandbox_tx_…, operator ref)' }
         settlementProof: { type: string }
         attestedBy: { type: string }

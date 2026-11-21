@@ -85,10 +85,12 @@ export function createStripeAdapter(secretKey = process.env.STRIPE_SECRET_KEY): 
       const link = (await res.json()) as { id: string; url: string };
       return {
         externalRef: link.id,
+        confirm: false, // issuance ≠ receipt — CONFIRMED only on the signed webhook or operator attestation
         proof:
           `Stripe Payment Link ${link.url} issued for USD ${request.amountUSD.toLocaleString()} ` +
           `(${request.beneficiaryDetails}) — payable by card, Link, or wallet. ` +
-          `Funds are NOT confirmed until the counterparty pays; this attests issuance, not receipt.`,
+          `Action stays EXECUTING until checkout.session.completed arrives via the Stripe webhook ` +
+          `(or an operator attests) — this attests issuance, not receipt.`,
       };
     },
   };

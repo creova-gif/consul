@@ -23,8 +23,13 @@ export interface SettlementAdapter {
    * proof on success; throws on failure. Adapters without settle() are
    * operator-attested — the operator calls /confirm themselves ('manual').
    * ctx.fetch is egress-scoped to allowedHosts — use it, not global fetch.
+   *
+   * confirm === false: the rail issued something (e.g. a payment link)
+   * but settlement is NOT final — the action stays EXECUTING with
+   * settlementRef recorded, awaiting a signed external event (webhook)
+   * or operator attestation. Issuance is never receipt.
    */
-  settle?(request: ConsequentialActionRequest, ctx?: { fetch?: typeof fetch }): Promise<{ externalRef: string; proof: string }>;
+  settle?(request: ConsequentialActionRequest, ctx?: { fetch?: typeof fetch }): Promise<{ externalRef: string; proof: string; confirm?: boolean }>;
 }
 
 export { manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
@@ -62,6 +67,11 @@ export interface ConsequentialActionRequest {
   settlementAdapter?: string;
   /** Last adapter settle() failure — recorded, never hidden. */
   settlementError?: string;
+  /** Rail-issued reference awaiting receipt (e.g. plink_…) — set when the
+   * adapter reports confirm:false; matched by the settlement webhook. */
+  settlementRef?: string;
+  /** Issuance statement recorded while awaiting receipt. */
+  settlementIssuedProof?: string;
   settlementAttestation?: {
     proof: string;
     attestedBy: string;
@@ -308,8 +318,22 @@ export class CryptographicApprovalVault {
 
     try {
       const railFetch = createScopedFetch(adapter.allowedHosts ?? []);
-      const { externalRef, proof } = await adapter.settle(request, { fetch: railFetch });
-      return this.confirmSettlement(actionId, { externalRef, proof, attestedBy: `adapter:${adapter.name}` });
+      const result = await adapter.settle(request, { fetch: railFetch });
+      if (result.confirm === false) {
+        // Issued but not settled — EXECUTING awaiting a signed external
+        // event (webhook) or operator attestation. Never auto-confirm.
+        request.settlementRef = result.externalRef;
+        request.settlementIssuedProof = result.proof;
+        this.recordAuditSnapshot(request);
+        this.persist(request);
+        consulDb.appendAuditEvent('vault.settlement_issued', {
+          actionId,
+          adapter: adapter.name,
+          externalRef: result.externalRef,
+        });
+        return request;
+      }
+      return this.confirmSettlement(actionId, { externalRef: result.externalRef, proof: result.proof, attestedBy: `adapter:${adapter.name}` });
     } catch (err) {
       request.settlementError = err instanceof Error ? err.message : String(err);
       this.recordAuditSnapshot(request);
@@ -353,6 +377,12 @@ export class CryptographicApprovalVault {
       adapter: request.settlementAdapter,
     });
     return request;
+  }
+
+  /** Finds an EXECUTING action by its rail-issued reference — used by
+   * settlement webhooks to match an external receipt to its action. */
+  findBySettlementRef(ref: string): ConsequentialActionRequest | undefined {
+    return [...this.pendingQueue.values(), ...this.auditLog].find(r => r.settlementRef === ref);
   }
 
   private recordAuditSnapshot(request: ConsequentialActionRequest) {

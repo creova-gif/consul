@@ -44,6 +44,8 @@ interface PendingAction {
   executionTransactionHash?: string;
   settlementAdapter?: string;
   settlementError?: string;
+  settlementRef?: string;
+  settlementIssuedProof?: string;
   settlementAttestation?: {
     proof: string;
     attestedBy: string;
@@ -463,6 +465,21 @@ export default function VaultPage() {
                     {entry.settlementError && (
                       <div className="text-[10px] font-mono text-consul-rejected truncate">
                         adapter failed: {entry.settlementError}
+                      </div>
+                    )}
+                    {entry.executionState === 'EXECUTING' && entry.settlementRef && (
+                      <div className="text-[10px] font-mono text-consul-pending mt-1">
+                        issued: {entry.settlementRef} — awaiting receipt
+                        {entry.settlementIssuedProof?.match(/https:\/\/\S+/) && (
+                          <a
+                            href={entry.settlementIssuedProof.match(/https:\/\/\S+/)![0]}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="ml-2 text-consul-attested hover:underline"
+                          >
+                            payment link ↗
+                          </a>
+                        )}
                       </div>
                     )}
                   </div>

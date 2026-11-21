@@ -6,6 +6,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
+import { stripeWebhookController } from './webhooks/stripe.js';
 import { aiProviderService } from './ai/provider.js';
 import { requireApiKey, attachPrincipal, consulGuard, requireRole } from './middleware/auth.js';
 import { bootstrap, register, login, logout } from './auth/auth.js';
@@ -30,6 +31,9 @@ const port = process.env.PORT || 8080;
 
 const corsOrigins = (process.env.CONSUL_CORS_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000').split(',');
 app.use(cors({ origin: corsOrigins }));
+// Stripe webhook needs the raw body for signature verification — mount the
+// raw parser on that path alone, before the JSON parser consumes it.
+app.use('/api/v1/webhooks/stripe', express.raw({ type: '*/*' }));
 app.use(express.json());
 
 if (!process.env.CONSUL_API_KEY) {
@@ -55,6 +59,8 @@ app.get('/health', (_req: Request, res: Response) => {
 // --- WhatsApp Webhook Routes ---
 app.get('/api/v1/webhooks/whatsapp', whatsAppWebhookController.verifyWebhook);
 app.post('/api/v1/webhooks/whatsapp', whatsAppWebhookController.handleInbound);
+// Stripe settlement webhook — signed event confirms an issued payment link.
+app.post('/api/v1/webhooks/stripe', stripeWebhookController.handleEvent);
 
 // --- Multi-Agent Orchestrator Routes ---
 // Bearer auth applies when CONSUL_API_KEY is set; webhook routes above stay
