@@ -46,6 +46,7 @@ export const TOOL_REGISTRY: Record<string, ToolDescriptor> = {
   'byok.remove': { tier: 'CONSEQUENTIAL', description: 'Delete a provider API key.' },
   'delegate.run': { tier: 'WRITE_LOCAL', description: 'Spawn a correlated child run and await its result (policy clamped to parent).' },
   'supervisor.collect': { tier: 'WRITE_LOCAL', description: 'Fold delegated child outputs into a cited synthesis.' },
+  'sandbox.exec': { tier: 'SANDBOX_ONLY', description: 'Run untrusted code in a permission-isolated child process (simulated-unverified).' },
 };
 
 export function resolveTaskTier(taskKind: string): ToolTier {

@@ -346,3 +346,85 @@ describe('ExecutionRuntime — LocalBackend', () => {
     assert.ok(tasks.every(t => t.status !== 'RUNNING' && t.status !== 'PENDING'));
   });
 });
+
+describe('Sandbox — SANDBOX_ONLY isolation', () => {
+  const SANDBOX_POLICY = { allowedTiers: ['READ', 'WRITE_LOCAL', 'EXTERNAL_READ', 'SANDBOX_ONLY'] as ('READ' | 'WRITE_LOCAL' | 'EXTERNAL_READ' | 'SANDBOX_ONLY')[] };
+
+  function makeSandboxBackend() {
+    const backend = new LocalBackend();
+    registerDefaultExecutors(backend);
+    return backend;
+  }
+
+  test('default policy denies sandbox.exec — no mode grants code execution implicitly', async () => {
+    const backend = makeSandboxBackend();
+    const run = await backend.submit({
+      kind: 'SANDBOX_DENIED',
+      tasks: [{ kind: 'sandbox.exec', name: 'try code', input: { code: '1+1' } }],
+    });
+    await waitForRun(run.runId, 30_000);
+    const task = backend.getTasks(run.runId)[0];
+    assert.strictEqual(task.status, 'FAILED');
+    assert.ok(task.error?.includes('SANDBOX_ONLY'));
+    const permEvents = backend.getEvents(run.runId).filter(e => e.type === 'task.permission_denied');
+    assert.strictEqual(permEvents.length, 1);
+  });
+
+  test('explicit SANDBOX_ONLY policy runs code and labels output simulated-unverified', async () => {
+    const backend = makeSandboxBackend();
+    const run = await backend.submit({
+      kind: 'SANDBOX_OK',
+      policy: SANDBOX_POLICY,
+      tasks: [{
+        kind: 'sandbox.exec',
+        name: 'compute',
+        input: { code: 'console.log("hello from sandbox"); const x = 40 + 2; x' },
+      }],
+    });
+    await waitForRun(run.runId, 30_000);
+    const task = backend.getTasks(run.runId)[0];
+    assert.strictEqual(task.status, 'DONE');
+    const out = task.output as { ok: boolean; result: unknown; logs: string[]; simulatedUnverified: boolean };
+    assert.strictEqual(out.ok, true);
+    assert.strictEqual(out.result, 42);
+    assert.deepStrictEqual(out.logs, ['hello from sandbox']);
+    assert.strictEqual(out.simulatedUnverified, true);
+  });
+
+  test('sandbox cannot reach fs, process, or the network — globals are stripped', async () => {
+    const backend = makeSandboxBackend();
+    const run = await backend.submit({
+      kind: 'SANDBOX_ESCAPE_ATTEMPT',
+      policy: SANDBOX_POLICY,
+      tasks: [{
+        kind: 'sandbox.exec',
+        name: 'escape attempt',
+        input: { code: 'typeof require + "|" + typeof process + "|" + typeof fetch + "|" + typeof Buffer' },
+      }],
+    });
+    await waitForRun(run.runId, 30_000);
+    const task = backend.getTasks(run.runId)[0];
+    const out = task.output as { ok: boolean; result: string };
+    assert.strictEqual(out.ok, true);
+    assert.strictEqual(out.result, 'undefined|undefined|undefined|undefined');
+  });
+
+  test('infinite loop is killed by the wall-clock timeout', async () => {
+    const backend = makeSandboxBackend();
+    const run = await backend.submit({
+      kind: 'SANDBOX_HANG',
+      policy: SANDBOX_POLICY,
+      tasks: [{
+        kind: 'sandbox.exec',
+        name: 'hang',
+        input: { code: 'while (true) {}', timeoutMs: 1500 },
+      }],
+    });
+    await waitForRun(run.runId, 30_000);
+    const task = backend.getTasks(run.runId)[0];
+    assert.strictEqual(task.status, 'DONE'); // the sandbox reports honestly — the task itself completed
+    const out = task.output as { ok: boolean; timedOut: boolean };
+    assert.strictEqual(out.ok, false);
+    assert.strictEqual(out.timedOut, true);
+  });
+});

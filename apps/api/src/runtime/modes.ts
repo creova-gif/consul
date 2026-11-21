@@ -12,8 +12,9 @@ import { defaultRunPolicy } from './tool-registry.js';
  *   execute  — ceiling rises to CONSEQUENTIAL, but only when the run carries
  *              a vault grant (policy.approvedVia). Without the grant the
  *              ceiling is identical to plan — the preset is a ceiling, the
- *              vault approval is the authority. SANDBOX_ONLY is never granted
- *              by any mode until real process isolation exists.
+ *              vault approval is the authority. SANDBOX_ONLY is granted by
+ *              no mode — code execution is an explicit per-run policy opt-in
+ *              (allowedTiers includes it at submit time), never implicit.
  */
 export interface ModePreset {
   mode: ExecutionMode;

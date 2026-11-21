@@ -7,6 +7,7 @@ import { orchestratorService } from '../orchestrator/orchestrator.js';
 import { ExecutionBackend, ExecutionMode, RunSpec } from './types.js';
 import { MODE_PRESETS, resolveModePolicy } from './modes.js';
 import { LocalBackend, waitForRun } from './local-backend.js';
+import { runSandboxedCode } from './sandbox.js';
 
 export const RUN_KIND_RESOLVER = 'RESOLVER_RESOLUTION';
 export const RUN_KIND_SUPERVISED_RESEARCH = 'SUPERVISED_RESEARCH';
@@ -244,6 +245,27 @@ export function registerDefaultExecutors(backend: LocalBackend) {
       risks: Array.isArray(data.risks) ? data.risks.map(String) : [],
       nextSteps: Array.isArray(data.nextSteps) ? data.nextSteps.map(String) : [],
       evidenceCount: evidence.length,
+    };
+  });
+
+  /**
+   * sandbox.exec — SANDBOX_ONLY tier. Runs input.code in a permission-
+   * isolated child process (fs/child/worker denied by the Node
+   * permission model; no require/process/fetch inside the vm). The
+   * output is labeled simulated-unverified — isolation is proven,
+   * trustworthiness of the result is not.
+   */
+  backend.registerExecutor('sandbox.exec', async (input) => {
+    const { code, timeoutMs } = (input ?? {}) as { code?: unknown; timeoutMs?: number };
+    const out = await runSandboxedCode(code, { timeoutMs });
+    return {
+      simulatedUnverified: true,
+      ok: out.ok,
+      result: out.result,
+      logs: out.logs,
+      error: out.error,
+      durationMs: out.durationMs,
+      timedOut: out.timedOut,
     };
   });
 }
