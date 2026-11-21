@@ -1,5 +1,7 @@
 import express, { Request, Response } from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
@@ -63,6 +65,18 @@ app.use('/api/v1/orchestrator', requireApiKey);
 app.use('/api/v1/runs', requireApiKey);
 app.use('/api/v1/brain', requireApiKey);
 app.use('/api/v1/audit', requireApiKey);
+
+// OpenAPI document for the full /api/v1 surface — served from the package
+// root; probe both launch contexts (apps/api cwd and repo-root cwd).
+app.get('/api/v1/openapi.yaml', (_req: Request, res: Response) => {
+  const candidates = [
+    path.resolve(process.cwd(), 'openapi.yaml'),
+    path.resolve(process.cwd(), 'apps/api/openapi.yaml'),
+  ];
+  const specPath = candidates.find(p => fs.existsSync(p));
+  if (!specPath) return res.status(404).json({ error: 'OpenAPI spec not found' });
+  res.type('text/yaml').send(fs.readFileSync(specPath, 'utf8'));
+});
 
 // --- Auth: accounts + sessions (self-hosted, local-first) ---
 // bootstrap/login are exempt from consulGuard; register/users require ADMIN.

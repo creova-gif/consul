@@ -1,0 +1,1171 @@
+openapi: 3.1.0
+info:
+  title: Consul Orchestrator API
+  version: 1.0.0
+  description: |
+    The Consul orchestrator API — the executive spine of FounderOS: agent
+    scoring and matching, the dual-signature approval vault, durable run
+    execution, tenant memory (Brain), venture entities, sourced decision
+    records, and the cryptographic audit ledger.
+
+    ## Authentication modes
+
+    The API runs in one of two modes:
+
+    - **Solo mode** — zero user accounts exist. All `/api/v1` routes are
+      open (local-first single-founder use).
+    - **Accounts mode** — at least one user exists. All `/api/v1` reads
+      require an authenticated principal (session cookie or service API
+      key); all mutations require MEMBER+ role. The service key
+      (`Authorization: Bearer $CONSUL_API_KEY`) acts as ADMIN.
+
+    Public exemptions (reachable unauthenticated in accounts mode):
+    `/auth/bootstrap`, `/auth/login`, `/auth/logout`, `/auth/me`,
+    `/webhooks/*` (third-party callbacks carry their own secrets), and
+    `/intake/apply` (public admissions intake — simulation-scored only,
+    separately rate-limited).
+
+    ## Honesty conventions
+
+    Simulated model output is tagged `[SIMULATED]`. Settlement attestation
+    distinguishes issuance from receipt — a Payment Link issued is not
+    money received. Sandbox-executed output carries
+    `simulatedUnverified: true`. Consequential actions never report
+    success without attested proof.
+
+    ## Rate limits
+
+    Global: `CONSUL_RATE_LIMIT_PER_MINUTE` (default 120/min/IP).
+    Intake: `CONSUL_INTAKE_RATE_LIMIT` (default 12/min/IP).
+    429 responses include `retryAfterSeconds`.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Service is up
+
+  /api/v1/auth/bootstrap:
+    post:
+      tags: [Auth]
+      summary: Create the first user (works only while zero users exist)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                name: { type: string }
+      responses:
+        '201': { description: First user created; session cookie set }
+        '400': { $ref: '#/components/responses/Error' }
+        '409': { description: Users already exist — bootstrap closed }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in — sets session cookie
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200': { description: Session established; cookie set }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Invalidate the current session
+      security: []
+      responses:
+        '200': { description: Session invalidated }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Current principal (session, service, or anonymous)
+      security: []
+      responses:
+        '200':
+          description: Principal descriptor
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  principal:
+                    type: object
+                    properties:
+                      kind: { type: string, enum: [user, service, anonymous] }
+                      userId: { type: string }
+                      email: { type: string }
+                      role: { $ref: '#/components/schemas/Role' }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a user (ADMIN only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                name: { type: string }
+                role: { $ref: '#/components/schemas/Role' }
+      responses:
+        '201': { description: User created }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/users:
+    get:
+      tags: [Auth]
+      summary: List users (ADMIN only)
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items: { $ref: '#/components/schemas/User' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /api/v1/openapi.yaml:
+    get:
+      tags: [System]
+      summary: This document
+      responses:
+        '200':
+          description: OpenAPI 3.1 document (YAML)
+          content:
+            text/yaml: {}
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/intake/apply:
+    post:
+      tags: [Intake]
+      summary: Public admissions intake — simulation-scored, unauthenticated
+      description: |
+        Deliberately exempt from the accounts-mode guard so anonymous
+        applicants can submit. Scoring always runs through the
+        deterministic simulation provider — anonymous callers can never
+        spend member API keys. Tighter per-IP rate limit applies
+        (`CONSUL_INTAKE_RATE_LIMIT`, default 12/min).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startupName]
+              properties:
+                startupName: { type: string, maxLength: 2000 }
+                description: { type: string, maxLength: 2000 }
+                sector: { type: string, maxLength: 2000 }
+                stage: { type: string, maxLength: 2000 }
+                geography: { type: string, maxLength: 2000 }
+                founders:
+                  type: array
+                  maxItems: 10
+                  items: { type: object }
+      responses:
+        '200': { description: 'Application scored (audited as source=public-intake)' }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/v1/orchestrator/score:
+    post:
+      tags: [Orchestrator]
+      summary: Score an application (real or simulated provider)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                application: { type: object }
+                provider: { $ref: '#/components/schemas/Provider' }
+      responses:
+        '200': { description: 'Score result; simulated output tagged [SIMULATED]' }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/match-mentors:
+    post:
+      tags: [Orchestrator]
+      summary: Match a startup to mentors
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Ranked mentor matches }
+  /api/v1/orchestrator/analyze-cohort:
+    post:
+      tags: [Orchestrator]
+      summary: Analyze a cohort of applications
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Cohort analysis }
+  /api/v1/orchestrator/match-investors:
+    post:
+      tags: [Orchestrator]
+      summary: Match a startup to investors
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Ranked investor matches }
+  /api/v1/orchestrator/verify-milestone:
+    post:
+      tags: [Orchestrator]
+      summary: Verify a grant milestone claim
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Milestone verification verdict }
+  /api/v1/orchestrator/assess-regulatory:
+    post:
+      tags: [Orchestrator]
+      summary: Regulatory assessment for a venture
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Regulatory assessment }
+  /api/v1/orchestrator/validate-discovery:
+    post:
+      tags: [Orchestrator]
+      summary: Customer-discovery validation analysis
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Discovery validation }
+  /api/v1/orchestrator/generate-dataroom:
+    post:
+      tags: [Orchestrator]
+      summary: Generate a data-room package
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Generated data-room artifacts }
+  /api/v1/orchestrator/audit-covenants:
+    post:
+      tags: [Orchestrator]
+      summary: Audit covenant compliance
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Covenant audit result }
+  /api/v1/orchestrator/simulate-captable:
+    post:
+      tags: [Orchestrator]
+      summary: Simulate a cap-table scenario
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Cap-table simulation }
+  /api/v1/orchestrator/demo-pipeline:
+    post:
+      tags: [Orchestrator]
+      summary: Run the demo scoring pipeline
+      requestBody: { content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Pipeline output }
+
+  /api/v1/orchestrator/resolve:
+    post:
+      tags: [Runs]
+      summary: Submit a run through the execution spine (resolver)
+      description: |
+        The durable runtime entrypoint. `mode` selects the execution
+        preset (`ask` | `research` | `plan` | `execute`); `execute` only
+        grants CONSEQUENTIAL when `approvedVia` is attached. No mode
+        grants SANDBOX_ONLY — that requires explicit
+        `policy.allowedTiers` opt-in. Returns a run descriptor; poll
+        `/runs/{runId}` or stream `/runs/{runId}/events/stream`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [intent]
+              properties:
+                intent: { type: string }
+                mode: { $ref: '#/components/schemas/ExecutionMode' }
+                approvedVia: { type: string, description: 'Approval channel (e.g. vault action id) that authorizes CONSEQUENTIAL tasks' }
+                policy:
+                  type: object
+                  properties:
+                    allowedTiers:
+                      type: array
+                      items: { $ref: '#/components/schemas/PermissionTier' }
+      responses:
+        '200':
+          description: Run submitted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/delegate:
+    post:
+      tags: [Runs]
+      summary: Parent run delegates a child run (supervisor/worker)
+      description: Child policy tiers are clamped to the parent policy.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [parentRunId, intent]
+              properties:
+                parentRunId: { type: string }
+                intent: { type: string }
+                policy: { type: object }
+      responses:
+        '200':
+          description: Run submitted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResponse' }
+  /api/v1/orchestrator/skills:
+    get:
+      tags: [Agent Studio]
+      summary: List persisted agents (markdown-defined skills)
+      responses:
+        '200':
+          description: Agent list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  skills: { type: array, items: { $ref: '#/components/schemas/Skill' } }
+    post:
+      tags: [Agent Studio]
+      summary: Create an agent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkillInput' }
+      responses:
+        '201': { description: Agent created }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/skills/{id}:
+    get:
+      tags: [Agent Studio]
+      summary: Get an agent
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: Agent record }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Agent Studio]
+      summary: Update an agent
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SkillInput' } } } }
+      responses:
+        '200': { description: Agent updated }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Agent Studio]
+      summary: Delete an agent
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: Agent deleted }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/skills/{id}/test:
+    post:
+      tags: [Agent Studio]
+      summary: Test-run an agent against a prompt
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt: { type: string }
+                provider: { $ref: '#/components/schemas/Provider' }
+      responses:
+        '200': { description: 'Test output; simulated output tagged [SIMULATED]' }
+  /api/v1/orchestrator/cofounder/evaluate:
+    post:
+      tags: [Cofounder]
+      summary: Adversarial co-founder evaluation
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Evaluation }
+  /api/v1/orchestrator/cofounder/standup:
+    post:
+      tags: [Cofounder]
+      summary: Generate a standup brief
+      requestBody: { content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Standup brief }
+  /api/v1/orchestrator/cofounder/decisions:
+    get:
+      tags: [Cofounder]
+      summary: List co-founder decision records
+      responses:
+        '200': { description: Decision records }
+    post:
+      tags: [Cofounder]
+      summary: Record a co-founder decision
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '201': { description: Decision recorded }
+  /api/v1/orchestrator/yc-dossier:
+    get:
+      tags: [Cofounder]
+      summary: YC-style venture dossier
+      responses:
+        '200': { description: Dossier }
+
+  /api/v1/orchestrator/vault/pending:
+    get:
+      tags: [Vault]
+      summary: Pending action requests (PENDING_APPROVAL / PARTIALLY_SIGNED)
+      responses:
+        '200':
+          description: Pending queue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pendingActions:
+                    type: array
+                    items: { $ref: '#/components/schemas/VaultAction' }
+  /api/v1/orchestrator/vault/sign:
+    post:
+      tags: [Vault]
+      summary: Sign an action request
+      description: |
+        Strongest ceremony wins: if the signer has a registered WebAuthn
+        credential, `signer.webauthn` (challenge + assertion from
+        `/vault/webauthn/sign/options`) is required and the signature is
+        recorded as `WEBAUTHN`. If an Ed25519 key is registered,
+        `signer.signature` (base64 signature over the canonical payload
+        `actionId:amountUSD:signerRole:signerName:createdAt`) is required.
+        Otherwise the HMAC dev scheme is used and recorded honestly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actionId, signer]
+              properties:
+                actionId: { type: string }
+                signer:
+                  type: object
+                  required: [signerRole, signerName]
+                  properties:
+                    signerRole: { $ref: '#/components/schemas/SignerRole' }
+                    signerName: { type: string }
+                    signature: { type: string, format: base64, description: Ed25519 signature over the canonical payload }
+                    webauthn:
+                      type: object
+                      properties:
+                        challenge: { type: string }
+                        response: { type: object, description: 'Browser credential assertion (PublicKeyCredential JSON)' }
+      responses:
+        '200':
+          description: Sign result — `success:false` carries the refusal reason
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  request: { $ref: '#/components/schemas/VaultAction' }
+                  message: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/vault/audit:
+    get:
+      tags: [Vault]
+      summary: Settled/executed action ledger (left the pending queue)
+      responses:
+        '200':
+          description: Audit ledger
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  auditLedger:
+                    type: array
+                    items: { $ref: '#/components/schemas/VaultAction' }
+  /api/v1/orchestrator/vault/action/{actionId}:
+    get:
+      tags: [Vault]
+      summary: Get a single action by id (pending or audit)
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Action record }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/vault/keys:
+    get:
+      tags: [Vault]
+      summary: List registered Ed25519 signer keys
+      responses:
+        '200':
+          description: Signer key registry
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  signerKeys: { type: array, items: { $ref: '#/components/schemas/SignerKey' } }
+    post:
+      tags: [Vault]
+      summary: Register an Ed25519 signer key (ADMIN only)
+      description: After registration the role+name MUST present a valid signature to sign.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [signerRole, signerName, publicKey]
+              properties:
+                signerRole: { $ref: '#/components/schemas/SignerRole' }
+                signerName: { type: string }
+                publicKey: { type: string, description: 'spki DER hex' }
+      responses:
+        '201': { description: Key registered }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/vault/adapters:
+    get:
+      tags: [Vault]
+      summary: List registered settlement adapters
+      description: |
+        `programmable` adapters expose `settle()` and auto-confirm.
+        Built-ins: `manual` (operator attestation), `sandbox`
+        (`[SIMULATED]` deterministic rail), `stripe` (real Payment Link —
+        requires `STRIPE_SECRET_KEY`, egress-scoped to api.stripe.com).
+      responses:
+        '200':
+          description: Adapter registry
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  adapters:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string, example: manual }
+                        programmable: { type: boolean }
+  /api/v1/orchestrator/vault/webauthn/credentials:
+    get:
+      tags: [Vault]
+      summary: List registered hardware credentials
+      responses:
+        '200':
+          description: WebAuthn credential registry
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  credentials:
+                    type: array
+                    items: { $ref: '#/components/schemas/WebAuthnCredential' }
+  /api/v1/orchestrator/vault/webauthn/register/options:
+    post:
+      tags: [Vault]
+      summary: Issue a credential-registration challenge
+      description: |
+        Begins the registration ceremony for a signer role+name. Feed
+        `options` to `startAuthentication`-family browser API, then POST
+        the attestation to `/register/verify` with the challenge.
+        Challenge is single-use with a 10-minute TTL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [signerRole, signerName]
+              properties:
+                signerRole: { $ref: '#/components/schemas/SignerRole' }
+                signerName: { type: string }
+      responses:
+        '200': { description: PublicKeyCredentialCreationOptions }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/vault/webauthn/register/verify:
+    post:
+      tags: [Vault]
+      summary: Verify attestation and bind the credential
+      description: |
+        Consumes the registration challenge (single-use), verifies the
+        attestation via SimpleWebAuthn, and persists the credential
+        public key + counter bound to the signer's role+name.
+        Attestation type is `none` — no hardware trust chain is claimed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge, response]
+              properties:
+                challenge: { type: string }
+                response: { type: object, description: 'Browser attestation (PublicKeyCredential JSON)' }
+      responses:
+        '201': { description: Credential bound to signer role+name }
+        '400': { description: 'Challenge invalid/expired/used, or attestation failed' }
+  /api/v1/orchestrator/vault/webauthn/sign/options:
+    post:
+      tags: [Vault]
+      summary: Issue a signing challenge bound to an action
+      description: |
+        Begins the sign ceremony. The challenge is bound to
+        `(actionId, signerRole, signerName)` — an assertion produced for
+        one action cannot be replayed against another, and the credential
+        must be registered to that exact signer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actionId, signerRole, signerName]
+              properties:
+                actionId: { type: string }
+                signerRole: { $ref: '#/components/schemas/SignerRole' }
+                signerName: { type: string }
+      responses:
+        '200': { description: PublicKeyCredentialRequestOptions }
+        '400': { description: No credential registered for this signer }
+  /api/v1/orchestrator/vault/{actionId}/execute:
+    post:
+      tags: [Vault]
+      summary: Execute an approved action through a settlement adapter
+      description: |
+        `manual` → EXECUTING (operator attests via `/confirm`).
+        Programmable adapters (`sandbox`, `stripe`) call `settle()` and
+        auto-confirm with `attestedBy: adapter:<name>`. A failure records
+        `settlementError`, stays EXECUTING, and manual fallback still
+        works. Stripe proof attests Payment-Link issuance, NOT payment
+        receipt.
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                adapter: { type: string, default: manual, enum: [manual, sandbox, stripe] }
+      responses:
+        '200': { description: Updated action }
+        '400': { description: 'Not approvable, or unknown adapter' }
+  /api/v1/orchestrator/vault/{actionId}/confirm:
+    post:
+      tags: [Vault]
+      summary: Operator attestation — mark an EXECUTING action CONFIRMED
+      description: Never assumed by the vault — recorded only on attested proof.
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [externalRef, proof, attestedBy]
+              properties:
+                externalRef: { type: string }
+                proof: { type: string }
+                attestedBy: { type: string }
+      responses:
+        '200': { description: Confirmed action }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/runs:
+    get:
+      tags: [Runs]
+      summary: List runs
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Run list }
+  /api/v1/runs/{runId}:
+    get:
+      tags: [Runs]
+      summary: Run detail with task timeline
+      parameters: [{ $ref: '#/components/parameters/runId' }]
+      responses:
+        '200':
+          description: Run submitted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunResponse' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/v1/runs/{runId}/events:
+    get:
+      tags: [Runs]
+      summary: Run event log
+      parameters: [{ $ref: '#/components/parameters/runId' }]
+      responses:
+        '200': { description: Persisted run events }
+  /api/v1/runs/{runId}/delegations:
+    get:
+      tags: [Runs]
+      summary: Delegations spawned by this run
+      parameters: [{ $ref: '#/components/parameters/runId' }]
+      responses:
+        '200': { description: Delegation records }
+  /api/v1/runs/{runId}/events/stream:
+    get:
+      tags: [Runs]
+      summary: Live run events (Server-Sent Events)
+      parameters: [{ $ref: '#/components/parameters/runId' }]
+      responses:
+        '200':
+          description: text/event-stream of run events until terminal state
+          content:
+            text/event-stream: {}
+  /api/v1/runs/{runId}/cancel:
+    post:
+      tags: [Runs]
+      summary: Cancel a run
+      parameters: [{ $ref: '#/components/parameters/runId' }]
+      responses:
+        '200': { description: Run cancelled }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /api/v1/brain/search:
+    post:
+      tags: [Brain]
+      summary: Tenant-scoped memory search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: { type: string }
+                tenant: { type: string }
+                kinds: { type: array, items: { type: string } }
+      responses:
+        '200': { description: Provenance-tagged memory hits }
+  /api/v1/brain/memories:
+    put:
+      tags: [Brain]
+      summary: Store a memory with provenance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string }
+                kind: { type: string }
+                tenant: { type: string }
+                provenance: { type: object }
+      responses:
+        '200': { description: Memory stored }
+  /api/v1/brain/memories/{memoryId}:
+    delete:
+      tags: [Brain]
+      summary: Delete a memory (correction/right-to-erasure path)
+      parameters:
+        - { name: memoryId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Memory deleted }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/venture/domains:
+    get:
+      tags: [Venture]
+      summary: List venture entity domains
+      responses:
+        '200': { description: Domain names }
+  /api/v1/venture/{domain}:
+    get:
+      tags: [Venture]
+      summary: List entities in a domain
+      parameters:
+        - { name: domain, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Entity list }
+        '404': { description: Unknown domain }
+  /api/v1/venture/{domain}/{entityId}:
+    get:
+      tags: [Venture]
+      summary: Get a venture entity
+      parameters:
+        - { name: domain, in: path, required: true, schema: { type: string } }
+        - { name: entityId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Entity }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Venture]
+      summary: Create or update a venture entity
+      parameters:
+        - { name: domain, in: path, required: true, schema: { type: string } }
+        - { name: entityId, in: path, required: true, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '200': { description: Entity stored }
+    delete:
+      tags: [Venture]
+      summary: Delete a venture entity
+      parameters:
+        - { name: domain, in: path, required: true, schema: { type: string } }
+        - { name: entityId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Entity deleted }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/decisions:
+    post:
+      tags: [Decisions]
+      summary: Record a sourced decision
+      description: Questions, citations, and provenance are first-class.
+      requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
+      responses:
+        '201': { description: Decision recorded }
+    get:
+      tags: [Decisions]
+      summary: List decision records
+      responses:
+        '200': { description: Decision list }
+  /api/v1/decisions/{id}:
+    get:
+      tags: [Decisions]
+      summary: Get a decision record
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: Decision record }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/audit:
+    get:
+      tags: [Audit]
+      summary: Cryptographic audit ledger
+      parameters:
+        - { name: kind, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Chained audit events }
+  /api/v1/audit/verify:
+    get:
+      tags: [Audit]
+      summary: Verify audit-chain integrity
+      responses:
+        '200': { description: Chain integrity verdict }
+
+  /api/v1/tools:
+    get:
+      tags: [Runtime]
+      summary: Tool registry — task kinds and permission tiers
+      responses:
+        '200': { description: 'Registered task kinds, required tiers, tiers by mode' }
+  /api/v1/modes:
+    get:
+      tags: [Runtime]
+      summary: Execution mode presets
+      responses:
+        '200': { description: Mode presets and the tiers each grants }
+
+  /api/v1/webhooks/whatsapp:
+    get:
+      tags: [Webhooks]
+      summary: WhatsApp webhook verification handshake
+      security: []
+      responses:
+        '200': { description: Challenge echoed }
+        '403': { description: Verify token mismatch }
+    post:
+      tags: [Webhooks]
+      summary: WhatsApp inbound messages
+      security: []
+      responses:
+        '200': { description: Accepted }
+  /api/v1/webhooks/ingest:
+    post:
+      tags: [Webhooks]
+      summary: Generic inbound event ingest
+      security: []
+      responses:
+        '200': { description: Event ingested }
+  /api/v1/webhooks/events:
+    get:
+      tags: [Webhooks]
+      summary: Recent webhook events
+      responses:
+        '200': { description: Event log }
+
+  /api/v1/orchestrator/byok:
+    get:
+      tags: [BYOK]
+      summary: List configured bring-your-own-key providers (never returns secrets)
+      responses:
+        '200': { description: Providers with masked key metadata }
+    post:
+      tags: [BYOK]
+      summary: Store an encrypted provider API key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, apiKey]
+              properties:
+                provider: { $ref: '#/components/schemas/Provider' }
+                apiKey: { type: string, format: password }
+      responses:
+        '201': { description: Key stored (encrypted at rest) }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/byok/{provider}:
+    delete:
+      tags: [BYOK]
+      summary: Remove a stored provider key
+      parameters:
+        - { name: provider, in: path, required: true, schema: { $ref: '#/components/schemas/Provider' } }
+      responses:
+        '200': { description: Key removed }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /api/v1/orchestrator/telemetry/tokens:
+    get:
+      tags: [Orchestrator]
+      summary: Token usage telemetry
+      responses:
+        '200': { description: Token counters per provider }
+  /api/v1/orchestrator/verticals:
+    get:
+      tags: [Orchestrator]
+      summary: Sector vertical list
+      responses:
+        '200': { description: Verticals }
+  /api/v1/orchestrator/applications:
+    get:
+      tags: [Orchestrator]
+      summary: List applications
+      responses:
+        '200': { description: Applications }
+  /api/v1/orchestrator/mentors:
+    get:
+      tags: [Orchestrator]
+      summary: List mentors
+      responses:
+        '200': { description: Mentors }
+  /api/v1/orchestrator/investors:
+    get:
+      tags: [Orchestrator]
+      summary: List investors
+      responses:
+        '200': { description: Investors }
+
+components:
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+    RateLimited:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+              retryAfterSeconds: { type: integer }
+  securitySchemes:
+    serviceApiKey:
+      type: http
+      scheme: bearer
+      description: |
+        `CONSUL_API_KEY` — service principal, treated as ADMIN. Required
+        for all `/api/v1/orchestrator`, `/runs`, `/brain`, `/audit`
+        routes regardless of mode.
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: consul_session
+      description: User session established via `/auth/login` or `/auth/bootstrap`.
+  parameters:
+    runId:
+      name: runId
+      in: path
+      required: true
+      schema: { type: string }
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+  schemas:
+    Role:
+      type: string
+      enum: [ADMIN, MEMBER, VIEWER]
+    SignerRole:
+      type: string
+      enum: [MANAGING_DIRECTOR, INVESTMENT_DIRECTOR, LEGAL_COMPLIANCE_HEAD]
+    Provider:
+      type: string
+      enum: [simulation, nvidia, gemini, anthropic]
+      description: '`simulation` is deterministic and free; real providers call their APIs through egress allowlists.'
+    ExecutionMode:
+      type: string
+      enum: [ask, research, plan, execute]
+    PermissionTier:
+      type: string
+      enum: [READ, WRITE_LOCAL, EXTERNAL_READ, CONSEQUENTIAL, SANDBOX_ONLY]
+    User:
+      type: object
+      properties:
+        userId: { type: string }
+        email: { type: string }
+        name: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+    VaultAction:
+      type: object
+      properties:
+        actionId: { type: string }
+        actionType:
+          type: string
+          enum: [GRANT_DISBURSEMENT, RBF_ADVANCE_APPROVAL, CAP_TABLE_REALLOCATION, REGULATORY_SUBMISSION]
+        securityTier: { type: string, enum: [CRITICAL_DUAL_SIG, MEDIUM_SINGLE_SIG] }
+        status:
+          type: string
+          enum: [PENDING_APPROVAL, PARTIALLY_SIGNED, APPROVED, REJECTED, EXPIRED]
+        executionState:
+          type: string
+          enum: [AWAITING_EXECUTION, EXECUTING, CONFIRMED]
+        startupId: { type: string }
+        startupName: { type: string }
+        beneficiaryDetails: { type: string }
+        amountUSD: { type: number }
+        requiredSignaturesCount: { type: integer }
+        signatures:
+          type: array
+          items: { $ref: '#/components/schemas/VaultSignature' }
+        externalRef: { type: string, description: 'Settlement reference (e.g. plink_…, sandbox_tx_…, operator ref)' }
+        settlementProof: { type: string }
+        attestedBy: { type: string }
+        settlementError: { type: string, description: 'Adapter failure — action stays EXECUTING, never hidden' }
+        createdAt: { type: string, format: date-time }
+    VaultSignature:
+      type: object
+      properties:
+        signerRole: { $ref: '#/components/schemas/SignerRole' }
+        signerName: { type: string }
+        signatureHash: { type: string }
+        signatureScheme:
+          type: string
+          enum: [HMAC, ED25519, WEBAUTHN]
+          description: 'HMAC = dev fallback (recorded honestly); ED25519 = registered-key signature; WEBAUTHN = hardware ceremony'
+        signerPublicKey: { type: string }
+    SignerKey:
+      type: object
+      properties:
+        signer_role: { $ref: '#/components/schemas/SignerRole' }
+        signer_name: { type: string }
+        public_key: { type: string, description: 'spki DER hex' }
+        registered_by: { type: string }
+        registered_at: { type: string, format: date-time }
+    WebAuthnCredential:
+      type: object
+      properties:
+        credentialId: { type: string }
+        signerRole: { $ref: '#/components/schemas/SignerRole' }
+        signerName: { type: string }
+        counter: { type: integer }
+        registeredAt: { type: string, format: date-time }
+    Skill:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        markdown: { type: string, description: 'Agent definition in markdown' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    SkillInput:
+      type: object
+      required: [name, markdown]
+      properties:
+        name: { type: string }
+        markdown: { type: string }
+    RunResponse:
+      type: object
+      properties:
+        run:
+          type: object
+          properties:
+            runId: { type: string }
+            status:
+              type: string
+              enum: [QUEUED, RUNNING, WAITING, SUCCEEDED, FAILED, CANCELLED]
+            mode: { $ref: '#/components/schemas/ExecutionMode' }
+            intent: { type: string }
+            output: { type: object }
+            error: { type: string }
+            createdAt: { type: string, format: date-time }
+            completedAt: { type: string, format: date-time }
+security:
+  - serviceApiKey: []
+  - sessionCookie: []
+tags:
+  - name: System
+    description: Health and service metadata
+  - name: Auth
+    description: Self-hosted accounts, sessions, RBAC
+  - name: Intake
+    description: Public admissions intake (unauthenticated, simulation-scored)
+  - name: Orchestrator
+    description: Agent scoring, matching, and analysis
+  - name: Runs
+    description: Durable run execution, delegation, SSE events
+  - name: Vault
+    description: Dual-signature consequential action approval + settlement
+  - name: Brain
+    description: Tenant-scoped memory with provenance
+  - name: Venture
+    description: Venture entity storage
+  - name: Decisions
+    description: Sourced decision records
+  - name: Audit
+    description: Cryptographic audit ledger
+  - name: Runtime
+    description: Tool registry and execution modes
+  - name: Webhooks
+    description: Third-party inbound integrations
+  - name: BYOK
+    description: Encrypted bring-your-own-key provider credentials
+  - { name: Agent Studio, description: Custom markdown agents }
+  - name: Cofounder
+    description: Adversarial co-founder surfaces
