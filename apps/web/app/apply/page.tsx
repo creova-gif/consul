@@ -21,7 +21,6 @@ export default function ApplyPage() {
     techStackSummary: 'Next.js, FastAPI, PostgreSQL on Cloud SQL, GCP Cloud Run',
   });
 
-  const [provider, setProvider] = useState<'simulation' | 'nvidia' | 'gemini' | 'claude'>('simulation');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
@@ -57,10 +56,9 @@ export default function ApplyPage() {
           },
           techStackSummary: formData.techStackSummary,
         },
-        provider,
       };
 
-      const res = await apiFetch('/api/v1/orchestrator/score', {
+      const res = await apiFetch('/api/v1/intake/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -97,19 +95,7 @@ export default function ApplyPage() {
           <form onSubmit={handleSubmit} className="p-6 rounded-2xl bg-consul-panel/80 border border-consul-hairline space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-consul-hairline">
               <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">Application Intake</span>
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-consul-secondary">AI Model:</label>
-                <select
-                  value={provider}
-                  onChange={e => setProvider(e.target.value as any)}
-                  className="bg-consul-void border border-consul-hairline rounded text-xs px-2 py-1 text-consul-ink"
-                >
-                  <option value="simulation">Simulator (Instant)</option>
-                  <option value="nvidia">NVIDIA NIM</option>
-                  <option value="gemini">Google Gemini</option>
-                  <option value="claude">Anthropic Claude</option>
-                </select>
-              </div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-consul-muted">[SIMULATED] deterministic scoring</span>
             </div>
 
             <div>

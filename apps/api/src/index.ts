@@ -11,7 +11,8 @@ import { localBackend, waitForRun } from './runtime/local-backend.js';
 import { registerDefaultExecutors, resolverRunSpec, runAgentSync, supervisedResearchSpec } from './runtime/executors.js';
 import { consulBrain } from './brain/brain.js';
 import { consulDb } from './db/sqlite.js';
-import { rateLimit } from './middleware/rate-limit.js';
+import { rateLimit, createRateLimiter } from './middleware/rate-limit.js';
+import { validateIntakeApplication } from './agents/intake.js';
 import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
 import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.js';
 import { RunStatus } from './runtime/types.js';
@@ -115,6 +116,36 @@ app.get('/api/v1/auth/users', requireRole('ADMIN'), (_req: Request, res: Respons
   return res.json({ users: consulDb.listUsers() });
 });
 
+
+// --- Public Intake ---
+// Deliberately exempt from consulGuard (see isExemptPath): applicants have
+// no account. Guarded instead by a tighter rate limit + strict validation,
+// and scored via the simulation provider only — an anonymous caller must
+// never spend member API keys. Provenanced as 'public-intake' in the ledger.
+const intakeLimiter = createRateLimiter({
+  maxRequests: Number(process.env.CONSUL_INTAKE_RATE_LIMIT || 12),
+});
+app.post('/api/v1/intake/apply', intakeLimiter, async (req: Request, res: Response) => {
+  const validation = validateIntakeApplication(req.body);
+  if (!validation.ok) {
+    return res.status(400).json({ error: validation.error });
+  }
+  try {
+    const { output, runId } = await runAgentSync(
+      localBackend, 'scoreApplication', 'Score intake application',
+      [validation.application, 'simulation']
+    );
+    consulDb.appendAuditEvent('intake.application_scored', {
+      runId,
+      startupName: (validation.application as Record<string, unknown>).startupName,
+      source: 'public-intake',
+    });
+    return res.status(200).json({ ...(output as object), runId, provider: 'simulation', source: 'public-intake' });
+  } catch (err: any) {
+    console.error('[API] Error in intake scoring:', err);
+    return res.status(500).json({ error: err.message || 'Intake scoring failure' });
+  }
+});
 
 // Agent 1: Score Application
 app.post('/api/v1/orchestrator/score', async (req: Request, res: Response) => {

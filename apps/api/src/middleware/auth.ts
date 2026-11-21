@@ -68,6 +68,7 @@ function isExemptPath(path: string, method: string): boolean {
   if (path === '/auth/logout' && method === 'POST') return true; // invalidating a token never requires a role
   if (path === '/auth/me' && method === 'GET') return true; // login UI needs to probe current principal
   if (path.startsWith('/webhooks/')) return true; // third-party callbacks carry their own secrets
+  if (path.startsWith('/intake/')) return true; // public admissions intake — simulation-scored, tightly rate-limited, audit-provenanced
   return false;
 }
 
