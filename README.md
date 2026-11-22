@@ -108,6 +108,19 @@ Consul's design targets agent failure modes described in published research. It 
 
 ---
 
+## 🧰 Tech Stack
+
+| Layer | Technology | Version |
+|---|---|---|
+| Runtime | Node.js | 22 (Docker `node:22-alpine`) |
+| Web app (`apps/web`) | Next.js, React | 14.2, ^18.3 |
+| Styling | Tailwind CSS | ^3.4 |
+| API (`apps/api`) | Express, Zod | ^4.21, ^3.24 |
+| Language | TypeScript | ^5.7 |
+| Workspace | npm workspaces | — |
+
+Versions come from `apps/*/package.json` and `apps/*/Dockerfile`.
+
 ## 🚀 Quickstart
 
 ### Prerequisites
