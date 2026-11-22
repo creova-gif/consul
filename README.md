@@ -218,4 +218,4 @@ Contributions are welcome. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) and our [C
 
 ## 📜 License
 
-`package.json` declares MIT, but no `LICENSE` file has been published yet. Until one is added, all rights are reserved.
+Proprietary, all rights reserved. See [`LICENSE`](LICENSE).
