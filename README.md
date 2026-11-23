@@ -10,6 +10,12 @@
 [![SDG 8](https://img.shields.io/badge/UN%20SDG-8%20Decent%20Work-orange)](https://sdgs.un.org/goals/goal8)
 [![Security: Dual--Sig HMAC](https://img.shields.io/badge/Security-Dual--Signature%20HMAC-emerald)](apps/api/src/agents/vault.ts)
 
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+
 ---
 
 ## 💡 The Core Thesis: "Own Your Intelligence"
