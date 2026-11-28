@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 interface PendingAction {
   actionId: string;
@@ -584,13 +585,13 @@ export default function VaultPage() {
                       <span className="text-[10px] text-consul-muted">
                         CONFIRMED is recorded only on operator attestation — never assumed by the vault.
                       </span>
-                      <button
+                      <Button variant="primary" size="md"
                         onClick={() => handleConfirm(entry.actionId)}
                         disabled={ledgerBusy === entry.actionId || !attestForm.externalRef.trim() || !attestForm.proof.trim() || !attestForm.attestedBy.trim()}
- className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-consul-void text-xs font-bold transition disabled:opacity-40 flex items-center gap-1.5"
+ 
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" /> {ledgerBusy === entry.actionId ? 'Confirming…' : 'Confirm Settlement'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}

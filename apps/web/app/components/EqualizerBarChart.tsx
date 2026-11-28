@@ -65,7 +65,7 @@ export default function EqualizerBarChart({
         <div className="flex items-center justify-between text-[10px] text-consul-muted font-mono mt-2 pt-2 border-t border-consul-hairline">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-consul-agent" />
+              <span className="w-2 h-2" />
               <span className="text-consul-secondary">Agents</span>
             </span>
             <span className="flex items-center gap-1">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Scale, Loader2, Sparkles, ChevronDown, ChevronRight, FileText, BrainCircuit, GitBranch, AlertTriangle } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 interface DecisionSource {
   type: 'memory' | 'venture' | 'run';
@@ -124,14 +125,14 @@ export default function DecisionsPage() {
             placeholder="e.g. Should we expand into Canada or East Africa first?"
             className="flex-1 bg-consul-void border border-consul-hairline rounded-xl px-4 py-2.5 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested/50"
           />
-          <button
+          <Button variant="primary" size="md"
             onClick={ask}
             disabled={asking || !question.trim()}
-            className="flex items-center gap-2 bg-consul-attested hover:bg-consul-attested/85 disabled:opacity-40 disabled:cursor-not-allowed text-consul-void text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+            
           >
             {asking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Analyze
-          </button>
+          </Button>
         </div>
         {askError && (
           <p className="mt-2 text-xs text-consul-rejected flex items-center gap-1.5" role="alert">

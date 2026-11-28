@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Send, CheckCircle, AlertTriangle, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { apiFetch } from '../utils/api';
+import Button from '../components/cds/Button';
 
 export default function ApplyPage() {
   const [formData, setFormData] = useState({
@@ -195,10 +196,10 @@ export default function ApplyPage() {
               />
             </div>
 
-            <button
+            <Button variant="agent" size="lg"
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-consul-agent hover:bg-consul-agent font-semibold text-consul-ink shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full"
             >
               {loading ? (
                 <>
@@ -209,7 +210,7 @@ export default function ApplyPage() {
                   <Send className="w-4 h-4" /> Submit & Score Application
                 </>
               )}
-            </button>
+            </Button>
           </form>
         </div>
 
@@ -227,7 +228,7 @@ export default function ApplyPage() {
 
           {!result && !loading && !error && (
             <div className="p-6 rounded-2xl bg-consul-panel/40 border border-consul-hairline text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-consul-agent/10 text-consul-agent mx-auto flex items-center justify-center border border-consul-agent/40">
+              <div className="w-12 h-12   text-consul-agent mx-auto    border border-consul-agent/40">
                 <Sparkles className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-consul-ink">Real-Time Rubric Scoring</h3>
@@ -268,7 +269,7 @@ export default function ApplyPage() {
                     </div>
                     <div className="w-full bg-consul-void rounded-full h-1.5 overflow-hidden">
                       <div
-                        className="bg-consul-agent h-1.5 rounded-full"
+                        className="h-1.5"
                         style={{ width: `${(val.score / val.max) * 100}%` }}
                       />
                     </div>

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import IndexedFeedCard, { FeedItem } from '../../components/IndexedFeedCard';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -294,7 +295,7 @@ export default function CofounderDashboardPage() {
                 <Code2 className="w-4 h-4 text-consul-agent" /> Technical CTO
               </span>
               {selectedPersona === 'TECHNICAL_CTO' && (
-                <span className="h-2 w-2 rounded-full bg-consul-agent" />
+                <span className="h-2 w-2" />
               )}
             </div>
             <p className="text-xs text-consul-secondary">
@@ -421,10 +422,10 @@ export default function CofounderDashboardPage() {
                 />
               </div>
 
-              <button
+              <Button variant="agent" size="md"
                 onClick={handleEvaluate}
                 disabled={isEvaluating}
-                className="w-full py-2.5 rounded-lg bg-consul-agent hover:bg-consul-agent/85 font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                className="w-full"
               >
                 {isEvaluating ? (
                   <>
@@ -435,7 +436,7 @@ export default function CofounderDashboardPage() {
                     <Flame className="w-4 h-4" /> Run Adversarial Red-Team Critique
                   </>
                 )}
-              </button>
+              </Button>
 
               {apiError && (
  <p className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">
@@ -576,10 +577,10 @@ export default function CofounderDashboardPage() {
                 />
               </div>
 
-              <button
+              <Button variant="agent" size="md"
                 onClick={handleStandup}
                 disabled={isSyncingStandup}
-                className="w-full py-2.5 rounded-lg bg-consul-agent hover:bg-consul-agent/85 font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                className="w-full"
               >
                 {isSyncingStandup ? (
                   <>
@@ -590,7 +591,7 @@ export default function CofounderDashboardPage() {
                     <UserCheck className="w-4 h-4" /> Submit Standup & Get Feedback
                   </>
                 )}
-              </button>
+              </Button>
 
               {apiError && (
  <p className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">
@@ -632,7 +633,7 @@ export default function CofounderDashboardPage() {
                 </div>
 
                 {/* Singular Focus for Today */}
-                <div className="bg-consul-agent/10 border border-consul-agent/40 rounded-xl p-4 space-y-1">
+                <div className="border border-consul-agent/40  p-4 space-y-1">
                   <div className="text-xs font-bold text-consul-agent font-mono uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
                   </div>

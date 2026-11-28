@@ -280,7 +280,7 @@ export default function CapTablePage() {
             <div className="w-full h-4 rounded-full bg-consul-void overflow-hidden flex shadow-inner">
               <div className="bg-consul-settled h-full" style={{ width: `${founder1Pct}%` }} title={`CEO: ${founder1Pct}%`} />
               <div className="bg-consul-settled h-full" style={{ width: `${founder2Pct}%` }} title={`CTO: ${founder2Pct}%`} />
-              <div className="bg-consul-agent h-full" style={{ width: `${acceleratorPct}%` }} title={`Accelerator: ${acceleratorPct}%`} />
+              <div className="h-full" style={{ width: `${acceleratorPct}%` }} title={`Accelerator: ${acceleratorPct}%`} />
               <div className="bg-consul-pending h-full" style={{ width: `${esopPool}%` }} title={`ESOP: ${esopPool}%`} />
               <div className="bg-consul-rejected h-full" style={{ width: `${safeOwnershipPct}%` }} title={`SAFE Investors: ${safeOwnershipPct}%`} />
             </div>
@@ -313,7 +313,7 @@ export default function CapTablePage() {
 
               <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-consul-void border border-consul-hairline">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-consul-agent" />
+                  <span className="w-2.5 h-2.5" />
                   <span className="font-semibold text-consul-ink">FounderOS Accelerator</span>
                 </div>
                 <div className="font-mono text-consul-ink font-bold">{acceleratorPct}% ($100k Grant + Program)</div>
@@ -328,9 +328,9 @@ export default function CapTablePage() {
               </div>
 
               {simulateSeriesA && (
-                <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-consul-agent/10 border border-consul-agent/40">
+                <div className="justify-between  p-2.5   border border-consul-agent/40">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-consul-agent" />
+                    <span className="w-2.5 h-2.5" />
                     <span className="font-semibold text-consul-secondary">Series A VC Lead</span>
                   </div>
                   <div className="font-mono text-consul-ink font-bold">{seriesADilutionPct}% (${(seriesARaise / 1_000_000).toFixed(1)}M Round)</div>

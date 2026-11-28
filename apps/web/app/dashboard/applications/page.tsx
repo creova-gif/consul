@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { LayoutDashboard, CheckCircle2, Clock, AlertCircle, ArrowUpRight, Sparkles, Filter } from 'lucide-react';
+import Button from '../../components/cds/Button';
 
 interface MockApplication {
   id: string;
@@ -179,9 +180,9 @@ export default function AdmissionsPage() {
               </div>
 
               <div className="pt-2 border-t border-consul-hairline flex items-center gap-2">
-                <button className="flex-1 py-2 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-xs font-semibold text-consul-void transition flex items-center justify-center gap-1.5">
+                <Button variant="primary" size="md" className="flex-1">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Advance to Interview
-                </button>
+                </Button>
                 <button className="px-3 py-2 rounded-lg bg-consul-raised hover:bg-consul-raised text-xs font-semibold text-consul-secondary transition">
                   Reject
                 </button>

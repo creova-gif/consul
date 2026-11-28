@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Database, Search, Trash2, Loader2, Fingerprint, Clock } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 interface MemoryHit {
   memoryId: string;
@@ -84,13 +85,13 @@ export default function MemoryExplorerPage() {
           placeholder="Search remembered knowledge…"
           className="flex-1 bg-consul-void border border-consul-hairline rounded-xl px-4 py-2.5 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
         />
-        <button
+        <Button variant="primary" size="md"
           onClick={search}
           disabled={loading || !query.trim()}
-          className="px-5 py-2.5 rounded-xl bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-sm flex items-center gap-2 disabled:opacity-50 transition"
+          
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Search
-        </button>
+        </Button>
       </div>
 
       {error && (

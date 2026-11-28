@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 
 type Variant = 'primary' | 'secondary' | 'agent' | 'danger' | 'ghost';
 
@@ -26,18 +27,24 @@ const sizes = {
 export interface CdsButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: keyof typeof sizes;
+  href?: string;
 }
 
 export default function Button({
   variant = 'secondary',
   size = 'md',
   className = '',
+  href,
   ...rest
 }: CdsButtonProps) {
-  return (
-    <button
-      className={`inline-flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${variants[variant]} ${className}`}
-      {...rest}
-    />
-  );
+  const cls = `inline-flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed ${sizes[size]} ${variants[variant]} ${className}`;
+  if (href) {
+    const { type: _t, disabled: _d, ...linkRest } = rest;
+    return (
+      <Link href={href} className={cls} {...(linkRest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>
+        {rest.children}
+      </Link>
+    );
+  }
+  return <button className={cls} {...rest} />;
 }

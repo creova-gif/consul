@@ -111,7 +111,7 @@ export default function NodeGraphCanvas() {
       {/* Top Canvas Header Bar */}
       <div className="px-6 py-4 border-b border-consul-hairline bg-consul-void flex flex-wrap items-center justify-between gap-4 z-20 relative">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-consul-agent/10 border border-consul-agent/40 text-consul-agent">
+          <div className="p-2   border border-consul-agent/40 text-consul-agent">
             <Layers className="w-4 h-4" />
           </div>
           <div>
@@ -199,7 +199,7 @@ export default function NodeGraphCanvas() {
               {/* Node Header */}
               <div className="flex items-center justify-between pb-2 border-b border-consul-hairline text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-6 h-6 rounded-sm border border-consul-agent/60 bg-consul-agent/10 text-consul-agent font-mono text-[10px] flex items-center justify-center">
+                  <span className="w-6 h-6  border border-consul-agent/60  text-consul-agent font-mono text-[10px]">
                     {sigil(node.role)}
                   </span>
                   <span className="font-semibold text-consul-ink">{node.role}</span>
@@ -294,7 +294,7 @@ export default function NodeGraphCanvas() {
 
         <div className="flex items-center gap-3 text-[11px]">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-consul-agent" />
+            <span className="w-2 h-2" />
             <span>4 roles — deterministic preview</span>
           </span>
           <span className="hidden sm:inline text-consul-muted">|</span>

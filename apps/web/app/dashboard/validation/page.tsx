@@ -185,7 +185,7 @@ export default function ValidationPage() {
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="px-3 py-1.5 rounded-lg bg-consul-agent/10 text-consul-agent border border-consul-agent/40 flex items-center gap-1.5 font-medium">
+          <span className="text-consul-agent border border-consul-agent/40">
             <BookOpen className="w-3.5 h-3.5" /> HBS Eisenmann Framework
           </span>
         </div>
@@ -452,7 +452,7 @@ export default function ValidationPage() {
               )}
 
               {/* Actionable Wedge Strategy & Next Experiment */}
-              <div className="bg-consul-agent/10 border border-consul-agent/40 p-3.5 rounded-xl space-y-2">
+              <div className="border border-consul-agent/40 p-3.5  space-y-2">
                 <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Actionable Wedge Strategy
                 </div>

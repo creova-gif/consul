@@ -18,6 +18,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { apiFetch } from '../utils/api';
+import Button from './cds/Button';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -119,7 +120,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-consul-hairline bg-consul-panel/90">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-consul-agent/20 text-consul-agent border border-consul-agent/30">
+            <div className="p-2   text-consul-agent border border-consul-agent/30">
               <Key className="w-4 h-4" />
             </div>
             <div>
@@ -127,17 +128,17 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <p className="text-xs text-consul-secondary">Bring Your Own Key (BYOK) · Token Observability · 83(b) Guardrails</p>
             </div>
           </div>
-          <button
+          <Button variant="primary" size="sm"
             onClick={onClose}
             className="p-1.5 rounded-lg text-consul-secondary hover:text-consul-ink hover:bg-consul-raised transition"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Tab Navigation */}
         <div className="flex border-b border-consul-hairline px-6 gap-6 text-xs font-semibold">
-          <button
+          <Button variant="primary" size="sm"
             onClick={() => setActiveTab('BYOK')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'BYOK'
@@ -146,8 +147,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             }`}
           >
             <Key className="w-3.5 h-3.5" /> Frontier Model Keys (BYOK)
-          </button>
-          <button
+          </Button>
+          <Button variant="primary" size="sm"
             onClick={() => setActiveTab('TELEMETRY')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'TELEMETRY'
@@ -156,7 +157,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             }`}
           >
             <Zap className="w-3.5 h-3.5" /> Token Cost Meter
-          </button>
+          </Button>
           <button
             onClick={() => setActiveTab('COMPLIANCE')}
             className={`py-3 transition flex items-center gap-1.5 ${
@@ -222,7 +223,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void transition flex items-center gap-1"
+                      
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -269,7 +270,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void transition flex items-center gap-1"
+                      
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -316,7 +317,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void transition flex items-center gap-1"
+                      
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>

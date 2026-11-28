@@ -21,6 +21,7 @@ import {
   Building,
   Check
 } from 'lucide-react';
+import Button from '../../components/cds/Button';
 
 interface IntegrationItem {
   id: string;
@@ -251,10 +252,10 @@ export default function IntegrationsDashboardPage() {
           )}
         </div>
 
-        <button
+        <Button variant="primary" size="lg"
           onClick={handleFireTestWebhook}
           disabled={isFiringWebhook}
-          className="px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50"
+          className="shrink-0"
         >
           {isFiringWebhook ? (
             <>
@@ -265,7 +266,7 @@ export default function IntegrationsDashboardPage() {
               <Send className="w-4 h-4" /> Fire Test Audio Webhook
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* Category Pills */}

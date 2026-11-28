@@ -32,6 +32,7 @@ import {
 import NodeGraphCanvas from './components/NodeGraphCanvas';
 import OverviewDonutCard from './components/OverviewDonutCard';
 import MetricSparklineTile from './components/MetricSparklineTile';
+import Button from './components/cds/Button';
 
 export default function ConsulHomePage() {
   const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
@@ -189,12 +190,12 @@ export default function ConsulHomePage() {
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           {activeMode === 'FOUNDER' ? (
             <>
-              <Link
+              <Button variant="primary" size="lg"
                 href="/dashboard/cofounder"
-                className="px-6 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-sm transition flex items-center gap-2"
+                
               >
                 <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
-              </Link>
+              </Button>
               <Link
                 href="/dashboard/workforce"
                 className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
@@ -210,12 +211,12 @@ export default function ConsulHomePage() {
             </>
           ) : (
             <>
-              <Link
+              <Button variant="primary" size="lg"
                 href="/dashboard/applications"
-                className="px-6 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-sm shadow-lg transition flex items-center gap-2"
+                
               >
                 <Layers className="w-4 h-4" /> Admissions & Scoring
-              </Link>
+              </Button>
               <Link
                 href="/dashboard/portfolio"
                 className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
@@ -272,7 +273,7 @@ export default function ConsulHomePage() {
           />
 
           {/* Today's Cadence Squircle Card (Sample 1 Purple Card) */}
-          <div className="sm:col-span-2 consul-card rounded-2xl p-5 border border-consul-agent/30 bg-consul-agent/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="sm:col-span-2 consul-card  p-5 border border-consul-agent/30   -col sm: -row items-start sm:  justify-between">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-consul-panel border border-consul-hairline flex items-center justify-center text-consul-ink shrink-0">
                 <Zap className="w-5 h-5 text-consul-agent" />
@@ -294,7 +295,7 @@ export default function ConsulHomePage() {
 
             <Link
               href="/dashboard/cofounder"
-              className="px-4 py-2 rounded-xl bg-consul-agent hover:bg-consul-agent text-consul-ink font-bold text-xs transition shadow-md shadow-consul-agent/30 shrink-0"
+              className="text-consul-agent font-semibold text-xs shrink-0"
             >
               Open Office →
             </Link>
@@ -351,10 +352,10 @@ export default function ConsulHomePage() {
               onChange={(e) => setInteractiveGoal(e.target.value)}
               className="flex-1 bg-consul-void border border-consul-hairline focus:border-consul-attested rounded-xl px-4 py-3 text-sm text-consul-ink focus:outline-none font-mono"
             />
-            <button
+            <Button variant="primary" size="lg"
               onClick={handleSimulate}
               disabled={isSimulating}
-              className="px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
+              className="shrink-0"
             >
               {isSimulating ? (
                 <>
@@ -365,7 +366,7 @@ export default function ConsulHomePage() {
                   <Sparkles className="w-4 h-4" /> Decompose & Execute
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -464,7 +465,7 @@ export default function ConsulHomePage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Pillar 1 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-agent/20 border border-consul-agent/30 flex items-center justify-center text-consul-agent">
+          <div className="w-12 h-12   border border-consul-agent/30    text-consul-agent">
             <UserCheck className="w-6 h-6" />
           </div>
           <div>
@@ -484,7 +485,7 @@ export default function ConsulHomePage() {
 
         {/* Pillar 2 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-agent/20 border border-consul-agent/30 flex items-center justify-center text-consul-agent">
+          <div className="w-12 h-12   border border-consul-agent/30    text-consul-agent">
             <BrainCircuit className="w-6 h-6" />
           </div>
           <div>
@@ -536,13 +537,13 @@ export default function ConsulHomePage() {
             Zero mock dependencies required. Connect real banking APIs, disburse living wage milestone stipends directly to mobile phones, and receive morning audio standups on Telegram.
           </p>
         </div>
-        <Link
+        <Button variant="primary" size="lg"
           href="/dashboard/integrations"
-          className="whitespace-nowrap px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-xs transition flex items-center gap-2 shadow-lg"
+          
         >
           <span>Explore 11 Pre-Wired Rails</span>
           <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        </Button>
       </section>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Scale, ShieldAlert, CheckCircle2, Globe, Building2, FileText, ArrowRight, Loader2, Sparkles, MapPin } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 export default function RegulatoryPage() {
   const [region, setRegion] = useState<'SUB_SAHARAN_AFRICA' | 'LATIN_AMERICA' | 'GLOBAL_NORTH'>('SUB_SAHARAN_AFRICA');
@@ -216,10 +217,10 @@ export default function RegulatoryPage() {
               </label>
             </div>
 
-            <button
+            <Button variant="primary" size="md"
               onClick={handleAssess}
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-xs shadow-lg transition flex items-center justify-center gap-1.5 disabled:opacity-50 mt-2"
+              className="w-full               mt-2"
             >
               {loading ? (
                 <>
@@ -230,7 +231,7 @@ export default function RegulatoryPage() {
                   <Sparkles className="w-3.5 h-3.5" /> Run Regulatory & Sandbox Audit
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -244,7 +245,7 @@ export default function RegulatoryPage() {
 
           {!result && !loading && (
             <div className="p-8 rounded-2xl bg-consul-panel/40 border border-consul-hairline text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-consul-agent/10 text-consul-agent mx-auto flex items-center justify-center border border-consul-agent/40">
+              <div className="w-12 h-12   text-consul-agent mx-auto    border border-consul-agent/40">
                 <Scale className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-consul-ink">Cross-Border Compliance Audit Ready</h3>

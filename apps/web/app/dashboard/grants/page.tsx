@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DollarSign, CheckCircle2, AlertCircle, FileCheck, Smartphone, ShieldCheck, Loader2 } from 'lucide-react';
 import { apiFetch } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 interface MilestoneClaim {
   id: string;
@@ -170,10 +171,10 @@ export default function GrantsPage() {
                   <span>Txn: {claim.transactionId}</span>
                 </div>
               ) : (
-                <button
+                <Button variant="primary" size="md"
                   disabled={evaluatingId === claim.id}
                   onClick={() => handleVerifyAndDisburse(claim)}
-                  className="px-4 py-2 rounded-xl bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
+                  
                 >
                   {evaluatingId === claim.id ? (
                     <>
@@ -184,7 +185,7 @@ export default function GrantsPage() {
                       <ShieldCheck className="w-4 h-4" /> Verify Proof & Disburse Payout (${claim.grantAmountUSD})
                     </>
                   )}
-                </button>
+                </Button>
               )}
             </div>
 

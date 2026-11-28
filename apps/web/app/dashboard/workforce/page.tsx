@@ -26,6 +26,7 @@ import {
 import NodeGraphCanvas from '../../components/NodeGraphCanvas';
 import Sigil from '../../components/brand/Sigil';
 import { apiFetch, streamRunEvents } from '../../utils/api';
+import Button from '../../components/cds/Button';
 
 interface SkillItem {
   id: string;
@@ -510,7 +511,7 @@ Validate that economic growth translates into fair, formal employment and verifi
           </div>
 
           {/* Recommended Immediate Actions */}
-          <div className="bg-consul-agent/10 border border-consul-agent/40 p-4 rounded-xl space-y-2">
+          <div className="border border-consul-agent/40 p-4  space-y-2">
             <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-consul-settled" /> Immediate Founder Action Items (Next 24 Hours)
             </div>
@@ -585,9 +586,9 @@ Validate that economic growth translates into fair, formal employment and verifi
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button variant="primary" size="sm"
                 onClick={handleSaveSkill}
-                className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-xs transition flex items-center gap-1.5"
+                
               >
                 {savedSuccess ? (
                   <>
@@ -598,7 +599,7 @@ Validate that economic growth translates into fair, formal employment and verifi
                     <Save className="w-3.5 h-3.5" /> Save Directives
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
 

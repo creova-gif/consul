@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Users, Sparkles, Calendar, CheckCircle2, MessageSquare, ArrowRight } from 'lucide-react';
+import Button from '../../components/cds/Button';
 
 interface MockMentorPairing {
   id: string;
@@ -119,9 +120,9 @@ export default function MentorsPage() {
             </div>
 
             <div className="pt-3 border-t border-consul-hairline flex items-center gap-2">
-              <button className="flex-1 py-2 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-xs font-semibold text-consul-void transition flex items-center justify-center gap-1.5">
+              <Button variant="primary" size="md" className="flex-1">
                 <Calendar className="w-3.5 h-3.5" /> Schedule 1-on-1 Kickoff
-              </button>
+              </Button>
             </div>
           </div>
         ))}

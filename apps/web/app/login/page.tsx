@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { apiFetch, setSessionToken } from '../utils/api';
+import Button from '../components/cds/Button';
 
 type Mode = 'signin' | 'bootstrap';
 
@@ -117,14 +118,14 @@ export default function LoginPage() {
           </div>
         )}
 
-        <button
+        <Button variant="primary" size="md"
           onClick={submit}
           disabled={busy || !email || !password || (mode === 'bootstrap' && !name)}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-consul-void disabled:opacity-40 px-4 py-2 text-sm font-medium"
+          className="w-full"
         >
           <KeyRound className="w-4 h-4" />
           {busy ? 'Working…' : mode === 'bootstrap' ? 'Create admin & sign in' : 'Sign in'}
-        </button>
+        </Button>
 
         {mode === 'bootstrap' && (
           <p className="text-[11px] text-consul-muted">
