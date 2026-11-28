@@ -19,20 +19,20 @@ implementation on **2026-11-27** (baseline commit `7eff5c5`).
 
 | ID | Name | Role | Extracted |
 |---|---|---|---|
-| `1-0` | 00 — Position | Brand positioning | — |
-| `24-0` | 01 — Mark | Logo / countersign seal | — |
+| `1-0` | 00 — Position | Brand positioning | ✅ screenshot |
+| `24-0` | 01 — Mark | Logo / countersign seal | ✅ screenshot |
 | `43-0` | 02 — Color | **Token palette + hue contract** | ✅ computed styles + screenshot |
 | `5S-0` | 03 — Type | **Type roles + scale** | ✅ screenshot |
-| `6S-0` | 04 — Language | Voice and naming | — |
-| `83-0` | 05 — Governance | Usage governance | — |
+| `6S-0` | 04 — Language | Voice and naming | ✅ screenshot |
+| `83-0` | 05 — Governance | Usage governance | ✅ screenshot |
 | `95-0` | 06 — Agents | **Agent sigil + identity hue** | ✅ screenshot |
-| `AZ-0` | 07 — Website | Marketing direction | — |
-| `CW-0` | 08 — Product UI | Product surface direction | — |
-| `FC-0` | 09 — Mobile | Mobile direction | — |
+| `AZ-0` | 07 — Website | Marketing direction | ✅ screenshot |
+| `CW-0` | 08 — Product UI | Product surface direction | ✅ screenshot |
+| `FC-0` | 09 — Mobile | Mobile direction | ✅ screenshot |
 | `HN-0` | 10 — Templates | **Day-register documents + OG card** | ✅ screenshot |
 
-Extraction is ongoing; unchecked rows have not yet been node-inspected.
-Screenshots of extracted boards live in `docs/evidence/paper-reference/`.
+All 11 boards were node-inspected and their rules applied app-wide (see `DESIGN_MANIFEST.json`).
+2x PNG exports of every board live in `docs/evidence/paper-reference/` (`00_position.png` … `10_templates.png`).
 
 ## Binding rules read directly from the boards
 
