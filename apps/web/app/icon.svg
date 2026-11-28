@@ -2,6 +2,6 @@
   <!-- Consul — The Countersign. Two co-signing arc strokes, deliberate gap at
        the spine (right side). Cyan arc = founder signature, ink arc = agent
        countersignature. Never close the gap. -->
-  <path d="M38 13.5 A17 17 0 0 0 24 7 C14.6 7 7 14.6 7 24" stroke="#22D3EE" stroke-width="4" stroke-linecap="square"/>
-  <path d="M38 34.5 A17 17 0 0 1 24 41 C14.6 41 7 33.4 7 24" stroke="#F2F1EC" stroke-width="4" stroke-linecap="square"/>
+  <path d="M38 13.5 A17 17 0 0 0 24 7 C14.6 7 7 14.6 7 24" stroke="#22D3EE" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M38 34.5 A17 17 0 0 1 24 41 C14.6 41 7 33.4 7 24" stroke="#F2F1EC" stroke-width="3.5" stroke-linecap="square"/>
 </svg>

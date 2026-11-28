@@ -188,6 +188,6 @@ h1, h2, h3 {
 .cds-tag--attested { color: var(--consul-attested); border-color: color-mix(in srgb, var(--consul-attested) 50%, transparent); }
 .cds-tag--settled  { color: var(--consul-settled);  border-color: color-mix(in srgb, var(--consul-settled) 50%, transparent); }
 .cds-tag--rejected { color: var(--consul-rejected); border-color: color-mix(in srgb, var(--consul-rejected) 50%, transparent); }
-.cds-tag--simulated,
 .cds-tag--neutral  { color: var(--consul-secondary); border-color: var(--consul-hairline); }
+.cds-tag--simulated { color: var(--consul-secondary); border-color: var(--consul-muted); border-style: dashed; }
 .cds-tag--agent    { color: var(--consul-agent);    border-color: color-mix(in srgb, var(--consul-agent) 50%, transparent); }

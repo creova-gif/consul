@@ -18,7 +18,7 @@ interface HardwareTelemetryDevice {
     uptimeHours: number;
   };
   nvidiaIsaacSimTwin: {
-    simStatus: 'RUNNING' | 'COMPLETED' | 'CALIBRATING';
+    simStatus: 'RUNNING' | 'DONE' | 'CALIBRATING';
     simSpeedFPS: number;
     ros2BridgeLatencyMs: number;
     physicsDriftPct: number;
@@ -83,7 +83,7 @@ const HARDWARE_DEVICES: HardwareTelemetryDevice[] = [
       uptimeHours: 1420,
     },
     nvidiaIsaacSimTwin: {
-      simStatus: 'COMPLETED',
+      simStatus: 'DONE',
       simSpeedFPS: 60.0,
       ros2BridgeLatencyMs: 12.0,
       physicsDriftPct: 0.05,

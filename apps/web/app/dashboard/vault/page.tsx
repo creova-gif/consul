@@ -499,8 +499,14 @@ export default function VaultPage() {
                       {entry.executionState === 'CONFIRMED'
                         ? 'SETTLED'
                         : entry.executionState === 'EXECUTING'
-                          ? 'EXECUTING'
-                          : entry.status}
+                          ? 'RUNNING'
+                          : entry.executionState === 'AWAITING_EXECUTION'
+                            ? 'QUEUED'
+                            : entry.status === 'APPROVED'
+                              ? 'ATTESTED'
+                              : entry.status === 'REJECTED' || entry.status === 'EXPIRED'
+                                ? entry.status
+                                : 'PENDING'}
                     </span>
                     {entry.executionState === 'AWAITING_EXECUTION' && (
                       <>

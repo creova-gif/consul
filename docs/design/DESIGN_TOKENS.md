@@ -117,6 +117,20 @@ ledger", "Read the source") — never promises ("Get started free"). Nothing
 animates on scroll; proof over persuasion — sections cite a mechanism (hash,
 run id, file path), no stock imagery or testimonial carousels.
 
+### Status vocabulary (board 04)
+The only words that mean state — display text is canonical even when the
+API enum differs (APPROVED renders ATTESTED, COMPLETED renders DONE,
+EXECUTING renders RUNNING, AWAITING_EXECUTION renders QUEUED):
+- approvals: QUEUED -> PENDING -> ATTESTED -> SETTLED | REJECTED
+- decisions: PROPOSED -> ACCEPTED -> SUPERSEDED
+- runs:      RUNNING -> DONE | FAILED
+- [ SIMULATED ] always dashed border, never animates.
+"In progress" and "success" are not states — name the transition.
+
+### Voice (board 04)
+CITED — every claim carries a mechanism or is cut. PLAIN — no "leverage",
+"unlock", "seamless". SIGNED — promise only what the mechanism delivers.
+
 ### Simulation disclosure
 `[SIMULATED]` artifacts: dashed `consul-muted` border, mono tag, never
 animate. Edge flow animation allowed only while a user-initiated run is

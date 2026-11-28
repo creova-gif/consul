@@ -14,7 +14,7 @@ interface NodeItem {
   id: string;
   role: string;
   title: string;
-  status: 'COMPLETED' | 'RUNNING' | 'PENDING';
+  status: 'DONE' | 'RUNNING' | 'PENDING';
   assignedAgent: string;
   x: number;
   y: number;
@@ -43,7 +43,7 @@ export default function NodeGraphCanvas() {
       id: 'node-1',
       role: 'Chief of Staff',
       title: 'Strategic Goal Decomposition',
-      status: 'COMPLETED',
+      status: 'DONE',
       assignedAgent: 'AutonomousResolverAgent',
       x: 40,
       y: 120,
@@ -69,7 +69,7 @@ export default function NodeGraphCanvas() {
       id: 'node-3',
       role: 'Fractional CFO',
       title: 'Cap Table Dilution & Post-Money SAFE',
-      status: activeStep >= 3 ? 'COMPLETED' : 'PENDING',
+      status: activeStep >= 3 ? 'DONE' : 'PENDING',
       assignedAgent: 'CapTableSimulator',
       x: 340,
       y: 220,
@@ -177,7 +177,7 @@ export default function NodeGraphCanvas() {
 
         {/* Render Node Cards */}
         {nodes.map((node) => {
-          const isDone = node.status === 'COMPLETED';
+          const isDone = node.status === 'DONE';
           const isRunning = node.status === 'RUNNING';
 
           return (
