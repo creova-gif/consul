@@ -109,6 +109,14 @@ globals.css emits the brackets via pseudo-elements and a thin state-hue
 border on transparent bg; `components/cds/StateTag.tsx` wraps it for new
 code. Legacy `bg-{hue}/10` fill chips were migrated in bulk.
 
+### Web vs day register (board 07)
+Night register everywhere on .com — product and site share the instrument
+panel. `day-*` tokens exist ONLY for documents (`app/certificate/`); they
+must never appear in app/marketing UI. CTAs are action-named ("Run the
+ledger", "Read the source") — never promises ("Get started free"). Nothing
+animates on scroll; proof over persuasion — sections cite a mechanism (hash,
+run id, file path), no stock imagery or testimonial carousels.
+
 ### Simulation disclosure
 `[SIMULATED]` artifacts: dashed `consul-muted` border, mono tag, never
 animate. Edge flow animation allowed only while a user-initiated run is

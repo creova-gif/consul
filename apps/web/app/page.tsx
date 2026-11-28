@@ -115,8 +115,8 @@ export default function ConsulHomePage() {
     <div className="space-y-16 py-4">
       {/* Top Banner: Garry Tan "Own Your Intelligence" Thesis */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-consul-panel border border-consul-hairline text-xs">
-        <div className="flex items-center gap-2 text-consul-agent">
-          <Sparkles className="w-4 h-4 text-consul-agent shrink-0" />
+        <div className="flex items-center gap-2 text-consul-secondary">
+          <Sparkles className="w-4 h-4 text-consul-secondary shrink-0" />
           <span>
             <strong>Garry Tan's YC Keynote Thesis:</strong> &ldquo;Own Your Intelligence&rdquo; — A Workforce Made of Markdown in Git.
           </span>
@@ -199,7 +199,7 @@ export default function ConsulHomePage() {
                 href="/dashboard/workforce"
                 className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
               >
-                <BrainCircuit className="w-4 h-4 text-consul-agent" /> Inspect Markdown Workforce
+                <BrainCircuit className="w-4 h-4 text-consul-secondary" /> Inspect Markdown Workforce
               </Link>
               <Link
                 href="/dashboard/integrations"
@@ -220,7 +220,7 @@ export default function ConsulHomePage() {
                 href="/dashboard/portfolio"
                 className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
               >
-                <BrainCircuit className="w-4 h-4 text-consul-agent" /> Cohort Runway Analytics
+                <BrainCircuit className="w-4 h-4 text-consul-secondary" /> Cohort Runway Analytics
               </Link>
               <Link
                 href="/dashboard/vault"
@@ -495,7 +495,7 @@ export default function ConsulHomePage() {
           </div>
           <Link
             href="/dashboard/workforce"
-            className="text-xs font-bold text-consul-agent hover:text-consul-agent flex items-center gap-1 transition"
+            className="text-xs font-bold text-consul-secondary hover:text-consul-ink flex items-center gap-1 transition"
           >
             <span>Inspect Markdown Roles</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -526,7 +526,7 @@ export default function ConsulHomePage() {
       {/* Production Rails Section */}
       <section className="bg-consul-panel border border-consul-hairline rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-consul-agent text-xs font-bold uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-consul-secondary text-xs font-bold uppercase tracking-wider">
             <Layers className="w-4 h-4" /> Real-World Banking & Messenger Rails
           </div>
           <h3 className="text-xl font-bold text-consul-ink">

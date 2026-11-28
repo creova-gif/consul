@@ -183,12 +183,16 @@
       "id": "DEV-002",
       "item": "Day-register semantic tokens are CDS-derived (-700 depth), not literal Paper extractions",
       "rule": "day register ink-depth values",
-      "disposition": "documented-derivation \u2014 pending design review"
+      "disposition": "documented-derivation \u2014 pending design review",
+      "status": "resolved",
+      "note": "Board 07 PAGE RULES: day register is for documents (certificate/whitepaper). day-* used only in app/certificate/[actionId] \u2014 conformant, not a deviation."
     },
     {
       "id": "DEV-003",
       "item": "consul-agent-ink #A5B4FC is a CDS extension for agent text on obsidian",
-      "disposition": "documented-derivation \u2014 pending design review"
+      "disposition": "documented-derivation \u2014 pending design review",
+      "status": "resolved",
+      "note": "consul-agent-ink = text colour on indigo agent sigils per board 06/08 (CF sigil) \u2014 board-consistent, kept."
     },
     {
       "id": "DEV-004",
