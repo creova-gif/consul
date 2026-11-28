@@ -260,7 +260,7 @@ export default function ConsulHomePage() {
             icon={<BarChart3 className="w-5 h-5" />}
             label="Net Monthly Burn Reduction"
             value="-$48,000 / mo"
-            subtitle="Autonomous Markdown Workforce"
+            subtitle="Inspectable Markdown Workforce"
             theme="emerald"
           />
           <MetricSparklineTile
@@ -308,7 +308,7 @@ export default function ConsulHomePage() {
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5 text-consul-agent" />
             <h2 className="text-base font-bold text-consul-ink">
-              Autonomous Resolver & Chief of Staff Execution Sandbox
+              Resolver & Chief of Staff Execution Sandbox
             </h2>
           </div>
           <div className="flex items-center gap-3 text-xs font-mono text-consul-secondary">
@@ -380,7 +380,7 @@ export default function ConsulHomePage() {
               {activeMode === 'FOUNDER' ? `${currentArchetypeData.headcount} FTEs` : '88 / 100'}
             </div>
             <div className="text-[11px] text-consul-muted">
-              {activeMode === 'FOUNDER' ? 'Autonomous execution across 4 executive domains' : '42 Batch Startups audited & verified'}
+              {activeMode === 'FOUNDER' ? 'Signed execution across 4 executive domains' : '42 Batch Startups audited & verified'}
             </div>
           </div>
 

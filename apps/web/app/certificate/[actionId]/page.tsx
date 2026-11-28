@@ -93,7 +93,7 @@ export default function SettlementCertificatePage() {
         {/* Document header */}
         <div className="flex items-center justify-between border-b-2 border-[#1B1A17] px-10 pt-8 pb-5">
           <div className="flex items-center gap-3">
-            <Countersign size={34} />
+            <Countersign size={34} tone="day" />
             <div>
               <div className="text-lg font-semibold leading-none">Consul</div>
               <div className="text-[9px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 mt-1">

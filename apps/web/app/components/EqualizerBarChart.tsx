@@ -12,7 +12,7 @@ interface EqualizerBarChartProps {
 }
 
 export default function EqualizerBarChart({
-  title = 'Active Autonomous Agents Capacity',
+  title = 'Active Agent Runs',
   totalCount = '2,540',
   totalLabel = 'Tasks Processed',
   percentage = 78,
@@ -66,7 +66,7 @@ export default function EqualizerBarChart({
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-consul-agent" />
-              <span className="text-consul-secondary">Autonomous</span>
+              <span className="text-consul-secondary">Agents</span>
             </span>
             <span className="flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-consul-raised" />

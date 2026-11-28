@@ -133,7 +133,7 @@ export default function CovenantsPage() {
         </div>
         <div className="lg:col-span-5">
           <EqualizerBarChart
-            title="Active Autonomous Agents Capacity"
+            title="Active Agent Runs"
             totalCount="2,540"
             totalLabel="Tasks / Week"
             percentage={78}

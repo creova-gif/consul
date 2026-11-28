@@ -135,3 +135,16 @@ CITED — every claim carries a mechanism or is cut. PLAIN — no "leverage",
 `[SIMULATED]` artifacts: dashed `consul-muted` border, mono tag, never
 animate. Edge flow animation allowed only while a user-initiated run is
 actively playing (`.edge-flow--live`).
+
+### Never-say copy (board 00 L3)
+"AI-powered", "autonomous cofounder", "secure by design" are banned claims —
+name the mechanism instead (run id + citations, inspectable workforce,
+dual-sig/hash-chain/local-first). Internal agent/device identifiers keep
+their names; marketing prose does not.
+
+### Templates (board 10)
+Night = screens, day = documents — never mix registers on one surface.
+Certificates carry the Countersign seal in INK register (`tone="day"`),
+both signatories, and the hash chain. OG card spec lives in
+`app/opengraph-image.tsx` (1200×630, mark + tagline + one proof line,
+dashed [SIMULATED], mono footer — no gradients, mockups, or people).

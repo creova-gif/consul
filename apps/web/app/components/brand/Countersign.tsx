@@ -8,9 +8,11 @@
 
 interface CountersignProps {
   size?: number;
+  tone?: 'night' | 'day';
 }
 
-export default function Countersign({ size = 24 }: CountersignProps) {
+export default function Countersign({ size = 24, tone = 'night' }: CountersignProps) {
+  const stroke = tone === 'day' ? 'var(--consul-day-ink)' : undefined;
   return (
     <svg
       width={size}
@@ -21,13 +23,13 @@ export default function Countersign({ size = 24 }: CountersignProps) {
     >
       <path
         d="M38 13.5 A17 17 0 0 0 24 7 C14.6 7 7 14.6 7 24"
-        stroke="var(--consul-attested)"
+        stroke={stroke ?? 'var(--consul-attested)'}
         strokeWidth="3.5"
         strokeLinecap="square"
       />
       <path
         d="M38 34.5 A17 17 0 0 1 24 41 C14.6 41 7 33.4 7 24"
-        stroke="var(--consul-ink)"
+        stroke={stroke ?? 'var(--consul-ink)'}
         strokeWidth="3.5"
         strokeLinecap="square"
       />

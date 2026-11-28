@@ -127,7 +127,7 @@ export default function IntegrationsDashboardPage() {
       id: 'linear',
       name: 'Linear Issue & Sprint Engine',
       category: 'ENGINEERING',
-      tagline: 'Autonomous issue triage & ADR execution',
+      tagline: 'Agent issue triage & ADR execution',
       description: 'Transforms Co-Founder 48-hour falsification tests and red-team findings into sprint issues with automated labels.',
       status: 'AVAILABLE',
       iconBg: ' ',
@@ -219,7 +219,7 @@ export default function IntegrationsDashboardPage() {
             Connected Rails & Sovereign Webhooks
           </h1>
           <p className="text-consul-secondary text-sm mt-1 max-w-2xl">
-            Bridges the founder’s autonomous markdown workforce with production banking rails, customer audio streams, git repositories, and mobile messengers.
+            Bridges the founder’s markdown workforce with production banking rails, customer audio streams, git repositories, and mobile messengers.
           </p>
         </div>
 
