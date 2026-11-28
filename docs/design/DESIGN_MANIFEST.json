@@ -206,12 +206,8 @@
     {
       "item": "Residual settled/pending decoration audit",
       "detail": "~117 settled/pending/rejected uses remain to classify; spot-check found most are genuine state (covenant checks, status pills) \u2014 full per-site pass outstanding",
-      "status": "open"
-    },
-    {
-      "item": "Residual settled/pending decoration audit",
-      "detail": "~117 settled/pending/rejected uses remain to classify; spot-check found most are genuine state (covenant checks, status pills) \u2014 full per-site pass outstanding",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "Tranche 5: decorative settled/agent uses remapped (state-verdict labels, metric values, generic CTAs, categorical progress, hover accents, agent-hue focus rings). Kept: lifecycle status chips, agent-identity surfaces, live presence/run pulses, 83(b) deadline alert, vault settlement-confirm action."
     }
   ]
 }

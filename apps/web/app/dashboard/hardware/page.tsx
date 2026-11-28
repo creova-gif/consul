@@ -135,7 +135,7 @@ export default function HardwarePage() {
             {/* IoT Live Readings */}
             <div className="space-y-2">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-consul-secondary flex items-center gap-1">
-                <Radio className="w-3.5 h-3.5 text-consul-agent" /> IoT Field Readings
+                <Radio className="w-3.5 h-3.5 text-consul-secondary" /> IoT Field Readings
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="p-2.5 rounded-lg bg-consul-void border border-consul-hairline">
@@ -144,7 +144,7 @@ export default function HardwarePage() {
                 </div>
                 <div className="p-2.5 rounded-lg bg-consul-void border border-consul-hairline">
                   <div className="text-[10px] text-consul-muted">Battery State</div>
-                  <div className="text-sm font-bold text-consul-settled mt-0.5">{dev.telemetry.batteryLevelPct}%</div>
+                  <div className="text-sm font-bold text-consul-ink mt-0.5">{dev.telemetry.batteryLevelPct}%</div>
                 </div>
               </div>
               <div className="text-[11px] text-consul-secondary px-1 flex items-center justify-between">
@@ -164,7 +164,7 @@ export default function HardwarePage() {
                 <div>ROS2 Latency: <strong className="text-consul-ink">{dev.nvidiaIsaacSimTwin.ros2BridgeLatencyMs} ms</strong></div>
               </div>
               <div className="text-[10px] text-consul-secondary">
-                Physics Drift: <span className="text-consul-settled font-mono">{dev.nvidiaIsaacSimTwin.physicsDriftPct}%</span> (Calibrated)
+                Physics Drift: <span className="text-consul-ink font-mono">{dev.nvidiaIsaacSimTwin.physicsDriftPct}%</span> (Calibrated)
               </div>
             </div>
 

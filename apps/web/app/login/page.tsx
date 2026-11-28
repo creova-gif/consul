@@ -120,7 +120,7 @@ export default function LoginPage() {
         <button
           onClick={submit}
           disabled={busy || !email || !password || (mode === 'bootstrap' && !name)}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-consul-settled hover:bg-consul-settled disabled:opacity-40 px-4 py-2 text-sm font-medium"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-consul-ink hover:bg-consul-ink text-consul-void disabled:opacity-40 px-4 py-2 text-sm font-medium"
         >
           <KeyRound className="w-4 h-4" />
           {busy ? 'Working…' : mode === 'bootstrap' ? 'Create admin & sign in' : 'Sign in'}

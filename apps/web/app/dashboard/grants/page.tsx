@@ -95,7 +95,7 @@ export default function GrantsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <DollarSign className="w-6 h-6 text-consul-settled" /> Milestone Verification & Mobile Money Grants
+            <DollarSign className="w-6 h-6 text-consul-secondary" /> Milestone Verification & Mobile Money Grants
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated milestone verification via Agent 5 with instant Mobile Money stipends (M-Pesa / MTN MoMo).
@@ -126,7 +126,7 @@ export default function GrantsPage() {
                 <h3 className="text-base font-bold text-consul-ink">{claim.milestoneTitle}</h3>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-black text-consul-settled">${claim.grantAmountUSD.toLocaleString()}</span>
+                <span className="text-lg font-black text-consul-ink">${claim.grantAmountUSD.toLocaleString()}</span>
                 <span
                   className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
                     claim.status === 'DISBURSED'
@@ -173,7 +173,7 @@ export default function GrantsPage() {
                 <button
                   disabled={evaluatingId === claim.id}
                   onClick={() => handleVerifyAndDisburse(claim)}
-                  className="px-4 py-2 rounded-xl bg-consul-settled hover:bg-consul-settled text-consul-ink font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-consul-ink hover:bg-consul-ink text-consul-void font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {evaluatingId === claim.id ? (
                     <>

@@ -337,7 +337,7 @@ Validate that economic growth translates into fair, formal employment and verifi
             rows={3}
             value={founderGoal}
             onChange={e => setFounderGoal(e.target.value)}
-            className="w-full bg-consul-void border border-consul-hairline rounded-xl p-3 text-xs text-consul-ink focus:outline-none focus:border-consul-agent font-sans leading-relaxed"
+            className="w-full bg-consul-void border border-consul-hairline rounded-xl p-3 text-xs text-consul-ink focus:outline-none focus:border-consul-attested font-sans leading-relaxed"
             placeholder="Type any strategic or operational objective..."
           />
         </div>
@@ -352,7 +352,7 @@ Validate that economic growth translates into fair, formal employment and verifi
               value={execMode}
               onChange={e => setExecMode(e.target.value as typeof execMode)}
               title="Execution mode — Ask / Research / Plan / Execute (policy preset + prompt assembly)"
-              className="bg-consul-void border border-consul-hairline rounded-xl px-3 py-2.5 text-xs text-consul-secondary focus:outline-none focus:border-consul-agent"
+              className="bg-consul-void border border-consul-hairline rounded-xl px-3 py-2.5 text-xs text-consul-secondary focus:outline-none focus:border-consul-attested"
             >
               <option value="ask">Ask</option>
               <option value="research">Research</option>
@@ -587,7 +587,7 @@ Validate that economic growth translates into fair, formal employment and verifi
             <div className="flex items-center gap-2">
               <button
                 onClick={handleSaveSkill}
-                className="px-3 py-1.5 rounded-lg bg-consul-agent hover:bg-consul-agent text-consul-ink font-semibold text-xs transition flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-ink text-consul-void font-semibold text-xs transition flex items-center gap-1.5"
               >
                 {savedSuccess ? (
                   <>
@@ -607,7 +607,7 @@ Validate that economic growth translates into fair, formal employment and verifi
               rows={12}
               value={editorContent}
               onChange={e => setEditorContent(e.target.value)}
-              className="w-full bg-consul-void border border-consul-hairline rounded-xl p-3.5 text-xs text-consul-ink font-mono leading-relaxed focus:outline-none focus:border-consul-agent"
+              className="w-full bg-consul-void border border-consul-hairline rounded-xl p-3.5 text-xs text-consul-ink font-mono leading-relaxed focus:outline-none focus:border-consul-attested"
               spellCheck={false}
             />
           </div>

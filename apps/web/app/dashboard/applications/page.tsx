@@ -179,7 +179,7 @@ export default function AdmissionsPage() {
               </div>
 
               <div className="pt-2 border-t border-consul-hairline flex items-center gap-2">
-                <button className="flex-1 py-2 rounded-lg bg-consul-agent hover:bg-consul-agent text-xs font-semibold text-consul-ink transition flex items-center justify-center gap-1.5">
+                <button className="flex-1 py-2 rounded-lg bg-consul-ink hover:bg-consul-ink text-xs font-semibold text-consul-void transition flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Advance to Interview
                 </button>
                 <button className="px-3 py-2 rounded-lg bg-consul-raised hover:bg-consul-raised text-xs font-semibold text-consul-secondary transition">

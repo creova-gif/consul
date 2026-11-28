@@ -339,7 +339,7 @@ export default function DataRoomPage() {
             <button
               onClick={addItem}
               disabled={saving || !newItem.title.trim()}
-              className="px-2.5 py-1.5 rounded-lg bg-consul-settled/10 text-consul-settled border border-consul-settled/40 text-[11px] font-bold hover:bg-consul-settled/10 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-lg bg-consul-raised text-consul-ink border border-consul-hairline text-[11px] font-bold hover:bg-consul-raised transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               Add

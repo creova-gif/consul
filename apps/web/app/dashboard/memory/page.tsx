@@ -82,12 +82,12 @@ export default function MemoryExplorerPage() {
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && search()}
           placeholder="Search remembered knowledge…"
-          className="flex-1 bg-consul-void border border-consul-hairline rounded-xl px-4 py-2.5 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-agent"
+          className="flex-1 bg-consul-void border border-consul-hairline rounded-xl px-4 py-2.5 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
         />
         <button
           onClick={search}
           disabled={loading || !query.trim()}
-          className="px-5 py-2.5 rounded-xl bg-consul-agent hover:bg-consul-agent text-consul-ink font-semibold text-sm flex items-center gap-2 disabled:opacity-50 transition"
+          className="px-5 py-2.5 rounded-xl bg-consul-ink hover:bg-consul-ink text-consul-void font-semibold text-sm flex items-center gap-2 disabled:opacity-50 transition"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Search
         </button>

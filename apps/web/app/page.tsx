@@ -209,7 +209,7 @@ export default function ConsulHomePage() {
             <>
               <Link
                 href="/dashboard/applications"
-                className="px-6 py-3 rounded-xl bg-consul-agent hover:bg-consul-agent font-bold text-consul-ink text-sm shadow-lg shadow-consul-agent/40 transition flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-consul-ink hover:bg-consul-ink font-bold text-consul-void text-sm shadow-lg transition flex items-center gap-2"
               >
                 <Layers className="w-4 h-4" /> Admissions & Scoring
               </Link>
@@ -501,7 +501,7 @@ export default function ConsulHomePage() {
 
         {/* Pillar 3 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-settled/20 border border-consul-settled/30 flex items-center justify-center text-consul-settled">
+          <div className="w-12 h-12 rounded-xl bg-consul-raised border border-consul-hairline flex items-center justify-center text-consul-secondary">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
@@ -512,7 +512,7 @@ export default function ConsulHomePage() {
           </div>
           <Link
             href="/dashboard/vault"
-            className="text-xs font-bold text-consul-settled hover:text-consul-settled flex items-center gap-1 transition"
+            className="text-xs font-bold text-consul-ink hover:text-consul-secondary flex items-center gap-1 transition"
           >
             <span>Review Approval Vault</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export default function ConsulHomePage() {
         </div>
         <Link
           href="/dashboard/integrations"
-          className="whitespace-nowrap px-5 py-3 rounded-xl bg-consul-agent hover:bg-consul-agent font-bold text-consul-ink text-xs transition flex items-center gap-2 shadow-lg shadow-consul-agent/40"
+          className="whitespace-nowrap px-5 py-3 rounded-xl bg-consul-ink hover:bg-consul-ink font-bold text-consul-void text-xs transition flex items-center gap-2 shadow-lg"
         >
           <span>Explore 11 Pre-Wired Rails</span>
           <ArrowRight className="w-3.5 h-3.5" />

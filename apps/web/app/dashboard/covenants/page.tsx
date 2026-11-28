@@ -61,7 +61,7 @@ export default function CovenantsPage() {
             <span>Last 30 days: Apr 16 – May 15, 2026</span>
           </div>
           <button className="px-3 py-1.5 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink flex items-center gap-1.5 transition">
-            <Sliders className="w-3.5 h-3.5 text-consul-agent" />
+            <Sliders className="w-3.5 h-3.5 text-consul-secondary" />
             <span>Customize</span>
           </button>
         </div>
@@ -126,7 +126,7 @@ export default function CovenantsPage() {
             headlineMetricValue="$50,734"
             segments={[
               { label: 'Unused', percentage: 50, color: 'bg-consul-secondary', dotColor: 'bg-consul-secondary' },
-              { label: 'Used', percentage: 25, color: 'bg-consul-agent', dotColor: 'bg-consul-agent' },
+              { label: 'Used', percentage: 25, color: 'bg-consul-secondary', dotColor: 'bg-consul-secondary' },
               { label: 'Reserved', percentage: 25, color: 'bg-consul-raised', dotColor: 'bg-consul-raised' },
             ]}
           />
@@ -146,7 +146,7 @@ export default function CovenantsPage() {
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
           <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Burn Multiple</span>
-            <span className="text-consul-settled font-bold">TOP TIER</span>
+            <span className="text-consul-secondary font-bold">TOP TIER</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">1.33x</div>
           <p className="text-[11px] text-consul-secondary mt-1">
@@ -157,7 +157,7 @@ export default function CovenantsPage() {
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
           <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>SaaS Magic Number</span>
-            <span className="text-consul-settled font-bold">HEALTHY</span>
+            <span className="text-consul-secondary font-bold">HEALTHY</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">1.15</div>
           <p className="text-[11px] text-consul-secondary mt-1">
@@ -168,7 +168,7 @@ export default function CovenantsPage() {
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
           <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Quick Ratio</span>
-            <span className="text-consul-settled font-bold">EXCELLENT</span>
+            <span className="text-consul-secondary font-bold">EXCELLENT</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">4.2x</div>
           <p className="text-[11px] text-consul-secondary mt-1">
@@ -179,7 +179,7 @@ export default function CovenantsPage() {
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
           <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Cash Conversion</span>
-            <span className="text-consul-settled font-bold">STRONG PMF</span>
+            <span className="text-consul-secondary font-bold">STRONG PMF</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">0.75x</div>
           <p className="text-[11px] text-consul-secondary mt-1">
@@ -192,7 +192,7 @@ export default function CovenantsPage() {
       <div className="bg-consul-panel/70 p-6 rounded-2xl border border-consul-hairline space-y-5 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
           <div>
-            <div className="text-xs uppercase font-bold text-consul-settled tracking-wider">Tranche Disbursement Gate</div>
+            <div className="text-xs uppercase font-bold text-consul-secondary tracking-wider">Tranche Disbursement Gate</div>
             <h2 className="text-lg font-black text-consul-ink mt-0.5">
               Tranche 2: Customer Discovery & Efficiency Gate ($10,000 / 40%)
             </h2>
@@ -202,7 +202,7 @@ export default function CovenantsPage() {
             <button
               onClick={() => setSelectedTranche('TRANCHE_1')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                selectedTranche === 'TRANCHE_1' ? 'bg-consul-agent text-consul-ink' : 'bg-consul-void text-consul-secondary border border-consul-hairline'
+                selectedTranche === 'TRANCHE_1' ? 'bg-consul-raised text-consul-ink border border-consul-hairline' : 'bg-consul-void text-consul-secondary border border-consul-hairline'
               }`}
             >
               Tranche 1 (30%)
@@ -210,7 +210,7 @@ export default function CovenantsPage() {
             <button
               onClick={() => setSelectedTranche('TRANCHE_2')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                selectedTranche === 'TRANCHE_2' ? 'bg-consul-agent text-consul-ink' : 'bg-consul-void text-consul-secondary border border-consul-hairline'
+                selectedTranche === 'TRANCHE_2' ? 'bg-consul-raised text-consul-ink border border-consul-hairline' : 'bg-consul-void text-consul-secondary border border-consul-hairline'
               }`}
             >
               Tranche 2 (40%)
@@ -218,7 +218,7 @@ export default function CovenantsPage() {
             <button
               onClick={() => setSelectedTranche('TRANCHE_3')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                selectedTranche === 'TRANCHE_3' ? 'bg-consul-agent text-consul-ink' : 'bg-consul-void text-consul-secondary border border-consul-hairline'
+                selectedTranche === 'TRANCHE_3' ? 'bg-consul-raised text-consul-ink border border-consul-hairline' : 'bg-consul-void text-consul-secondary border border-consul-hairline'
               }`}
             >
               Tranche 3 (30%)
@@ -280,7 +280,7 @@ export default function CovenantsPage() {
             className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition flex items-center gap-2 ${
               disbursed
                 ? 'bg-consul-raised text-consul-muted cursor-not-allowed'
-                : 'bg-consul-settled hover:bg-consul-settled text-consul-ink shadow-consul-settled'
+                : 'bg-consul-ink hover:bg-consul-ink text-consul-void'
             }`}
           >
             {disbursed ? (
@@ -299,7 +299,7 @@ export default function CovenantsPage() {
       {/* Active Covenants Grid */}
       <div className="bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-4">
         <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-          <FileCheck2 className="w-4 h-4 text-consul-agent" /> Active Venture Covenants Registry
+          <FileCheck2 className="w-4 h-4 text-consul-secondary" /> Active Venture Covenants Registry
         </h3>
 
         {loadError && (

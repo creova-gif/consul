@@ -256,7 +256,7 @@ export default function IntegrationsDashboardPage() {
         <button
           onClick={handleFireTestWebhook}
           disabled={isFiringWebhook}
-          className="px-5 py-3 rounded-xl bg-consul-agent hover:bg-consul-agent font-bold text-consul-ink text-xs transition flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-consul-agent/40 disabled:opacity-50"
+          className="px-5 py-3 rounded-xl bg-consul-ink hover:bg-consul-ink font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50"
         >
           {isFiringWebhook ? (
             <>
@@ -325,10 +325,10 @@ export default function IntegrationsDashboardPage() {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-consul-ink text-base group-hover:text-consul-agent transition">
+                  <h3 className="font-bold text-consul-ink text-base group-hover:text-consul-secondary transition">
                     {item.name}
                   </h3>
-                  <div className="text-xs font-semibold text-consul-agent mt-0.5">
+                  <div className="text-xs font-semibold text-consul-secondary mt-0.5">
                     {item.tagline}
                   </div>
                   <p className="text-xs text-consul-secondary mt-2 leading-relaxed">
@@ -366,7 +366,7 @@ export default function IntegrationsDashboardPage() {
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                     isConnected
                       ? 'bg-consul-raised hover:bg-consul-raised text-consul-secondary border border-consul-hairline'
-                      : 'bg-consul-agent hover:bg-consul-agent text-consul-ink'
+                      : 'bg-consul-ink hover:bg-consul-ink text-consul-void'
                   }`}
                 >
                   {isConnected ? 'Disconnect' : 'Connect'}
