@@ -40,7 +40,7 @@ export default function OverviewDonutCard({
     <div className="consul-card rounded-2xl p-5 flex flex-col justify-between">
       {/* Header */}
       <div className="flex items-center justify-between text-xs text-consul-secondary pb-2">
-        <span className="font-bold text-consul-ink uppercase tracking-wider text-[11px]">{title}</span>
+        <span className="font-bold text-consul-ink font-mono uppercase tracking-wider text-[11px]">{title}</span>
         <button className="flex items-center gap-1 text-[11px] text-consul-secondary hover:text-consul-ink transition">
           <span>Monthly</span>
           <ChevronDown className="w-3 h-3 text-consul-muted" />
@@ -87,7 +87,7 @@ export default function OverviewDonutCard({
 
           {/* Center Text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-xl font-black font-mono text-consul-ink tracking-tight">{totalPercent}</span>
+            <span className="text-xl font-black font-mono text-consul-ink">{totalPercent}</span>
             <span className="text-[9px] uppercase tracking-wider text-consul-muted font-mono">Total</span>
           </div>
         </div>

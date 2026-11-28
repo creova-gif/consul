@@ -146,7 +146,7 @@ export default function PortfolioPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-consul-void text-consul-secondary uppercase tracking-wider font-semibold border-b border-consul-hairline">
+            <thead className="bg-consul-void text-consul-secondary font-mono uppercase tracking-wider font-semibold border-b border-consul-hairline">
               <tr>
                 <th className="py-3 px-4">Startup</th>
                 <th className="py-3 px-4">MRR</th>

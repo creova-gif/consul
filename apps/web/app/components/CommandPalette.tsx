@@ -229,7 +229,7 @@ export default function CommandPalette() {
               {/* Quick Actions Group */}
               {filteredActions.length > 0 && (
                 <div className="pb-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[11px] font-bold font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3" /> Quick AI Actions
                   </div>
                   {filteredActions.map((action, idx) => {
@@ -266,7 +266,7 @@ export default function CommandPalette() {
               {/* Navigation Items Group */}
               {filteredNav.length > 0 && (
                 <div className="pt-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[11px] font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
                     <Terminal className="w-3 h-3" /> Navigation & Workspaces
                   </div>
                   {filteredNav.map((item, idx) => {

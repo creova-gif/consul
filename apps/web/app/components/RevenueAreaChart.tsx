@@ -55,7 +55,7 @@ export default function RevenueAreaChart() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-3xl font-black font-mono text-consul-ink tracking-tight">
+            <span className="text-3xl font-black font-mono text-consul-ink">
               ${activePoint.value}K
             </span>
             <span className="px-2 py-0.5 rounded-full bg-consul-panel border border-consul-hairline text-consul-secondary font-mono text-xs flex items-center gap-1 font-bold">

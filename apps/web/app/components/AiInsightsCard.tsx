@@ -37,7 +37,7 @@ export default function AiInsightsCard({
           <span className="p-1.5 rounded-lg bg-consul-agent/10 text-consul-agent border border-consul-agent/40">
             <Sparkles className="w-3.5 h-3.5" />
           </span>
-          <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">
+          <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">
             Sovereign AI Insights
           </span>
         </div>
@@ -54,7 +54,7 @@ export default function AiInsightsCard({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
         {/* Left Column: Bold Insight Quote */}
         <div className="lg:col-span-7 flex flex-col justify-center">
-          <p className="text-lg sm:text-xl font-medium tracking-tight text-consul-ink leading-snug">
+          <p className="text-lg sm:text-xl font-medium text-consul-ink leading-snug">
             {insightQuote}
           </p>
           <div className="flex items-center gap-2 mt-3 text-xs text-consul-secondary">

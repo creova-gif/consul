@@ -62,7 +62,7 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
             </span>
           </div>
 
-          <h3 className="text-sm font-bold text-consul-ink tracking-tight truncate group-hover:text-consul-secondary transition">
+          <h3 className="text-sm font-bold text-consul-ink truncate group-hover:text-consul-secondary transition">
             {item.title}
           </h3>
 

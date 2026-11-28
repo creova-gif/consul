@@ -297,7 +297,7 @@ export default function VaultPage() {
 
       {/* Pending Actions Queue */}
       <div className="space-y-4">
-        <h2 className="text-sm font-bold text-consul-ink uppercase tracking-wider flex items-center gap-2">
+        <h2 className="text-sm font-bold text-consul-ink font-mono uppercase tracking-wider flex items-center gap-2">
           <Clock className="w-4 h-4 text-consul-secondary" /> Pending Consequential Action Requests
         </h2>
 
@@ -377,12 +377,12 @@ export default function VaultPage() {
 
               {/* Signatures List */}
               <div className="bg-consul-void p-3.5 rounded-xl border border-consul-hairline space-y-2 mb-4">
-                <div className="text-[10px] font-bold uppercase text-consul-secondary tracking-wider">
+                <div className="text-[10px] font-bold font-mono uppercase text-consul-secondary tracking-wider">
                   Cryptographic Signature Ledger
                 </div>
 
                 {action.signatures.length === 0 && (
-                  <div className="text-xs text-consul-muted italic">No signatures recorded yet. Awaiting review.</div>
+                  <div className="text-xs text-consul-muted">No signatures recorded yet. Awaiting review.</div>
                 )}
 
                 {action.signatures.map((sig, idx) => (
@@ -444,7 +444,7 @@ export default function VaultPage() {
       {/* Settlement Ledger — authorized actions live in the audit trail */}
       {audit.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-consul-ink uppercase tracking-wider flex items-center gap-2">
+          <h2 className="text-sm font-bold text-consul-ink font-mono uppercase tracking-wider flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Settlement Ledger
           </h2>
           {ledgerError && (
@@ -557,7 +557,7 @@ export default function VaultPage() {
                 </div>
                 {entry.executionState === 'EXECUTING' && confirmingId === entry.actionId && (
                   <div className="bg-consul-void rounded-xl border border-consul-hairline p-3.5 space-y-2.5">
-                    <div className="text-[10px] font-bold uppercase text-consul-secondary tracking-wider">
+                    <div className="text-[10px] font-bold font-mono uppercase text-consul-secondary tracking-wider">
                       Operator Settlement Attestation
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

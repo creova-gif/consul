@@ -211,7 +211,7 @@ export default function IntegrationsDashboardPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-consul-hairline pb-6">
         <div>
-          <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide uppercase">
+          <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide font-mono uppercase">
             <Layers className="w-4 h-4" />
             Integrations & Real-World Ecosystem Hub
           </div>

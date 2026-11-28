@@ -65,7 +65,7 @@ export default function AppSidebar() {
             <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
               <Countersign size={26} />
               <div className="flex flex-col">
-                <span className="font-extrabold text-base tracking-tight text-consul-ink">
+                <span className="font-display font-extrabold text-base text-consul-ink">
                   Consul
                 </span>
                 <span className="text-[10px] text-consul-muted font-mono -mt-0.5">Sovereign Founder OS</span>
@@ -77,7 +77,7 @@ export default function AppSidebar() {
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-consul-secondary" />
                 <div className="text-left">
-                  <div className="text-xs font-bold text-consul-ink tracking-tight">Acme Studio</div>
+                  <div className="text-xs font-bold text-consul-ink">Acme Studio</div>
                   <div className="text-[10px] font-mono text-consul-secondary">Founder Mode</div>
                 </div>
               </div>
@@ -150,7 +150,7 @@ export default function AppSidebar() {
                 JM
               </div>
               <div className="text-left">
-                <div className="text-xs font-bold text-consul-ink tracking-tight">Justin M.</div>
+                <div className="text-xs font-bold text-consul-ink">Justin M.</div>
                 <div className="text-[10px] text-consul-muted font-mono">Solo Founder</div>
               </div>
             </div>

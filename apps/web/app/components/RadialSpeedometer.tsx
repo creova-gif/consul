@@ -33,7 +33,7 @@ export default function RadialSpeedometer({
     <div className="consul-card rounded-2xl p-6 flex flex-col items-center justify-between relative overflow-hidden">
       {/* Top Header */}
       <div className="w-full flex items-center justify-between text-xs text-consul-secondary mb-2 font-medium">
-        <span className="uppercase tracking-wider text-[11px] font-semibold text-consul-secondary">{title}</span>
+        <span className="font-mono uppercase tracking-wider text-[11px] font-semibold text-consul-secondary">{title}</span>
         <span className="px-2 py-0.5 rounded-full bg-consul-panel border border-consul-hairline text-consul-secondary font-mono text-[10px]">
           {percentage.toFixed(0)}% Solvency
         </span>
@@ -82,7 +82,7 @@ export default function RadialSpeedometer({
             <span className="w-2 h-2 rounded-full bg-consul-secondary" />
           </div>
           <div className="text-[10px] text-consul-secondary uppercase tracking-widest font-mono">Runway Solvency</div>
-          <div className="text-xl font-bold font-mono tracking-tight text-consul-ink">{formattedValue}</div>
+          <div className="text-xl font-bold font-mono text-consul-ink">{formattedValue}</div>
           <div className="text-[10px] text-consul-muted mt-0.5">{subtitle}</div>
         </div>
       </div>

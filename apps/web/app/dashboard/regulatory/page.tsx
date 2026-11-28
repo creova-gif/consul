@@ -138,7 +138,7 @@ export default function RegulatoryPage() {
         {/* Input Parameters Column */}
         <div className="lg:col-span-5 space-y-4">
           <div className="p-5 rounded-2xl bg-consul-panel border border-consul-hairline space-y-3.5 shadow-xl">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-consul-muted block pb-1 border-b border-consul-hairline">
+            <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted block pb-1 border-b border-consul-hairline">
               Venture Compliance Profile
             </span>
 
@@ -258,7 +258,7 @@ export default function RegulatoryPage() {
             <div className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-5 shadow-xl">
               <div className="flex items-start justify-between pb-3 border-b border-consul-hairline">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-consul-muted">{result.operatingRegion}</span>
+                  <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted">{result.operatingRegion}</span>
                   <h3 className="text-lg font-bold text-consul-ink mt-0.5">{result.startupName} Compliance Assessment</h3>
                   <p className="text-xs text-consul-secondary">Category: {result.regulatoryCategory}</p>
                 </div>
@@ -291,7 +291,7 @@ export default function RegulatoryPage() {
               {/* Sandbox Recommendations */}
               {result.sandboxRecommendations?.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Central Bank Sandbox Fast-Tracks</span>
+                  <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Central Bank Sandbox Fast-Tracks</span>
                   <div className="space-y-2">
                     {result.sandboxRecommendations.map((sbox: any, i: number) => (
                       <div key={i} className="p-3 rounded-xl bg-consul-void border border-consul-hairline text-xs space-y-1">
@@ -309,7 +309,7 @@ export default function RegulatoryPage() {
               {/* Critical Requirements */}
               {result.criticalRequirements?.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Licensing & Regulatory Obligations</span>
+                  <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Licensing & Regulatory Obligations</span>
                   <div className="space-y-2">
                     {result.criticalRequirements.map((req: any, i: number) => (
                       <div key={i} className="p-3 rounded-xl bg-consul-void border border-consul-hairline text-xs space-y-1">
@@ -328,7 +328,7 @@ export default function RegulatoryPage() {
               {/* Cross-Border Expansion Roadmap */}
               {result.crossBorderExpansionRoadmap?.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-consul-hairline">
-                  <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Cross-Border Expansion Steps</span>
+                  <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Cross-Border Expansion Steps</span>
                   <ul className="space-y-1.5 text-xs text-consul-secondary">
                     {result.crossBorderExpansionRoadmap.map((step: string, i: number) => (
                       <li key={i} className="flex items-start gap-2">
@@ -347,7 +347,7 @@ export default function RegulatoryPage() {
           {/* Assessment history — persisted to the venture store */}
           {history.length > 0 && (
             <div className="mt-4 space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-consul-muted">Audit History</span>
+              <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted">Audit History</span>
               {history.slice(0, 6).map(h => (
                 <div key={h.entityId} className="flex items-center justify-between p-3 rounded-xl bg-consul-panel/60 border border-consul-hairline text-xs">
                   <div>

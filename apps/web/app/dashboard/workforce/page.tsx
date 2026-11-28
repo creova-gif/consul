@@ -387,7 +387,7 @@ Validate that economic growth translates into fair, formal employment and verifi
       {(runEvents.length > 0 || liveRunStatus) && (
         <div className="rounded-xl border border-consul-hairline bg-consul-void p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold text-consul-secondary uppercase tracking-wider">Run Event Stream</h3>
+            <h3 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider">Run Event Stream</h3>
             {liveRunStatus && (
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
  liveRunStatus === 'DONE' ? ' '
@@ -426,7 +426,7 @@ Validate that economic growth translates into fair, formal employment and verifi
         <div className="bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-6 animate-in fade-in duration-300 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
             <div>
-              <div className="text-xs uppercase font-bold text-consul-agent tracking-wider">
+              <div className="text-xs font-mono uppercase font-bold text-consul-agent tracking-wider">
                 Executive Operational Briefing
               </div>
               <h3 className="text-base font-bold text-consul-ink mt-1">
@@ -454,7 +454,7 @@ Validate that economic growth translates into fair, formal employment and verifi
           {/* Execution run timeline — real task statuses from GET /api/v1/runs/:id */}
           {runTasks.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-consul-secondary uppercase tracking-wider flex items-center gap-2">
+              <h4 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider flex items-center gap-2">
                 <Layers className="w-4 h-4 text-consul-agent" /> Execution Run
                 {resolvedResult.runId && (
                   <span className="font-mono text-consul-muted normal-case tracking-normal">{resolvedResult.runId}</span>
@@ -477,7 +477,7 @@ Validate that economic growth translates into fair, formal employment and verifi
 
           {/* Task Decomposition DAG Cards */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-consul-secondary uppercase tracking-wider flex items-center gap-2">
+            <h4 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider flex items-center gap-2">
               <Layers className="w-4 h-4 text-consul-agent" /> Resolved Workforce Deliverables
             </h4>
 
@@ -529,7 +529,7 @@ Validate that economic growth translates into fair, formal employment and verifi
       {/* Org Chart & Markdown Skill Inspector */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-sm font-bold text-consul-ink uppercase tracking-wider flex items-center gap-2">
+          <h2 className="text-sm font-bold text-consul-ink font-mono uppercase tracking-wider flex items-center gap-2">
             <Users className="w-4 h-4 text-consul-agent" /> Your Sovereign Org Chart (Skills as Code)
           </h2>
           <p className="text-xs text-consul-secondary mt-0.5">

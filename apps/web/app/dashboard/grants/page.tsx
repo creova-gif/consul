@@ -122,7 +122,7 @@ export default function GrantsPage() {
           <div key={claim.id} className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-consul-hairline">
               <div>
-                <span className="text-[10px] font-bold text-consul-muted uppercase tracking-wider">{claim.startupName}</span>
+                <span className="text-[10px] font-bold text-consul-muted font-mono uppercase tracking-wider">{claim.startupName}</span>
                 <h3 className="text-base font-bold text-consul-ink">{claim.milestoneTitle}</h3>
               </div>
               <div className="flex items-center gap-2">
@@ -141,13 +141,13 @@ export default function GrantsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="space-y-1">
-                <span className="font-semibold text-consul-secondary uppercase tracking-wider text-[10px]">Requirement</span>
+                <span className="font-semibold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Requirement</span>
                 <p className="text-consul-secondary bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {claim.targetDescription}
                 </p>
               </div>
               <div className="space-y-1">
-                <span className="font-semibold text-consul-secondary uppercase tracking-wider text-[10px]">Submitted Evidence & Proof</span>
+                <span className="font-semibold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Submitted Evidence & Proof</span>
                 <p className="text-consul-secondary bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {claim.proofDetails}
                 </p>

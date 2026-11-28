@@ -116,7 +116,7 @@ export default function NodeGraphCanvas() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-consul-ink tracking-tight">Workforce Execution DAG</h2>
+              <h2 className="text-sm font-bold text-consul-ink">Workforce Execution DAG</h2>
               <span className="px-2 py-0.5 rounded-sm border border-dashed border-consul-muted text-consul-muted font-mono text-[10px]">
                 [SIMULATED] deterministic preview
               </span>
@@ -219,7 +219,7 @@ export default function NodeGraphCanvas() {
 
               {/* Node Title & Detail */}
               <div className="py-2.5">
-                <div className="text-xs font-bold text-consul-ink tracking-tight leading-snug">
+                <div className="text-xs font-bold text-consul-ink leading-snug">
                   {node.title}
                 </div>
                 <div className="text-[10px] text-consul-secondary font-mono mt-1">

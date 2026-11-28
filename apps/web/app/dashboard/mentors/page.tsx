@@ -91,20 +91,20 @@ export default function MentorsPage() {
               </div>
 
               <div className="p-3 rounded-xl bg-consul-void border border-consul-hairline space-y-1">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-consul-muted">Paired Startup</div>
+                <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-consul-muted">Paired Startup</div>
                 <div className="text-sm font-bold text-consul-ink">{pair.startupName}</div>
                 <div className="text-xs text-consul-secondary">{pair.domain}</div>
               </div>
 
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">Match Rationale</span>
+                <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">Match Rationale</span>
                 <p className="text-xs text-consul-secondary mt-1 leading-relaxed bg-consul-void p-2.5 rounded-lg border border-consul-hairline">
                   {pair.rationale}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary flex items-center gap-1">
+                <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1">
                   <MessageSquare className="w-3.5 h-3.5 text-consul-secondary" /> Suggested Kickoff Agenda
                 </span>
                 <ul className="space-y-1 text-xs text-consul-secondary">

@@ -117,7 +117,7 @@ export default function HardwarePage() {
           <div key={dev.id} className="p-5 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4 shadow-xl">
             <div className="flex items-start justify-between pb-3 border-b border-consul-hairline">
               <div>
-                <span className="text-[10px] uppercase font-bold text-consul-muted tracking-wider">{dev.startup}</span>
+                <span className="text-[10px] font-mono uppercase font-bold text-consul-muted tracking-wider">{dev.startup}</span>
                 <h3 className="font-bold text-consul-ink text-base mt-0.5">{dev.name}</h3>
                 <p className="text-xs text-consul-secondary">{dev.deviceType}</p>
               </div>
@@ -134,7 +134,7 @@ export default function HardwarePage() {
 
             {/* IoT Live Readings */}
             <div className="space-y-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-consul-secondary flex items-center gap-1">
+              <span className="text-[10px] font-semibold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1">
                 <Radio className="w-3.5 h-3.5 text-consul-secondary" /> IoT Field Readings
               </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -156,7 +156,7 @@ export default function HardwarePage() {
             {/* NVIDIA Isaac Sim Digital Twin */}
             <div className="p-3 rounded-xl bg-consul-void border border-consul-pending/40 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-consul-pending">NVIDIA Isaac Sim Twin</span>
+                <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-pending">NVIDIA Isaac Sim Twin</span>
                 <span className="text-[10px] text-consul-settled font-mono">{dev.nvidiaIsaacSimTwin.simStatus}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px] text-consul-secondary">

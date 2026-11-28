@@ -273,7 +273,7 @@ export default function CapTablePage() {
 
           {/* Equity Waterfall Progress Bar */}
           <div className="bg-consul-panel/60 p-5 rounded-2xl border border-consul-hairline space-y-4">
-            <h3 className="text-xs font-bold text-consul-secondary uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider">
               Post-Seed Ownership Waterfall
             </h3>
 

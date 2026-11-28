@@ -59,7 +59,7 @@ export default function MetricSparklineTile({
         </div>
         <div>
           <div className="text-[11px] font-medium text-consul-secondary">{label}</div>
-          <div className={`text-base font-extrabold font-mono tracking-tight ${themeStyles.text}`}>
+          <div className={`text-base font-extrabold font-mono ${themeStyles.text}`}>
             {value}
           </div>
           <div className="text-[9px] text-consul-muted font-mono">{subtitle}</div>

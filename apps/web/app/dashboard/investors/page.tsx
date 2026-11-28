@@ -135,7 +135,7 @@ export default function InvestorsPage() {
           <div className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-5 sticky top-24 shadow-xl">
             <div className="flex items-start justify-between pb-3 border-b border-consul-hairline">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-consul-rejected">Deal Capsule Preview</span>
+                <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-rejected">Deal Capsule Preview</span>
                 <h3 className="text-xl font-black text-consul-ink mt-0.5">{selectedDeal.startupName}</h3>
               </div>
               <span className="text-xs px-2.5 py-1 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline font-bold flex items-center gap-1">
@@ -144,7 +144,7 @@ export default function InvestorsPage() {
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Use of Funds</span>
+              <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Use of Funds</span>
               <ul className="space-y-1 text-xs text-consul-secondary">
                 {selectedDeal.useOfFunds.map((u, i) => (
                   <li key={i} className="flex items-start gap-1.5">
@@ -156,7 +156,7 @@ export default function InvestorsPage() {
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Matched Seed Funds</span>
+              <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Matched Seed Funds</span>
               <div className="space-y-2">
                 {selectedDeal.matchedFunds.map((fund, i) => (
                   <div key={i} className="p-2.5 rounded-lg bg-consul-void border border-consul-hairline text-xs space-y-0.5">
@@ -172,7 +172,7 @@ export default function InvestorsPage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Warm Intro Blurb</span>
+                <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Warm Intro Blurb</span>
                 <button
                   onClick={() => handleCopyBlurb(selectedDeal)}
                   className="text-[11px] text-consul-rejected hover:text-consul-rejected flex items-center gap-1"

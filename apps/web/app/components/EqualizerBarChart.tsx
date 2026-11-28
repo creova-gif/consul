@@ -25,11 +25,11 @@ export default function EqualizerBarChart({
     <div className="consul-card rounded-2xl p-6 flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between text-xs text-consul-secondary">
-          <span className="font-medium uppercase tracking-wider text-[11px]">{title}</span>
+          <span className="font-medium font-mono uppercase tracking-wider text-[11px]">{title}</span>
           <span className="text-consul-secondary font-mono font-bold">{percentage}% Capacity</span>
         </div>
         <div className="flex items-baseline gap-2 mt-2">
-          <span className="text-3xl font-extrabold font-mono text-consul-ink tracking-tight">{totalCount}</span>
+          <span className="text-3xl font-extrabold font-mono text-consul-ink">{totalCount}</span>
           <span className="text-xs text-consul-secondary">{totalLabel}</span>
         </div>
       </div>

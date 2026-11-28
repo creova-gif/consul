@@ -172,7 +172,7 @@ export default function AdmissionsPage() {
               </div>
 
               <div className="space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">Rubric Summary</span>
+                <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">Rubric Summary</span>
                 <p className="text-xs text-consul-secondary leading-relaxed bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {selectedApp.highlight} Evaluated via Scorer Agent against Problem Grounding (18/20), Feasibility (22/25), and SDG 8 Job Impact (9/10).
                 </p>

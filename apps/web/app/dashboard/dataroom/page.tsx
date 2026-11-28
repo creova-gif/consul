@@ -198,10 +198,10 @@ export default function DataRoomPage() {
         {/* Slide Canvas */}
         <div className="p-8 sm:p-12 min-h-[380px] flex flex-col justify-between bg-consul-panel">
           <div>
-            <div className="text-xs uppercase font-bold tracking-widest text-consul-muted mb-1">
+            <div className="text-xs font-mono uppercase font-bold tracking-widest text-consul-muted mb-1">
               TalentGrid East Africa · Series Seed
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-consul-ink tracking-tight">
+            <h2 className="font-display text-2xl sm:text-3xl font-black text-consul-ink">
               {currentSlide.title}
             </h2>
             <p className="text-sm sm:text-base text-consul-secondary mt-1 mb-8">
@@ -221,7 +221,7 @@ export default function DataRoomPage() {
 
               {/* Graphic Highlight Card */}
               <div className="md:col-span-4 bg-consul-panel/80 p-6 rounded-2xl border border-consul-hairline text-center flex flex-col justify-center shadow-inner">
-                <div className="text-[10px] uppercase font-bold text-consul-secondary tracking-wider mb-1">
+                <div className="text-[10px] font-mono uppercase font-bold text-consul-secondary tracking-wider mb-1">
                   Key Investment Metric
                 </div>
                 <div className="text-xl sm:text-2xl font-black text-consul-ink">

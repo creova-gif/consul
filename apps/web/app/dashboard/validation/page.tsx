@@ -193,7 +193,7 @@ export default function ValidationPage() {
 
       {/* Vertical Selector Chips */}
       <div>
-        <label className="block text-xs font-semibold text-consul-secondary uppercase tracking-wider mb-2">
+        <label className="block text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider mb-2">
           Select Industry Archetype (Baseline Risk & Specific Traps)
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -415,7 +415,7 @@ export default function ValidationPage() {
 
               {/* Behavioral Evidence */}
               <div>
-                <h3 className="text-xs font-semibold text-consul-secondary uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled" /> Behavioral Workaround Proof
                 </h3>
                 <div className="space-y-2">
@@ -437,7 +437,7 @@ export default function ValidationPage() {
               {/* Mom Test Violations */}
               {result.momTestViolations && result.momTestViolations.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold text-consul-rejected uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <h3 className="text-xs font-semibold text-consul-rejected font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <ShieldAlert className="w-3.5 h-3.5 text-consul-rejected" /> Mom Test Biases to Eliminate
                   </h3>
                   <div className="bg-consul-rejected/10 border border-consul-rejected/40 p-3 rounded-xl space-y-1.5">
@@ -461,13 +461,13 @@ export default function ValidationPage() {
                 </div>
 
                 <div className="pt-2 border-t border-consul-agent/40 mt-2">
-                  <div className="text-[10px] font-semibold text-consul-secondary uppercase tracking-wider">
+                  <div className="text-[10px] font-semibold text-consul-secondary font-mono uppercase tracking-wider">
                     Recommended Falsification Experiment ({result.recommendedNextExperiment?.executionTimeDays} Days)
                   </div>
                   <div className="text-xs font-medium text-consul-ink mt-0.5">
                     {result.recommendedNextExperiment?.experimentName}
                   </div>
-                  <div className="text-[11px] text-consul-secondary mt-0.5 italic">
+                  <div className="text-[11px] text-consul-secondary mt-0.5">
                     Fail test if: {result.recommendedNextExperiment?.falsificationCriteria}
                   </div>
                 </div>

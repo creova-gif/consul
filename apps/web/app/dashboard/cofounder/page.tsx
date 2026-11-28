@@ -196,7 +196,7 @@ export default function CofounderDashboardPage() {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-consul-hairline pb-6">
         <div>
-          <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide uppercase">
+          <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide font-mono uppercase">
             <UserCheck className="w-4 h-4" />
             Agentic Co-Founder · Equal Equity AI Partner
           </div>
@@ -256,7 +256,7 @@ export default function CofounderDashboardPage() {
 
       {/* Persona Switcher Selector */}
       <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4">
-        <div className="text-xs font-semibold uppercase tracking-wider text-consul-secondary mb-3">
+        <div className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary mb-3">
           Select Active Co-Founder Persona
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -452,7 +452,7 @@ export default function CofounderDashboardPage() {
                 {/* Header & Verdict */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-consul-hairline pb-4">
                   <div>
-                    <span className="text-xs text-consul-secondary uppercase tracking-wider font-semibold">
+                    <span className="text-xs text-consul-secondary font-mono uppercase tracking-wider font-semibold">
                       {evalResult.personaTitle}
                     </span>
                     <h3 className="text-xl font-bold text-consul-ink mt-0.5">
@@ -496,7 +496,7 @@ export default function CofounderDashboardPage() {
 
                 {/* Adversarial Red Flags */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-consul-rejected flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-consul-rejected flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" /> Adversarial Red Flags Detected
                   </h4>
                   <div className="space-y-2">
@@ -511,7 +511,7 @@ export default function CofounderDashboardPage() {
 
                 {/* 48-Hour Falsification Test */}
                 <div className="bg-consul-panel border border-consul-agent/40 rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-consul-agent uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-xs font-bold text-consul-agent font-mono uppercase tracking-wider">
                     <CheckCircle2 className="w-4 h-4 text-consul-agent" />
                     Mandatory 48-Hour Falsification Test (Run Before Writing Code)
                   </div>
@@ -633,7 +633,7 @@ export default function CofounderDashboardPage() {
 
                 {/* Singular Focus for Today */}
                 <div className="bg-consul-agent/10 border border-consul-agent/40 rounded-xl p-4 space-y-1">
-                  <div className="text-xs font-bold text-consul-agent uppercase tracking-wider flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-consul-agent font-mono uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
                   </div>
                   <div className="text-base font-extrabold text-consul-ink">
@@ -643,7 +643,7 @@ export default function CofounderDashboardPage() {
 
                 {/* Delegations to Markdown Workforce */}
                 <div className="space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-consul-secondary">
+                  <div className="text-xs font-bold font-mono uppercase tracking-wider text-consul-secondary">
                     Auto-Delegated to Markdown Workforce
                   </div>
                   <div className="space-y-2">
@@ -663,7 +663,7 @@ export default function CofounderDashboardPage() {
           <div className="lg:col-span-12 space-y-3 pt-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-consul-secondary flex items-center gap-2">
+                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-consul-agent" />
                   Active Founder Priority Triage (Sample 1 Indexed Flow)
                 </h3>
@@ -769,15 +769,15 @@ export default function CofounderDashboardPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-secondary uppercase tracking-wider text-[10px]">Context & Pain Point</div>
+                    <div className="font-bold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Context & Pain Point</div>
                     <div className="text-consul-secondary leading-relaxed">{adr.context}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-secondary uppercase tracking-wider text-[10px]">Decision Taken</div>
+                    <div className="font-bold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Decision Taken</div>
                     <div className="text-consul-ink leading-relaxed">{adr.decision}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-pending uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
+                    <div className="font-bold text-consul-pending font-mono uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
                     <div className="text-consul-secondary leading-relaxed">{adr.consequences}</div>
                   </div>
                 </div>

@@ -94,7 +94,7 @@ export default function ApplyPage() {
         <div className="lg:col-span-7">
           <form onSubmit={handleSubmit} className="p-6 rounded-2xl bg-consul-panel/80 border border-consul-hairline space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-consul-hairline">
-              <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">Application Intake</span>
+              <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">Application Intake</span>
               <span className="text-[10px] font-mono uppercase tracking-wider text-consul-muted">[SIMULATED] deterministic scoring</span>
             </div>
 
@@ -253,13 +253,13 @@ export default function ApplyPage() {
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Executive Summary</span>
+                <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Executive Summary</span>
                 <p className="text-xs text-consul-secondary mt-1 leading-relaxed">{result.executiveSummary}</p>
               </div>
 
               {/* Rubric Breakdown */}
               <div className="space-y-2 pt-2 border-t border-consul-hairline">
-                <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Rubric Breakdown</span>
+                <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Rubric Breakdown</span>
                 {result.rubricBreakdown && Object.entries(result.rubricBreakdown).map(([key, val]: any) => (
                   <div key={key} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -279,7 +279,7 @@ export default function ApplyPage() {
               {/* Strengths */}
               {result.strengths?.length > 0 && (
                 <div className="pt-2 border-t border-consul-hairline">
-                  <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Key Strengths</span>
+                  <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Key Strengths</span>
                   <ul className="mt-1 space-y-1 text-xs text-consul-secondary">
                     {result.strengths.map((str: string, i: number) => (
                       <li key={i} className="flex items-start gap-1.5">

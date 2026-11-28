@@ -137,7 +137,7 @@ export default function ConsulHomePage() {
           <span>v1.0.0 Sovereign Operating System · Offline Deterministic Core</span>
         </div>
 
-        <h1 className="text-4xl sm:text-6xl font-black text-consul-ink tracking-tight leading-[1.1]">
+        <h1 className="text-4xl sm:text-6xl font-black text-consul-ink leading-[1.1]">
           {activeMode === 'FOUNDER' ? (
             <>
               Run a 15-Person Startup <br className="hidden sm:inline" />
@@ -341,7 +341,7 @@ export default function ConsulHomePage() {
 
         {/* Interactive Goal Form */}
         <div className="space-y-3">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-consul-secondary">
+          <label className="block text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">
             Target Strategic Objective
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
@@ -410,7 +410,7 @@ export default function ConsulHomePage() {
         {/* Generated DAG Task List & Visual Canvas (Samples 2 & 3) */}
         <div className="space-y-3 pt-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-consul-secondary">
+            <div className="text-xs font-bold font-mono uppercase tracking-wider text-consul-secondary">
               Orchestrated Execution DAG (Workforce Made of Markdown)
             </div>
             <div className="flex items-center gap-1.5 bg-consul-void p-1 rounded-lg border border-consul-hairline text-[11px] font-mono">
@@ -526,7 +526,7 @@ export default function ConsulHomePage() {
       {/* Production Rails Section */}
       <section className="bg-consul-panel border border-consul-hairline rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-consul-secondary text-xs font-bold uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-consul-secondary text-xs font-bold font-mono uppercase tracking-wider">
             <Layers className="w-4 h-4" /> Real-World Banking & Messenger Rails
           </div>
           <h3 className="text-xl font-bold text-consul-ink">

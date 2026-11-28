@@ -47,7 +47,7 @@ function fmtDate(iso?: string) {
 function Row({ label, value, mono = true }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div className="flex justify-between gap-6 border-b border-[#1B1A17]/10 py-2.5 last:border-0">
-      <span className="text-[10px] uppercase tracking-[0.18em] text-[#1B1A17]/50 shrink-0 pt-0.5">{label}</span>
+      <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/50 shrink-0 pt-0.5">{label}</span>
       <span className={`text-[12px] text-[#1B1A17] text-right ${mono ? 'font-mono' : ''}`}>{value}</span>
     </div>
   );
@@ -95,7 +95,7 @@ export default function SettlementCertificatePage() {
           <div className="flex items-center gap-3">
             <Countersign size={34} />
             <div>
-              <div className="text-lg font-semibold tracking-tight leading-none">Consul</div>
+              <div className="text-lg font-semibold leading-none">Consul</div>
               <div className="text-[9px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 mt-1">
                 Sovereign Founder OS
               </div>
@@ -110,7 +110,7 @@ export default function SettlementCertificatePage() {
         {/* Title + status */}
         <div className="px-10 pt-8 pb-4 flex items-end justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Certificate of Settlement</h1>
+            <h1 className="text-2xl font-semibold">Certificate of Settlement</h1>
             <p className="mt-2 text-[11px] font-mono text-[#1B1A17]/60">{action.actionId}</p>
           </div>
           <span
@@ -176,7 +176,7 @@ export default function SettlementCertificatePage() {
                 <Row label="Attested by" value={action.settlementAttestation.attestedBy} />
                 <Row label="Confirmed" value={fmtDate(action.settlementAttestation.confirmedAt)} />
                 <div className="py-2.5">
-                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#1B1A17]/50 mb-1">Proof</div>
+                  <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/50 mb-1">Proof</div>
                   <div className="text-[10px] font-mono text-[#1B1A17]/60 break-all">
                     {action.settlementAttestation.proof}
                   </div>

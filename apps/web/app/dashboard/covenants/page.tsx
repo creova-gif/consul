@@ -47,7 +47,7 @@ export default function CovenantsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-black text-consul-ink tracking-tight">Good morning, Founder</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-consul-ink">Good morning, Founder</h1>
             <span className="w-2 h-2 rounded-full bg-consul-secondary" />
           </div>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
@@ -144,7 +144,7 @@ export default function CovenantsPage() {
       {/* Capital Efficiency Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Burn Multiple</span>
             <span className="text-consul-secondary font-bold">TOP TIER</span>
           </div>
@@ -155,7 +155,7 @@ export default function CovenantsPage() {
         </div>
 
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>SaaS Magic Number</span>
             <span className="text-consul-secondary font-bold">HEALTHY</span>
           </div>
@@ -166,7 +166,7 @@ export default function CovenantsPage() {
         </div>
 
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Quick Ratio</span>
             <span className="text-consul-secondary font-bold">EXCELLENT</span>
           </div>
@@ -177,7 +177,7 @@ export default function CovenantsPage() {
         </div>
 
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Cash Conversion</span>
             <span className="text-consul-secondary font-bold">STRONG PMF</span>
           </div>
@@ -192,7 +192,7 @@ export default function CovenantsPage() {
       <div className="bg-consul-panel/70 p-6 rounded-2xl border border-consul-hairline space-y-5 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
           <div>
-            <div className="text-xs uppercase font-bold text-consul-secondary tracking-wider">Tranche Disbursement Gate</div>
+            <div className="text-xs font-mono uppercase font-bold text-consul-secondary tracking-wider">Tranche Disbursement Gate</div>
             <h2 className="text-lg font-black text-consul-ink mt-0.5">
               Tranche 2: Customer Discovery & Efficiency Gate ($10,000 / 40%)
             </h2>
