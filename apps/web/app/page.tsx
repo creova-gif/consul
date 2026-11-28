@@ -21,6 +21,9 @@ import {
   ExternalLink,
   ChevronRight,
   TrendingDown,
+  Zap,
+  Scale,
+  BarChart3,
   RefreshCw,
   GitCommit,
   Check,
@@ -174,7 +177,7 @@ export default function ConsulHomePage() {
             onClick={() => setActiveMode('ACCELERATOR')}
             className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
               activeMode === 'ACCELERATOR'
-                ? 'bg-consul-agent text-consul-ink shadow-md'
+                ? 'bg-consul-raised text-consul-ink shadow-md'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -245,8 +248,8 @@ export default function ConsulHomePage() {
             totalLabel="Capital Efficiency"
             breakdown={[
               { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#F2F1EC', dotBg: 'bg-consul-ink' },
-              { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#818cf8', dotBg: 'bg-consul-agent' },
-              { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#34d399', dotBg: 'bg-consul-settled' },
+              { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#C9CBD4', dotBg: 'bg-consul-secondary' },
+              { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#8A8D98', dotBg: 'bg-consul-muted' },
             ]}
           />
         </div>
@@ -254,14 +257,14 @@ export default function ConsulHomePage() {
         {/* 2x Metric Sparkline Tiles & Today's Cadence Card (7 cols) */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <MetricSparklineTile
-            iconEmoji="📊"
+            icon={<BarChart3 className="w-5 h-5" />}
             label="Net Monthly Burn Reduction"
             value="-$48,000 / mo"
             subtitle="Autonomous Markdown Workforce"
             theme="emerald"
           />
           <MetricSparklineTile
-            iconEmoji="⚖️"
+            icon={<Scale className="w-5 h-5" />}
             label="Cap Table Dilution Shield"
             value="100% Uncapped SAFE"
             subtitle="Zero MFN / Subordination risk"
@@ -271,8 +274,8 @@ export default function ConsulHomePage() {
           {/* Today's Cadence Squircle Card (Sample 1 Purple Card) */}
           <div className="sm:col-span-2 consul-card rounded-2xl p-5 border border-consul-agent/30 bg-consul-agent/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-consul-panel flex items-center justify-center text-consul-ink text-xl font-bold shadow-lg shadow-consul-agent/40 shrink-0">
-                ⚡
+              <div className="w-12 h-12 rounded-2xl bg-consul-panel border border-consul-hairline flex items-center justify-center text-consul-ink shrink-0">
+                <Zap className="w-5 h-5 text-consul-agent" />
               </div>
               <div>
                 <div className="text-xs uppercase font-mono font-bold text-consul-agent tracking-wider">
@@ -312,8 +315,8 @@ export default function ConsulHomePage() {
             <span className="flex items-center gap-1">
               <GitCommit className="w-3.5 h-3.5 text-consul-agent" /> git:apps/api/src/skills
             </span>
-            <span className="px-2 py-0.5 rounded bg-consul-settled/10 border border-consul-settled/40 text-consul-settled font-semibold">
-              Live Simulation Mode
+            <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary font-semibold">
+              [SIMULATED] Sandbox
             </span>
           </div>
         </div>
@@ -386,7 +389,7 @@ export default function ConsulHomePage() {
             <div className="text-xs text-consul-secondary">
               {activeMode === 'FOUNDER' ? 'Estimated Burn Reduction' : 'Covenant Release Gate'}
             </div>
-            <div className="text-2xl font-black text-consul-settled">
+            <div className="text-2xl font-black text-consul-ink">
               {activeMode === 'FOUNDER' ? `$${currentArchetypeData.burnSavings.toLocaleString()}/mo` : '100% Dual-Sig'}
             </div>
             <div className="text-[11px] text-consul-muted">
@@ -397,7 +400,7 @@ export default function ConsulHomePage() {
           {/* Metric 3 */}
           <div className="bg-consul-void border border-consul-hairline rounded-xl p-4 space-y-1">
             <div className="text-xs text-consul-secondary">Audit & Validation Speed</div>
-            <div className="text-2xl font-black text-consul-agent">
+            <div className="text-2xl font-black text-consul-ink">
               52ms
             </div>
             <div className="text-[11px] text-consul-muted">Sub-second local deterministic evaluation</div>
@@ -447,7 +450,7 @@ export default function ConsulHomePage() {
                     </span>
                   </div>
                   <div className="text-consul-secondary font-medium">{step.deliverable}</div>
-                  <div className="text-[10px] text-consul-settled flex items-center gap-1 font-semibold">
+                  <div className="text-[10px] text-consul-muted flex items-center gap-1 font-semibold">
                     <Check className="w-3 h-3" /> Directives loaded from git repository
                   </div>
                 </div>

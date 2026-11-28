@@ -3,7 +3,7 @@
 import React from 'react';
 
 interface MetricSparklineTileProps {
-  iconEmoji: string;
+  icon: React.ReactNode;
   label: string;
   value: string;
   subtitle?: string;
@@ -12,7 +12,7 @@ interface MetricSparklineTileProps {
 }
 
 export default function MetricSparklineTile({
-  iconEmoji,
+  icon,
   label,
   value,
   subtitle = 'vs trailing 30d baseline',
@@ -55,7 +55,7 @@ export default function MetricSparklineTile({
     <div className={`consul-card rounded-2xl p-4 flex items-center justify-between border ${themeStyles.border} ${themeStyles.bg}`}>
       <div className="flex items-center gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg border ${themeStyles.iconBg} shadow-inner`}>
-          {iconEmoji}
+          {icon}
         </div>
         <div>
           <div className="text-[11px] font-medium text-consul-secondary">{label}</div>
