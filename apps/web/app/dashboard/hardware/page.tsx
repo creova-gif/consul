@@ -31,7 +31,7 @@ const HARDWARE_DEVICES: HardwareTelemetryDevice[] = [
     name: 'SolarCold Hub Unit #04',
     startup: 'SolarCold Logistics',
     deviceType: 'Solar Thermal Refrigeration Node',
-    status: 'ONLINE',
+    status: 'SIMULATING',
     location: 'Naivasha Agricultural Hub, Kenya',
     firmwareVersion: 'v2.4.1-gcp-iot',
     telemetry: {
@@ -73,7 +73,7 @@ const HARDWARE_DEVICES: HardwareTelemetryDevice[] = [
     name: 'SmartWeave Sensor Array',
     startup: 'SkillForge Africa',
     deviceType: 'Industrial Loom Wage Verification Sensor',
-    status: 'ONLINE',
+    status: 'SIMULATING',
     location: 'Accra Industrial Artisan Workshop',
     firmwareVersion: 'v1.2.0-esp32',
     telemetry: {
@@ -107,7 +107,7 @@ export default function HardwarePage() {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs px-2.5 py-1 rounded-full bg-consul-pending/10 text-consul-pending border border-consul-pending/40 font-semibold flex items-center gap-1">
-            <Activity className="w-3.5 h-3.5" /> 3 Hardware Nodes Active
+            <Activity className="w-3.5 h-3.5" /> 3 Simulated Hardware Nodes
           </span>
         </div>
       </div>

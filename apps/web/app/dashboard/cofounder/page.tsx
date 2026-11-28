@@ -208,11 +208,11 @@ export default function CofounderDashboardPage() {
           </p>
         </div>
 
-        {/* Live Company Context Telemetry Pill */}
+        {/* Company Context Telemetry Pill (demo values) */}
         <div className="flex items-center gap-3 bg-consul-panel border border-consul-hairline rounded-xl p-3 text-xs">
           <div>
             <div className="text-consul-secondary">Runway</div>
-            <div className="font-bold text-consul-settled flex items-center gap-1">
+            <div className="font-bold text-consul-ink flex items-center gap-1">
               <Clock className="w-3 h-3" /> 8.5 mos
             </div>
           </div>
@@ -224,10 +224,11 @@ export default function CofounderDashboardPage() {
           <div className="h-6 w-px bg-consul-raised" />
           <div>
             <div className="text-consul-secondary">North Star</div>
-            <div className="font-bold text-consul-agent flex items-center gap-1">
+            <div className="font-bold text-consul-ink flex items-center gap-1">
               <Target className="w-3 h-3" /> 12 Paid Placements/mo
             </div>
           </div>
+          <span className="ml-auto px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted">SAMPLE</span>
         </div>
       </div>
 
@@ -683,7 +684,7 @@ export default function CofounderDashboardPage() {
                   title: 'Conduct 2 Customer Discovery Calls on Demurrage Reconciliation Pain',
                   category: 'The Mom Test',
                   duration: '45 min',
-                  author: { name: 'Mario', role: 'Red-Team Co-Founder', avatar: '🔥', isOnline: true },
+                  author: { name: 'Mario', role: 'Red-Team Co-Founder', isOnline: true },
                   metrics: { label1: 'North Star Focus', label2: 'High Leverage' },
                   status: 'IN_PROGRESS' as const,
                   actionText: 'Open Script',
@@ -694,7 +695,7 @@ export default function CofounderDashboardPage() {
                   title: 'Verify IRS Section 83(b) Election Filing Postmarked to Austin IRS Center',
                   category: 'Legal Governance',
                   duration: '10 min',
-                  author: { name: 'Kate', role: 'Compliance Agent', avatar: '⚖️', isOnline: true },
+                  author: { name: 'Kate', role: 'Compliance Agent', isOnline: true },
                   metrics: { label1: '28 Days Remaining', label2: 'Zero Tax Penalty' },
                   status: 'PENDING' as const,
                   actionText: 'Review Letter',
@@ -705,7 +706,7 @@ export default function CofounderDashboardPage() {
                   title: 'Audit AfCFTA Data Residency Sandbox Cryptographic Hash',
                   category: 'Cross-Border',
                   duration: '15 min',
-                  author: { name: 'Sarah', role: 'AfCFTA Sandbox Copilot', avatar: '🛡️', isOnline: true },
+                  author: { name: 'Sarah', role: 'AfCFTA Sandbox Copilot', isOnline: true },
                   metrics: { label1: 'SDG 8 Jobs Verified', label2: 'HMAC Consensus' },
                   status: 'RESOLVED' as const,
                   actionText: 'View Proof',
@@ -716,7 +717,7 @@ export default function CofounderDashboardPage() {
                   title: 'Kill Landing Page Footer Redesign (Vanity Drift Prevention)',
                   category: 'Runway Defense',
                   duration: '2 min',
-                  author: { name: 'Paul', role: 'Fractional CFO', avatar: '📊', isOnline: false },
+                  author: { name: 'Paul', role: 'Fractional CFO', isOnline: false },
                   metrics: { label1: 'Saves 3 Days Burn', label2: 'Zero ARR Risk' },
                   status: 'RESOLVED' as const,
                   actionText: 'Archived',
