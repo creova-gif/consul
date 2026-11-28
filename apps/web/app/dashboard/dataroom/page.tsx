@@ -259,7 +259,7 @@ export default function DataRoomPage() {
         <div className="lg:col-span-7 bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-              <FileCheck2 className="w-4 h-4 text-consul-settled" /> Automated Due Diligence Room
+              <FileCheck2 className="w-4 h-4 text-consul-secondary" /> Automated Due Diligence Room
             </h3>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
               diligence.length > 0 && readyCount === diligence.length

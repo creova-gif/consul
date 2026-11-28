@@ -67,7 +67,7 @@ export default function MentorsPage() {
     <div className="space-y-6">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Users className="w-6 h-6 text-consul-agent" /> Mentor Matcher & Pairing Matrix
+          <Users className="w-6 h-6 text-consul-agent" /> Mentor Matcher & Pairing Matrix <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Semantic pairing of accepted founders with industry domain leaders and pre-populated 1-on-1 meeting agendas.
@@ -84,7 +84,7 @@ export default function MentorsPage() {
                   <p className="text-xs text-consul-secondary">{pair.mentorTitle} · <span className="text-consul-secondary font-medium">{pair.mentorCompany}</span></p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-consul-agent/10 text-consul-agent border border-consul-agent/40 font-bold">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-consul-raised text-consul-ink border border-consul-hairline font-bold">
                     {pair.matchScore}% Match
                   </span>
                 </div>
@@ -92,7 +92,7 @@ export default function MentorsPage() {
 
               <div className="p-3 rounded-xl bg-consul-void border border-consul-hairline space-y-1">
                 <div className="text-[10px] uppercase font-bold tracking-wider text-consul-muted">Paired Startup</div>
-                <div className="text-sm font-bold text-consul-agent">{pair.startupName}</div>
+                <div className="text-sm font-bold text-consul-ink">{pair.startupName}</div>
                 <div className="text-xs text-consul-secondary">{pair.domain}</div>
               </div>
 
@@ -105,12 +105,12 @@ export default function MentorsPage() {
 
               <div className="space-y-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary flex items-center gap-1">
-                  <MessageSquare className="w-3.5 h-3.5 text-consul-agent" /> Suggested Kickoff Agenda
+                  <MessageSquare className="w-3.5 h-3.5 text-consul-secondary" /> Suggested Kickoff Agenda
                 </span>
                 <ul className="space-y-1 text-xs text-consul-secondary">
                   {pair.agendaTopics.map((topic, i) => (
                     <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-consul-agent font-bold shrink-0">{i + 1}.</span>
+                      <span className="text-consul-secondary font-bold shrink-0">{i + 1}.</span>
                       <span>{topic}</span>
                     </li>
                   ))}

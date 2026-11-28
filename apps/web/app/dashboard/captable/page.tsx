@@ -252,7 +252,7 @@ export default function CapTablePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline text-center">
               <div className="text-[10px] text-consul-secondary uppercase font-semibold">Post-SAFE Founders</div>
-              <div className="text-2xl font-black text-consul-settled mt-1">{founderPoolPostSafe}%</div>
+              <div className="text-2xl font-black text-consul-ink mt-1">{founderPoolPostSafe}%</div>
               <div className="text-[10px] text-consul-muted mt-0.5">Healthy &gt; 70%</div>
             </div>
 
@@ -331,9 +331,9 @@ export default function CapTablePage() {
                 <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-consul-agent/10 border border-consul-agent/40">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-consul-agent" />
-                    <span className="font-semibold text-consul-agent">Series A VC Lead</span>
+                    <span className="font-semibold text-consul-secondary">Series A VC Lead</span>
                   </div>
-                  <div className="font-mono text-consul-agent font-bold">{seriesADilutionPct}% (${(seriesARaise / 1_000_000).toFixed(1)}M Round)</div>
+                  <div className="font-mono text-consul-ink font-bold">{seriesADilutionPct}% (${(seriesARaise / 1_000_000).toFixed(1)}M Round)</div>
                 </div>
               )}
             </div>
@@ -342,7 +342,7 @@ export default function CapTablePage() {
           {/* Dilution Alert & Investor Rights */}
           <div className="p-4 rounded-xl border border-consul-hairline bg-consul-panel/40 space-y-2">
             <div className="text-xs font-semibold text-consul-secondary flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-consul-settled" /> Protective Governance & Investor Rights
+              <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Protective Governance & Investor Rights
             </div>
             <p className="text-[11px] text-consul-secondary leading-relaxed">
               • <strong className="text-consul-ink">MFN Clause:</strong> FutureWork Africa Fund holds Most Favored Nation rights; their effective valuation cap automatically ratchets down to the lowest cap issued in this round.

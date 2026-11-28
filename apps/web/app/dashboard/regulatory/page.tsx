@@ -264,7 +264,7 @@ export default function RegulatoryPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-black text-consul-ink">{result.complianceReadinessScore}<span className="text-xs text-consul-muted font-normal">/100</span></div>
-                  <span className="text-[10px] font-semibold text-consul-settled">Readiness Score</span>
+                  <span className="text-[10px] font-semibold text-consul-secondary">Readiness Score</span>
                 </div>
               </div>
 

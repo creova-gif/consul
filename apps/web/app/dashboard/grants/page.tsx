@@ -190,7 +190,7 @@ export default function GrantsPage() {
 
             {claim.auditNotes && (
               <div className="text-[11px] text-consul-secondary bg-consul-void p-2.5 rounded-lg border border-consul-hairline flex items-start gap-2">
-                <FileCheck className="w-3.5 h-3.5 text-consul-settled shrink-0 mt-0.5" />
+                <FileCheck className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
                 <span><strong>AI Audit Trail:</strong> {claim.auditNotes}</span>
               </div>
             )}

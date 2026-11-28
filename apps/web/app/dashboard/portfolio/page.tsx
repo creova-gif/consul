@@ -75,16 +75,17 @@ export default function PortfolioPage() {
       <div className="pb-4 border-b border-consul-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-consul-agent" /> Cohort Runway & SDG 8 Grant Tracker
+            <TrendingUp className="w-6 h-6 text-consul-secondary" /> Cohort Runway & SDG 8 Grant Tracker
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Real-time portfolio intelligence, runway burn warnings, and Mobile Money milestone grant reconciliations.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-consul-agent/10 text-consul-agent border border-consul-agent/40 text-xs font-semibold">
+          <span className="px-3 py-1 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline text-xs font-semibold">
             Batch 2026-A (Active)
           </span>
+          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted">[DEMO DATA]</span>
         </div>
       </div>
 
@@ -93,18 +94,18 @@ export default function PortfolioPage() {
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
           <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>Portfolio MRR</span>
-            <DollarSign className="w-4 h-4 text-consul-settled" />
+            <DollarSign className="w-4 h-4 text-consul-secondary" />
           </div>
           <div className="text-2xl font-black text-consul-ink">${totalMrr.toLocaleString()}</div>
-          <div className="text-[11px] text-consul-settled font-medium">+18.4% MoM avg</div>
+          <div className="text-[11px] text-consul-secondary font-medium">+18.4% MoM avg</div>
         </div>
 
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
           <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>SDG 8 Jobs Created</span>
-            <Briefcase className="w-4 h-4 text-consul-agent" />
+            <Briefcase className="w-4 h-4 text-consul-secondary" />
           </div>
-          <div className="text-2xl font-black text-consul-agent">+{totalJobs}</div>
+          <div className="text-2xl font-black text-consul-ink">+{totalJobs}</div>
           <div className="text-[11px] text-consul-secondary font-medium">Verified living-wage</div>
         </div>
 
@@ -120,9 +121,9 @@ export default function PortfolioPage() {
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
           <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>Grants Disbursed</span>
-            <CheckCircle2 className="w-4 h-4 text-consul-agent" />
+            <CheckCircle2 className="w-4 h-4 text-consul-secondary" />
           </div>
-          <div className="text-2xl font-black text-consul-agent">${totalGrants.toLocaleString()}</div>
+          <div className="text-2xl font-black text-consul-ink">${totalGrants.toLocaleString()}</div>
           <div className="text-[11px] text-consul-secondary font-medium">Mobile Money B2C</div>
         </div>
       </div>
@@ -171,15 +172,15 @@ export default function PortfolioPage() {
                       {s.cashRunwayMonths} mo
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-consul-agent font-bold">+{s.sdg8Jobs}</td>
-                  <td className="py-3 px-4 text-consul-agent font-mono">${s.grantDisbursedUSD.toLocaleString()}</td>
+                  <td className="py-3 px-4 text-consul-ink font-bold">+{s.sdg8Jobs}</td>
+                  <td className="py-3 px-4 text-consul-ink font-mono">${s.grantDisbursedUSD.toLocaleString()}</td>
                   <td className="py-3 px-4">
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                       s.status === 'HIGH_GROWTH'
                         ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
                         : s.status === 'AT_RISK'
                         ? 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40'
-                        : 'bg-consul-agent/10 text-consul-agent border border-consul-agent/40'
+                        : 'bg-consul-raised text-consul-secondary border border-consul-hairline'
                     }`}>
                       {s.status.replace(/_/g, ' ')}
                     </span>

@@ -112,7 +112,7 @@ export default function InvestorsPage() {
                 </div>
                 <div className="p-2 rounded-lg bg-consul-void border border-consul-hairline">
                   <span className="text-[10px] text-consul-muted block">SDG 8 Jobs</span>
-                  <span className="font-bold text-consul-agent">+{deal.sdg8Jobs}</span>
+                  <span className="font-bold text-consul-ink">+{deal.sdg8Jobs}</span>
                 </div>
               </div>
 
@@ -138,8 +138,8 @@ export default function InvestorsPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-consul-rejected">Deal Capsule Preview</span>
                 <h3 className="text-xl font-black text-consul-ink mt-0.5">{selectedDeal.startupName}</h3>
               </div>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-consul-settled/10 text-consul-settled border border-consul-settled/40 font-bold flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Verified Metrics
+              <span className="text-xs px-2.5 py-1 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline font-bold flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" /> Deal Metrics
               </span>
             </div>
 
@@ -162,7 +162,7 @@ export default function InvestorsPage() {
                   <div key={i} className="p-2.5 rounded-lg bg-consul-void border border-consul-hairline text-xs space-y-0.5">
                     <div className="flex items-center justify-between font-bold text-consul-rejected">
                       <span>{fund.name}</span>
-                      <span className="text-consul-settled">{fund.matchPct}% match</span>
+                      <span className="text-consul-ink">{fund.matchPct}% match</span>
                     </div>
                     <div className="text-consul-secondary text-[11px]">{fund.thesisNote}</div>
                   </div>
@@ -177,7 +177,7 @@ export default function InvestorsPage() {
                   onClick={() => handleCopyBlurb(selectedDeal)}
                   className="text-[11px] text-consul-rejected hover:text-consul-rejected flex items-center gap-1"
                 >
-                  {copiedId === selectedDeal.id ? <Check className="w-3 h-3 text-consul-settled" /> : <Copy className="w-3 h-3" />}
+                  {copiedId === selectedDeal.id ? <Check className="w-3 h-3 text-consul-secondary" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedId === selectedDeal.id ? 'Copied' : 'Copy Blurb'}</span>
                 </button>
               </div>

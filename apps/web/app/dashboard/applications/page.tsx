@@ -78,7 +78,7 @@ export default function AdmissionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <LayoutDashboard className="w-6 h-6 text-consul-agent" /> Admissions & Application Board
+            <LayoutDashboard className="w-6 h-6 text-consul-agent" /> Admissions & Application Board <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated 100-point rubric evaluation and SDG 8 compliance across all cohort applicants.
@@ -128,7 +128,7 @@ export default function AdmissionsPage() {
               </div>
 
               <div className="flex sm:flex-col items-center sm:items-end justify-between shrink-0">
-                <div className="text-xl font-black text-consul-agent">{app.score}<span className="text-[11px] text-consul-muted font-normal">/100</span></div>
+                <div className="text-xl font-black text-consul-ink">{app.score}<span className="text-[11px] text-consul-muted font-normal">/100</span></div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     app.status === 'STRONG_ACCEPT'
@@ -155,7 +155,7 @@ export default function AdmissionsPage() {
                   <p className="text-xs text-consul-secondary">{selectedApp.sector}</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-black text-consul-agent">{selectedApp.score}/100</div>
+                  <div className="text-2xl font-black text-consul-ink">{selectedApp.score}/100</div>
                   <span className="text-[10px] font-bold text-consul-settled">{selectedApp.status}</span>
                 </div>
               </div>
