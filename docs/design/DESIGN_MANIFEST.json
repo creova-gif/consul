@@ -1,11 +1,11 @@
 {
-  "$schema": "Consul Design Manifest — screen-to-artboard mapping + governance",
+  "$schema": "Consul Design Manifest \u2014 screen-to-artboard mapping + governance",
   "version": "1.0.0",
   "paperFile": {
     "fileId": "01M7WNTK8H4ARFAEGSBVM306D6",
     "pageId": "p-1-0",
-    "name": "Consul — Brand Identity Kit",
-    "revision": "REV A · 2026-11",
+    "name": "Consul \u2014 Brand Identity Kit",
+    "revision": "REV A \u00b7 2026-11",
     "tokenContentHash": "811c9dc5",
     "extractedAt": "2026-11-27",
     "baselineCommit": "7eff5c5"
@@ -13,56 +13,195 @@
   "tokenSourceOfTruth": "apps/web/brand/tokens.json",
   "tokenDocs": "docs/design/DESIGN_TOKENS.md",
   "screens": [
-    { "route": "/", "kind": "marketing", "artboard": "AZ-0 (07 — Website)", "status": "styled-with-cds-tokens", "notes": "Landing uses night register; OG/social rules from board 10" },
-    { "route": "/apply", "kind": "public-intake", "artboard": null, "status": "cds-derived", "notes": "Public admissions intake; [SIMULATED] scoring tag required" },
-    { "route": "/login", "kind": "auth", "artboard": null, "status": "cds-derived" },
-    { "route": "/certificate/[actionId]", "kind": "document", "artboard": "HN-0 (10 — Templates)", "status": "styled-with-cds-tokens", "notes": "Day register ONLY surface in the app — settlement certificate" },
-    { "route": "/dashboard/applications", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/captable", "kind": "product-finance", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/cofounder", "kind": "product-agent", "artboard": "95-0 (06 — Agents)", "status": "styled-with-cds-tokens", "notes": "Personas + dossier rules from board 06" },
-    { "route": "/dashboard/covenants", "kind": "product-finance", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens", "notes": "Legacy .obsidian-card surfaces — migration debt" },
-    { "route": "/dashboard/dataroom", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/decisions", "kind": "product-agent", "artboard": "95-0 (06 — Agents)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/grants", "kind": "product-finance", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/hardware", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/integrations", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/investors", "kind": "product-finance", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/memory", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/mentors", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/portfolio", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/regulatory", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/validation", "kind": "product", "artboard": "CW-0 (08 — Product UI)", "status": "styled-with-cds-tokens" },
-    { "route": "/dashboard/vault", "kind": "product-finance", "artboard": "95-0 + HN-0", "status": "styled-with-cds-tokens", "notes": "Lifecycle hue contract is load-bearing here — signature tags, settlement states" },
-    { "route": "/dashboard/workforce", "kind": "product-agent", "artboard": "95-0 (06 — Agents)", "status": "styled-with-cds-tokens", "notes": "Sigils = indigo monograms, deterministic from role" }
+    {
+      "route": "/",
+      "kind": "marketing",
+      "artboard": "AZ-0 (07 \u2014 Website)",
+      "status": "styled-with-cds-tokens",
+      "notes": "Landing uses night register; OG/social rules from board 10"
+    },
+    {
+      "route": "/apply",
+      "kind": "public-intake",
+      "artboard": null,
+      "status": "cds-derived",
+      "notes": "Public admissions intake; [SIMULATED] scoring tag required"
+    },
+    {
+      "route": "/login",
+      "kind": "auth",
+      "artboard": null,
+      "status": "cds-derived"
+    },
+    {
+      "route": "/certificate/[actionId]",
+      "kind": "document",
+      "artboard": "HN-0 (10 \u2014 Templates)",
+      "status": "styled-with-cds-tokens",
+      "notes": "Day register ONLY surface in the app \u2014 settlement certificate"
+    },
+    {
+      "route": "/dashboard/applications",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/captable",
+      "kind": "product-finance",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/cofounder",
+      "kind": "product-agent",
+      "artboard": "95-0 (06 \u2014 Agents)",
+      "status": "styled-with-cds-tokens",
+      "notes": "Personas + dossier rules from board 06"
+    },
+    {
+      "route": "/dashboard/covenants",
+      "kind": "product-finance",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens",
+      "notes": "Legacy .obsidian-card surfaces \u2014 migration debt"
+    },
+    {
+      "route": "/dashboard/dataroom",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/decisions",
+      "kind": "product-agent",
+      "artboard": "95-0 (06 \u2014 Agents)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/grants",
+      "kind": "product-finance",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/hardware",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/integrations",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/investors",
+      "kind": "product-finance",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/memory",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/mentors",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/portfolio",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/regulatory",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/validation",
+      "kind": "product",
+      "artboard": "CW-0 (08 \u2014 Product UI)",
+      "status": "styled-with-cds-tokens"
+    },
+    {
+      "route": "/dashboard/vault",
+      "kind": "product-finance",
+      "artboard": "95-0 + HN-0",
+      "status": "styled-with-cds-tokens",
+      "notes": "Lifecycle hue contract is load-bearing here \u2014 signature tags, settlement states"
+    },
+    {
+      "route": "/dashboard/workforce",
+      "kind": "product-agent",
+      "artboard": "95-0 (06 \u2014 Agents)",
+      "status": "styled-with-cds-tokens",
+      "notes": "Sigils = indigo monograms, deterministic from role"
+    }
   ],
   "shell": {
-    "components": ["AppSidebar.tsx", "AppTopBar.tsx", "CommandPalette.tsx", "SettingsModal.tsx", "AuthGate.tsx"],
-    "artboard": "CW-0 (08 — Product UI)",
+    "components": [
+      "AppSidebar.tsx",
+      "AppTopBar.tsx",
+      "CommandPalette.tsx",
+      "SettingsModal.tsx",
+      "AuthGate.tsx"
+    ],
+    "artboard": "CW-0 (08 \u2014 Product UI)",
     "status": "styled-with-cds-tokens"
   },
   "knownDeviations": [
     {
       "id": "DEV-001",
       "item": "Legacy chart components use .obsidian-card gradient surface treatment",
-      "files": ["app/components/AiInsightsCard.tsx", "app/components/RadialSpeedometer.tsx", "app/components/RevenueAreaChart.tsx", "app/components/NodeGraphCanvas.tsx", "app/components/IndexedFeedCard.tsx", "app/components/MetricSparklineTile.tsx", "app/components/EqualizerBarChart.tsx", "app/components/OverviewDonutCard.tsx", "app/dashboard/covenants/page.tsx", "app/page.tsx"],
-      "rule": "NEVER: gradients — states are discrete",
-      "disposition": "migration-debt — neutral surface sheen, not a semantic blend; queued for CDS primitive migration"
+      "files": [
+        "app/components/AiInsightsCard.tsx",
+        "app/components/RadialSpeedometer.tsx",
+        "app/components/RevenueAreaChart.tsx",
+        "app/components/NodeGraphCanvas.tsx",
+        "app/components/IndexedFeedCard.tsx",
+        "app/components/MetricSparklineTile.tsx",
+        "app/components/EqualizerBarChart.tsx",
+        "app/components/OverviewDonutCard.tsx",
+        "app/dashboard/covenants/page.tsx",
+        "app/page.tsx"
+      ],
+      "rule": "NEVER: gradients \u2014 states are discrete",
+      "disposition": "migration-debt \u2014 neutral surface sheen, not a semantic blend; queued for CDS primitive migration"
     },
     {
       "id": "DEV-002",
       "item": "Day-register semantic tokens are CDS-derived (-700 depth), not literal Paper extractions",
       "rule": "day register ink-depth values",
-      "disposition": "documented-derivation — pending design review"
+      "disposition": "documented-derivation \u2014 pending design review"
     },
     {
       "id": "DEV-003",
       "item": "consul-agent-ink #A5B4FC is a CDS extension for agent text on obsidian",
-      "disposition": "documented-derivation — pending design review"
+      "disposition": "documented-derivation \u2014 pending design review"
     },
     {
       "id": "DEV-004",
       "item": "Vendored fonts are latin subset only",
-      "disposition": "documented-limitation — extend with latin-ext when i18n requires"
+      "disposition": "documented-limitation \u2014 extend with latin-ext when i18n requires"
+    },
+    {
+      "item": "Interactive accent sweep",
+      "detail": "~97 consul-attested decorative uses across 21 page files (hover accents, links, icon tints) still borrow the reserved hue; card/component layer fixed this tranche, page-level sweep next",
+      "status": "open"
+    },
+    {
+      "item": "Agent identity markers",
+      "detail": "Emoji avatars replaced with monogram sigils in NodeGraphCanvas + IndexedFeedCard; other surfaces may still carry persona treatments",
+      "status": "partial"
     }
   ]
 }

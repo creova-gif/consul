@@ -23,8 +23,8 @@ export default function AiInsightsCard({
   headlineMetricTitle = 'Authorized Tranche Allocation',
   headlineMetricValue = '$125,000',
   segments = [
-    { label: 'Unused / Safe', percentage: 55, color: 'bg-consul-attested', dotColor: 'bg-consul-attested' },
-    { label: 'Burned', percentage: 25, color: 'bg-consul-agent', dotColor: 'bg-consul-agent' },
+    { label: 'Unused / Safe', percentage: 55, color: 'bg-consul-ink', dotColor: 'bg-consul-ink' },
+    { label: 'Burned', percentage: 25, color: 'bg-consul-secondary', dotColor: 'bg-consul-secondary' },
     { label: 'Dual-Sig Escrow', percentage: 20, color: 'bg-consul-raised', dotColor: 'bg-consul-raised' },
   ],
   onAskAi,
@@ -34,7 +34,7 @@ export default function AiInsightsCard({
       {/* Top Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-consul-hairline">
         <div className="flex items-center gap-2">
-          <span className="p-1.5 rounded-lg bg-consul-attested/10 text-consul-attested border border-consul-attested/40">
+          <span className="p-1.5 rounded-lg bg-consul-agent/10 text-consul-agent border border-consul-agent/40">
             <Sparkles className="w-3.5 h-3.5" />
           </span>
           <span className="text-xs font-semibold uppercase tracking-wider text-consul-secondary">
@@ -45,7 +45,7 @@ export default function AiInsightsCard({
           onClick={onAskAi}
           className="inline-flex items-center gap-1.5 text-xs text-consul-secondary hover:text-consul-ink px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised border border-consul-hairline transition"
         >
-          <MessageSquare className="w-3.5 h-3.5 text-consul-attested" />
+          <MessageSquare className="w-3.5 h-3.5 text-consul-secondary" />
           <span>Ask Co-Founder</span>
         </button>
       </div>
@@ -58,7 +58,7 @@ export default function AiInsightsCard({
             {insightQuote}
           </p>
           <div className="flex items-center gap-2 mt-3 text-xs text-consul-secondary">
-            <span className="w-2 h-2 rounded-full bg-consul-settled animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-consul-secondary" />
             <span>Verified against AfCFTA data residency & Delaware C-Corp covenants</span>
           </div>
         </div>
@@ -68,7 +68,7 @@ export default function AiInsightsCard({
           <div>
             <div className="flex items-center justify-between text-xs text-consul-secondary">
               <span>{headlineMetricTitle}</span>
-              <button className="text-consul-attested hover:text-consul-attested flex items-center gap-0.5 text-[11px]">
+              <button className="text-consul-secondary hover:text-consul-ink flex items-center gap-0.5 text-[11px]">
                 Audit <ArrowUpRight className="w-3 h-3" />
               </button>
             </div>

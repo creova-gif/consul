@@ -2,22 +2,12 @@
 
 import React, { useState } from 'react';
 import {
-  Sparkles,
   Play,
   RotateCcw,
   ZoomIn,
   ZoomOut,
-  Maximize2,
-  CheckCircle2,
-  Cpu,
   Layers,
-  ShieldCheck,
-  FileText,
-  Activity,
-  Flame,
-  User,
-  Sliders,
-  Share2
+  ShieldCheck
 } from 'lucide-react';
 
 interface NodeItem {
@@ -26,13 +16,21 @@ interface NodeItem {
   title: string;
   status: 'COMPLETED' | 'RUNNING' | 'PENDING';
   assignedAgent: string;
-  agentAvatar: string;
   x: number;
   y: number;
   inputs: string[];
   outputs: string[];
   tags: string[];
   metric?: string;
+}
+
+// Board 06: agents render as deterministic two-letter monogram sigils — never faces or emoji
+function sigil(role: string): string {
+  const words = role.split(/\s+/).filter(Boolean);
+  const letters = words.length > 1
+    ? words[0][0] + words[words.length - 1][0]
+    : role.slice(0, 2);
+  return letters.toUpperCase();
 }
 
 export default function NodeGraphCanvas() {
@@ -47,7 +45,6 @@ export default function NodeGraphCanvas() {
       title: 'Strategic Goal Decomposition',
       status: 'COMPLETED',
       assignedAgent: 'AutonomousResolverAgent',
-      agentAvatar: '👔',
       x: 40,
       y: 120,
       inputs: ['Founder Objective'],
@@ -61,7 +58,6 @@ export default function NodeGraphCanvas() {
       title: 'Customer Discovery & Mom Test',
       status: activeStep >= 2 ? 'RUNNING' : 'PENDING',
       assignedAgent: 'CustomerDiscoveryValidatorAgent',
-      agentAvatar: '🔥',
       x: 340,
       y: 40,
       inputs: ['DAG Spec'],
@@ -75,7 +71,6 @@ export default function NodeGraphCanvas() {
       title: 'Cap Table Dilution & Post-Money SAFE',
       status: activeStep >= 3 ? 'COMPLETED' : 'PENDING',
       assignedAgent: 'CapTableSimulator',
-      agentAvatar: '📊',
       x: 340,
       y: 220,
       inputs: ['DAG Spec'],
@@ -89,7 +84,6 @@ export default function NodeGraphCanvas() {
       title: 'GCP Cloud Run & Postgres Engine',
       status: activeStep >= 4 ? 'RUNNING' : 'PENDING',
       assignedAgent: 'EngineeringLeadAgent',
-      agentAvatar: '⚡',
       x: 650,
       y: 130,
       inputs: ['Validation Score', 'Cap Table JSON'],
@@ -113,9 +107,9 @@ export default function NodeGraphCanvas() {
   };
 
   return (
-    <div className="relative w-full rounded-3xl border border-consul-hairline bg-[#07090e] overflow-hidden shadow-2xl">
+    <div className="relative w-full rounded-3xl border border-consul-hairline bg-consul-void overflow-hidden">
       {/* Top Canvas Header Bar */}
-      <div className="px-6 py-4 border-b border-consul-hairline bg-consul-void backdrop-blur-md flex flex-wrap items-center justify-between gap-4 z-20 relative">
+      <div className="px-6 py-4 border-b border-consul-hairline bg-consul-void flex flex-wrap items-center justify-between gap-4 z-20 relative">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-consul-agent/10 border border-consul-agent/40 text-consul-agent">
             <Layers className="w-4 h-4" />
@@ -123,8 +117,8 @@ export default function NodeGraphCanvas() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-consul-ink tracking-tight">Workforce Execution DAG</h2>
-              <span className="px-2 py-0.5 rounded-full bg-consul-settled/10 border border-consul-settled/40 text-consul-settled font-mono text-[10px]">
-                ● Live Reactive Graph
+              <span className="px-2 py-0.5 rounded-sm border border-dashed border-consul-muted text-consul-muted font-mono text-[10px]">
+                [SIMULATED] deterministic preview
               </span>
             </div>
             <p className="text-xs text-consul-secondary">
@@ -138,10 +132,10 @@ export default function NodeGraphCanvas() {
           <button
             onClick={handleRunDag}
             disabled={isSimulating}
-            className="px-4 py-2 rounded-xl bg-consul-panel hover: hover: text-consul-muted font-bold transition flex items-center gap-2 shadow-lg shadow-consul-attested/20 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink font-bold transition flex items-center gap-2 disabled:opacity-50"
           >
             <Play className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
-            <span>{isSimulating ? 'Executing Graph...' : 'Execute DAG'}</span>
+            <span>{isSimulating ? 'Simulating...' : 'Simulate DAG'}</span>
           </button>
           <button
             onClick={() => { setActiveStep(1); }}
@@ -158,95 +152,28 @@ export default function NodeGraphCanvas() {
         className="w-full h-[480px] bg-dot-grid relative overflow-hidden"
         style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'top left' }}
       >
-        {/* SVG Laser Connecting Lines (Samples 2 & 3) */}
+        {/* DAG edges — static hairline dash; indigo flow only on the in-flight edge
+            while a simulated run is playing (board 06: pulse only while a run is live) */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
-          <defs>
-            <linearGradient id="laserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#818cf8" stopOpacity="0.8" />
-            </linearGradient>
-            <linearGradient id="laserGradGreen" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#34d399" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.9" />
-            </linearGradient>
-          </defs>
-
-          {/* Node 1 to Node 2 (Top Branch) */}
-          <path
-            d="M 260 160 C 290 160, 310 90, 340 90"
-            fill="none"
-            stroke="url(#laserGradGreen)"
-            strokeWidth="2.5"
-            className="laser-line"
-          />
-
-          {/* Node 1 to Node 3 (Bottom Branch) */}
-          <path
-            d="M 260 180 C 290 180, 310 270, 340 270"
-            fill="none"
-            stroke="url(#laserGrad)"
-            strokeWidth="2.5"
-            className="laser-line"
-          />
-
-          {/* Node 2 to Node 4 */}
-          <path
-            d="M 560 90 C 600 90, 610 170, 650 170"
-            fill="none"
-            stroke="url(#laserGradGreen)"
-            strokeWidth="2.5"
-            className="laser-line"
-          />
-
-          {/* Node 3 to Node 4 */}
-          <path
-            d="M 560 270 C 600 270, 610 190, 650 190"
-            fill="none"
-            stroke="url(#laserGrad)"
-            strokeWidth="2.5"
-            className="laser-line"
-          />
+          {[
+            { d: 'M 260 160 C 290 160, 310 90, 340 90', step: 2 },
+            { d: 'M 260 180 C 290 180, 310 270, 340 270', step: 3 },
+            { d: 'M 560 90 C 600 90, 610 170, 650 170', step: 4 },
+            { d: 'M 560 270 C 600 270, 610 190, 650 190', step: 4 },
+          ].map((edge, i) => {
+            const isLive = isSimulating && activeStep === edge.step;
+            return (
+              <path
+                key={i}
+                d={edge.d}
+                fill="none"
+                stroke={isLive ? 'var(--consul-agent)' : 'var(--consul-hairline)'}
+                strokeWidth="2.5"
+                className={isLive ? 'laser-line laser-line--live' : 'laser-line'}
+              />
+            );
+          })}
         </svg>
-
-        {/* Collaborative Multi-Agent Live Cursors (Exact match from Sample 2) */}
-        {/* Cursor: Paul (CFO) */}
-        <div
-          className="absolute z-20 flex items-center gap-1.5 pointer-events-none transition-all duration-700"
-          style={{ left: '460px', top: '300px' }}
-        >
-          <svg className="w-4 h-4 text-consul-pending fill-current drop-shadow-md" viewBox="0 0 24 24">
-            <path d="M0 0l7 20 4-7 8-3z" />
-          </svg>
-          <span className="px-2 py-0.5 rounded-full bg-consul-pending text-consul-muted font-bold text-[10px] shadow-lg">
-            Paul (CFO Agent)
-          </span>
-        </div>
-
-        {/* Cursor: Mario (Red Team) */}
-        <div
-          className="absolute z-20 flex items-center gap-1.5 pointer-events-none transition-all duration-700"
-          style={{ left: '480px', top: '120px' }}
-        >
-          <svg className="w-4 h-4 text-consul-rejected fill-current drop-shadow-md" viewBox="0 0 24 24">
-            <path d="M0 0l7 20 4-7 8-3z" />
-          </svg>
-          <span className="px-2 py-0.5 rounded-full bg-consul-rejected text-consul-ink font-bold text-[10px] shadow-lg">
-            Mario (Red Team)
-          </span>
-        </div>
-
-        {/* Cursor: Kate (Legal) */}
-        <div
-          className="absolute z-20 flex items-center gap-1.5 pointer-events-none transition-all duration-700"
-          style={{ left: '720px', top: '220px' }}
-        >
-          <svg className="w-4 h-4 text-consul-attested fill-current drop-shadow-md" viewBox="0 0 24 24">
-            <path d="M0 0l7 20 4-7 8-3z" />
-          </svg>
-          <span className="px-2 py-0.5 rounded-full bg-consul-attested text-consul-muted font-bold text-[10px] shadow-lg">
-            Kate (Compliance)
-          </span>
-        </div>
 
         {/* Render Node Cards */}
         {nodes.map((node) => {
@@ -258,21 +185,23 @@ export default function NodeGraphCanvas() {
               key={node.id}
               className={`absolute z-10 w-56 obsidian-card rounded-2xl p-4 border transition-all duration-300 ${
                 isRunning
-                  ? 'border-consul-attested/80 shadow-lg shadow-consul-attested/20 ring-1 ring-consul-attested/50'
+                  ? 'border-consul-agent/80 ring-1 ring-consul-agent/50'
                   : isDone
                   ? 'border-consul-settled/50'
                   : 'border-consul-hairline opacity-70'
               }`}
               style={{ left: `${node.x}px`, top: `${node.y}px` }}
             >
-              {/* Port dots */}
+              {/* Port dots — indigo hairline: agent identity, not state */}
               <div className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-consul-panel border-2 border-consul-agent" />
-              <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-consul-panel border-2 border-consul-attested" />
+              <div className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-consul-panel border-2 border-consul-agent" />
 
               {/* Node Header */}
               <div className="flex items-center justify-between pb-2 border-b border-consul-hairline text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base">{node.agentAvatar}</span>
+                  <span className="w-6 h-6 rounded-sm border border-consul-agent/60 bg-consul-agent/10 text-consul-agent font-mono text-[10px] flex items-center justify-center">
+                    {sigil(node.role)}
+                  </span>
                   <span className="font-semibold text-consul-ink">{node.role}</span>
                 </div>
                 <span
@@ -280,8 +209,8 @@ export default function NodeGraphCanvas() {
                     isDone
                       ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
                       : isRunning
-                      ? 'bg-consul-attested/10 text-consul-attested border border-consul-attested/60 animate-pulse'
-                      : 'bg-consul-panel text-consul-muted'
+                      ? 'bg-consul-agent/10 text-consul-agent border border-consul-agent/60 animate-pulse'
+                      : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
                   }`}
                 >
                   {node.status}
@@ -298,9 +227,9 @@ export default function NodeGraphCanvas() {
                 </div>
               </div>
 
-              {/* Metric & Tags */}
+              {/* Metric & Tags — simulated values stay neutral; attested is reserved */}
               <div className="pt-2 border-t border-consul-hairline flex items-center justify-between text-[10px]">
-                <span className="font-mono text-consul-attested font-bold bg-consul-attested/10 px-1.5 py-0.5 rounded border border-consul-attested/40">
+                <span className="font-mono text-consul-secondary font-bold bg-consul-panel px-1.5 py-0.5 rounded border border-consul-hairline">
                   {node.metric}
                 </span>
                 <div className="flex gap-1">
@@ -315,31 +244,28 @@ export default function NodeGraphCanvas() {
           );
         })}
 
-        {/* Isometric 3D Compliance Audit Floating Widget (Sample 3 Inspired) */}
-        <div className="absolute right-6 bottom-6 z-20 w-48 obsidian-card rounded-2xl p-3.5 border border-consul-hairline shadow-2xl backdrop-blur-md hidden md:block">
+        {/* Compliance widget — deterministic sample, not live audit state */}
+        <div className="absolute right-6 bottom-6 z-20 w-48 obsidian-card rounded-2xl p-3.5 border border-dashed border-consul-muted hidden md:block">
           <div className="flex items-center justify-between text-xs text-consul-secondary pb-2 border-b border-consul-hairline">
             <span className="font-bold flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-consul-settled" />
+              <ShieldCheck className="w-3.5 h-3.5 text-consul-secondary" />
               Compliance Audit
             </span>
-            <span className="font-mono text-consul-settled text-[10px] font-bold">47%</span>
+            <span className="font-mono text-consul-muted text-[9px]">[SIMULATED]</span>
           </div>
 
-          {/* 3D Wireframe Mesh Graphic */}
+          {/* Wireframe mesh — neutral ramp, decorative only */}
           <div className="relative h-20 my-2 flex items-center justify-center">
             <svg viewBox="0 0 120 70" className="w-full h-full opacity-70">
-              {/* Isometric grid lines */}
-              <path d="M 10 40 L 60 15 L 110 40 L 60 65 Z" fill="none" stroke="#22d3ee" strokeWidth="1" />
-              <path d="M 20 40 L 60 20 L 100 40 L 60 60 Z" fill="none" stroke="#818cf8" strokeWidth="1" strokeDasharray="2,2" />
-              <path d="M 30 40 L 60 25 L 90 40 L 60 55 Z" fill="none" stroke="#34d399" strokeWidth="1" />
-              {/* Highlight Peak Node */}
-              <circle cx="60" cy="15" r="3" fill="#34d399" className="animate-ping" />
-              <circle cx="60" cy="15" r="2.5" fill="#34d399" />
+              <path d="M 10 40 L 60 15 L 110 40 L 60 65 Z" fill="none" stroke="var(--consul-hairline)" strokeWidth="1" />
+              <path d="M 20 40 L 60 20 L 100 40 L 60 60 Z" fill="none" stroke="var(--consul-agent)" strokeOpacity="0.5" strokeWidth="1" strokeDasharray="2,2" />
+              <path d="M 30 40 L 60 25 L 90 40 L 60 55 Z" fill="none" stroke="var(--consul-muted)" strokeWidth="1" />
+              <circle cx="60" cy="15" r="2.5" fill="var(--consul-secondary)" />
             </svg>
           </div>
 
-          <div className="text-[10px] text-consul-secondary leading-tight">
-            14 of 30 structural AfCFTA & Delaware covenants checked
+          <div className="text-[10px] text-consul-muted leading-tight">
+            Covenant-coverage visualization — deterministic sample
           </div>
         </div>
       </div>
@@ -368,8 +294,8 @@ export default function NodeGraphCanvas() {
 
         <div className="flex items-center gap-3 text-[11px]">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-consul-settled animate-pulse" />
-            <span>4 Agents Synchronized</span>
+            <span className="w-2 h-2 rounded-full bg-consul-agent" />
+            <span>4 roles — deterministic preview</span>
           </span>
           <span className="hidden sm:inline text-consul-muted">|</span>
           <span className="hidden sm:inline font-mono text-consul-muted">Auto-save: .consul/workforce.md</span>

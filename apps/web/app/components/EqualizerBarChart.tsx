@@ -26,7 +26,7 @@ export default function EqualizerBarChart({
       <div>
         <div className="flex items-center justify-between text-xs text-consul-secondary">
           <span className="font-medium uppercase tracking-wider text-[11px]">{title}</span>
-          <span className="text-consul-settled font-mono font-bold">{percentage}% Capacity</span>
+          <span className="text-consul-secondary font-mono font-bold">{percentage}% Capacity</span>
         </div>
         <div className="flex items-baseline gap-2 mt-2">
           <span className="text-3xl font-extrabold font-mono text-consul-ink tracking-tight">{totalCount}</span>
@@ -52,7 +52,7 @@ export default function EqualizerBarChart({
                   style={{ height: `${barHeight}%` }}
                   className={`w-full rounded-sm transition-all duration-300 ${
                     isFilled
-                      ? 'bg-consul-panel   shadow-sm shadow-consul-attested/20 group-hover: group-hover:to-white'
+                      ? 'bg-consul-agent group-hover:bg-consul-agent/80'
                       : 'bg-consul-raised/80 group-hover:bg-consul-raised'
                   }`}
                 />
@@ -65,7 +65,7 @@ export default function EqualizerBarChart({
         <div className="flex items-center justify-between text-[10px] text-consul-muted font-mono mt-2 pt-2 border-t border-consul-hairline">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-consul-attested" />
+              <span className="w-2 h-2 rounded-full bg-consul-agent" />
               <span className="text-consul-secondary">Autonomous</span>
             </span>
             <span className="flex items-center gap-1">
@@ -80,7 +80,7 @@ export default function EqualizerBarChart({
       {/* Bottom Summary Pill */}
       <div className="p-2.5 rounded-xl bg-consul-void border border-consul-hairline flex items-center justify-between text-xs">
         <span className="text-consul-secondary">Peak Orchestration Velocity</span>
-        <span className="font-mono text-consul-attested font-semibold">14.2 req/sec</span>
+        <span className="font-mono text-consul-secondary font-semibold">14.2 req/sec</span>
       </div>
     </div>
   );

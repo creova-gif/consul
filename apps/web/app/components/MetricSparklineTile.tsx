@@ -18,34 +18,36 @@ export default function MetricSparklineTile({
   subtitle = 'vs trailing 30d baseline',
   theme = 'emerald',
 }: MetricSparklineTileProps) {
+  // CDS dataviz rule: tile accents differentiate on the neutral ramp + agent
+  // indigo; reserved lifecycle hues are never borrowed for metric decoration
   const themeStyles = {
     gold: {
-      border: 'border-consul-pending/30',
-      bg: 'bg-consul-pending/10',
-      text: 'text-consul-pending',
-      stroke: '#f59e0b',
-      iconBg: 'bg-consul-pending/20 text-consul-pending border-consul-pending/40',
+      border: 'border-consul-hairline',
+      bg: 'bg-consul-panel',
+      text: 'text-consul-secondary',
+      stroke: '#8A8D98',
+      iconBg: 'bg-consul-raised text-consul-muted border-consul-hairline',
     },
     emerald: {
-      border: 'border-consul-settled/30',
-      bg: 'bg-consul-settled/10',
-      text: 'text-consul-settled',
-      stroke: '#10b981',
-      iconBg: 'bg-consul-settled/20 text-consul-settled border-consul-settled/40',
+      border: 'border-consul-hairline',
+      bg: 'bg-consul-panel',
+      text: 'text-consul-ink',
+      stroke: '#C9CBD4',
+      iconBg: 'bg-consul-raised text-consul-secondary border-consul-hairline',
     },
     purple: {
       border: 'border-consul-agent/30',
       bg: 'bg-consul-agent/10',
       text: 'text-consul-agent',
-      stroke: '#8b5cf6',
+      stroke: '#6366F1',
       iconBg: 'bg-consul-agent/20 text-consul-agent border-consul-agent/40',
     },
     cyan: {
-      border: 'border-consul-attested/30',
-      bg: 'bg-consul-attested/10',
-      text: 'text-consul-attested',
-      stroke: '#06b6d4',
-      iconBg: 'bg-consul-attested/20 text-consul-attested border-consul-attested/40',
+      border: 'border-consul-hairline',
+      bg: 'bg-consul-panel',
+      text: 'text-consul-ink',
+      stroke: '#F2F1EC',
+      iconBg: 'bg-consul-raised text-consul-ink border-consul-hairline',
     },
   }[theme];
 

@@ -35,14 +35,16 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
       {/* Left side: Index Number + Content */}
       <div className="flex items-start sm:items-center gap-5 flex-1">
         {/* Subtle Large Index Number (Matching Sample 1) */}
-        <span className="font-mono text-2xl sm:text-3xl font-extrabold text-consul-muted group-hover:text-consul-attested/50 transition-colors duration-200 select-none">
+        <span className="font-mono text-2xl sm:text-3xl font-extrabold text-consul-muted group-hover:text-consul-secondary transition-colors duration-200 select-none">
           {item.index}
         </span>
 
-        {/* Thumbnail or Badge */}
-        <div className="relative w-14 h-14 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
-          <span className="text-2xl">{item.author.avatar}</span>
-          <span className="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-consul-void text-[9px] font-mono text-consul-attested border border-consul-hairline">
+        {/* Sigil — board 06: deterministic monogram, indigo hairline, never emoji */}
+        <div className="relative w-14 h-14 rounded-xl bg-consul-panel border border-consul-agent/40 flex items-center justify-center shrink-0 overflow-hidden">
+          <span className="font-mono text-sm text-consul-agent">
+            {item.author.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+          </span>
+          <span className="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-consul-void text-[9px] font-mono text-consul-secondary border border-consul-hairline">
             {item.duration}
           </span>
         </div>
@@ -50,7 +52,7 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
         {/* Title & Metadata */}
         <div className="space-y-1.5 flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-consul-agent bg-consul-agent/10 px-2 py-0.5 rounded border border-consul-agent/40">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-consul-secondary bg-consul-panel px-2 py-0.5 rounded border border-consul-hairline">
               {item.category}
             </span>
             <span className="text-consul-muted text-xs">•</span>
@@ -60,7 +62,7 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
             </span>
           </div>
 
-          <h3 className="text-sm font-bold text-consul-ink tracking-tight truncate group-hover:text-consul-attested transition">
+          <h3 className="text-sm font-bold text-consul-ink tracking-tight truncate group-hover:text-consul-secondary transition">
             {item.title}
           </h3>
 
@@ -69,9 +71,9 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
             <div className="flex items-center gap-1.5">
               <span className="relative flex h-2 w-2">
                 {item.author.isOnline && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-consul-settled opacity-75" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-consul-agent opacity-75" />
                 )}
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${item.author.isOnline ? 'bg-consul-settled' : 'bg-consul-raised'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${item.author.isOnline ? 'bg-consul-agent' : 'bg-consul-raised'}`} />
               </span>
               <span className="text-consul-secondary font-medium text-xs">{item.author.name}</span>
               <span className="text-consul-muted text-[11px]">({item.author.role})</span>
@@ -92,10 +94,10 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
       <div className="flex items-center gap-2 justify-end shrink-0 border-t md:border-t-0 border-consul-hairline pt-3 md:pt-0">
         <button
           onClick={item.onAction}
-          className="px-3.5 py-1.5 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink text-xs font-semibold flex items-center gap-1.5 transition group-hover:border-consul-attested/50"
+          className="px-3.5 py-1.5 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink text-xs font-semibold flex items-center gap-1.5 transition group-hover:border-consul-muted"
         >
           <span>{item.actionText || 'Review'}</span>
-          <ArrowRight className="w-3.5 h-3.5 text-consul-secondary group-hover:text-consul-attested group-hover:translate-x-0.5 transition" />
+          <ArrowRight className="w-3.5 h-3.5 text-consul-secondary group-hover:text-consul-ink group-hover:translate-x-0.5 transition" />
         </button>
       </div>
     </div>

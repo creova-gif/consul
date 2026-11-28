@@ -58,7 +58,7 @@ export default function RevenueAreaChart() {
             <span className="text-3xl font-black font-mono text-consul-ink tracking-tight">
               ${activePoint.value}K
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-consul-settled/10 border border-consul-settled/40 text-consul-settled font-mono text-xs flex items-center gap-1 font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-consul-panel border border-consul-hairline text-consul-secondary font-mono text-xs flex items-center gap-1 font-bold">
               <TrendingUp className="w-3 h-3" /> +27.4% vs trailing 30d
             </span>
           </div>
@@ -70,7 +70,7 @@ export default function RevenueAreaChart() {
         {/* Date Filter & Tooling */}
         <div className="flex items-center gap-2">
           <button className="px-3 py-1.5 rounded-xl bg-consul-panel border border-consul-hairline text-consul-secondary hover:text-consul-ink text-xs font-medium flex items-center gap-2 transition">
-            <Calendar className="w-3.5 h-3.5 text-consul-attested" />
+            <Calendar className="w-3.5 h-3.5 text-consul-muted" />
             <span>Apr 16 - May 15, 2026</span>
             <ChevronDown className="w-3 h-3 text-consul-muted" />
           </button>
@@ -82,7 +82,7 @@ export default function RevenueAreaChart() {
         {/* Floating Tooltip Pill (Sample 4) */}
         {activePoint && (
           <div
-            className="absolute z-20 -top-2 bg-consul-void border border-consul-attested/50 rounded-xl px-3 py-1.5 shadow-xl text-xs backdrop-blur-md pointer-events-none transition-all duration-200"
+            className="absolute z-20 -top-2 bg-consul-void border border-consul-hairline rounded-xl px-3 py-1.5 shadow-xl text-xs pointer-events-none transition-all duration-200"
             style={{
               left: `${(hoveredIdx / (DEFAULT_SERIES.length - 1)) * 80 + 10}%`,
               transform: 'translateX(-50%)',
@@ -92,7 +92,7 @@ export default function RevenueAreaChart() {
             <div className="flex items-center gap-2 mt-0.5 font-mono">
               <span className="text-consul-ink font-bold">MRR: ${activePoint.value}K</span>
               <span className="text-consul-muted">|</span>
-              <span className="text-consul-rejected">Burn: ${activePoint.burn}K</span>
+              <span className="text-consul-secondary">Burn: ${activePoint.burn}K</span>
             </div>
           </div>
         )}
@@ -100,8 +100,8 @@ export default function RevenueAreaChart() {
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
           <defs>
             <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#C9CBD4" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#C9CBD4" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -122,7 +122,7 @@ export default function RevenueAreaChart() {
           <path d={areaD} fill="url(#revenueGrad)" />
 
           {/* Smooth Line */}
-          <path d={pathD} fill="none" stroke="#22d3ee" strokeWidth="2.5" />
+          <path d={pathD} fill="none" stroke="var(--consul-secondary)" strokeWidth="2.5" />
 
           {/* Interactive Data Nodes */}
           {points.map((p, i) => {
@@ -137,14 +137,14 @@ export default function RevenueAreaChart() {
                 {/* Hit target */}
                 <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
                 {isHovered && (
-                  <circle cx={p.x} cy={p.y} r="7" fill="#22d3ee" opacity="0.4" className="animate-ping" />
+                  <circle cx={p.x} cy={p.y} r="7" fill="none" stroke="var(--consul-secondary)" opacity="0.4" />
                 )}
                 <circle
                   cx={p.x}
                   cy={p.y}
                   r={isHovered ? '5' : '3.5'}
-                  fill={isHovered ? '#22d3ee' : '#08090d'}
-                  stroke="#22d3ee"
+                  fill={isHovered ? 'var(--consul-secondary)' : 'var(--consul-void)'}
+                  stroke="var(--consul-secondary)"
                   strokeWidth="2"
                 />
               </g>
@@ -158,8 +158,8 @@ export default function RevenueAreaChart() {
             <button
               key={i}
               onClick={() => setHoveredIdx(i)}
-              className={`hover:text-consul-attested transition ${
-                i === hoveredIdx ? 'text-consul-attested font-bold' : ''
+              className={`hover:text-consul-ink transition ${
+                i === hoveredIdx ? 'text-consul-ink font-bold' : ''
               }`}
             >
               {d.shortDate}

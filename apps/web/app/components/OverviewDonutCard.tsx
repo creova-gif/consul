@@ -23,9 +23,9 @@ export default function OverviewDonutCard({
   totalPercent = '+23%',
   totalLabel = 'Total Net Growth',
   breakdown = [
-    { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#22d3ee', dotBg: 'bg-consul-attested' },
-    { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#818cf8', dotBg: 'bg-consul-agent' },
-    { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#34d399', dotBg: 'bg-consul-settled' },
+    { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#F2F1EC', dotBg: 'bg-consul-ink' },
+    { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#C9CBD4', dotBg: 'bg-consul-secondary' },
+    { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#8A8D98', dotBg: 'bg-consul-muted' },
   ],
 }: OverviewDonutCardProps) {
   // SVG Donut calculation
@@ -57,7 +57,7 @@ export default function OverviewDonutCard({
               cx={size / 2}
               cy={size / 2}
               r={radius}
-              stroke="rgba(255, 255, 255, 0.08)"
+              stroke="var(--consul-hairline)"
               strokeWidth={strokeWidth}
               fill="transparent"
             />
@@ -102,7 +102,7 @@ export default function OverviewDonutCard({
               </div>
               <div className="flex items-center gap-2 font-mono text-[11px]">
                 <span className="text-consul-ink font-bold">{item.percentage}%</span>
-                <span className="text-consul-settled text-[10px] bg-consul-settled/10 px-1 py-0.2 rounded border border-consul-settled/40">
+                <span className="text-consul-secondary text-[10px] bg-consul-panel px-1 py-0.2 rounded border border-consul-hairline">
                   {item.delta}
                 </span>
               </div>

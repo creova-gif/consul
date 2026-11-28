@@ -78,3 +78,28 @@ Paper is the visual source of truth. To change a token: update Paper
 → regenerate `brand/tokens.json` → update `globals.css` → update
 Tailwind config → update this file. All four are checked in one PR;
 `docs/design/DESIGN_CHANGE_POLICY.md` gates who may approve.
+
+## CDS-derived rules (pending design review)
+
+### Data-visualization palette
+The Paper kit defines no categorical dataviz palette. Rule: categorical
+series differentiate on the **neutral ramp only** — `ink #F2F1EC`,
+`secondary #C9CBD4`, `muted #8A8D98`, `raised/hairline` for baselines.
+Reserved hues never carry data: a breach bar earns `rejected` only when the
+datum IS a rejection/breach state. Agent-derived series may use `agent`
+indigo (identity, not state). Implemented in RadialSpeedometer,
+RevenueAreaChart, OverviewDonutCard, EqualizerBarChart, MetricSparklineTile,
+AiInsightsCard.
+
+### Interactive accent
+Hover/focus affordances brighten on the neutral ramp
+(`hairline → muted`, `secondary → ink`). `attested` cyan is not a general
+interactive accent — it means signed/verified, and is preserved only where
+the element genuinely carries that state (vault signature chips, attestation
+markers). Page-level sweep of remaining accent-borrow usages is tracked in
+DESIGN_MANIFEST.json knownDeviations.
+
+### Simulation disclosure
+`[SIMULATED]` artifacts: dashed `consul-muted` border, mono tag, never
+animate. Edge flow animation allowed only while a user-initiated run is
+actively playing (`laser-line--live`).
