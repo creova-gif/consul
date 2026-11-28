@@ -128,10 +128,10 @@ export default function GrantsPage() {
               <div className="flex items-center gap-2">
                 <span className="text-lg font-black text-consul-ink">${claim.grantAmountUSD.toLocaleString()}</span>
                 <span
-                  className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
+                  className={`${
                     claim.status === 'DISBURSED'
- ? ' border '
- : ' border '
+ ? 'cds-tag cds-tag--settled'
+ : 'cds-tag cds-tag--pending'
                   }`}
                 >
                   {claim.status.replace(/_/g, ' ')}

@@ -381,12 +381,12 @@ export default function ValidationPage() {
                 <div className="text-right">
                   <div className="text-xs text-consul-secondary">False Compliment Risk</div>
                   <span
-                    className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mt-1 ${
+                    className={`inline-block mt-1 ${
                       result.falsePositiveComplimentRisk === 'LOW'
- ? ' border '
+ ? 'cds-tag cds-tag--settled'
                         : result.falsePositiveComplimentRisk === 'MODERATE'
- ? ' border '
- : ' border '
+ ? 'cds-tag cds-tag--pending'
+ : 'cds-tag cds-tag--rejected'
                     }`}
                   >
                     {result.falsePositiveComplimentRisk} RISK

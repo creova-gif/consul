@@ -388,8 +388,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div className="space-y-4">
               <div className={`rounded-xl p-4 flex items-start gap-3 border ${
                 daysRemaining83b <= 5
- ? ''
- : ''
+ ? 'border-consul-rejected/50 bg-consul-rejected/5'
+ : 'border-consul-pending/50 bg-consul-pending/5'
               }`}>
                 <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected' : 'text-consul-pending'}`} />
                 <div className="space-y-2 flex-1">

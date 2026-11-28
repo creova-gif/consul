@@ -306,10 +306,10 @@ export default function IntegrationsDashboardPage() {
                   <div className={`w-12 h-12 rounded-xl bg-consul-panel ${item.iconBg} flex items-center justify-center text-consul-ink shadow-md font-bold text-lg`}>
                     {item.name[0]}
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border flex items-center gap-1 ${
+                  <span className={`flex items-center gap-1 ${
                     isConnected
- ? ''
-                      : 'bg-consul-raised border-consul-hairline text-consul-secondary'
+ ? 'cds-tag cds-tag--settled'
+                      : 'cds-tag cds-tag--neutral'
                   }`}>
                     {isConnected ? (
                       <>

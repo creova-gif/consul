@@ -239,7 +239,7 @@ export default function VaultPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <KeyRound className="w-6 h-6 text-consul-pending" /> Cryptographic Approval Vault
+            <KeyRound className="w-6 h-6 text-consul-secondary" /> Cryptographic Approval Vault
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Human-in-the-Loop (HITL) multi-signature consensus for high-consequence payouts, grants, and cap table changes.
@@ -247,7 +247,7 @@ export default function VaultPage() {
         </div>
 
         <div className="flex items-center gap-2">
- <span className="cds-tag cds-tag--pending px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5">
+ <span className="cds-tag cds-tag--attested flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5" /> Dual-Signature Policy Active
           </span>
         </div>
@@ -256,7 +256,7 @@ export default function VaultPage() {
       {/* Role Signing Identity Switcher */}
       <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <UserCheck className="w-4 h-4 text-consul-pending" />
+          <UserCheck className="w-4 h-4 text-consul-secondary" />
           <span className="text-consul-secondary font-semibold">Active Signer Identity:</span>
           <span className="font-mono text-consul-ink bg-consul-void px-2.5 py-1 rounded-lg border border-consul-hairline">
             {signerName} ({selectedRole})
@@ -298,16 +298,16 @@ export default function VaultPage() {
       {/* Pending Actions Queue */}
       <div className="space-y-4">
         <h2 className="text-sm font-bold text-consul-ink uppercase tracking-wider flex items-center gap-2">
-          <Clock className="w-4 h-4 text-consul-pending" /> Pending Consequential Action Requests
+          <Clock className="w-4 h-4 text-consul-secondary" /> Pending Consequential Action Requests
         </h2>
 
         {fetchError && (
- <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3">
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected rounded-xl px-4 py-3">
             {fetchError}
           </div>
         )}
         {signError && (
- <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3">
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected rounded-xl px-4 py-3">
             {signError}
           </div>
         )}
@@ -338,7 +338,7 @@ export default function VaultPage() {
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-void text-consul-secondary border border-consul-hairline">
                       {action.actionId}
                     </span>
- <span className="cds-tag cds-tag--pending text-xs font-bold px-2 py-0.5 rounded-full border ">
+ <span className="cds-tag cds-tag--neutral">
                       {action.securityTier}
                     </span>
                   </div>
@@ -352,10 +352,10 @@ export default function VaultPage() {
                   <div className="text-xs text-consul-secondary">Authorized Capital</div>
                   <div className="text-xl font-black text-consul-ink">${(action.amountUSD ?? 0).toLocaleString()}</div>
                   <span
-                    className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    className={`inline-block mt-1 ${
                       action.status === 'APPROVED'
- ? ' border '
- : ' border '
+ ? 'cds-tag cds-tag--attested'
+ : 'cds-tag cds-tag--neutral'
                     }`}
                   >
                     {action.signatures.length} OF {action.requiredSignaturesCount} SIGNED
@@ -445,10 +445,10 @@ export default function VaultPage() {
       {audit.length > 0 && (
         <div className="space-y-4">
           <h2 className="text-sm font-bold text-consul-ink uppercase tracking-wider flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-consul-settled" /> Settlement Ledger
+            <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Settlement Ledger
           </h2>
           {ledgerError && (
- <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3">
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected rounded-xl px-4 py-3">
               {ledgerError}
             </div>
           )}
@@ -486,14 +486,14 @@ export default function VaultPage() {
                   <div className="flex items-center gap-3 shrink-0">
                     <span className="font-mono text-consul-secondary">${(entry.amountUSD ?? 0).toLocaleString()}</span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${
+                      className={`${
                         entry.executionState === 'CONFIRMED'
- ? ' border '
+ ? 'cds-tag cds-tag--settled'
                           : entry.executionState === 'EXECUTING'
- ? ' border '
+ ? 'cds-tag cds-tag--pending'
                             : entry.status === 'APPROVED'
- ? ' border '
- : ' border '
+ ? 'cds-tag cds-tag--attested'
+ : 'cds-tag cds-tag--neutral'
                       }`}
                     >
                       {entry.executionState === 'CONFIRMED'
@@ -581,7 +581,7 @@ export default function VaultPage() {
                       <button
                         onClick={() => handleConfirm(entry.actionId)}
                         disabled={ledgerBusy === entry.actionId || !attestForm.externalRef.trim() || !attestForm.proof.trim() || !attestForm.attestedBy.trim()}
- className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg hover: border text-xs font-bold transition disabled:opacity-40 flex items-center gap-1.5"
+ className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-consul-void text-xs font-bold transition disabled:opacity-40 flex items-center gap-1.5"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" /> {ledgerBusy === entry.actionId ? 'Confirming…' : 'Confirm Settlement'}
                       </button>

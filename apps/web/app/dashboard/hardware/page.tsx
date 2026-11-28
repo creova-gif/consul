@@ -122,10 +122,10 @@ export default function HardwarePage() {
                 <p className="text-xs text-consul-secondary">{dev.deviceType}</p>
               </div>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                className={`${
                   dev.status === 'ONLINE'
- ? ' border '
- : ' border '
+ ? 'cds-tag cds-tag--settled'
+ : 'cds-tag cds-tag--neutral'
                 }`}
               >
                 {dev.status}

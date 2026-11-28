@@ -130,12 +130,12 @@ export default function AdmissionsPage() {
               <div className="flex sm:flex-col items-center sm:items-end justify-between shrink-0">
                 <div className="text-xl font-black text-consul-ink">{app.score}<span className="text-[11px] text-consul-muted font-normal">/100</span></div>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                  className={`${
                     app.status === 'STRONG_ACCEPT'
- ? ' border '
+ ? 'cds-tag cds-tag--settled'
                       : app.status === 'ACCEPT_TO_INTERVIEW'
-                      ? 'bg-consul-agent/10 text-consul-agent border border-consul-agent/40'
- : ' border '
+                      ? 'cds-tag cds-tag--agent'
+ : 'cds-tag cds-tag--pending'
                   }`}
                 >
                   {app.status.replace(/_/g, ' ')}

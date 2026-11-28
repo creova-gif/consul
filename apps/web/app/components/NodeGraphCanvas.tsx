@@ -205,12 +205,12 @@ export default function NodeGraphCanvas() {
                   <span className="font-semibold text-consul-ink">{node.role}</span>
                 </div>
                 <span
-                  className={`text-[9px] font-mono px-2 py-0.5 rounded-full ${
+                  className={`${
                     isDone
- ? ' border '
+ ? 'cds-tag cds-tag--settled'
                       : isRunning
-                      ? 'bg-consul-agent/10 text-consul-agent border border-consul-agent/60 animate-pulse'
- : ' border '
+                      ? 'cds-tag cds-tag--agent animate-pulse'
+ : 'cds-tag cds-tag--neutral'
                   }`}
                 >
                   {node.status}

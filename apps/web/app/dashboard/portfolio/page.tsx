@@ -168,19 +168,19 @@ export default function PortfolioPage() {
                   </td>
                   <td className="py-3 px-4">${s.monthlyBurn.toLocaleString()}</td>
                   <td className="py-3 px-4">
- <span className={`cds-tag cds-tag--rejected px-2 py-0.5 rounded font-bold ${s.cashRunwayMonths < 3 ? ' border ' : 'text-consul-secondary'}`}>
+ <span className={s.cashRunwayMonths < 3 ? 'cds-tag cds-tag--rejected' : 'cds-tag cds-tag--neutral'}>
                       {s.cashRunwayMonths} mo
                     </span>
                   </td>
                   <td className="py-3 px-4 text-consul-ink font-bold">+{s.sdg8Jobs}</td>
                   <td className="py-3 px-4 text-consul-ink font-mono">${s.grantDisbursedUSD.toLocaleString()}</td>
                   <td className="py-3 px-4">
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                    <span className={`${
                       s.status === 'HIGH_GROWTH'
- ? ' border '
+ ? 'cds-tag cds-tag--settled'
                         : s.status === 'AT_RISK'
- ? ' border '
-                        : 'bg-consul-raised text-consul-secondary border border-consul-hairline'
+ ? 'cds-tag cds-tag--rejected'
+                        : 'cds-tag cds-tag--neutral'
                     }`}>
                       {s.status.replace(/_/g, ' ')}
                     </span>

@@ -274,10 +274,10 @@ export default function RegulatoryPage() {
                   <span className="flex items-center gap-1.5">
                     <Building2 className="w-3.5 h-3.5 text-consul-secondary" /> Data Residency & Cloud Architecture
                   </span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+                  <span className={`${
                     result.dataLocalizationMandate?.requiresLocalDataResidency
- ? ' border '
- : ' border '
+ ? 'cds-tag cds-tag--pending'
+ : 'cds-tag cds-tag--settled'
                   }`}>
                     {result.dataLocalizationMandate?.requiresLocalDataResidency ? 'Local Residency Required' : 'Global Cloud Run Compliant'}
                   </span>
