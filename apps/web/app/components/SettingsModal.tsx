@@ -119,7 +119,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-consul-hairline bg-consul-panel/90">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-consul-attested/20 text-consul-attested border border-consul-attested/30">
+            <div className="p-2 rounded-lg bg-consul-agent/20 text-consul-agent border border-consul-agent/30">
               <Key className="w-4 h-4" />
             </div>
             <div>
@@ -141,7 +141,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             onClick={() => setActiveTab('BYOK')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'BYOK'
-                ? 'text-consul-attested border-b-2 border-consul-attested'
+                ? 'text-consul-ink border-b-2 border-consul-ink'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -151,7 +151,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             onClick={() => setActiveTab('TELEMETRY')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'TELEMETRY'
-                ? 'text-consul-attested border-b-2 border-consul-attested'
+                ? 'text-consul-ink border-b-2 border-consul-ink'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -161,7 +161,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             onClick={() => setActiveTab('COMPLIANCE')}
             className={`py-3 transition flex items-center gap-1.5 ${
               activeTab === 'COMPLIANCE'
-                ? 'text-consul-attested border-b-2 border-consul-attested'
+                ? 'text-consul-ink border-b-2 border-consul-ink'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -205,7 +205,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   {saveStatus.anthropic === 'saving' ? (
-                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-attested/10 text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-raised text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.anthropic === 'saved' ? (
@@ -222,7 +222,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -252,7 +252,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   {saveStatus.openai === 'saving' ? (
-                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-attested/10 text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-raised text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.openai === 'saved' ? (
@@ -269,7 +269,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -299,7 +299,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     className="flex-1 bg-consul-panel border border-consul-hairline rounded-lg px-3 py-1.5 text-consul-ink font-mono text-xs focus:outline-none focus:border-consul-attested"
                   />
                   {saveStatus.gemini === 'saving' ? (
-                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-attested/10 text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
+                    <button disabled className="px-3 py-1.5 rounded-lg bg-consul-raised text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.gemini === 'saved' ? (
@@ -316,7 +316,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -358,7 +358,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-1">
                   <div className="text-consul-secondary">Tokens Processed Today</div>
-                  <div className="text-2xl font-black text-consul-attested">
+                  <div className="text-2xl font-black text-consul-ink">
                     {telemetry.totalTokens?.toLocaleString()}
                   </div>
                   <div className="text-[10px] text-consul-muted">Tracked in local SQLite</div>

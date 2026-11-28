@@ -40,7 +40,7 @@ export default function AppTopBar() {
             title="System Heartbeat"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-consul-attested animate-pulse" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-consul-secondary" />
           </button>
 
           {/* Settings Trigger */}

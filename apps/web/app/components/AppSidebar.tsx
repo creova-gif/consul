@@ -78,7 +78,7 @@ export default function AppSidebar() {
                 <span className="w-2.5 h-2.5 rounded-full bg-consul-settled shadow-sm shadow-consul-settled/50" />
                 <div className="text-left">
                   <div className="text-xs font-bold text-consul-ink tracking-tight">Acme Studio</div>
-                  <div className="text-[10px] font-mono text-consul-attested">Founder Mode</div>
+                  <div className="text-[10px] font-mono text-consul-secondary">Founder Mode</div>
                 </div>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-consul-muted" />
@@ -107,11 +107,11 @@ export default function AppSidebar() {
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className={`w-4 h-4 ${isActive ? 'text-consul-attested' : 'text-consul-muted'}`} />
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-consul-ink' : 'text-consul-muted'}`} />
                           <span>{item.name}</span>
                         </div>
                         {item.tag && (
-                          <span className="px-1.5 py-0.2 rounded bg-consul-attested/10 text-consul-attested border border-consul-attested/40 text-[9px] font-mono">
+                          <span className="px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[9px] font-mono">
                             {item.tag}
                           </span>
                         )}
@@ -134,10 +134,10 @@ export default function AppSidebar() {
           {/* Sovereign Local-First Card */}
           <div className="p-3 rounded-xl bg-consul-panel/80 border border-consul-hairline space-y-1">
             <div className="flex items-center justify-between text-[11px] font-bold text-consul-secondary">
-              <span className="flex items-center gap-1.5 text-consul-attested">
+              <span className="flex items-center gap-1.5 text-consul-agent">
                 <Sparkles className="w-3.5 h-3.5" /> What's New
               </span>
-              <span className="text-[9px] text-consul-settled font-mono">v1.2</span>
+              <span className="text-[9px] text-consul-muted font-mono">v1.2</span>
             </div>
             <p className="text-[10px] text-consul-muted leading-tight">
               Obsidian Neo-SaaS layout active with live DAG canvas.

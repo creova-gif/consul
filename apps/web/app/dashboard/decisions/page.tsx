@@ -28,7 +28,7 @@ const statusStyle = (status: string) => {
     case 'ACCEPTED':
       return 'bg-consul-settled/15 text-consul-settled border-consul-settled/30';
     case 'PROPOSED':
-      return 'bg-consul-attested/15 text-consul-attested border-consul-attested/30';
+      return 'bg-consul-pending/15 text-consul-pending border-consul-pending/30';
     case 'SUPERSEDED':
       return 'bg-consul-raised/15 text-consul-secondary border-consul-hairline';
     default:
@@ -43,7 +43,7 @@ const sourceIcon = (type: string) => {
     case 'run':
       return <GitBranch className="w-3 h-3 text-consul-pending" />;
     default:
-      return <FileText className="w-3 h-3 text-consul-attested" />;
+      return <FileText className="w-3 h-3 text-consul-secondary" />;
   }
 };
 
@@ -103,7 +103,7 @@ export default function DecisionsPage() {
     <div className="space-y-6">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Scale className="w-6 h-6 text-consul-attested" /> Sourced Decision Records
+          <Scale className="w-6 h-6 text-consul-secondary" /> Sourced Decision Records
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Founder questions analyzed against cited Brain memories, venture entities, and runtime runs — recorded as ADRs.
@@ -127,7 +127,7 @@ export default function DecisionsPage() {
           <button
             onClick={ask}
             disabled={asking || !question.trim()}
-            className="flex items-center gap-2 bg-consul-attested hover:bg-consul-attested disabled:opacity-40 disabled:cursor-not-allowed text-consul-ink text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+            className="flex items-center gap-2 bg-consul-ink hover:bg-consul-secondary disabled:opacity-40 disabled:cursor-not-allowed text-consul-void text-sm font-semibold px-5 py-2.5 rounded-xl transition"
           >
             {asking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Analyze

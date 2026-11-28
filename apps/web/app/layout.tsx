@@ -55,28 +55,28 @@ export default function RootLayout({
         >
           <Link
             href="/dashboard/cofounder"
-            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-attested focus-visible:text-consul-attested transition"
+            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-ink focus-visible:text-consul-ink transition"
           >
             <UserCheck className="w-4 h-4" />
             <span>Executive</span>
           </Link>
           <Link
             href="/dashboard/validation"
-            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-attested focus-visible:text-consul-attested transition"
+            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-ink focus-visible:text-consul-ink transition"
           >
             <Target className="w-4 h-4" />
             <span>Validation</span>
           </Link>
           <Link
             href="/dashboard/covenants"
-            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-attested focus-visible:text-consul-attested transition"
+            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-ink focus-visible:text-consul-ink transition"
           >
             <ShieldAlert className="w-4 h-4" />
             <span>Treasury</span>
           </Link>
           <Link
             href="/dashboard/integrations"
-            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-attested focus-visible:text-consul-attested transition"
+            className="flex flex-col items-center gap-1 text-[10px] font-medium text-consul-muted hover:text-consul-ink focus-visible:text-consul-ink transition"
           >
             <Layers className="w-4 h-4" />
             <span>Rails</span>

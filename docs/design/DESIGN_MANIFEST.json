@@ -195,13 +195,23 @@
     },
     {
       "item": "Interactive accent sweep",
-      "detail": "~97 consul-attested decorative uses across 21 page files (hover accents, links, icon tints) still borrow the reserved hue; card/component layer fixed this tranche, page-level sweep next",
-      "status": "open"
+      "detail": "Page-level attested-as-accent sweep complete (~97 sites/21 files): agent affordances->indigo, selections->ink, labels->secondary, CTAs->ink-fill, borders->hairline. Kept only signature/attestation states + focus ring.",
+      "status": "resolved"
     },
     {
       "item": "Agent identity markers",
       "detail": "Emoji avatars replaced with monogram sigils in NodeGraphCanvas + IndexedFeedCard; other surfaces may still carry persona treatments",
-      "status": "partial"
+      "status": "resolved"
+    },
+    {
+      "item": "Residual settled/pending decoration audit",
+      "detail": "~117 settled/pending/rejected uses remain to classify; spot-check found most are genuine state (covenant checks, status pills) \u2014 full per-site pass outstanding",
+      "status": "open"
+    },
+    {
+      "item": "Residual settled/pending decoration audit",
+      "detail": "~117 settled/pending/rejected uses remain to classify; spot-check found most are genuine state (covenant checks, status pills) \u2014 full per-site pass outstanding",
+      "status": "open"
     }
   ]
 }

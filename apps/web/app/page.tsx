@@ -111,16 +111,16 @@ export default function ConsulHomePage() {
   return (
     <div className="space-y-16 py-4">
       {/* Top Banner: Garry Tan "Own Your Intelligence" Thesis */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-consul-panel border border-consul-attested/40 text-xs">
-        <div className="flex items-center gap-2 text-consul-attested">
-          <Sparkles className="w-4 h-4 text-consul-attested shrink-0" />
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-consul-panel border border-consul-hairline text-xs">
+        <div className="flex items-center gap-2 text-consul-agent">
+          <Sparkles className="w-4 h-4 text-consul-agent shrink-0" />
           <span>
             <strong>Garry Tan's YC Keynote Thesis:</strong> &ldquo;Own Your Intelligence&rdquo; — A Workforce Made of Markdown in Git.
           </span>
         </div>
         <Link
           href="/dashboard/workforce"
-          className="text-consul-attested hover:text-consul-attested font-semibold flex items-center gap-1 transition"
+          className="text-consul-secondary hover:text-consul-ink font-semibold flex items-center gap-1 transition"
         >
           <span>Inspect Markdown Roles</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export default function ConsulHomePage() {
       {/* Hero Section */}
       <section className="space-y-6 max-w-4xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-consul-panel border border-consul-hairline text-consul-secondary text-xs font-mono font-medium">
-          <span className="w-2 h-2 rounded-full bg-consul-settled animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-consul-secondary" />
           <span>v1.0.0 Sovereign Operating System · Offline Deterministic Core</span>
         </div>
 
@@ -138,14 +138,14 @@ export default function ConsulHomePage() {
           {activeMode === 'FOUNDER' ? (
             <>
               Run a 15-Person Startup <br className="hidden sm:inline" />
-              <span className="text-consul-attested">
+              <span className="text-consul-secondary">
                 As a Company of One.
               </span>
             </>
           ) : (
             <>
               Supervise 50 Cohort Startups <br className="hidden sm:inline" />
-              <span className="text-consul-attested">
+              <span className="text-consul-secondary">
                 With Venture Covenants.
               </span>
             </>
@@ -164,7 +164,7 @@ export default function ConsulHomePage() {
             onClick={() => setActiveMode('FOUNDER')}
             className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
               activeMode === 'FOUNDER'
-                ? 'bg-consul-attested text-consul-ink shadow-md'
+                ? 'bg-consul-raised text-consul-ink shadow-md'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -188,7 +188,7 @@ export default function ConsulHomePage() {
             <>
               <Link
                 href="/dashboard/cofounder"
-                className="px-6 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink text-sm shadow-lg shadow-consul-attested/40 transition flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void text-sm transition flex items-center gap-2"
               >
                 <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
               </Link>
@@ -244,7 +244,7 @@ export default function ConsulHomePage() {
             totalPercent="+27.4%"
             totalLabel="Capital Efficiency"
             breakdown={[
-              { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#22d3ee', dotBg: 'bg-consul-attested' },
+              { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#F2F1EC', dotBg: 'bg-consul-ink' },
               { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#818cf8', dotBg: 'bg-consul-agent' },
               { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#34d399', dotBg: 'bg-consul-settled' },
             ]}
@@ -303,7 +303,7 @@ export default function ConsulHomePage() {
       <section className="bg-consul-panel/90 border border-consul-hairline rounded-2xl p-6 shadow-2xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-consul-hairline pb-4">
           <div className="flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-consul-attested" />
+            <Terminal className="w-5 h-5 text-consul-agent" />
             <h2 className="text-base font-bold text-consul-ink">
               Autonomous Resolver & Chief of Staff Execution Sandbox
             </h2>
@@ -327,7 +327,7 @@ export default function ConsulHomePage() {
               onClick={() => handleSelectArchetype(arch.id)}
               className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
                 selectedArchetype === arch.id
-                  ? 'bg-consul-attested text-consul-ink font-bold border border-consul-attested shadow-sm'
+                  ? 'bg-consul-raised text-consul-ink font-bold border border-consul-muted shadow-sm'
                   : 'bg-consul-void hover:bg-consul-raised text-consul-secondary border border-consul-hairline'
               }`}
             >
@@ -351,7 +351,7 @@ export default function ConsulHomePage() {
             <button
               onClick={handleSimulate}
               disabled={isSimulating}
-              className="px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 shadow-lg shadow-consul-attested/30"
+              className="px-5 py-3 rounded-xl bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
             >
               {isSimulating ? (
                 <>
@@ -373,7 +373,7 @@ export default function ConsulHomePage() {
             <div className="text-xs text-consul-secondary">
               {activeMode === 'FOUNDER' ? 'Equivalent Team Leverage' : 'Cohort Health Index'}
             </div>
-            <div className="text-2xl font-black text-consul-attested">
+            <div className="text-2xl font-black text-consul-ink">
               {activeMode === 'FOUNDER' ? `${currentArchetypeData.headcount} FTEs` : '88 / 100'}
             </div>
             <div className="text-[11px] text-consul-muted">
@@ -415,7 +415,7 @@ export default function ConsulHomePage() {
                 onClick={() => setDagViewMode('CANVAS')}
                 className={`px-2.5 py-1 rounded transition ${
                   dagViewMode === 'CANVAS'
-                    ? 'bg-consul-attested text-consul-ink font-bold'
+                    ? 'bg-consul-raised text-consul-ink font-bold'
                     : 'text-consul-secondary hover:text-consul-ink'
                 }`}
               >
@@ -425,7 +425,7 @@ export default function ConsulHomePage() {
                 onClick={() => setDagViewMode('CARDS')}
                 className={`px-2.5 py-1 rounded transition ${
                   dagViewMode === 'CARDS'
-                    ? 'bg-consul-attested text-consul-ink font-bold'
+                    ? 'bg-consul-raised text-consul-ink font-bold'
                     : 'text-consul-secondary hover:text-consul-ink'
                 }`}
               >
@@ -461,7 +461,7 @@ export default function ConsulHomePage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Pillar 1 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-attested/20 border border-consul-attested/30 flex items-center justify-center text-consul-attested">
+          <div className="w-12 h-12 rounded-xl bg-consul-agent/20 border border-consul-agent/30 flex items-center justify-center text-consul-agent">
             <UserCheck className="w-6 h-6" />
           </div>
           <div>
@@ -472,7 +472,7 @@ export default function ConsulHomePage() {
           </div>
           <Link
             href="/dashboard/cofounder"
-            className="text-xs font-bold text-consul-attested hover:text-consul-attested flex items-center gap-1 transition"
+            className="text-xs font-bold text-consul-secondary hover:text-consul-ink flex items-center gap-1 transition"
           >
             <span>Open Co-Founder Console</span>
             <ArrowRight className="w-3.5 h-3.5" />

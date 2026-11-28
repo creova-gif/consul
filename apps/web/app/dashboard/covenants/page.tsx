@@ -48,7 +48,7 @@ export default function CovenantsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl sm:text-3xl font-black text-consul-ink tracking-tight">Good morning, Founder</h1>
-            <span className="w-2 h-2 rounded-full bg-consul-settled animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-consul-secondary" />
           </div>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Real-time capital efficiency, runway solvency, and SAFE covenant telemetry
@@ -57,7 +57,7 @@ export default function CovenantsPage() {
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="px-3 py-1.5 rounded-xl bg-consul-panel border border-consul-hairline text-consul-secondary font-mono flex items-center gap-2">
-            <Calendar className="w-3.5 h-3.5 text-consul-attested" />
+            <Calendar className="w-3.5 h-3.5 text-consul-muted" />
             <span>Last 30 days: Apr 16 – May 15, 2026</span>
           </div>
           <button className="px-3 py-1.5 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink flex items-center gap-1.5 transition">
@@ -93,7 +93,7 @@ export default function CovenantsPage() {
           <div className="text-xs text-consul-secondary font-medium">Average Contract Value (ACV)</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">$154.60</span>
-            <span className="text-[11px] font-mono text-consul-attested font-bold bg-consul-attested/10 px-1.5 py-0.2 rounded border border-consul-attested/40">
+            <span className="text-[11px] font-mono text-consul-secondary font-bold bg-consul-panel px-1.5 py-0.2 rounded border border-consul-hairline">
               ● +1.3% vs prior 30d
             </span>
           </div>
@@ -125,7 +125,7 @@ export default function CovenantsPage() {
             headlineMetricTitle="Authorized Tranche Capital"
             headlineMetricValue="$50,734"
             segments={[
-              { label: 'Unused', percentage: 50, color: 'bg-consul-attested', dotColor: 'bg-consul-attested' },
+              { label: 'Unused', percentage: 50, color: 'bg-consul-secondary', dotColor: 'bg-consul-secondary' },
               { label: 'Used', percentage: 25, color: 'bg-consul-agent', dotColor: 'bg-consul-agent' },
               { label: 'Reserved', percentage: 25, color: 'bg-consul-raised', dotColor: 'bg-consul-raised' },
             ]}

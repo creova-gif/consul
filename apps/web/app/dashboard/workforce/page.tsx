@@ -455,7 +455,7 @@ Validate that economic growth translates into fair, formal employment and verifi
           {runTasks.length > 0 && (
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-consul-secondary uppercase tracking-wider flex items-center gap-2">
-                <Layers className="w-4 h-4 text-consul-attested" /> Execution Run
+                <Layers className="w-4 h-4 text-consul-agent" /> Execution Run
                 {resolvedResult.runId && (
                   <span className="font-mono text-consul-muted normal-case tracking-normal">{resolvedResult.runId}</span>
                 )}

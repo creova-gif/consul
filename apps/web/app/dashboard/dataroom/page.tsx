@@ -224,7 +224,7 @@ export default function DataRoomPage() {
                 <div className="text-[10px] uppercase font-bold text-consul-secondary tracking-wider mb-1">
                   Key Investment Metric
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-consul-attested">
+                <div className="text-xl sm:text-2xl font-black text-consul-ink">
                   {currentSlide.keyMetricOrHighlight}
                 </div>
                 <div className="text-[11px] text-consul-muted mt-2">

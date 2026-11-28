@@ -63,7 +63,7 @@ const VERTICALS: VerticalOption[] = [
     name: 'FinTech & Payments',
     failureRate: 18.0,
     killerTrap: 'Sponsor bank sudden shutdowns, strict central bank licensing bonds, or fraud losses outpacing net take rate.',
-    badgeColor: 'border-consul-attested/40 text-consul-attested bg-consul-attested/10',
+    badgeColor: 'border-consul-hairline text-consul-secondary bg-consul-panel',
   },
   {
     id: 'CONSUMER_EDTECH',
@@ -361,12 +361,12 @@ export default function ValidationPage() {
           {result && (
             <div className="bg-consul-panel/60 p-5 rounded-2xl border border-consul-hairline space-y-5 animate-in fade-in duration-300">
               {isOfflineEvaluator && (
-                <div className="p-3 rounded-xl bg-consul-attested/10 border border-consul-attested/50 flex items-center justify-between text-xs text-consul-attested">
+                <div className="p-3 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between text-xs text-consul-secondary">
                   <span className="flex items-center gap-1.5 font-mono">
-                    <CheckCircle2 className="w-4 h-4 text-consul-attested shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-consul-secondary shrink-0" />
                     Offline Deterministic Evaluator Active (Local-First Core)
                   </span>
-                  <span className="text-[10px] bg-consul-attested/10 px-2 py-0.5 rounded font-mono text-consul-attested">
+                  <span className="text-[10px] bg-consul-raised px-2 py-0.5 rounded font-mono text-consul-secondary">
                     Client Validated
                   </span>
                 </div>
@@ -375,7 +375,7 @@ export default function ValidationPage() {
               <div className="flex items-center justify-between pb-3 border-b border-consul-hairline">
                 <div>
                   <div className="text-xs text-consul-secondary">PMF Reality Score</div>
-                  <div className="text-2xl font-black text-consul-agent">{result.overallPmfRealityScore}/100</div>
+                  <div className="text-2xl font-black text-consul-ink">{result.overallPmfRealityScore}/100</div>
                 </div>
 
                 <div className="text-right">
@@ -398,7 +398,7 @@ export default function ValidationPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
                   <div className="text-[10px] text-consul-secondary flex items-center gap-1 mb-1">
-                    <Activity className="w-3 h-3 text-consul-attested" /> Hair-on-Fire Urgency Index
+                    <Activity className="w-3 h-3 text-consul-secondary" /> Hair-on-Fire Urgency Index
                   </div>
                   <div className="text-lg font-bold text-consul-ink">{result.urgencyIndex}%</div>
                   <div className="text-[10px] text-consul-muted mt-0.5">Top-3 operational priority for buyer</div>

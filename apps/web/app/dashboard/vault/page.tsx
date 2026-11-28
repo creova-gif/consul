@@ -271,7 +271,7 @@ export default function VaultPage() {
           ) : (
             <button
               onClick={handleRegisterKey}
-              className="flex items-center gap-1.5 bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-consul-secondary hover:text-consul-ink hover:border-consul-attested/60 transition-colors"
+              className="flex items-center gap-1.5 bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-consul-secondary hover:text-consul-ink hover:border-consul-muted transition-colors"
               title="Bind a passkey / hardware credential to this signer role"
             >
               <Fingerprint className="w-3.5 h-3.5" /> Register Key
@@ -475,7 +475,7 @@ export default function VaultPage() {
                             href={entry.settlementIssuedProof.match(/https:\/\/\S+/)![0]}
                             target="_blank"
                             rel="noreferrer"
-                            className="ml-2 text-consul-attested hover:underline"
+                            className="ml-2 text-consul-secondary hover:underline"
                           >
                             payment link ↗
                           </a>
@@ -543,7 +543,7 @@ export default function VaultPage() {
                     )}
                     <Link
                       href={`/certificate/${entry.actionId}`}
-                      className="text-consul-attested hover:text-consul-attested underline underline-offset-2"
+                      className="text-consul-secondary hover:text-consul-ink underline underline-offset-2"
                     >
                       Certificate
                     </Link>

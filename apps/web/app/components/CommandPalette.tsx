@@ -180,10 +180,10 @@ export default function CommandPalette() {
         {/* BYOK Settings Trigger */}
         <button
           onClick={() => setIsSettingsOpen(true)}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-consul-raised/80 hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-attested transition text-xs font-medium"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-consul-raised/80 hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink transition text-xs font-medium"
           title="Configure API Keys & Local Settings"
         >
-          <Key className="w-3.5 h-3.5 text-consul-attested" />
+          <Key className="w-3.5 h-3.5 text-consul-secondary" />
           <span className="hidden sm:inline font-mono">BYOK</span>
         </button>
 
@@ -193,7 +193,7 @@ export default function CommandPalette() {
           className="flex md:hidden p-2 rounded-lg bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink"
           aria-label="Open Command Menu"
         >
-          <Search className="w-4 h-4 text-consul-attested" />
+          <Search className="w-4 h-4 text-consul-secondary" />
         </button>
       </div>
 
@@ -206,7 +206,7 @@ export default function CommandPalette() {
           >
             {/* Input Header */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-consul-hairline bg-consul-panel/90">
-              <Search className="w-5 h-5 text-consul-attested shrink-0" />
+              <Search className="w-5 h-5 text-consul-secondary shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -229,7 +229,7 @@ export default function CommandPalette() {
               {/* Quick Actions Group */}
               {filteredActions.length > 0 && (
                 <div className="pb-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-consul-attested flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3" /> Quick AI Actions
                   </div>
                   {filteredActions.map((action, idx) => {
@@ -243,12 +243,12 @@ export default function CommandPalette() {
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`px-3 py-2.5 rounded-xl cursor-pointer flex items-center justify-between transition ${
                           isSelected
-                            ? 'bg-consul-attested/10 border border-consul-attested/70 text-consul-ink'
+                            ? 'bg-consul-raised border border-consul-muted text-consul-ink'
                             : 'text-consul-secondary hover:bg-consul-raised/50 border border-transparent'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-attested/10 text-consul-attested' : 'bg-consul-raised text-consul-secondary'}`}>
+                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-panel text-consul-ink' : 'bg-consul-raised text-consul-secondary'}`}>
                             <Icon className="w-4 h-4" />
                           </span>
                           <div>
@@ -256,7 +256,7 @@ export default function CommandPalette() {
                             <div className="text-[11px] text-consul-secondary">{action.detail}</div>
                           </div>
                         </div>
-                        <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-consul-attested translate-x-0.5 transition' : 'text-consul-muted'}`} />
+                        <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-consul-ink translate-x-0.5 transition' : 'text-consul-muted'}`} />
                       </div>
                     );
                   })}

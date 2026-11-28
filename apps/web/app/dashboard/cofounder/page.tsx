@@ -196,7 +196,7 @@ export default function CofounderDashboardPage() {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-consul-hairline pb-6">
         <div>
-          <div className="flex items-center gap-2 text-consul-attested text-sm font-semibold tracking-wide uppercase">
+          <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide uppercase">
             <UserCheck className="w-4 h-4" />
             Agentic Co-Founder · Equal Equity AI Partner
           </div>
@@ -224,7 +224,7 @@ export default function CofounderDashboardPage() {
           <div className="h-6 w-px bg-consul-raised" />
           <div>
             <div className="text-consul-secondary">North Star</div>
-            <div className="font-bold text-consul-attested flex items-center gap-1">
+            <div className="font-bold text-consul-agent flex items-center gap-1">
               <Target className="w-3 h-3" /> 12 Paid Placements/mo
             </div>
           </div>
@@ -232,22 +232,22 @@ export default function CofounderDashboardPage() {
       </div>
 
       {/* Benchmark Compliance Standards Banner */}
-      <div className="bg-consul-attested/10 border border-consul-attested/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-2 text-consul-attested">
-          <BrainCircuit className="w-4 h-4 text-consul-attested" />
+      <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-2 text-consul-agent">
+          <BrainCircuit className="w-4 h-4 text-consul-agent" />
           <span className="font-semibold">Evaluated against Frontier Agentic Benchmarks:</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
+          <span className="px-2.5 py-1 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">
             AgentArch (Multi-Agent Alignment)
           </span>
-          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
+          <span className="px-2.5 py-1 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">
             Reflexion (Self-Critique Loops)
           </span>
-          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
+          <span className="px-2.5 py-1 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">
             SWE-bench (Zero-Debt Architecture)
           </span>
-          <span className="px-2.5 py-1 rounded bg-consul-attested/10 border border-consul-attested/50 text-consul-attested">
+          <span className="px-2.5 py-1 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">
             MemoryBench (Epistemic ADRs)
           </span>
         </div>
@@ -351,7 +351,7 @@ export default function CofounderDashboardPage() {
           onClick={() => setActiveTab('RED_TEAM')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'RED_TEAM'
-              ? 'text-consul-attested border-b-2 border-consul-attested'
+              ? 'text-consul-ink border-b-2 border-consul-ink'
               : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
@@ -361,7 +361,7 @@ export default function CofounderDashboardPage() {
           onClick={() => setActiveTab('STANDUP')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'STANDUP'
-              ? 'text-consul-attested border-b-2 border-consul-attested'
+              ? 'text-consul-ink border-b-2 border-consul-ink'
               : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
@@ -371,7 +371,7 @@ export default function CofounderDashboardPage() {
           onClick={() => setActiveTab('DECISION_LOG')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'DECISION_LOG'
-              ? 'text-consul-attested border-b-2 border-consul-attested'
+              ? 'text-consul-ink border-b-2 border-consul-ink'
               : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
@@ -386,7 +386,7 @@ export default function CofounderDashboardPage() {
           <div className="lg:col-span-5 space-y-5 bg-consul-panel border border-consul-hairline rounded-xl p-5">
             <div>
               <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-consul-attested" /> Pitch Your Proposal
+                <Sparkles className="w-4 h-4 text-consul-agent" /> Pitch Your Proposal
               </h2>
               <p className="text-xs text-consul-secondary mt-1">
                 Your Co-Founder will stress-test this proposal for confirmation bias, engineering bloat, and runway risk.
@@ -423,7 +423,7 @@ export default function CofounderDashboardPage() {
               <button
                 onClick={handleEvaluate}
                 disabled={isEvaluating}
-                className="w-full py-2.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-lg shadow-consul-attested/30"
+                className="w-full py-2.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
               >
                 {isEvaluating ? (
                   <>
@@ -475,7 +475,7 @@ export default function CofounderDashboardPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-consul-raised/40 border border-consul-hairline rounded-lg p-3">
                     <div className="text-xs text-consul-secondary">Strategic Alignment</div>
-                    <div className="text-2xl font-black text-consul-attested mt-1">
+                    <div className="text-2xl font-black text-consul-ink mt-1">
                       {evalResult.strategicAlignmentScore}<span className="text-sm font-normal text-consul-secondary">/100</span>
                     </div>
                   </div>
@@ -509,9 +509,9 @@ export default function CofounderDashboardPage() {
                 </div>
 
                 {/* 48-Hour Falsification Test */}
-                <div className="bg-consul-panel border border-consul-attested/40 rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-consul-attested uppercase tracking-wider">
-                    <CheckCircle2 className="w-4 h-4 text-consul-attested" />
+                <div className="bg-consul-panel border border-consul-agent/40 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-consul-agent uppercase tracking-wider">
+                    <CheckCircle2 className="w-4 h-4 text-consul-agent" />
                     Mandatory 48-Hour Falsification Test (Run Before Writing Code)
                   </div>
                   <p className="text-sm text-consul-ink font-medium leading-relaxed">
@@ -531,7 +531,7 @@ export default function CofounderDashboardPage() {
           <div className="lg:col-span-5 space-y-5 bg-consul-panel border border-consul-hairline rounded-xl p-5">
             <div>
               <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-                <Clock className="w-4 h-4 text-consul-attested" /> Daily Morning Sync
+                <Clock className="w-4 h-4 text-consul-secondary" /> Daily Morning Sync
               </h2>
               <p className="text-xs text-consul-secondary mt-1">
                 Log what you shipped and what you plan to do today. Your Co-Founder will cut the fluff and keep you on the North Star.
@@ -578,7 +578,7 @@ export default function CofounderDashboardPage() {
               <button
                 onClick={handleStandup}
                 disabled={isSyncingStandup}
-                className="w-full py-2.5 rounded-lg bg-consul-attested hover:bg-consul-attested font-bold text-consul-ink transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-lg shadow-consul-attested/30"
+                className="w-full py-2.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
               >
                 {isSyncingStandup ? (
                   <>
@@ -605,7 +605,7 @@ export default function CofounderDashboardPage() {
               <div className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-consul-hairline pb-4">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="w-5 h-5 text-consul-attested" />
+                    <UserCheck className="w-5 h-5 text-consul-agent" />
                     <span className="font-bold text-consul-ink">Co-Founder Daily Review</span>
                   </div>
                   <span className="text-xs text-consul-secondary">
@@ -631,8 +631,8 @@ export default function CofounderDashboardPage() {
                 </div>
 
                 {/* Singular Focus for Today */}
-                <div className="bg-consul-attested/10 border border-consul-attested/40 rounded-xl p-4 space-y-1">
-                  <div className="text-xs font-bold text-consul-attested uppercase tracking-wider flex items-center gap-1.5">
+                <div className="bg-consul-agent/10 border border-consul-agent/40 rounded-xl p-4 space-y-1">
+                  <div className="text-xs font-bold text-consul-agent uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
                   </div>
                   <div className="text-base font-extrabold text-consul-ink">
@@ -663,14 +663,14 @@ export default function CofounderDashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-consul-secondary flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-consul-attested" />
+                  <Sparkles className="w-4 h-4 text-consul-agent" />
                   Active Founder Priority Triage (Sample 1 Indexed Flow)
                 </h3>
                 <p className="text-xs text-consul-secondary">
                   Ranked by opportunity cost and impact on weekly retention metric
                 </p>
               </div>
-              <span className="text-xs font-mono text-consul-attested bg-consul-attested/10 border border-consul-attested/40 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-mono text-consul-secondary bg-consul-panel border border-consul-hairline px-2.5 py-1 rounded-full">
                 4 Active Tasks
               </span>
             </div>
@@ -735,7 +735,7 @@ export default function CofounderDashboardPage() {
           <div className="bg-consul-panel border border-consul-hairline rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-                <FileText className="w-4 h-4 text-consul-attested" /> Architectural & Strategic Decision Records (ADRs)
+                <FileText className="w-4 h-4 text-consul-secondary" /> Architectural & Strategic Decision Records (ADRs)
               </h2>
               <p className="text-xs text-consul-secondary mt-1">
                 Persistent company memory stored in git markdown. Ensures you never forget why a trade-off was made or repeat failed experiments.
@@ -772,7 +772,7 @@ export default function CofounderDashboardPage() {
                     <div className="text-consul-secondary leading-relaxed">{adr.context}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-attested uppercase tracking-wider text-[10px]">Decision Taken</div>
+                    <div className="font-bold text-consul-secondary uppercase tracking-wider text-[10px]">Decision Taken</div>
                     <div className="text-consul-ink leading-relaxed">{adr.decision}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">

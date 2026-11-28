@@ -315,7 +315,7 @@ export default function IntegrationsDashboardPage() {
                   }`}>
                     {isConnected ? (
                       <>
-                        <span className="w-1.5 h-1.5 rounded-full bg-consul-settled animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-consul-secondary" />
                         Connected
                       </>
                     ) : (
