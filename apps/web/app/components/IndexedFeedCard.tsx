@@ -12,7 +12,7 @@ export interface FeedItem {
   author: {
     name: string;
     role: string;
-    avatar: string;
+    avatar?: string;
     isOnline: boolean;
   };
   metrics: {

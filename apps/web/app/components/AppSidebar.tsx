@@ -115,11 +115,6 @@ export default function AppSidebar() {
                             {item.tag}
                           </span>
                         )}
-                        {item.badge && (
-                          <span className="px-1.5 py-0.2 rounded bg-consul-settled/10 text-consul-settled border border-consul-settled/40 text-[9px] font-mono">
-                            {item.badge}
-                          </span>
-                        )}
                       </Link>
                     );
                   })}
