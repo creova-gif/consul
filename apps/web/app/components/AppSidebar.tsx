@@ -39,7 +39,7 @@ export default function AppSidebar() {
         { name: 'Dashboard', path: '/', icon: LayoutDashboard },
         { name: 'Executive Suite', path: '/dashboard/cofounder', icon: UserCheck, tag: 'AI' },
         { name: 'Validation & PMF', path: '/dashboard/validation', icon: Target },
-        { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: ShieldAlert, badge: 'Solvent' },
+        { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: ShieldAlert },
         { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },
         { name: 'Connected Rails', path: '/dashboard/integrations', icon: Layers },
         { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
@@ -75,7 +75,7 @@ export default function AppSidebar() {
             {/* Workspace Selector Button (Efferd Style) */}
             <div className="mt-3 bg-consul-void/80 border border-consul-hairline rounded-xl p-2.5 flex items-center justify-between hover:border-consul-muted cursor-pointer transition">
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-consul-settled shadow-sm shadow-consul-settled/50" />
+                <span className="w-2.5 h-2.5 rounded-full bg-consul-secondary" />
                 <div className="text-left">
                   <div className="text-xs font-bold text-consul-ink tracking-tight">Acme Studio</div>
                   <div className="text-[10px] font-mono text-consul-secondary">Founder Mode</div>
@@ -134,7 +134,7 @@ export default function AppSidebar() {
           {/* Sovereign Local-First Card */}
           <div className="p-3 rounded-xl bg-consul-panel/80 border border-consul-hairline space-y-1">
             <div className="flex items-center justify-between text-[11px] font-bold text-consul-secondary">
-              <span className="flex items-center gap-1.5 text-consul-agent">
+              <span className="flex items-center gap-1.5 text-consul-secondary">
                 <Sparkles className="w-3.5 h-3.5" /> What's New
               </span>
               <span className="text-[9px] text-consul-muted font-mono">v1.2</span>
@@ -147,7 +147,7 @@ export default function AppSidebar() {
           {/* User Profile Pill (Sample 4 Bottom Widget) */}
           <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-consul-agent flex items-center justify-center text-consul-ink font-bold text-xs shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-consul-raised border border-consul-hairline flex items-center justify-center text-consul-ink font-bold text-xs">
                 JM
               </div>
               <div className="text-left">

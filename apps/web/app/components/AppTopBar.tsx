@@ -29,8 +29,8 @@ export default function AppTopBar() {
         {/* Right: Telemetry & Controls */}
         <div className="flex items-center gap-3 text-xs">
           {/* SDG Verified Chip */}
-          <span className="hidden lg:flex px-2.5 py-1 rounded-full bg-consul-settled/10 text-consul-settled border border-consul-settled/40 items-center gap-1.5 font-mono text-[11px]">
-            <CheckCircle2 className="w-3.5 h-3.5" /> UN SDG 8 Living Wage
+          <span className="hidden lg:flex px-2.5 py-1 rounded-full bg-consul-raised/60 text-consul-secondary border border-consul-hairline items-center gap-1.5 font-mono text-[11px]">
+            <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Living Wage
           </span>
 
           {/* Heartbeat notification indicator (Sample 1) */}

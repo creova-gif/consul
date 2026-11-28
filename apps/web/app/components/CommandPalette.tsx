@@ -281,12 +281,12 @@ export default function CommandPalette() {
                         onMouseEnter={() => setSelectedIndex(actualIndex)}
                         className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between transition ${
                           isSelected
-                            ? 'bg-consul-agent/10 border border-consul-agent/70 text-consul-ink'
+                            ? 'bg-consul-raised border border-consul-muted text-consul-ink'
                             : 'text-consul-secondary hover:bg-consul-raised/50 border border-transparent'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-agent/10 text-consul-agent' : 'bg-consul-raised text-consul-secondary'}`}>
+                          <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-panel text-consul-ink' : 'bg-consul-raised text-consul-secondary'}`}>
                             <Icon className="w-4 h-4" />
                           </span>
                           <div>
