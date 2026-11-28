@@ -30,7 +30,7 @@ export default function AiInsightsCard({
   onAskAi,
 }: AiInsightsCardProps) {
   return (
-    <div className="obsidian-card rounded-2xl p-6 relative overflow-hidden">
+    <div className="consul-card rounded-2xl p-6 relative overflow-hidden">
       {/* Top Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-consul-hairline">
         <div className="flex items-center gap-2">

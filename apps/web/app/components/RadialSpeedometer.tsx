@@ -30,7 +30,7 @@ export default function RadialSpeedometer({
   const activeTicksCount = Math.round((percentage / 100) * totalTicks);
 
   return (
-    <div className="obsidian-card rounded-2xl p-6 flex flex-col items-center justify-between relative overflow-hidden">
+    <div className="consul-card rounded-2xl p-6 flex flex-col items-center justify-between relative overflow-hidden">
       {/* Top Header */}
       <div className="w-full flex items-center justify-between text-xs text-consul-secondary mb-2 font-medium">
         <span className="uppercase tracking-wider text-[11px] font-semibold text-consul-secondary">{title}</span>

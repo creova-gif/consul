@@ -31,7 +31,7 @@ interface IndexedFeedCardProps {
 
 export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
   return (
-    <div className="group obsidian-card obsidian-card-hover rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+    <div className="group consul-card consul-card-hover rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
       {/* Left side: Index Number + Content */}
       <div className="flex items-start sm:items-center gap-5 flex-1">
         {/* Subtle Large Index Number (Matching Sample 1) */}

@@ -52,7 +52,7 @@ export default function MetricSparklineTile({
   }[theme];
 
   return (
-    <div className={`obsidian-card rounded-2xl p-4 flex items-center justify-between border ${themeStyles.border} ${themeStyles.bg}`}>
+    <div className={`consul-card rounded-2xl p-4 flex items-center justify-between border ${themeStyles.border} ${themeStyles.bg}`}>
       <div className="flex items-center gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg border ${themeStyles.iconBg} shadow-inner`}>
           {iconEmoji}

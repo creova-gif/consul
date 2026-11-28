@@ -50,7 +50,7 @@ export default function RevenueAreaChart() {
   const areaD = `${pathD} L ${points[points.length - 1].x} ${height - paddingY} L ${points[0].x} ${height - paddingY} Z`;
 
   return (
-    <div className="obsidian-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
+    <div className="consul-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
       {/* Top Header Metrics (Sample 4 Matching) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
         <div>

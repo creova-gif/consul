@@ -169,7 +169,7 @@ export default function NodeGraphCanvas() {
                 fill="none"
                 stroke={isLive ? 'var(--consul-agent)' : 'var(--consul-hairline)'}
                 strokeWidth="2.5"
-                className={isLive ? 'laser-line laser-line--live' : 'laser-line'}
+                className={isLive ? 'edge-flow edge-flow--live' : 'edge-flow'}
               />
             );
           })}
@@ -183,7 +183,7 @@ export default function NodeGraphCanvas() {
           return (
             <div
               key={node.id}
-              className={`absolute z-10 w-56 obsidian-card rounded-2xl p-4 border transition-all duration-300 ${
+              className={`absolute z-10 w-56 consul-card rounded-2xl p-4 border transition-all duration-300 ${
                 isRunning
                   ? 'border-consul-agent/80 ring-1 ring-consul-agent/50'
                   : isDone
@@ -245,7 +245,7 @@ export default function NodeGraphCanvas() {
         })}
 
         {/* Compliance widget — deterministic sample, not live audit state */}
-        <div className="absolute right-6 bottom-6 z-20 w-48 obsidian-card rounded-2xl p-3.5 border border-dashed border-consul-muted hidden md:block">
+        <div className="absolute right-6 bottom-6 z-20 w-48 consul-card rounded-2xl p-3.5 border border-dashed border-consul-muted hidden md:block">
           <div className="flex items-center justify-between text-xs text-consul-secondary pb-2 border-b border-consul-hairline">
             <span className="font-bold flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-consul-secondary" />

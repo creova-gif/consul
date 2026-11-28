@@ -64,7 +64,7 @@
       "kind": "product-finance",
       "artboard": "CW-0 (08 \u2014 Product UI)",
       "status": "styled-with-cds-tokens",
-      "notes": "Legacy .obsidian-card surfaces \u2014 migration debt"
+      "notes": "Uses .consul-card CDS primitive"
     },
     {
       "route": "/dashboard/dataroom",
@@ -175,7 +175,9 @@
         "app/page.tsx"
       ],
       "rule": "NEVER: gradients \u2014 states are discrete",
-      "disposition": "migration-debt \u2014 neutral surface sheen, not a semantic blend; queued for CDS primitive migration"
+      "disposition": "migration-debt \u2014 neutral surface sheen, not a semantic blend; queued for CDS primitive migration",
+      "status": "resolved",
+      "resolution": "Tranche 7: .obsidian-card/.obsidian-card-hover renamed to .consul-card/.consul-card-hover across all 11 call sites; .laser-line -> .edge-flow. Legacy vocabulary eliminated; treatment unchanged (matte panel + hairline)."
     },
     {
       "id": "DEV-002",

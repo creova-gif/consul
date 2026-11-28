@@ -69,7 +69,7 @@ export default function CovenantsPage() {
 
       {/* Top 3 Metric Micro-Ribbon (Matching Sample 4) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="obsidian-card rounded-2xl p-4">
+        <div className="consul-card rounded-2xl p-4">
           <div className="text-xs text-consul-secondary font-medium">Customer Repeat Retention</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">38.4%</span>
@@ -79,7 +79,7 @@ export default function CovenantsPage() {
           </div>
         </div>
 
-        <div className="obsidian-card rounded-2xl p-4">
+        <div className="consul-card rounded-2xl p-4">
           <div className="text-xs text-consul-secondary font-medium">Verified Active Contracts</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">1,842</span>
@@ -89,7 +89,7 @@ export default function CovenantsPage() {
           </div>
         </div>
 
-        <div className="obsidian-card rounded-2xl p-4">
+        <div className="consul-card rounded-2xl p-4">
           <div className="text-xs text-consul-secondary font-medium">Average Contract Value (ACV)</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">$154.60</span>

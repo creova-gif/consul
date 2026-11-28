@@ -102,4 +102,4 @@ DESIGN_MANIFEST.json knownDeviations.
 ### Simulation disclosure
 `[SIMULATED]` artifacts: dashed `consul-muted` border, mono tag, never
 animate. Edge flow animation allowed only while a user-initiated run is
-actively playing (`laser-line--live`).
+actively playing (`.edge-flow--live`).

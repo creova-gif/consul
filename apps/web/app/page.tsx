@@ -269,7 +269,7 @@ export default function ConsulHomePage() {
           />
 
           {/* Today's Cadence Squircle Card (Sample 1 Purple Card) */}
-          <div className="sm:col-span-2 obsidian-card rounded-2xl p-5 border border-consul-agent/30 bg-consul-agent/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="sm:col-span-2 consul-card rounded-2xl p-5 border border-consul-agent/30 bg-consul-agent/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-consul-panel flex items-center justify-center text-consul-ink text-xl font-bold shadow-lg shadow-consul-agent/40 shrink-0">
                 ⚡

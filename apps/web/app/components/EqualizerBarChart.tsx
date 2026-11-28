@@ -22,7 +22,7 @@ export default function EqualizerBarChart({
   const filledBars = Math.round((percentage / 100) * barCount);
 
   return (
-    <div className="obsidian-card rounded-2xl p-6 flex flex-col justify-between">
+    <div className="consul-card rounded-2xl p-6 flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between text-xs text-consul-secondary">
           <span className="font-medium uppercase tracking-wider text-[11px]">{title}</span>

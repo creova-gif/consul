@@ -100,15 +100,15 @@ h1, h2, h3 {
 }
 
 /* CDS flat card treatment — matte panel + hairline, no gradients/glass (Paper NEVER) */
-.obsidian-card {
+.consul-card {
   background: var(--consul-panel);
   border: 1px solid var(--consul-hairline);
 }
 
-.obsidian-card-hover {
+.consul-card-hover {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.obsidian-card-hover:hover {
+.consul-card-hover:hover {
   border-color: var(--consul-muted);
   transform: translateY(-1px);
 }
@@ -120,17 +120,17 @@ h1, h2, h3 {
 }
 
 /* Graph edges: static dash; flow animation only while a run is live (board 06) */
-@keyframes laserFlow {
+@keyframes edgeFlow {
   0% { stroke-dashoffset: 40; }
   100% { stroke-dashoffset: 0; }
 }
 
-.laser-line {
+.edge-flow {
   stroke-dasharray: 8, 4;
 }
 
-.laser-line--live {
-  animation: laserFlow 1.8s linear infinite;
+.edge-flow--live {
+  animation: edgeFlow 1.8s linear infinite;
 }
 
 /* Custom developer scrollbar */

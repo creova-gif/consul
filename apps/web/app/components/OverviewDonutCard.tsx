@@ -37,7 +37,7 @@ export default function OverviewDonutCard({
   let accumulated = 0;
 
   return (
-    <div className="obsidian-card rounded-2xl p-5 flex flex-col justify-between">
+    <div className="consul-card rounded-2xl p-5 flex flex-col justify-between">
       {/* Header */}
       <div className="flex items-center justify-between text-xs text-consul-secondary pb-2">
         <span className="font-bold text-consul-ink uppercase tracking-wider text-[11px]">{title}</span>
