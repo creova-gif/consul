@@ -102,7 +102,7 @@ export default function RegulatoryPage() {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            🌍 Sub-Saharan Africa
+            Sub-Saharan Africa
           </button>
           <button
             onClick={() => {
@@ -116,7 +116,7 @@ export default function RegulatoryPage() {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            🌎 Latin America
+            Latin America
           </button>
           <button
             onClick={() => {
@@ -130,7 +130,7 @@ export default function RegulatoryPage() {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            🌐 US & Global
+            US & Global
           </button>
         </div>
       </div>
