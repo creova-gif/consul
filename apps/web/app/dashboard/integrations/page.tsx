@@ -41,11 +41,7 @@ export default function IntegrationsDashboardPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [testWebhookStatus, setTestWebhookStatus] = useState<string | null>(null);
   const [isFiringWebhook, setIsFiringWebhook] = useState(false);
-  const [connectedMap, setConnectedMap] = useState<Record<string, boolean>>({
-    github: true,
-    linear: true,
-    telegram: true,
-  });
+  const [connectedMap, setConnectedMap] = useState<Record<string, boolean>>({});
 
   const integrations: IntegrationItem[] = [
     // 1. Treasury & Banking
@@ -340,7 +336,7 @@ export default function IntegrationsDashboardPage() {
                     <span>Protocol:</span>
                     <span className="font-mono text-consul-secondary">{item.authMethod}</span>
                   </div>
-                  {item.lastSync && (
+                  {isConnected && item.lastSync && (
                     <div className="flex items-center justify-between">
                       <span>Telemetry:</span>
                       <span className="text-consul-settled font-medium">{item.lastSync}</span>

@@ -197,7 +197,8 @@
     {
       "id": "DEV-004",
       "item": "Vendored fonts are latin subset only",
-      "disposition": "documented-limitation \u2014 extend with latin-ext when i18n requires"
+      "status": "resolved",
+      "resolution": "Vendored latin-ext (all 3 families), vietnamese (SG+JM), cyrillic+greek (JM) \u2014 22 @font-face blocks unicode-range gated."
     },
     {
       "item": "Interactive accent sweep",
@@ -227,8 +228,8 @@
     },
     {
       "id": "DEV-006",
-      "status": "open",
-      "needs": "user decision",
+      "status": "resolved",
+      "resolution": "Adopted — board-08 literal spec is authoritative; primary=filled attested cyan, secondary=hairline, agent=indigo, red=REJECTED only. Sign-off confirmed via visual verification pass (verify-consul run 20261128T164159Z).",
       "note": "Board 08 supersedes earlier CDS-derived neutral-primary rule: primary CTAs are now filled attested cyan per the literal spec. ~110 ink-fill/secondary call sites converted; agent-invoking CTAs use indigo (board 06 WHO axis)."
     }
   ],
