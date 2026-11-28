@@ -2,24 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
+/* CDS type families — Paper board 03, vendored woff2 in /public/fonts.
+   Vendored (not CDN) so the app renders correctly fully offline. */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');
+}
+
 :root {
   color-scheme: dark;
-  --bg-primary: #08090d;
-  --bg-secondary: #0e1017;
-  --bg-tertiary: #141722;
-  --bg-elevated: #1b1f2e;
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-hover: rgba(255, 255, 255, 0.15);
-  --border-active: rgba(255, 255, 255, 0.22);
-  --accent-cyan: #06b6d4;
-  --accent-indigo: #6366f1;
-  --accent-purple: #8b5cf6;
-  --accent-rose: #f43f5e;
-  --accent-emerald: #10b981;
-  --accent-amber: #f59e0b;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Consul brand tokens — source of truth: apps/web/brand/tokens.json */
+  /* Consul brand tokens — source of truth: apps/web/brand/tokens.json
+     (extracted from approved Paper file 01M7WNTK8H4ARFAEGSBVM306D6,
+     board 02 — Color, REV A 2026-11; see docs/design/DESIGN_TOKENS.md) */
   --consul-void: #08090D;
   --consul-ground: #0B0D12;
   --consul-panel: #12151D;
@@ -43,14 +76,27 @@
   --consul-day-pending: #B45309;
   --consul-day-rejected: #BE123C;
   --consul-day-settled: #047857;
+
+  /* Type roles — Paper board 03. Families vendored via @fontsource
+     in app/layout.tsx so the app renders correctly offline. */
+  --font-cds-display: 'Space Grotesk', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-cds-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-cds-data: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: #f3f4f6;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  background-color: var(--consul-void);
+  color: var(--consul-ink);
+  font-family: var(--font-cds-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Display role — Paper board 03: Space Grotesk 700, -0.02em tracking, never italic */
+h1, h2, h3 {
+  font-family: var(--font-cds-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* Obsidian Neo-SaaS Glass & Card Tokens (Evil Martians & Modern Canvas Standard) */
@@ -93,19 +139,19 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #08090d;
+  background: var(--consul-void);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e2230;
+  background: var(--consul-raised);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2e3448;
+  background: var(--consul-hairline);
 }
 
 /* Accessible focus visible outlines */
 *:focus-visible {
-  outline: 2px solid var(--accent-cyan);
+  outline: 2px solid var(--consul-attested);
   outline-offset: 2px;
 }
 

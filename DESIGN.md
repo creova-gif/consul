@@ -1,217 +1,122 @@
-# Consul Design System & Token Specification
-> **Version:** 1.0.0  
-> **Status:** Active & Formalized  
-> **Standard:** Evil Martians Developer Tooling Guidelines & Figma Design System Spec  
-> **Architecture:** Obsidian Sovereign Developer Engine (High Density, Local-First, Keyboard-Driven)
+# Consul Design System — Canonical Specification
+
+> **Version:** 2.0.0 (supersedes the pre-Paper 1.0 spec)
+> **Status:** Reconciled with approved Paper kit — 2026-11-27
+> **Visual source of truth:** Paper file `01M7WNTK8H4ARFAEGSBVM306D6` (Consul — Brand Identity Kit, REV A · 2026-11)
+> **Machine tokens:** `apps/web/brand/tokens.json` · `apps/web/app/globals.css` · `apps/web/tailwind.config.js`
+> **Governance set:** `docs/design/` — APPROVED_PAPER_REFERENCE · DESIGN_TOKENS · DESIGN_MANIFEST.json · DESIGN_CHANGE_POLICY
 
 ---
 
-## 1. Core Philosophy & Guiding Principles
+## 1. Philosophy
 
-Consul is an autonomous venture copilot and executive orchestration operating system built for technical founders. It adheres to three foundational tenets:
+Consul is a sovereign operating system and agentic co-founder for companies of
+one. Three tenets:
 
-1. **Density Over Airiness (Devs in Mind):**  
-   We reject gratuitous whitespace, oversized marketing cards, and redundant illustrations. Real founders review run-rate, cap table covenants, pull request attestation, and agent logs simultaneously. Data density must resemble Bloomberg Terminal or Linear, not a consumer SaaS landing page.
-2. **Deterministic State Transparency:**  
-   Every computation, validation score, and agent execution must disclose its provenance:
-   - Local Deterministic Engine (Zero cloud latency, offline resilient)
-   - Hosted Frontier Reasoning (Gemini 2.5 Flash / Claude 3.5 Sonnet)
-   - Simulated / Synthetic Stress Test (Explicitly badged; never masquerading as real traffic)
-3. **Keyboard-First Sovereign Velocity:**  
-   Every primary route, quick action, and configuration modal is accessible via `⌘K` command palette with zero mouse dependency. Arrow navigation must smoothly scroll active items into view (`scrollIntoView({ block: 'nearest' })`).
+1. **Density over airiness** — founders read run-rate, covenant status, and
+   agent logs side by side. Bloomberg/Linear density, not consumer SaaS.
+2. **Deterministic state transparency** — every number discloses provenance:
+   local deterministic engine, hosted frontier reasoning, or explicit
+   `[SIMULATED]`. Nothing masquerades.
+3. **Inspectability** — agents are Markdown files you can read, diff, and sign.
+   The UI renders them as monogram sigils — documents, not personas.
 
----
+## 2. The Color Contract
 
-## 2. Color Token Architecture (Obsidian Dark)
+> "Color is the vault lifecycle, never decoration." — board 02
 
-Consul runs on a strict 4-tier dark elevation hierarchy with high-contrast text and deliberate accent roles.
+### Obsidian ramp (night register — all screens)
 
-### 2.1 Surface Elevation Hierarchy
+| Token | Value | Role |
+|---|---|---|
+| `consul-void` | `#08090D` | Root viewport |
+| `consul-ground` | `#0B0D12` | Nav, side rails |
+| `consul-panel` | `#12151D` | Cards, modals, palette |
+| `consul-raised` | `#1A1E28` | Inputs, hover states |
+| `consul-hairline` | `#23262F` | Borders, dividers |
+| `consul-muted` | `#8A8D98` | Captions, inactive |
+| `consul-secondary` | `#C9CBD4` | Body text |
+| `consul-ink` | `#F2F1EC` | Primary text |
 
-| Token | CSS Variable | Hex Value | Usage / Role |
-| :--- | :--- | :--- | :--- |
-| `surface-canvas` | `--bg-primary` | `#030712` | Root viewport background (Gray 950) |
-| `surface-layer-1` | `--bg-secondary` | `#0b0f19` | Topbar navigation, sidebar hubs, table headers |
-| `surface-layer-2` | `--bg-tertiary` | `#111827` | Cards, modals, drawers, command palette |
-| `surface-layer-3` | `--bg-elevated` | `#1f2937` | Input backgrounds, dropdowns, selected item hovers |
+### Lifecycle semantics — reserved words
 
-### 2.2 Border & Separator Tokens
+| Token | Value | Means | Never means |
+|---|---|---|---|
+| `consul-attested` | `#22D3EE` | Signed, verified, cited | "primary accent", decoration |
+| `consul-pending` | `#F59E0B` | Queued for signature | "warning" |
+| `consul-rejected` | `#FB7185` | Denied, failed, breached | "danger styling" |
+| `consul-settled` | `#34D399` | Signed + executed — terminal | "success styling" |
+| `consul-agent` | `#6366F1` | WHO — agent identity | WHAT STATE |
 
-| Token | CSS Variable | Value | Purpose |
-| :--- | :--- | :--- | :--- |
-| `border-subtle` | `--border-subtle` | `rgba(255, 255, 255, 0.08)` | Default card borders, list dividers |
-| `border-muted` | `--border-muted` | `rgba(255, 255, 255, 0.12)` | Active section boundaries, table outlines |
-| `border-hover` | `--border-hover` | `rgba(255, 255, 255, 0.18)` | Hovered cards, focus-adjacent elements |
-| `border-focus` | `--border-focus` | `#06b6d4` | Interactive input focus ring (`2px solid`) |
+### NEVER (verbatim from board 02)
 
-### 2.3 Semantic & Status Tokens
+- A semantic hue as a decorative accent — if it's cyan, it must be attested.
+- Two semantics in one element — a pending item isn't rose because it's late.
+- Gradients — states are discrete, the ledger doesn't blend.
+- Light surfaces inside the instrument — day register lives in documents only.
 
-| Role | Token | Hex | WCAG Contrast (on `#030712`) | Usage |
-| :--- | :--- | :--- | :--- | :--- |
-| **Accent Primary** | `cyan-400` | `#22d3ee` | **11.4:1 (AAA)** | Primary actions, key metrics, active tab indicators |
-| **Accent Secondary**| `indigo-400` | `#818cf8` | **7.8:1 (AAA)** | Navigation hubs, secondary badges, founder mode tag |
-| **Success / Safe** | `emerald-400`| `#34d399` | **10.5:1 (AAA)**| IRS 83(b) compliant, test pass, treasury solvency |
-| **Warning / Alert** | `amber-400`  | `#fbbf24` | **12.1:1 (AAA)**| Runway < 6 months, 83(b) deadline approaching (< 7d) |
-| **Danger / Breach** | `rose-400`   | `#fb7185` | **7.5:1 (AAA)** | SAFTE covenant breach, build failure, unvested cliff |
+## 3. Day register — documents only
 
----
+Settlement certificates and documents that leave the machine use the family
+paper surface (board 10): `day-paper #F7F5F0`, `day-ink #1B1A17`, and ink-depth
+semantic variants (`day-attested #0E7490`, `day-pending #B45309`,
+`day-rejected #BE123C`, `day-settled #047857` — CDS-derived -700 depth for
+paper contrast). Never mixed with the night register on one surface.
 
-## 3. Typography & Monospace Ratio
+## 4. Typography (board 03)
 
-Consul strictly pairs a clean geometric Sans for human reading with an ultra-crisp Monospace for code, hashes, and financial metrics.
+| Role | Family | Weights | Use |
+|---|---|---|---|
+| Display | Space Grotesk | 700 | headers, wordmark, page titles — -0.02em, never italic, never <24px |
+| Body | Instrument Sans | 400/600 | 13–16px, 1.45–1.6 leading, `#C9CBD4` on obsidian, ≤72 chars/line |
+| Data | JetBrains Mono | 400–700 | labels, ids, hashes, statuses, citations — "if a machine could have written it, mono carries it" |
 
-### 3.1 Typeface Families
-- **Primary Interface Font:** `Inter`, `-apple-system`, `BlinkMacSystemFont`, `"Segoe UI"`, `Roboto`, `sans-serif`
-- **Telemetry & Financial Monospace:** `JetBrains Mono`, `ui-monospace`, `Menlo`, `Consolas`, `monospace`
+Scale: 32 · 24 · 18 · 15 · 13 · 11(mono) · 10(label).
+Faces vendored in `apps/web/public/fonts/` (latin subset) — renders offline.
+NEVER: a fourth family; mono for prose or Grotesk for data; decorative tracking
+on body.
 
-### 3.2 Type Hierarchy & Scale
+## 5. Agents (board 06)
 
-| Style / Element | Size | Weight | Line Height | Tracking | Font Family |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Display Hero** | `2.25rem` (36px) | `800` (Extrabold) | `1.15` | `-0.025em` | Sans |
-| **Page Headline** | `1.50rem` (24px) | `700` (Bold) | `1.25` | `-0.02em` | Sans |
-| **Section Header**| `1.125rem` (18px)| `600` (Semibold) | `1.35` | `-0.01em` | Sans |
-| **Body Default**  | `0.875rem` (14px)| `400` (Regular) | `1.50` | `0` | Sans |
-| **Caption / Meta**| `0.75rem` (12px) | `500` (Medium) | `1.40` | `+0.01em` | Sans |
-| **Micro Badge**   | `0.6875rem` (11px)| `700` (Bold) | `1.0` | `+0.05em` (Caps) | Monospace / Sans |
-| **Metric Value**  | `1.25rem` (20px) | `700` (Bold) | `1.1` | `0` | Monospace |
-| **Telemetry Log** | `0.75rem` (12px) | `400` (Regular) | `1.45` | `0` | Monospace |
+- Indigo `#6366F1` = identity (WHO). Agent state still uses the four lifecycle
+  hues — a running agent is indigo + a status tag, never indigo-as-status.
+- Sigil: two-letter monogram, indigo hairline, square, deterministic from role.
+- Presence: hairline idle → indigo fill at 8% delegated → pulse only while a
+  run is live (200ms ease, respects reduced-motion).
+- NEVER: illustrated characters, faces, robot mascots, emoji avatars;
+  personality copy that humanizes ("she's thinking" → say "run in progress");
+  hidden capability — permission tier is always on the dossier.
+- `[SIMULATED]` = dashed border, never animates.
 
----
+## 6. Accessibility & motion
 
-## 4. Spacing, Layout & 8px Grid
+- Focus: `outline: 2px solid var(--consul-attested); outline-offset: 2px` on
+  `*:focus-visible`.
+- `prefers-reduced-motion`: global 0.01ms override in globals.css.
+- Contrast re-verified against final tokens (see `docs/design/` audits) —
+  semantic text pairs are used on `void`/`panel` surfaces at ≥7:1 for the
+  lifecycle hues at their normal sizes; body text `#C9CBD4` on `#08090D` is
+  13.9:1.
 
-All margins, paddings, and component dimensions adhere to a base 8px grid with 4px sub-grid allowances for dense developer UI widgets.
+## 7. Navigation & shell
 
-```
-4px   (0.25rem) : Micro gap, badge padding, border radiuses
-8px   (0.50rem) : Compact button padding, item list spacing
-12px  (0.75rem) : Standard form field inner padding, menu item gaps
-16px  (1.00rem) : Standard card padding, hub navbar gap
-24px  (1.50rem) : Workspace container margins, hero section vertical gap
-32px  (2.00rem) : Major dashboard section separators
-48px  (3.00rem) : Viewport boundary padding
-```
+4 hubs in the global shell: **Executive Suite** (`/dashboard/workforce`),
+**Validation & PMF** (`/dashboard/validation`), **Treasury & Covenants**
+(`/dashboard/covenants`), **Connected Rails** (`/dashboard/integrations`).
+Deep navigation via `⌘K` command palette; keyboard-first throughout.
+Note: earlier docs referenced `/dashboard/treasury` — the implemented route
+is `/dashboard/covenants` (documentation corrected).
 
-### 4.1 Border Radii Standards
-- **Buttons & Tags:** `rounded-lg` (`8px`)
-- **Cards & Modals:** `rounded-2xl` (`16px`)
-- **Pills & Status Chips:** `rounded-full` (`9999px`)
-- **Nested Inner Badges:** `rounded-md` (`6px`)
+## 8. Known deviations
 
----
+Tracked in `docs/design/DESIGN_MANIFEST.json → knownDeviations`. Currently:
+legacy chart components still carry the pre-Paper `.obsidian-card` sheen
+(migration debt); day-semantic values and `consul-agent-ink` are labeled
+CDS-derived pending design review.
 
-## 5. Interaction States & Transitions
+## 9. Change control
 
-### 5.1 Hover & Active Feedback
-- **Default Transition:** `transition-colors duration-150 ease-out`
-- **Interactive Cards:** Subtle border shift from `border-white/10` to `border-cyan-500/40` with `bg-slate-900/60` background.
-- **Buttons:**
-  - Primary Cyan: `bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-sm shadow-cyan-500/20`
-  - Secondary Slate: `bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700`
-
-### 5.2 Accessibility & Motion Standards
-- **Focus Rings:** All interactive elements must exhibit `focus-visible:outline-2 focus-visible:outline-cyan-400 focus-visible:outline-offset-2`.
-- **Prefers Reduced Motion:** Strict CSS override:
-  ```css
-  @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-  ```
-
----
-
-## 6. The 4 Navigation Hubs
-
-Consul organizes all startup operations under 4 primary hubs in the global header:
-
-1. **Executive Suite (`/dashboard/workforce`)**  
-   Garry Tan "Workforce Made of Markdown" agent orchestration, Standup reviews, and Founder/Board alignment.
-2. **Validation & Discovery (`/dashboard/validation`)**  
-   Market TAM, customer discovery notes, deterministic offline scoring, and Mom Test red-teaming.
-3. **Treasury & Covenants (`/dashboard/treasury`)**  
-   Runway burn rate, IRS 83(b) compliance counter, and SAFE legal covenants.
-4. **Connected Rails (`/dashboard/integrations`)**  
-   GitHub, Linear, Stripe, Mercury, and Frontier AI provider API credentials vault.
-
----
-
-## 7. The Design Decision Register (gstack Review Passes)
-
-The following architectural and interface decisions were ratified through the 7-pass design review protocol:
-
-| Pass | Dimension | Initial Score | Final Score | Key Decision & Architectural Implementation |
-| :--- | :--- | :--- | :--- | :--- |
-| **Pass 1** | **Information Architecture** | **4/10** | **9/10** | Consolidated cluttered 15-item navbar into 4 Core Functional Hubs + Workspace Switcher (`Acme Studio / Founder Mode`). Offloaded deep navigation to `⌘K`. Removed external outbound video links in favor of sovereign in-app markdown inspectors. |
-| **Pass 2** | **Interaction State Coverage** | **3/10** | **9/10** | Implemented multi-stage provider save states (`saving` spinner $\rightarrow$ green checkmark `saved` confirmation $\rightarrow$ error retry). Added IRS Section 83(b) 30-day countdown timer to stock issuance. Replaced silent mock fallbacks with an explicit `Offline Deterministic Evaluator Active (Local-First Core)` banner. |
-| **Pass 3** | **User Journey & Emotional Arc** | **5/10** | **9/10** | Converted Founder/Accelerator toggle into a live reactive state that dynamically adapts headline copy, value propositions, and metrics. Added 3 Archetype Presets (`B2B Enterprise SaaS`, `HealthTech & BioTech`, `ClimateTech & Hardware`) with progressive DAG step animation. |
-| **Pass 4** | **AI Slop Risk & Hard Rules** | **5/10** | **9/10** | Added keyboard auto-scroll tracking (`scrollIntoView({ block: 'nearest' })`) to command palette results. Linked quick actions directly to sub-tab deep-links with query parameters (e.g. `?tab=STANDUP`, `?tab=RED_TEAM`). |
-| **Pass 5** | **Typography & Token Rigor** | **5/10** | **9.5/10** | Codified root `DESIGN.md` establishing the 4-tier Obsidian Dark color system, typography scale, 8px spacing grid, and WCAG AA contrast matrix. |
-| **Pass 6** | **Responsive & Accessibility** | **6/10** | **9.5/10** | Added fixed mobile bottom navigation dock for the 4 core hubs with full touch accessibility and viewport safe padding (`pb-24`). Enforced global `prefers-reduced-motion` compliance. |
-| **Pass 7** | **Decision Register** | **—** | **10/10** | Ratified all design decisions into this living specification to maintain visual consistency across all future agent contributions. |
-
----
-
-## 8. Obsidian Neo-SaaS Component Library (Reference Designs Specification)
-
-Directly inspired by top-tier modern developer and AI SaaS interfaces (Raycast, Linear, ComfyUI, Efferd):
-
-1. **`RadialSpeedometer` (`RadialSpeedometer.tsx`):**
-   - 34-tick segmented arc with gradient color interpolation (`#818cf8` $\rightarrow$ `#22d3ee` $\rightarrow$ `#10b981`).
-   - Center status pulsing readout for total capital solvency & runway months.
-   - Category legend dots and detail drawer trigger.
-
-2. **`RevenueAreaChart` (`RevenueAreaChart.tsx`):**
-   - Smooth Bézier area curve with vertical gradient fill and subtle dashed reference grid.
-   - Interactive date nodes with floating dual-metric pill tooltip (`MRR $92K | Burn $38K`).
-   - Timeline axis filters (`Apr 16 – May 15, 2026`).
-
-3. **`AiInsightsCard` (`AiInsightsCard.tsx`):**
-   - Top actionable Co-Founder chat trigger.
-   - High-contrast quote highlighting key financial runway improvements.
-   - Multi-segment progress bar with 3-way split allocation (Unused, Used, Reserved).
-
-4. **`NodeGraphCanvas` (`NodeGraphCanvas.tsx`):**
-   - Dot-grid dark canvas (`bg-dot-grid`) with live SVG laser flow connecting lines (`laser-line`).
-   - Interactive agent node cards with assigned role, avatar emoji, execution status, and metrics.
-   - Collaborative live agent cursors: Paul (CFO), Mario (Red-Team), Kate (Legal).
-   - Isometric 3D Compliance Audit wireframe widget and bottom floating glass toolbar (Zoom, Run DAG, Reset).
-
-5. **`IndexedFeedCard` (`IndexedFeedCard.tsx`):**
-   - High-density numbered item cards (`01`, `02`, `03`, `04`) with large subtle numerals.
-   - Author avatar with active pulse presence indicator, time tags, and immediate review action triggers.
-
-6. **`EqualizerBarChart` (`EqualizerBarChart.tsx`):**
-   - Segmented vertical equalizer bars simulating real-time agent task throughput and velocity.
-
----
-
-## 9. Luxury Dark SaaS App Shell Architecture
-
-Directly mirroring the unified app shell patterns from **Efferd LLC** and **Al Raihan**:
-
-1. **`AppSidebar` (`AppSidebar.tsx`):**
-   - Pinned permanent desktop left sidebar (`w-64`) with matte dark obsidian background (`#0A0C12`).
-   - Workspace Context Switcher with active green pulse beacon (`Acme Studio / Founder Mode`).
-   - Grouped navigation routes: `Platform` (Dashboard, Executive Suite, Validation, Treasury, Workforce DAG, Rails) and `Venture Tools` (Data Room, Cap Table, Dual-Sig Vault).
-   - Bottom Sovereign What's New card and User Profile pill (`Justin M., Solo Founder`).
-
-2. **`AppTopBar` (`AppTopBar.tsx`):**
-   - Frosted glass sticky header (`h-16`, `#08090D/80`, `backdrop-blur-md`).
-   - Integrated universal `CommandPalette` trigger (`⌘K`).
-   - Telemetry status beacons: UN SDG 8 Living Wage compliance pill, pulse notification bell, and BYOK settings trigger.
-
-3. **`OverviewDonutCard` (`OverviewDonutCard.tsx`):**
-   - Multi-segment SVG circular progress ring tracking ARR Expansion, Founder Equity Retained, and Unused Runway.
-   - Real-time delta chips (`+12.5%`, `+3.4%`, `+6.2%`).
-
-4. **`MetricSparklineTile` (`MetricSparklineTile.tsx`):**
-   - High-density squircle badge paired with cubic Bézier mini SVG sparklines (Net Burn reduction & Cap Table dilution shield).
-
-
-
+`docs/design/DESIGN_CHANGE_POLICY.md`. Short version: tokens and type are
+approved-Paper-bound; new semantics must serve their contract state; every
+frontend change reports its evidence. Agents must read this file and
+`docs/design/DESIGN_CHANGE_POLICY.md` before modifying `apps/web`.

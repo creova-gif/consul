@@ -6,6 +6,12 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        // CDS type roles — Paper board 03 (display/body/data)
+        display: ['var(--font-cds-display)'],
+        sans: ['var(--font-cds-body)'],
+        mono: ['var(--font-cds-data)'],
+      },
       colors: {
         brand: {
           50: '#eff6ff',
