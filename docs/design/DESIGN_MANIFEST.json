@@ -215,10 +215,11 @@
       "id": "DEV-005",
       "item": "apply/page.tsx unaudited \u2014 file is iCloud-evicted (dataless, reads time out)",
       "rule": "environment-blocked",
-      "status": "open",
+      "status": "resolved",
       "files": [
         "apps/web/app/apply/page.tsx"
-      ]
+      ],
+      "resolution": "Audited via git object store (worktree file was iCloud-evicted); rematerialized + fixed score indigo->ink, strengths settled->secondary, agent-hue focus rings->attested, settled disabled field->muted. Kept agent-indigo scorer CTA/bars (agent affordance/output) and real state chips."
     }
   ]
 }

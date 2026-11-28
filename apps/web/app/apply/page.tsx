@@ -105,7 +105,7 @@ export default function ApplyPage() {
                 required
                 value={formData.startupName}
                 onChange={e => setFormData({ ...formData, startupName: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
             </div>
 
@@ -117,7 +117,7 @@ export default function ApplyPage() {
                   required
                   value={formData.founderName}
                   onChange={e => setFormData({ ...formData, founderName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
               </div>
               <div>
@@ -127,7 +127,7 @@ export default function ApplyPage() {
                   required
                   value={formData.founderRole}
                   onChange={e => setFormData({ ...formData, founderRole: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function ApplyPage() {
                 rows={2}
                 value={formData.founderBackground}
                 onChange={e => setFormData({ ...formData, founderBackground: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
             </div>
 
@@ -149,7 +149,7 @@ export default function ApplyPage() {
                 required
                 value={formData.problemStatement}
                 onChange={e => setFormData({ ...formData, problemStatement: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
             </div>
 
@@ -160,7 +160,7 @@ export default function ApplyPage() {
                 required
                 value={formData.solutionDescription}
                 onChange={e => setFormData({ ...formData, solutionDescription: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
             </div>
 
@@ -171,7 +171,7 @@ export default function ApplyPage() {
                   type="number"
                   value={formData.mrr}
                   onChange={e => setFormData({ ...formData, mrr: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
               </div>
               <div>
@@ -180,7 +180,7 @@ export default function ApplyPage() {
                   type="number"
                   value={formData.usersCount}
                   onChange={e => setFormData({ ...formData, usersCount: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-agent"
+                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
               </div>
             </div>
@@ -191,7 +191,7 @@ export default function ApplyPage() {
                 type="text"
                 disabled
                 value={formData.sdgGoal}
-                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-settled font-medium cursor-not-allowed"
+                className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-muted font-medium cursor-not-allowed"
               />
             </div>
 
@@ -245,7 +245,7 @@ export default function ApplyPage() {
                   <div className="text-xs text-consul-secondary">Evaluated by: {result.evaluatedBy?.provider} ({result.evaluatedBy?.model})</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-black text-consul-agent">{result.overallScore}<span className="text-xs text-consul-muted font-normal">/100</span></div>
+                  <div className="text-2xl font-black text-consul-ink">{result.overallScore}<span className="text-xs text-consul-muted font-normal">/100</span></div>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-consul-settled/10 text-consul-settled border border-consul-settled/40 font-semibold">
                     {result.recommendation}
                   </span>
@@ -279,11 +279,11 @@ export default function ApplyPage() {
               {/* Strengths */}
               {result.strengths?.length > 0 && (
                 <div className="pt-2 border-t border-consul-hairline">
-                  <span className="text-xs font-semibold text-consul-settled uppercase tracking-wider">Key Strengths</span>
+                  <span className="text-xs font-semibold text-consul-secondary uppercase tracking-wider">Key Strengths</span>
                   <ul className="mt-1 space-y-1 text-xs text-consul-secondary">
                     {result.strengths.map((str: string, i: number) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <CheckCircle className="w-3.5 h-3.5 text-consul-settled shrink-0 mt-0.5" />
+                        <CheckCircle className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
                         <span>{str}</span>
                       </li>
                     ))}
