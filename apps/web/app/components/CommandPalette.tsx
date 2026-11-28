@@ -199,7 +199,7 @@ export default function CommandPalette() {
 
       {/* Modal Backdrop */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 bg-consul-void backdrop-blur-md flex items-start justify-center pt-20 px-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 bg-consul-void flex items-start justify-center pt-20 px-4 animate-in fade-in duration-150">
           <div
             className="w-full max-w-2xl bg-consul-panel border border-consul-hairline rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
             onClick={e => e.stopPropagation()}

@@ -104,12 +104,12 @@ export default function GrantsPage() {
       </div>
 
       {disburseError && (
-        <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3">
+ <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3">
           {disburseError}
         </div>
       )}
       {loadError && (
-        <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3">
+ <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3">
           Venture store unreachable: {loadError}
         </div>
       )}
@@ -130,8 +130,8 @@ export default function GrantsPage() {
                 <span
                   className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
                     claim.status === 'DISBURSED'
-                      ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
-                      : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
+ ? ' border '
+ : ' border '
                   }`}
                 >
                   {claim.status.replace(/_/g, ' ')}
@@ -165,7 +165,7 @@ export default function GrantsPage() {
               </div>
 
               {claim.status === 'DISBURSED' ? (
-                <div className="flex items-center gap-2 text-consul-settled text-xs font-mono bg-consul-settled/10 px-3 py-1.5 rounded-lg border border-consul-settled/40">
+ <div className="cds-tag cds-tag--settled flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border ">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Txn: {claim.transactionId}</span>
                 </div>
@@ -173,7 +173,7 @@ export default function GrantsPage() {
                 <button
                   disabled={evaluatingId === claim.id}
                   onClick={() => handleVerifyAndDisburse(claim)}
-                  className="px-4 py-2 rounded-xl bg-consul-ink hover:bg-consul-ink text-consul-void font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-xs shadow-lg transition flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {evaluatingId === claim.id ? (
                     <>

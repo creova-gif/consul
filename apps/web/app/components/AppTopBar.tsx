@@ -20,7 +20,7 @@ export default function AppTopBar() {
 
   return (
     <>
-      <header className="h-16 border-b border-consul-hairline bg-consul-void/80 backdrop-blur-md sticky top-0 z-30 px-6 flex items-center justify-between">
+      <header className="h-16 border-b border-consul-hairline bg-consul-void sticky top-0 z-30 px-6 flex items-center justify-between">
         {/* Left: Search Bar & Command Palette trigger (Samples 1 & 4) */}
         <div className="flex items-center gap-3 flex-1 max-w-md">
           <CommandPalette />
@@ -28,6 +28,8 @@ export default function AppTopBar() {
 
         {/* Right: Telemetry & Controls */}
         <div className="flex items-center gap-3 text-xs">
+          <span className="cds-tag cds-tag--simulated">SIMULATED</span>
+
           {/* SDG Verified Chip */}
           <span className="hidden lg:flex px-2.5 py-1 rounded-full bg-consul-raised/60 text-consul-secondary border border-consul-hairline items-center gap-1.5 font-mono text-[11px]">
             <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Living Wage

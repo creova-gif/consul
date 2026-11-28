@@ -26,9 +26,9 @@ interface DecisionRecord {
 const statusStyle = (status: string) => {
   switch (status) {
     case 'ACCEPTED':
-      return 'bg-consul-settled/15 text-consul-settled border-consul-settled/30';
+ return ' ';
     case 'PROPOSED':
-      return 'bg-consul-pending/15 text-consul-pending border-consul-pending/30';
+ return ' ';
     case 'SUPERSEDED':
       return 'bg-consul-raised/15 text-consul-secondary border-consul-hairline';
     default:
@@ -127,7 +127,7 @@ export default function DecisionsPage() {
           <button
             onClick={ask}
             disabled={asking || !question.trim()}
-            className="flex items-center gap-2 bg-consul-ink hover:bg-consul-secondary disabled:opacity-40 disabled:cursor-not-allowed text-consul-void text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+            className="flex items-center gap-2 bg-consul-attested hover:bg-consul-attested/85 disabled:opacity-40 disabled:cursor-not-allowed text-consul-void text-sm font-semibold px-5 py-2.5 rounded-xl transition"
           >
             {asking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             Analyze
@@ -146,7 +146,7 @@ export default function DecisionsPage() {
           <Loader2 className="w-4 h-4 animate-spin" /> Loading decision records…
         </div>
       ) : fetchError ? (
-        <div className="bg-consul-rejected/10 border border-consul-rejected/30 rounded-xl p-4 text-sm text-consul-rejected" role="alert">{fetchError}</div>
+ <div className="cds-tag cds-tag--rejected border rounded-xl p-4 text-sm " role="alert">{fetchError}</div>
       ) : records.length === 0 ? (
         <div className="bg-consul-panel/60 border border-consul-hairline rounded-xl p-8 text-center text-consul-muted text-sm">
           No decision records yet. Ask a question above to produce the first sourced record.

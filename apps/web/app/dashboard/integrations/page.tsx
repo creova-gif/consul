@@ -244,7 +244,7 @@ export default function IntegrationsDashboardPage() {
             Simulate an incoming audio recording webhook from Granola or an M-Pesa mobile money disbursement receipt. Test real-time agent ingestion without leaving the console.
           </p>
           {testWebhookStatus && (
-            <div className="mt-3 p-3 rounded-lg bg-consul-settled/10 border border-consul-settled/60 text-consul-settled text-xs font-mono flex items-center gap-2 animate-in fade-in">
+ <div className="cds-tag cds-tag--settled mt-3 p-3 rounded-lg border text-xs font-mono flex items-center gap-2 animate-in fade-in">
               <Check className="w-4 h-4 shrink-0 text-consul-settled" />
               <span>{testWebhookStatus}</span>
             </div>
@@ -254,7 +254,7 @@ export default function IntegrationsDashboardPage() {
         <button
           onClick={handleFireTestWebhook}
           disabled={isFiringWebhook}
-          className="px-5 py-3 rounded-xl bg-consul-ink hover:bg-consul-ink font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50"
+          className="px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50"
         >
           {isFiringWebhook ? (
             <>
@@ -308,7 +308,7 @@ export default function IntegrationsDashboardPage() {
                   </div>
                   <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border flex items-center gap-1 ${
                     isConnected
-                      ? 'bg-consul-settled/10 border-consul-settled/60 text-consul-settled'
+ ? ''
                       : 'bg-consul-raised border-consul-hairline text-consul-secondary'
                   }`}>
                     {isConnected ? (
@@ -364,7 +364,7 @@ export default function IntegrationsDashboardPage() {
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                     isConnected
                       ? 'bg-consul-raised hover:bg-consul-raised text-consul-secondary border border-consul-hairline'
-                      : 'bg-consul-ink hover:bg-consul-ink text-consul-void'
+                      : 'bg-consul-attested hover:bg-consul-attested/85 text-consul-void'
                   }`}
                 >
                   {isConnected ? 'Disconnect' : 'Connect'}

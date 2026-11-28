@@ -219,7 +219,7 @@ export default function RegulatoryPage() {
             <button
               onClick={handleAssess}
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-consul-ink hover:bg-consul-secondary text-consul-void font-semibold text-xs shadow-lg transition flex items-center justify-center gap-1.5 disabled:opacity-50 mt-2"
+              className="w-full py-2.5 rounded-xl bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-xs shadow-lg transition flex items-center justify-center gap-1.5 disabled:opacity-50 mt-2"
             >
               {loading ? (
                 <>
@@ -237,7 +237,7 @@ export default function RegulatoryPage() {
         {/* Audit Results Column */}
         <div className="lg:col-span-7">
           {fetchError && (
-            <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3 mb-4">
+ <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3 mb-4">
               {fetchError}
             </div>
           )}
@@ -276,8 +276,8 @@ export default function RegulatoryPage() {
                   </span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full ${
                     result.dataLocalizationMandate?.requiresLocalDataResidency
-                      ? 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
-                      : 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+ ? ' border '
+ : ' border '
                   }`}>
                     {result.dataLocalizationMandate?.requiresLocalDataResidency ? 'Local Residency Required' : 'Global Cloud Run Compliant'}
                   </span>

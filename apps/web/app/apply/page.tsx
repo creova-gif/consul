@@ -216,7 +216,7 @@ export default function ApplyPage() {
         {/* Results Column */}
         <div className="lg:col-span-5">
           {error && (
-            <div className="p-4 rounded-xl bg-consul-rejected/10 border border-consul-rejected/40 text-consul-rejected text-sm flex items-start gap-2">
+ <div className="cds-tag cds-tag--rejected p-4 rounded-xl border text-sm flex items-start gap-2">
               <AlertTriangle className="w-5 h-5 shrink-0 text-consul-rejected" />
               <div>
                 <div className="font-bold">Evaluation Failed</div>
@@ -246,7 +246,7 @@ export default function ApplyPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-black text-consul-ink">{result.overallScore}<span className="text-xs text-consul-muted font-normal">/100</span></div>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-consul-settled/10 text-consul-settled border border-consul-settled/40 font-semibold">
+ <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded-full border font-semibold">
                     {result.recommendation}
                   </span>
                 </div>

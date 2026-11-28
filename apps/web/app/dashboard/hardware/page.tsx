@@ -106,7 +106,7 @@ export default function HardwarePage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs px-2.5 py-1 rounded-full bg-consul-pending/10 text-consul-pending border border-consul-pending/40 font-semibold flex items-center gap-1">
+ <span className="cds-tag cds-tag--pending text-xs px-2.5 py-1 rounded-full border font-semibold flex items-center gap-1">
             <Activity className="w-3.5 h-3.5" /> 3 Simulated Hardware Nodes
           </span>
         </div>
@@ -124,8 +124,8 @@ export default function HardwarePage() {
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                   dev.status === 'ONLINE'
-                    ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
-                    : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
+ ? ' border '
+ : ' border '
                 }`}
               >
                 {dev.status}

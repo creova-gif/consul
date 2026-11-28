@@ -379,7 +379,7 @@ Validate that economic growth translates into fair, formal employment and verifi
       </div>
 
       {resolveError && (
-        <div className="rounded-xl border border-consul-rejected/40 bg-consul-rejected/10 px-4 py-3 text-xs text-consul-rejected">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-4 py-3 text-xs ">
           {resolveError}
         </div>
       )}
@@ -390,8 +390,8 @@ Validate that economic growth translates into fair, formal employment and verifi
             <h3 className="text-xs font-bold text-consul-secondary uppercase tracking-wider">Run Event Stream</h3>
             {liveRunStatus && (
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
-                liveRunStatus === 'DONE' ? 'text-consul-settled border-consul-settled/40 bg-consul-settled/10'
-                : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED' ? 'text-consul-rejected border-consul-rejected/40 bg-consul-rejected/10'
+ liveRunStatus === 'DONE' ? ' '
+ : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED' ? ' '
                 : 'text-consul-agent border-consul-agent/40 bg-consul-agent/10'
               }`}>
                 {liveRunStatus}
@@ -465,8 +465,8 @@ Validate that economic growth translates into fair, formal employment and verifi
                   <div key={task.taskId} className="flex items-center justify-between bg-consul-void px-3 py-2 rounded-lg border border-consul-hairline">
                     <span className="text-[11px] text-consul-secondary truncate">{task.name}</span>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
-                      task.status === 'DONE' ? 'bg-consul-settled/10 text-consul-settled border-consul-settled/40'
-                      : task.status === 'FAILED' ? 'bg-consul-rejected/10 text-consul-rejected border-consul-rejected/40'
+ task.status === 'DONE' ? ' '
+ : task.status === 'FAILED' ? ' '
                       : 'bg-consul-panel text-consul-secondary border-consul-hairline'
                     }`}>{task.status}</span>
                   </div>
@@ -488,7 +488,7 @@ Validate that economic growth translates into fair, formal employment and verifi
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-panel text-consul-agent border border-consul-agent/40">
                       {task.assignedRole}
                     </span>
-                    <span className="text-[10px] font-bold text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded-full border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2 py-0.5 rounded-full border ">
                       {task.status}
                     </span>
                   </div>
@@ -587,7 +587,7 @@ Validate that economic growth translates into fair, formal employment and verifi
             <div className="flex items-center gap-2">
               <button
                 onClick={handleSaveSkill}
-                className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-ink text-consul-void font-semibold text-xs transition flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-xs transition flex items-center gap-1.5"
               >
                 {savedSuccess ? (
                   <>

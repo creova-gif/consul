@@ -111,7 +111,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-consul-void backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 bg-consul-void flex items-center justify-center p-4 animate-in fade-in duration-150">
       <div
         className="w-full max-w-2xl bg-consul-panel border border-consul-hairline rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
         onClick={e => e.stopPropagation()}
@@ -189,7 +189,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Anthropic Claude 3.5 Sonnet
                     {keyStatus.anthropic?.configured && (
-                      <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
                         Configured: {keyStatus.anthropic.masked}
                       </span>
                     )}
@@ -209,7 +209,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.anthropic === 'saved' ? (
-                    <span className="px-3 py-1.5 rounded-lg bg-consul-settled/10 border border-consul-settled text-consul-settled font-bold text-xs flex items-center gap-1">
+ <span className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg border border-consul-settled font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.anthropic === 'error' ? (
@@ -222,7 +222,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -236,7 +236,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     OpenAI GPT-4o / o1
                     {keyStatus.openai?.configured && (
-                      <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
                         Configured: {keyStatus.openai.masked}
                       </span>
                     )}
@@ -256,7 +256,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.openai === 'saved' ? (
-                    <span className="px-3 py-1.5 rounded-lg bg-consul-settled/10 border border-consul-settled text-consul-settled font-bold text-xs flex items-center gap-1">
+ <span className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg border border-consul-settled font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.openai === 'error' ? (
@@ -269,7 +269,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -283,7 +283,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Google Gemini 1.5 Pro / Flash
                     {keyStatus.gemini?.configured && (
-                      <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
                         Configured: {keyStatus.gemini.masked}
                       </span>
                     )}
@@ -303,7 +303,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.gemini === 'saved' ? (
-                    <span className="px-3 py-1.5 rounded-lg bg-consul-settled/10 border border-consul-settled text-consul-settled font-bold text-xs flex items-center gap-1">
+ <span className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg border border-consul-settled font-bold text-xs flex items-center gap-1">
                       <Check className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.gemini === 'error' ? (
@@ -316,7 +316,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void transition flex items-center gap-1"
                     >
                       <Save className="w-3.5 h-3.5" /> Save
                     </button>
@@ -330,7 +330,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Local Ollama (100% Air-Gapped / DeepSeek-R1)
                   </span>
-                  <span className="text-[10px] text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
                     $0.00 (Self-Hosted)
                   </span>
                 </div>
@@ -388,8 +388,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div className="space-y-4">
               <div className={`rounded-xl p-4 flex items-start gap-3 border ${
                 daysRemaining83b <= 5
-                  ? 'bg-consul-rejected/10 border-consul-rejected/60 text-consul-rejected'
-                  : 'bg-consul-pending/10 border-consul-pending/60 text-consul-pending'
+ ? ''
+ : ''
               }`}>
                 <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected' : 'text-consul-pending'}`} />
                 <div className="space-y-2 flex-1">
@@ -399,10 +399,10 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     </span>
                     <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
                       daysRemaining83b === 0
-                        ? 'bg-consul-rejected/10 border border-consul-rejected text-consul-rejected'
+ ? 'border border-consul-rejected '
                         : daysRemaining83b <= 5
-                        ? 'bg-consul-rejected/10 border border-consul-rejected text-consul-rejected animate-pulse'
-                        : 'bg-consul-pending/10 border border-consul-pending text-consul-pending'
+ ? 'border border-consul-rejected animate-pulse'
+ : 'border border-consul-pending '
                     }`}>
                       {daysRemaining83b === 0 ? 'DEADLINE EXPIRED' : `${daysRemaining83b} DAYS REMAINING`}
                     </span>

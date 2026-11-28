@@ -191,7 +191,7 @@ export default function ConsulHomePage() {
             <>
               <Link
                 href="/dashboard/cofounder"
-                className="px-6 py-3 rounded-xl bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void text-sm transition flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-sm transition flex items-center gap-2"
               >
                 <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
               </Link>
@@ -212,7 +212,7 @@ export default function ConsulHomePage() {
             <>
               <Link
                 href="/dashboard/applications"
-                className="px-6 py-3 rounded-xl bg-consul-ink hover:bg-consul-ink font-bold text-consul-void text-sm shadow-lg transition flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-sm shadow-lg transition flex items-center gap-2"
               >
                 <Layers className="w-4 h-4" /> Admissions & Scoring
               </Link>
@@ -354,7 +354,7 @@ export default function ConsulHomePage() {
             <button
               onClick={handleSimulate}
               disabled={isSimulating}
-              className="px-5 py-3 rounded-xl bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
+              className="px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
             >
               {isSimulating ? (
                 <>
@@ -538,7 +538,7 @@ export default function ConsulHomePage() {
         </div>
         <Link
           href="/dashboard/integrations"
-          className="whitespace-nowrap px-5 py-3 rounded-xl bg-consul-ink hover:bg-consul-ink font-bold text-consul-void text-xs transition flex items-center gap-2 shadow-lg"
+          className="whitespace-nowrap px-5 py-3 rounded-xl bg-consul-attested hover:bg-consul-attested/85 font-bold text-consul-void text-xs transition flex items-center gap-2 shadow-lg"
         >
           <span>Explore 11 Pre-Wired Rails</span>
           <ArrowRight className="w-3.5 h-3.5" />

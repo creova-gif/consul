@@ -132,10 +132,10 @@ export default function AdmissionsPage() {
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     app.status === 'STRONG_ACCEPT'
-                      ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+ ? ' border '
                       : app.status === 'ACCEPT_TO_INTERVIEW'
                       ? 'bg-consul-agent/10 text-consul-agent border border-consul-agent/40'
-                      : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
+ : ' border '
                   }`}
                 >
                   {app.status.replace(/_/g, ' ')}
@@ -179,7 +179,7 @@ export default function AdmissionsPage() {
               </div>
 
               <div className="pt-2 border-t border-consul-hairline flex items-center gap-2">
-                <button className="flex-1 py-2 rounded-lg bg-consul-ink hover:bg-consul-ink text-xs font-semibold text-consul-void transition flex items-center justify-center gap-1.5">
+                <button className="flex-1 py-2 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-xs font-semibold text-consul-void transition flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Advance to Interview
                 </button>
                 <button className="px-3 py-2 rounded-lg bg-consul-raised hover:bg-consul-raised text-xs font-semibold text-consul-secondary transition">

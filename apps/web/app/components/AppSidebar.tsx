@@ -102,7 +102,7 @@ export default function AppSidebar() {
                         href={item.path}
                         className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all duration-150 ${
                           isActive
-                            ? 'bg-consul-panel border border-consul-hairline text-consul-ink shadow-inner font-semibold'
+                            ? 'bg-consul-panel border border-consul-hairline text-consul-ink font-semibold shadow-[inset_2px_0_0_0_var(--consul-attested)]'
                             : 'text-consul-secondary hover:text-consul-ink hover:bg-consul-panel/40 border border-transparent'
                         }`}
                       >
@@ -135,10 +135,14 @@ export default function AppSidebar() {
               <span className="text-[9px] text-consul-muted font-mono">v1.2</span>
             </div>
             <p className="text-[10px] text-consul-muted leading-tight">
-              Obsidian Neo-SaaS layout active with live DAG canvas.
+              Paper identity kit applied — matte panels, hairline rules.
             </p>
           </div>
 
+          <div className="px-2 font-mono text-[9px] text-consul-muted leading-relaxed">
+            <div>ORG: SOLO-FOUNDER</div>
+            <div>provider: simulation</div>
+          </div>
           {/* User Profile Pill (Sample 4 Bottom Widget) */}
           <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-2">

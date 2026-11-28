@@ -264,7 +264,7 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('ADVERSARIAL_CHALLENGER')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'ADVERSARIAL_CHALLENGER'
-                ? 'bg-consul-rejected/10 border-consul-rejected/80 text-consul-rejected shadow-lg shadow-consul-rejected/20'
+ ? ' shadow-lg shadow-consul-rejected/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
@@ -306,7 +306,7 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('COMMERCIAL_GTM')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'COMMERCIAL_GTM'
-                ? 'bg-consul-settled/10 border-consul-settled/80 text-consul-settled shadow-lg shadow-consul-settled/20'
+ ? ' shadow-lg shadow-consul-settled/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
@@ -327,7 +327,7 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('PRODUCT_COO')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'PRODUCT_COO'
-                ? 'bg-consul-pending/10 border-consul-pending/80 text-consul-pending shadow-lg shadow-consul-pending/20'
+ ? ' shadow-lg shadow-consul-pending/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
@@ -424,7 +424,7 @@ export default function CofounderDashboardPage() {
               <button
                 onClick={handleEvaluate}
                 disabled={isEvaluating}
-                className="w-full py-2.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                className="w-full py-2.5 rounded-lg bg-consul-agent hover:bg-consul-agent/85 font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
               >
                 {isEvaluating ? (
                   <>
@@ -438,7 +438,7 @@ export default function CofounderDashboardPage() {
               </button>
 
               {apiError && (
-                <p className="text-[11px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-lg px-3 py-2">
+ <p className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -462,10 +462,10 @@ export default function CofounderDashboardPage() {
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                       evalResult.verdict === 'GREENLIGHT'
-                        ? 'bg-consul-settled/10 border-consul-settled text-consul-settled'
+ ? 'border-consul-settled '
                         : evalResult.verdict === 'CONDITIONAL_APPROVAL'
-                        ? 'bg-consul-pending/10 border-consul-pending text-consul-pending'
-                        : 'bg-consul-rejected/10 border-consul-rejected text-consul-rejected'
+ ? 'border-consul-pending '
+ : 'border-consul-rejected '
                     }`}>
                       Verdict: {evalResult.verdict.replace('_', ' ')}
                     </span>
@@ -501,7 +501,7 @@ export default function CofounderDashboardPage() {
                   </h4>
                   <div className="space-y-2">
                     {evalResult.adversarialRedFlags.map((flag: string, idx: number) => (
-                      <div key={idx} className="bg-consul-rejected/10 border border-consul-rejected/40 rounded-lg p-3 text-xs text-consul-rejected flex items-start gap-2">
+ <div key={idx} className="cds-tag cds-tag--rejected border rounded-lg p-3 text-xs flex items-start gap-2">
                         <span className="h-1.5 w-1.5 rounded-full bg-consul-rejected mt-1 shrink-0" />
                         <span>{flag}</span>
                       </div>
@@ -579,7 +579,7 @@ export default function CofounderDashboardPage() {
               <button
                 onClick={handleStandup}
                 disabled={isSyncingStandup}
-                className="w-full py-2.5 rounded-lg bg-consul-ink hover:bg-consul-secondary font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                className="w-full py-2.5 rounded-lg bg-consul-agent hover:bg-consul-agent/85 font-bold text-consul-void transition flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
               >
                 {isSyncingStandup ? (
                   <>
@@ -593,7 +593,7 @@ export default function CofounderDashboardPage() {
               </button>
 
               {apiError && (
-                <p className="text-[11px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-lg px-3 py-2">
+ <p className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -752,7 +752,7 @@ export default function CofounderDashboardPage() {
               <div key={adr.id} className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-consul-hairline pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="px-2 py-0.5 rounded bg-consul-attested/10 border border-consul-attested/40 text-consul-attested font-mono text-xs font-bold">
+ <span className="cds-tag cds-tag--attested px-2 py-0.5 rounded border font-mono text-xs font-bold">
                       {adr.id}
                     </span>
                     <h3 className="font-bold text-consul-ink text-base">
@@ -761,7 +761,7 @@ export default function CofounderDashboardPage() {
                   </div>
                   <div className="flex items-center gap-3 text-xs text-consul-secondary">
                     <span>{adr.date}</span>
-                    <span className="px-2 py-0.5 rounded bg-consul-settled/10 border border-consul-settled/60 text-consul-settled font-semibold text-xs">
+ <span className="cds-tag cds-tag--settled px-2 py-0.5 rounded border font-semibold text-xs">
                       {adr.status}
                     </span>
                   </div>

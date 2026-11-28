@@ -51,7 +51,7 @@ export default function RootLayout({
         {/* Mobile Docked Bottom Navigation (Visible only < 768px) */}
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-consul-void/95 backdrop-blur-md border-t border-consul-hairline px-3 py-2 flex items-center justify-around"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-consul-void border-t border-consul-hairline px-3 py-2 flex items-center justify-around"
         >
           <Link
             href="/dashboard/cofounder"

@@ -111,7 +111,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-consul-rejected/40 bg-consul-rejected/10 px-3 py-2 text-xs text-consul-rejected">
+ <div className="cds-tag cds-tag--rejected flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -120,7 +120,7 @@ export default function LoginPage() {
         <button
           onClick={submit}
           disabled={busy || !email || !password || (mode === 'bootstrap' && !name)}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-consul-ink hover:bg-consul-ink text-consul-void disabled:opacity-40 px-4 py-2 text-sm font-medium"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-consul-attested hover:bg-consul-attested/85 text-consul-void disabled:opacity-40 px-4 py-2 text-sm font-medium"
         >
           <KeyRound className="w-4 h-4" />
           {busy ? 'Working…' : mode === 'bootstrap' ? 'Create admin & sign in' : 'Sign in'}

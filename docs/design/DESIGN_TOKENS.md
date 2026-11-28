@@ -91,13 +91,23 @@ indigo (identity, not state). Implemented in RadialSpeedometer,
 RevenueAreaChart, OverviewDonutCard, EqualizerBarChart, MetricSparklineTile,
 AiInsightsCard.
 
-### Interactive accent
-Hover/focus affordances brighten on the neutral ramp
-(`hairline → muted`, `secondary → ink`). `attested` cyan is not a general
-interactive accent — it means signed/verified, and is preserved only where
-the element genuinely carries that state (vault signature chips, attestation
-markers). Page-level sweep of remaining accent-borrow usages is tracked in
-DESIGN_MANIFEST.json knownDeviations.
+### Interactive accent (board 08 — PRODUCT UI)
+"Primary action is filled cyan; secondary is hairline." `attested` cyan is
+the brand's action hue AND its state hue: every primary CTA renders
+`bg-consul-attested text-consul-void`; secondary actions are hairline
+outline buttons. Agent-affordance actions (buttons that invoke an agent)
+render `bg-consul-agent` indigo — the WHO axis. Hover/focus affordances
+otherwise brighten on the neutral ramp (`hairline → muted`,
+`secondary → ink`). Cyan is still never decorative: it is allowed on
+primary actions, true attestation markers, focus rings, and the sidebar
+active-nav edge — nowhere else.
+
+### State tags (board 08)
+States render as bracketed mono tags `[ STATE ]` — "a state must read in
+text", never dot-colours alone. `.cds-tag` + `.cds-tag--{state}` in
+globals.css emits the brackets via pseudo-elements and a thin state-hue
+border on transparent bg; `components/cds/StateTag.tsx` wraps it for new
+code. Legacy `bg-{hue}/10` fill chips were migrated in bulk.
 
 ### Simulation disclosure
 `[SIMULATED]` artifacts: dashed `consul-muted` border, mono tag, never

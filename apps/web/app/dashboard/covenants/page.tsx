@@ -73,7 +73,7 @@ export default function CovenantsPage() {
           <div className="text-xs text-consul-secondary font-medium">Customer Repeat Retention</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">38.4%</span>
-            <span className="text-[11px] font-mono text-consul-settled font-bold bg-consul-settled/10 px-1.5 py-0.2 rounded border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[11px] font-mono font-bold px-1.5 py-0.2 rounded border ">
               ● +2.7% vs prior 30d
             </span>
           </div>
@@ -83,7 +83,7 @@ export default function CovenantsPage() {
           <div className="text-xs text-consul-secondary font-medium">Verified Active Contracts</div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">1,842</span>
-            <span className="text-[11px] font-mono text-consul-settled font-bold bg-consul-settled/10 px-1.5 py-0.2 rounded border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[11px] font-mono font-bold px-1.5 py-0.2 rounded border ">
               ● +4.1% vs prior 30d
             </span>
           </div>
@@ -236,7 +236,7 @@ export default function CovenantsPage() {
                 <div className="text-[11px] text-consul-secondary">Current multiple is 1.33x — audited via Stripe and QuickBooks API.</div>
               </div>
             </div>
-            <span className="text-[10px] font-bold text-consul-settled bg-consul-settled/10 px-2.5 py-1 rounded-full border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2.5 py-1 rounded-full border ">
               VERIFIED
             </span>
           </div>
@@ -249,7 +249,7 @@ export default function CovenantsPage() {
                 <div className="text-[11px] text-consul-secondary">Bank telemetry reports 6.0 months active runway ($24,000 cash).</div>
               </div>
             </div>
-            <span className="text-[10px] font-bold text-consul-settled bg-consul-settled/10 px-2.5 py-1 rounded-full border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2.5 py-1 rounded-full border ">
               VERIFIED
             </span>
           </div>
@@ -262,7 +262,7 @@ export default function CovenantsPage() {
                 <div className="text-[11px] text-consul-secondary">P&L, runway, and SDG 8 metrics filed on the 1st of every month.</div>
               </div>
             </div>
-            <span className="text-[10px] font-bold text-consul-settled bg-consul-settled/10 px-2.5 py-1 rounded-full border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2.5 py-1 rounded-full border ">
               VERIFIED
             </span>
           </div>
@@ -280,7 +280,7 @@ export default function CovenantsPage() {
             className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition flex items-center gap-2 ${
               disbursed
                 ? 'bg-consul-raised text-consul-muted cursor-not-allowed'
-                : 'bg-consul-ink hover:bg-consul-ink text-consul-void'
+                : 'bg-consul-attested hover:bg-consul-attested/85 text-consul-void'
             }`}
           >
             {disbursed ? (
@@ -303,7 +303,7 @@ export default function CovenantsPage() {
         </h3>
 
         {loadError && (
-          <div className="rounded-xl border border-consul-rejected/40 bg-consul-rejected/10 px-4 py-3 text-xs text-consul-rejected font-mono">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-4 py-3 text-xs font-mono">
             Covenant store unreachable: {loadError}
           </div>
         )}
@@ -317,7 +317,7 @@ export default function CovenantsPage() {
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-panel text-consul-secondary border border-consul-hairline">
                   {cov.type}
                 </span>
-                <span className="text-[10px] font-bold text-consul-settled bg-consul-settled/10 px-2 py-0.5 rounded-full border border-consul-settled/40">
+ <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2 py-0.5 rounded-full border ">
                   {cov.status}
                 </span>
               </div>

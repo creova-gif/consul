@@ -207,10 +207,10 @@ export default function NodeGraphCanvas() {
                 <span
                   className={`text-[9px] font-mono px-2 py-0.5 rounded-full ${
                     isDone
-                      ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+ ? ' border '
                       : isRunning
                       ? 'bg-consul-agent/10 text-consul-agent border border-consul-agent/60 animate-pulse'
-                      : 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
+ : ' border '
                   }`}
                 >
                   {node.status}
@@ -271,7 +271,7 @@ export default function NodeGraphCanvas() {
       </div>
 
       {/* Floating Glass Pill Toolbar (Exact match from Samples 2 & 3) */}
-      <div className="px-6 py-3 border-t border-consul-hairline bg-consul-void backdrop-blur-md flex items-center justify-between text-xs text-consul-secondary">
+      <div className="px-6 py-3 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-xs text-consul-secondary">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setZoomLevel((z) => Math.min(1.4, z + 0.1))}

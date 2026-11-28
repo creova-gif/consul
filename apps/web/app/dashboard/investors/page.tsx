@@ -57,7 +57,7 @@ export default function InvestorsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs px-2.5 py-1 rounded-full bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40 font-semibold">
+ <span className="cds-tag cds-tag--rejected text-xs px-2.5 py-1 rounded-full border font-semibold">
             Demo Day Cohort 2026-A
           </span>
         </div>
@@ -67,7 +67,7 @@ export default function InvestorsPage() {
         {/* Deal Cards Column */}
         <div className="lg:col-span-7 space-y-4">
           {loadError && (
-            <div className="rounded-xl border border-consul-rejected/40 bg-consul-rejected/10 px-4 py-3 text-xs text-consul-rejected font-mono">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-4 py-3 text-xs font-mono">
               Deal room unreachable: {loadError}
             </div>
           )}

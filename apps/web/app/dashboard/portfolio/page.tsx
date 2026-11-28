@@ -168,7 +168,7 @@ export default function PortfolioPage() {
                   </td>
                   <td className="py-3 px-4">${s.monthlyBurn.toLocaleString()}</td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-0.5 rounded font-bold ${s.cashRunwayMonths < 3 ? 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40' : 'text-consul-secondary'}`}>
+ <span className={`cds-tag cds-tag--rejected px-2 py-0.5 rounded font-bold ${s.cashRunwayMonths < 3 ? ' border ' : 'text-consul-secondary'}`}>
                       {s.cashRunwayMonths} mo
                     </span>
                   </td>
@@ -177,9 +177,9 @@ export default function PortfolioPage() {
                   <td className="py-3 px-4">
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                       s.status === 'HIGH_GROWTH'
-                        ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+ ? ' border '
                         : s.status === 'AT_RISK'
-                        ? 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40'
+ ? ' border '
                         : 'bg-consul-raised text-consul-secondary border border-consul-hairline'
                     }`}>
                       {s.status.replace(/_/g, ' ')}

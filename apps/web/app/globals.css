@@ -164,3 +164,30 @@ h1, h2, h3 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── CDS bracketed state tag — board 08: "[ STATE ]" mono, hue text + thin hue
+   border, transparent bg. Brackets come from pseudo-elements; the text node
+   stays a plain state word. */
+.cds-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-cds-data);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid;
+  border-radius: 0.25rem;
+  background: transparent;
+}
+.cds-tag::before { content: '[ '; }
+.cds-tag::after  { content: ' ]'; }
+.cds-tag--pending  { color: var(--consul-pending);  border-color: color-mix(in srgb, var(--consul-pending) 50%, transparent); }
+.cds-tag--attested { color: var(--consul-attested); border-color: color-mix(in srgb, var(--consul-attested) 50%, transparent); }
+.cds-tag--settled  { color: var(--consul-settled);  border-color: color-mix(in srgb, var(--consul-settled) 50%, transparent); }
+.cds-tag--rejected { color: var(--consul-rejected); border-color: color-mix(in srgb, var(--consul-rejected) 50%, transparent); }
+.cds-tag--simulated,
+.cds-tag--neutral  { color: var(--consul-secondary); border-color: var(--consul-hairline); }
+.cds-tag--agent    { color: var(--consul-agent);    border-color: color-mix(in srgb, var(--consul-agent) 50%, transparent); }

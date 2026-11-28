@@ -87,14 +87,14 @@ export default function MemoryExplorerPage() {
         <button
           onClick={search}
           disabled={loading || !query.trim()}
-          className="px-5 py-2.5 rounded-xl bg-consul-ink hover:bg-consul-ink text-consul-void font-semibold text-sm flex items-center gap-2 disabled:opacity-50 transition"
+          className="px-5 py-2.5 rounded-xl bg-consul-attested hover:bg-consul-attested/85 text-consul-void font-semibold text-sm flex items-center gap-2 disabled:opacity-50 transition"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Search
         </button>
       </div>
 
       {error && (
-        <div className="text-[12px] text-consul-rejected bg-consul-rejected/10 border border-consul-rejected/40 rounded-xl px-4 py-3">
+ <div className="cds-tag cds-tag--rejected text-[12px] border rounded-xl px-4 py-3">
           {error}
         </div>
       )}

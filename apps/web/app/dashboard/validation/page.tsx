@@ -42,21 +42,21 @@ const VERTICALS: VerticalOption[] = [
     name: 'HealthTech & BioTech',
     failureRate: 21.8,
     killerTrap: 'Burning cash before clearing IRB/clinical trials, FDA/CE clearances, or hospital Value Analysis Committees (VAC).',
-    badgeColor: 'border-consul-settled/40 text-consul-settled bg-consul-settled/10',
+ badgeColor: ' ',
   },
   {
     id: 'CLIMATETECH_HARDWARE',
     name: 'ClimateTech & Hardware',
     failureRate: 13.6,
     killerTrap: 'Negative gross margins at volume and failure to reach Bill-of-Materials (BOM) cost parity before CapEx depletion.',
-    badgeColor: 'border-consul-pending/40 text-consul-pending bg-consul-pending/10',
+ badgeColor: ' ',
   },
   {
     id: 'AGRITECH_SUPPLYCHAIN',
     name: 'AgriTech & Supply Chain',
     failureRate: 19.5,
     killerTrap: 'Seasonality cash flow starvation and relying on smartphone apps where smallholders lack stable 4G or device literacy.',
-    badgeColor: 'border-consul-settled/40 text-consul-settled bg-consul-settled/10',
+ badgeColor: ' ',
   },
   {
     id: 'FINTECH_REGULATED',
@@ -70,7 +70,7 @@ const VERTICALS: VerticalOption[] = [
     name: 'Consumer & EdTech',
     failureRate: 22.1,
     killerTrap: 'High user churn, skyrocketing ad CAC, and selling to bureaucratic school districts with frozen annual budgets.',
-    badgeColor: 'border-consul-rejected/40 text-consul-rejected bg-consul-rejected/10',
+ badgeColor: ' ',
   },
 ];
 
@@ -315,12 +315,12 @@ export default function ValidationPage() {
                   className="w-full bg-consul-void border border-consul-hairline rounded-lg p-2.5 text-xs text-consul-ink focus:outline-none focus:border-consul-agent font-mono"
                 />
                 {autoRedactPii && piiAnalysis.redactedCount > 0 && (
-                  <div className="mt-1.5 p-2 rounded-lg bg-consul-settled/10 border border-consul-settled/20 flex items-center justify-between text-[11px] text-consul-settled">
+ <div className="cds-tag cds-tag--settled mt-1.5 p-2 rounded-lg border flex items-center justify-between text-[11px] ">
                     <span className="flex items-center gap-1.5 font-mono">
                       <ShieldCheck className="w-3.5 h-3.5 text-consul-settled shrink-0" />
                       {piiAnalysis.redactedCount} sensitive item(s) sanitized (phones/cards/emails redacted before AI dispatch)
                     </span>
-                    <span className="text-[9px] uppercase tracking-wider bg-consul-settled/20 text-consul-settled px-1.5 py-0.5 rounded font-mono">
+ <span className="cds-tag cds-tag--settled text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded font-mono">
                       Local-First Safe
                     </span>
                   </div>
@@ -383,10 +383,10 @@ export default function ValidationPage() {
                   <span
                     className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mt-1 ${
                       result.falsePositiveComplimentRisk === 'LOW'
-                        ? 'bg-consul-settled/10 text-consul-settled border border-consul-settled/40'
+ ? ' border '
                         : result.falsePositiveComplimentRisk === 'MODERATE'
-                        ? 'bg-consul-pending/10 text-consul-pending border border-consul-pending/40'
-                        : 'bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40'
+ ? ' border '
+ : ' border '
                     }`}
                   >
                     {result.falsePositiveComplimentRisk} RISK

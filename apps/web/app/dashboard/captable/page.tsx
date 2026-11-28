@@ -106,14 +106,14 @@ export default function CapTablePage() {
           >
             {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved ✓' : saveState === 'error' ? 'Save failed' : 'Save Scenario'}
           </button>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-consul-rejected/10 text-consul-rejected border border-consul-rejected/40 flex items-center gap-1.5">
+ <span className="cds-tag cds-tag--rejected px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> YC Post-Money SAFE Standard
           </span>
         </div>
       </div>
 
       {loadError && (
-        <div className="rounded-xl border border-consul-rejected/40 bg-consul-rejected/10 px-4 py-3 text-xs text-consul-rejected font-mono">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-4 py-3 text-xs font-mono">
           Venture store unreachable: {loadError}
         </div>
       )}

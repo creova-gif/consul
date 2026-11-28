@@ -159,7 +159,7 @@ export default function DataRoomPage() {
       </div>
 
       {loadError && (
-        <div className="rounded-xl border border-consul-rejected/40 bg-consul-rejected/10 px-4 py-3 text-xs text-consul-rejected font-mono">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-4 py-3 text-xs font-mono">
           Data room store unreachable: {loadError}
         </div>
       )}
@@ -242,7 +242,7 @@ export default function DataRoomPage() {
                 onClick={() => setActiveSlide(idx)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
                   activeSlide === idx
-                    ? 'bg-consul-ink text-consul-void shadow-md'
+                    ? 'bg-consul-raised text-consul-ink'
                     : 'bg-consul-void text-consul-secondary hover:text-consul-ink border border-consul-hairline'
                 }`}
               >
@@ -263,15 +263,15 @@ export default function DataRoomPage() {
             </h3>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
               diligence.length > 0 && readyCount === diligence.length
-                ? 'bg-consul-settled/10 text-consul-settled border-consul-settled/40'
-                : 'bg-consul-pending/10 text-consul-pending border-consul-pending/40'
+ ? ' '
+ : ' '
             }`}>
               {readyCount}/{diligence.length} READY
             </span>
           </div>
 
           {mutError && (
-            <div className="rounded-xl border border-consul-rejected/40 bg-consul-rejected/10 px-3 py-2 text-[11px] text-consul-rejected font-mono">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-3 py-2 text-[11px] font-mono">
               {mutError}
             </div>
           )}
@@ -298,8 +298,8 @@ export default function DataRoomPage() {
                     title="Toggle readiness — persists to the venture store"
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
                       item.status === 'READY'
-                        ? 'bg-consul-settled/10 text-consul-settled border-consul-settled/40 hover:bg-consul-settled/10'
-                        : 'bg-consul-pending/10 text-consul-pending border-consul-pending/40 hover:bg-consul-pending/10'
+ ? ' hover:'
+ : ' hover:'
                     }`}
                   >
                     {item.status}

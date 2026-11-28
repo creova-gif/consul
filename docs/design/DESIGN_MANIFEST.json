@@ -220,6 +220,16 @@
         "apps/web/app/apply/page.tsx"
       ],
       "resolution": "Audited via git object store (worktree file was iCloud-evicted); rematerialized + fixed score indigo->ink, strengths settled->secondary, agent-hue focus rings->attested, settled disabled field->muted. Kept agent-indigo scorer CTA/bars (agent affordance/output) and real state chips."
+    },
+    {
+      "id": "DEV-006",
+      "status": "open",
+      "needs": "user decision",
+      "note": "Board 08 supersedes earlier CDS-derived neutral-primary rule: primary CTAs are now filled attested cyan per the literal spec. ~110 ink-fill/secondary call sites converted; agent-invoking CTAs use indigo (board 06 WHO axis)."
     }
-  ]
+  ],
+  "components": {
+    "cds": "app/components/cds/{Button,StateTag,StatTile}.tsx \u2014 board-08 primitives: primary=filled cyan, secondary=hairline, agent=indigo, bracketed mono state tags",
+    "stateTagClass": ".cds-tag + .cds-tag--{pending,attested,settled,rejected,simulated,neutral,agent} \u2014 brackets via pseudo-elements"
+  }
 }
