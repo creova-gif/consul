@@ -67,6 +67,9 @@ export interface MilestoneVerificationResult {
     impactNotes: string;
   };
   disbursement?: MobileMoneyDisbursementResponse;
+  /** Vault action gating the payout — disbursement completes only after
+   * this action is signed off and executed through the settlement path. */
+  vaultActionId?: string;
   verifiedBy: {
     provider: AIProviderType;
     model: string;

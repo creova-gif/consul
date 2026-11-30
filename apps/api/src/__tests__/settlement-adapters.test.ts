@@ -28,8 +28,8 @@ async function makeAction(amountUSD = 1000, approve = true) {
     verifiableEvidenceProof: 'test proof',
   });
   if (approve) {
-    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
-    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID One' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR' }, { kind: 'user', userId: 'usr_md1', email: 'md@test.local', name: 'MD One', role: 'ADMIN', orgId: 'local' });
+    await cryptographicApprovalVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR' }, { kind: 'user', userId: 'usr_id1', email: 'id@test.local', name: 'ID One', role: 'MEMBER', orgId: 'local' });
   }
   return action;
 }

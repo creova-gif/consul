@@ -228,7 +228,7 @@ export default function ApplyPage() {
 
           {!result && !loading && !error && (
             <div className="p-6 rounded-2xl bg-consul-panel/40 border border-consul-hairline text-center space-y-3">
-              <div className="w-12 h-12   text-consul-agent mx-auto    border border-consul-agent/40">
+              <div className="w-12 h-12 rounded-xl text-consul-agent mx-auto flex items-center justify-center border border-consul-agent/40 bg-consul-agent/10">
                 <Sparkles className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-consul-ink">Real-Time Rubric Scoring</h3>

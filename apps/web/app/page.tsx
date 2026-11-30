@@ -241,6 +241,10 @@ export default function ConsulHomePage() {
 
       {/* Sovereign Executive Intelligence Row (Matching Al Raihan & Efferd Samples 1 & 4) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Illustrative marketing metrics — disclosed as demo data, never telemetry */}
+        <div className="lg:col-span-12 flex justify-end">
+          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted">[DEMO DATA]</span>
+        </div>
         {/* Donut Progress Ring (5 cols) */}
         <div className="lg:col-span-5">
           <OverviewDonutCard
@@ -273,7 +277,7 @@ export default function ConsulHomePage() {
           />
 
           {/* Today's Cadence Squircle Card (Sample 1 Purple Card) */}
-          <div className="sm:col-span-2 consul-card  p-5 border border-consul-agent/30   -col sm: -row items-start sm:  justify-between">
+          <div className="sm:col-span-2 consul-card rounded-2xl p-5 border border-consul-agent/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-consul-panel border border-consul-hairline flex items-center justify-center text-consul-ink shrink-0">
                 <Zap className="w-5 h-5 text-consul-agent" />
@@ -465,7 +469,7 @@ export default function ConsulHomePage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Pillar 1 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12   border border-consul-agent/30    text-consul-agent">
+          <div className="w-12 h-12 rounded-xl bg-consul-raised border border-consul-agent/30 flex items-center justify-center text-consul-agent">
             <UserCheck className="w-6 h-6" />
           </div>
           <div>
@@ -485,7 +489,7 @@ export default function ConsulHomePage() {
 
         {/* Pillar 2 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12   border border-consul-agent/30    text-consul-agent">
+          <div className="w-12 h-12 rounded-xl bg-consul-raised border border-consul-agent/30 flex items-center justify-center text-consul-agent">
             <BrainCircuit className="w-6 h-6" />
           </div>
           <div>

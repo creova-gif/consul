@@ -91,7 +91,7 @@ export default function CapTablePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <PieChart className="w-6 h-6 text-consul-rejected" /> SAFE Note & Cap Table Simulator
+            <PieChart className="w-6 h-6 text-consul-secondary" /> SAFE Note & Cap Table Simulator
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Model Post-Money SAFEs, MFN provisions, ESOP option pools, and Series A founder dilution.
@@ -106,7 +106,7 @@ export default function CapTablePage() {
           >
             {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved ✓' : saveState === 'error' ? 'Save failed' : 'Save Scenario'}
           </button>
- <span className="cds-tag cds-tag--rejected px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5">
+ <span className="cds-tag cds-tag--neutral px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> YC Post-Money SAFE Standard
           </span>
         </div>
@@ -124,7 +124,7 @@ export default function CapTablePage() {
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-consul-panel/60 p-5 rounded-2xl border border-consul-hairline space-y-4">
             <h2 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-consul-rejected" /> Seed SAFE Parameters
+              <Sliders className="w-4 h-4 text-consul-secondary" /> Seed SAFE Parameters
             </h2>
 
             {/* Valuation Cap */}
@@ -140,7 +140,7 @@ export default function CapTablePage() {
                 step={500000}
                 value={valCap}
                 onChange={e => setValCap(Number(e.target.value))}
-                className="w-full accent-consul-rejected"
+                className="w-full accent-consul-secondary"
               />
             </div>
 
@@ -157,7 +157,7 @@ export default function CapTablePage() {
                 step={50000}
                 value={safeRaise}
                 onChange={e => setSafeRaise(Number(e.target.value))}
-                className="w-full accent-consul-rejected"
+                className="w-full accent-consul-secondary"
               />
             </div>
 
@@ -174,7 +174,7 @@ export default function CapTablePage() {
                 step={1}
                 value={esopPool}
                 onChange={e => setEsopPool(Number(e.target.value))}
-                className="w-full accent-consul-rejected"
+                className="w-full accent-consul-secondary"
               />
             </div>
 
@@ -191,7 +191,7 @@ export default function CapTablePage() {
                 step={0.5}
                 value={acceleratorPct}
                 onChange={e => setAcceleratorPct(Number(e.target.value))}
-                className="w-full accent-consul-rejected"
+                className="w-full accent-consul-secondary"
               />
             </div>
 
@@ -203,7 +203,7 @@ export default function CapTablePage() {
                   type="checkbox"
                   checked={simulateSeriesA}
                   onChange={e => setSimulateSeriesA(e.target.checked)}
-                  className="accent-consul-rejected w-4 h-4"
+                  className="accent-consul-secondary w-4 h-4"
                 />
               </div>
 
@@ -258,7 +258,7 @@ export default function CapTablePage() {
 
             <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline text-center">
               <div className="text-[10px] text-consul-secondary uppercase font-semibold">SAFE Investors</div>
-              <div className="text-2xl font-black text-consul-rejected mt-1">{safeOwnershipPct}%</div>
+              <div className="text-2xl font-black text-consul-ink mt-1">{safeOwnershipPct}%</div>
               <div className="text-[10px] text-consul-muted mt-0.5">${(safeRaise / 1000).toFixed(0)}k at ${(valCap / 1_000_000).toFixed(1)}M Cap</div>
             </div>
 
@@ -280,9 +280,9 @@ export default function CapTablePage() {
             <div className="w-full h-4 rounded-full bg-consul-void overflow-hidden flex shadow-inner">
               <div className="bg-consul-settled h-full" style={{ width: `${founder1Pct}%` }} title={`CEO: ${founder1Pct}%`} />
               <div className="bg-consul-settled h-full" style={{ width: `${founder2Pct}%` }} title={`CTO: ${founder2Pct}%`} />
-              <div className="h-full" style={{ width: `${acceleratorPct}%` }} title={`Accelerator: ${acceleratorPct}%`} />
+              <div className="bg-consul-agent h-full" style={{ width: `${acceleratorPct}%` }} title={`Accelerator: ${acceleratorPct}%`} />
               <div className="bg-consul-pending h-full" style={{ width: `${esopPool}%` }} title={`ESOP: ${esopPool}%`} />
-              <div className="bg-consul-rejected h-full" style={{ width: `${safeOwnershipPct}%` }} title={`SAFE Investors: ${safeOwnershipPct}%`} />
+              <div className="bg-consul-attested h-full" style={{ width: `${safeOwnershipPct}%` }} title={`SAFE Investors: ${safeOwnershipPct}%`} />
             </div>
 
             {/* Shareholder Breakdown Table */}
@@ -305,7 +305,7 @@ export default function CapTablePage() {
 
               <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-consul-void border border-consul-hairline">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-consul-rejected" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-consul-attested" />
                   <span className="font-semibold text-consul-ink">Seed SAFE Investors</span>
                 </div>
                 <div className="font-mono text-consul-ink font-bold">{safeOwnershipPct}% (${safeRaise.toLocaleString()})</div>
@@ -313,7 +313,7 @@ export default function CapTablePage() {
 
               <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-consul-void border border-consul-hairline">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-consul-agent" />
                   <span className="font-semibold text-consul-ink">FounderOS Accelerator</span>
                 </div>
                 <div className="font-mono text-consul-ink font-bold">{acceleratorPct}% ($100k Grant + Program)</div>
@@ -328,9 +328,9 @@ export default function CapTablePage() {
               </div>
 
               {simulateSeriesA && (
-                <div className="justify-between  p-2.5   border border-consul-agent/40">
+                <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-consul-void border border-consul-agent/40">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-consul-agent" />
                     <span className="font-semibold text-consul-secondary">Series A VC Lead</span>
                   </div>
                   <div className="font-mono text-consul-ink font-bold">{seriesADilutionPct}% (${(seriesARaise / 1_000_000).toFixed(1)}M Round)</div>

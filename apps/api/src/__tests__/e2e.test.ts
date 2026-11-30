@@ -114,7 +114,10 @@ test('FounderOS End-to-End 5-Agent Accelerator Flywheel', async () => {
   );
   assert.equal(escrowResult.status, 'APPROVED');
   assert.ok(escrowResult.disbursement);
-  assert.equal(escrowResult.disbursement.status, 'SUCCESS');
+  // An approved agent verdict files a vault action; the payout is held
+  // PENDING until the vault is signed off — no one-click disbursement.
+  assert.equal(escrowResult.disbursement.status, 'PENDING');
+  assert.ok(escrowResult.vaultActionId);
   assert.equal(escrowResult.disbursement.disbursedAmount, 2000);
   assert.ok(escrowResult.disbursement.transactionId.startsWith('MPESA-SIM'));
   console.log(`[E2E] Step 6: Milestone Approved! Disbursed $${escrowResult.disbursement.disbursedAmount} via ${escrowResult.disbursement.carrierOrNetwork} (Txn: ${escrowResult.disbursement.transactionId})`);

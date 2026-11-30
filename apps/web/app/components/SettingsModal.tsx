@@ -120,7 +120,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-consul-hairline bg-consul-panel/90">
           <div className="flex items-center gap-2.5">
-            <div className="p-2   text-consul-agent border border-consul-agent/30">
+            <div className="p-2 rounded-lg text-consul-agent border border-consul-agent/30 bg-consul-agent/10">
               <Key className="w-4 h-4" />
             </div>
             <div>

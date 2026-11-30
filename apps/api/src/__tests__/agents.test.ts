@@ -435,8 +435,7 @@ test('CryptographicApprovalVault enforces dual-signature consensus and HMAC veri
   // Sign 1: Managing Director
   const sig1 = await vault.signActionRequest(action.actionId, {
     signerRole: 'MANAGING_DIRECTOR',
-    signerName: 'Director Alice',
-  });
+  }, { kind: 'user', userId: 'usr_alice', email: 'alice@test.local', name: 'Director Alice', role: 'ADMIN', orgId: 'local' });
   assert.ok(sig1.success);
   assert.equal(sig1.request.status, 'PARTIALLY_SIGNED');
   assert.equal(sig1.request.signatures.length, 1);
@@ -445,15 +444,13 @@ test('CryptographicApprovalVault enforces dual-signature consensus and HMAC veri
   // Duplicate sign attempt by same role must fail
   const dupSig = await vault.signActionRequest(action.actionId, {
     signerRole: 'MANAGING_DIRECTOR',
-    signerName: 'Director Alice',
-  });
+  }, { kind: 'user', userId: 'usr_alice', email: 'alice@test.local', name: 'Director Alice', role: 'ADMIN', orgId: 'local' });
   assert.equal(dupSig.success, false);
 
   // Sign 2: Investment Director -> Reaches Dual-Sig Consensus
   const sig2 = await vault.signActionRequest(action.actionId, {
     signerRole: 'INVESTMENT_DIRECTOR',
-    signerName: 'Director Bob',
-  });
+  }, { kind: 'user', userId: 'usr_bob', email: 'bob@test.local', name: 'Director Bob', role: 'MEMBER', orgId: 'local' });
   assert.ok(sig2.success);
   assert.equal(sig2.request.status, 'APPROVED');
   assert.equal(sig2.request.signatures.length, 2);

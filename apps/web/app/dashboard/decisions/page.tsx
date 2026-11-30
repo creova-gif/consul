@@ -27,9 +27,9 @@ interface DecisionRecord {
 const statusStyle = (status: string) => {
   switch (status) {
     case 'ACCEPTED':
- return ' ';
+      return 'bg-consul-settled/15 text-consul-settled border-consul-settled/40';
     case 'PROPOSED':
- return ' ';
+      return 'bg-consul-pending/15 text-consul-pending border-consul-pending/40';
     case 'SUPERSEDED':
       return 'bg-consul-raised/15 text-consul-secondary border-consul-hairline';
     default:

@@ -1,6 +1,8 @@
 // Venture seed data — extracted from the dashboard pages where it previously
 // lived as client-side constants. Used only for first-boot hydration of the
-// venture_entities table (each row is stamped source: 'seed').
+// venture_entities table (each row is stamped source: 'seed'). Every row is
+// demonstration data: payloads carry `simulated: true` and any rendered
+// identifier uses a DEMO- prefix so seeded data is always identifiable.
 
 export const COVENANT_SEEDS = [
     {
@@ -288,7 +290,8 @@ export const MILESTONE_CLAIM_SEEDS = [
     recipientPhone: '+254712345678',
     carrier: 'MPESA',
     status: 'DISBURSED',
-    transactionId: 'MPESA-SIM-9481920-41AF8',
+    transactionId: 'DEMO-MPESA-SIM-9481920-41AF8',
+    simulated: true,
     auditNotes: 'Verified compliant with SDG 8 living-wage standards. 12 formal employment contracts logged.',
   },
   {
@@ -302,6 +305,7 @@ export const MILESTONE_CLAIM_SEEDS = [
     recipientPhone: '+254722123456',
     carrier: 'MPESA',
     status: 'PENDING_REVIEW',
+    simulated: true,
   },
   {
     id: 'ms_03',
@@ -314,5 +318,6 @@ export const MILESTONE_CLAIM_SEEDS = [
     recipientPhone: '+233241234567',
     carrier: 'MTN_MOMO',
     status: 'PENDING_REVIEW',
+    simulated: true,
   },
 ];

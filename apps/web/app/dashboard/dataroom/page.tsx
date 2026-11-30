@@ -263,8 +263,8 @@ export default function DataRoomPage() {
             </h3>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
               diligence.length > 0 && readyCount === diligence.length
- ? ' '
- : ' '
+                ? 'bg-consul-settled/15 text-consul-settled border-consul-settled/40'
+ : 'bg-consul-pending/15 text-consul-pending border-consul-pending/40'
             }`}>
               {readyCount}/{diligence.length} READY
             </span>

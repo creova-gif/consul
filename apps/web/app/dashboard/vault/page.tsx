@@ -67,6 +67,7 @@ export default function VaultPage() {
   const [attestForm, setAttestForm] = useState({ externalRef: '', proof: '', attestedBy: '' });
   const [adapters, setAdapters] = useState<{ name: string; programmable: boolean }[]>([]);
   const [hardwareKeys, setHardwareKeys] = useState<{ credentialId: string; signerRole: string; signerName: string }[]>([]);
+  const [principal, setPrincipal] = useState<{ kind: string; name?: string; role?: string } | null>(null);
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -90,6 +91,9 @@ export default function VaultPage() {
       const credRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/credentials');
       const credData = await credRes.json();
       if (credRes.ok) setHardwareKeys(credData.credentials || []);
+      const meRes = await apiFetch('/api/v1/auth/me');
+      const meData = await meRes.json();
+      if (meRes.ok) setPrincipal(meData.principal || null);
     } catch {
       setFetchError(`Vault unavailable — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -101,26 +105,31 @@ export default function VaultPage() {
     loadPending();
   }, []);
 
-  const [selectedRole, setSelectedRole] = useState<'INVESTMENT_DIRECTOR' | 'MANAGING_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD'>(
-    'INVESTMENT_DIRECTOR'
-  );
-  const [signerName, setSignerName] = useState('Dr. Sarah Kiprotich');
-
-  const signerHasHardwareKey = hardwareKeys.some(c => c.signerRole === selectedRole && c.signerName === signerName);
+  // The signer is whoever is logged in — the API derives the signer name
+  // from the session principal, so there is no client-side identity picker.
+  const signerName = principal?.kind === 'user' ? principal.name ?? null : null;
+  const canSign = principal?.kind === 'user' || principal?.kind === 'service';
+  const derivedSignerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' =
+    principal?.kind === 'service' || (principal?.kind === 'user' && principal.role === 'ADMIN')
+      ? 'MANAGING_DIRECTOR'
+      : 'INVESTMENT_DIRECTOR';
+  const signerCred = signerName ? hardwareKeys.find(c => c.signerName === signerName) : undefined;
+  const signerHasHardwareKey = !!signerCred;
 
   // WebAuthn ceremony: when the signer has a hardware credential, the sign
-  // flow becomes challenge → browser assertion → vault verification. The
-  // role selector alone is not proof — the hardware key must sign.
+  // flow becomes challenge → browser assertion → vault verification.
   const handleSign = async (actionId: string) => {
     setSigningId(actionId);
     setSignError(null);
     try {
+      let signerRole: string | undefined;
       let webauthn: { challenge: string; response: unknown } | undefined;
-      if (signerHasHardwareKey) {
+      if (signerCred) {
+        signerRole = signerCred.signerRole;
         const optRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/sign/options', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ actionId, signerRole: selectedRole, signerName }),
+          body: JSON.stringify({ actionId, signerRole: signerCred.signerRole, signerName }),
         });
         const optData = await optRes.json();
         if (!optRes.ok || optData.error) {
@@ -133,7 +142,7 @@ export default function VaultPage() {
       const res = await apiFetch('/api/v1/orchestrator/vault/sign', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ actionId, signer: { signerRole: selectedRole, signerName, webauthn } }),
+        body: JSON.stringify({ actionId, signer: { signerRole, webauthn } }),
       });
       const data = await res.json();
       if (!res.ok || data.error) {
@@ -157,11 +166,15 @@ export default function VaultPage() {
 
   const handleRegisterKey = async () => {
     setSignError(null);
+    if (!signerName) {
+      setSignError('Sign in first — hardware keys bind to your account identity.');
+      return;
+    }
     try {
       const optRes = await apiFetch('/api/v1/orchestrator/vault/webauthn/register/options', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ signerRole: selectedRole, signerName }),
+        body: JSON.stringify({ signerRole: derivedSignerRole, signerName }),
       });
       const optData = await optRes.json();
       if (!optRes.ok || optData.error) {
@@ -234,6 +247,30 @@ export default function VaultPage() {
     }
   };
 
+  const handleReject = async (actionId: string) => {
+    const reason = window.prompt('Reason for rejection (recorded on the action)', 'Rejected by reviewer');
+    if (reason === null) return; // cancelled — no state change
+    setLedgerBusy(actionId);
+    setLedgerError(null);
+    try {
+      const res = await apiFetch(`/api/v1/orchestrator/vault/${actionId}/reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason.trim() || 'Rejected by reviewer' }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        setLedgerError(data.error || `Reject failed (${res.status})`);
+        return;
+      }
+      await loadPending();
+    } catch {
+      setLedgerError(`Reject failed — Consul API at ${apiUrl} did not respond.`);
+    } finally {
+      setLedgerBusy(null);
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -254,14 +291,20 @@ export default function VaultPage() {
         </div>
       </div>
 
-      {/* Role Signing Identity Switcher */}
+      {/* Signing Identity — derived from the session principal, never picked */}
       <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
           <UserCheck className="w-4 h-4 text-consul-secondary" />
           <span className="text-consul-secondary font-semibold">Active Signer Identity:</span>
-          <span className="font-mono text-consul-ink bg-consul-void px-2.5 py-1 rounded-lg border border-consul-hairline">
-            {signerName} ({selectedRole})
-          </span>
+          {principal?.kind === 'user' || principal?.kind === 'service' ? (
+            <span className="font-mono text-consul-ink bg-consul-void px-2.5 py-1 rounded-lg border border-consul-hairline">
+              {principal.kind === 'user' ? `${principal.name} (${derivedSignerRole})` : `service credential (${derivedSignerRole})`}
+            </span>
+          ) : (
+            <span className="font-mono text-consul-muted bg-consul-void px-2.5 py-1 rounded-lg border border-consul-hairline">
+              Not signed in — signing requires an account or the service key
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -272,27 +315,13 @@ export default function VaultPage() {
           ) : (
             <button
               onClick={handleRegisterKey}
-              className="flex items-center gap-1.5 bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-consul-secondary hover:text-consul-ink hover:border-consul-muted transition-colors"
-              title="Bind a passkey / hardware credential to this signer role"
+              disabled={!signerName}
+              className="flex items-center gap-1.5 bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-consul-secondary hover:text-consul-ink hover:border-consul-muted transition-colors disabled:opacity-40"
+              title="Bind a passkey / hardware credential to your account identity"
             >
               <Fingerprint className="w-3.5 h-3.5" /> Register Key
             </button>
           )}
-          <select
-            value={selectedRole}
-            onChange={e => {
-              const role = e.target.value as any;
-              setSelectedRole(role);
-              if (role === 'INVESTMENT_DIRECTOR') setSignerName('Dr. Sarah Kiprotich');
-              else if (role === 'MANAGING_DIRECTOR') setSignerName('Kweku Mensah');
-              else setSignerName('Amara Diallo (Legal Counsel)');
-            }}
-            className="bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink focus:outline-none focus:border-consul-pending"
-          >
-            <option value="INVESTMENT_DIRECTOR">Investment Director (Sarah K.)</option>
-            <option value="MANAGING_DIRECTOR">Managing Director (Kweku M.)</option>
-            <option value="LEGAL_COMPLIANCE_HEAD">Legal & Compliance Head (Amara D.)</option>
-          </select>
         </div>
       </div>
 
@@ -427,14 +456,27 @@ export default function VaultPage() {
                 )}
 
                 {action.status !== 'APPROVED' && (
-                  <button
-                    onClick={() => handleSign(action.actionId)}
-                    disabled={signingId === action.actionId || action.signatures.some(s => s.signerRole === selectedRole)}
-                    className="px-4 py-2 bg-consul-panel hover:bg-consul-raised text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-40"
-                  >
-                    {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
-                    {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : `Sign with ${selectedRole} Key`}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {(action.status === 'PENDING_APPROVAL' || action.status === 'PARTIALLY_SIGNED') && (
+                      <Button
+                        variant="danger"
+                        size="md"
+                        onClick={() => handleReject(action.actionId)}
+                        disabled={ledgerBusy === action.actionId || !canSign}
+                        title="Reject this action request — recorded permanently in the audit ledger"
+                      >
+                        Reject
+                      </Button>
+                    )}
+                    <button
+                      onClick={() => handleSign(action.actionId)}
+                      disabled={signingId === action.actionId || !canSign || (!!signerName && action.signatures.some(s => s.signerName === signerName))}
+                      className="px-4 py-2 bg-consul-panel hover:bg-consul-raised text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-40"
+                    >
+                      {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
+                      {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : 'Sign'}
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
@@ -494,6 +536,8 @@ export default function VaultPage() {
  ? 'cds-tag cds-tag--pending'
                             : entry.status === 'APPROVED'
  ? 'cds-tag cds-tag--attested'
+                              : entry.status === 'REJECTED' || entry.status === 'EXPIRED'
+ ? 'cds-tag cds-tag--rejected'
  : 'cds-tag cds-tag--neutral'
                       }`}
                     >
@@ -541,7 +585,7 @@ export default function VaultPage() {
                         onClick={() => {
                           const opening = confirmingId !== entry.actionId;
                           setConfirmingId(opening ? entry.actionId : null);
-                          if (opening) setAttestForm(f => ({ ...f, attestedBy: f.attestedBy || signerName }));
+                          if (opening) setAttestForm(f => ({ ...f, attestedBy: f.attestedBy || signerName || '' }));
                         }}
                         className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition"
                       >

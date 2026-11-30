@@ -18,6 +18,10 @@ interface MilestoneClaim {
   status: 'PENDING_REVIEW' | 'APPROVED' | 'DISBURSED';
   transactionId?: string;
   auditNotes?: string;
+  /** Vault action gating the payout — set once a verification is APPROVED. */
+  vaultActionId?: string;
+  /** True when the row hydrated from repo seed data (source: 'seed'). */
+  simulated?: boolean;
 }
 
 export default function GrantsPage() {
@@ -32,7 +36,7 @@ export default function GrantsPage() {
       .then(async res => {
         if (!res.ok) throw new Error(`Venture API ${res.status}`);
         const data = await res.json();
-        if (alive) setClaims(data.entities.map((e: any) => e.payload));
+        if (alive) setClaims(data.entities.map((e: any) => ({ ...e.payload, simulated: e.source === 'seed' })));
       })
       .catch(err => alive && setLoadError(err.message || 'Failed to load milestone claims'));
     return () => { alive = false; };
@@ -71,10 +75,15 @@ export default function GrantsPage() {
         return;
       }
 
+      // An APPROVED verification files a vault action request; the payout is
+      // held PENDING until the vault collects its signatures — the claim only
+      // reaches DISBURSED with a real settled transaction id.
+      const settled = data.disbursement?.status === 'SUCCESS';
       const updated: MilestoneClaim = {
         ...claim,
-        status: 'DISBURSED',
-        transactionId: data.disbursement?.transactionId || `MPESA-TXN-${Date.now()}`,
+        status: settled ? 'DISBURSED' : data.status === 'APPROVED' ? 'APPROVED' : claim.status,
+        transactionId: settled ? data.disbursement.transactionId : undefined,
+        vaultActionId: data.vaultActionId,
         auditNotes: data.evaluationRationale || 'Audited and verified compliant with SDG 8 decent work criteria.',
       };
       setClaims(prev => prev.map(c => (c.id === claim.id ? updated : c)));
@@ -97,6 +106,7 @@ export default function GrantsPage() {
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
             <DollarSign className="w-6 h-6 text-consul-secondary" /> Milestone Verification & Mobile Money Grants
+            <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated milestone verification via Agent 5 with instant Mobile Money stipends (M-Pesa / MTN MoMo).
@@ -124,6 +134,9 @@ export default function GrantsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-consul-hairline">
               <div>
                 <span className="text-[10px] font-bold text-consul-muted font-mono uppercase tracking-wider">{claim.startupName}</span>
+                {claim.simulated && (
+                  <span className="ml-2 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal align-middle">[DEMO DATA]</span>
+                )}
                 <h3 className="text-base font-bold text-consul-ink">{claim.milestoneTitle}</h3>
               </div>
               <div className="flex items-center gap-2">
@@ -168,7 +181,12 @@ export default function GrantsPage() {
               {claim.status === 'DISBURSED' ? (
  <div className="cds-tag cds-tag--settled flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border ">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Txn: {claim.transactionId}</span>
+                  <span>Txn: {claim.transactionId ?? '—'}</span>
+                </div>
+              ) : claim.status === 'APPROVED' ? (
+                <div className="cds-tag cds-tag--pending flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Verified — payout held pending vault attestation{claim.vaultActionId ? ` (${claim.vaultActionId})` : ''}</span>
                 </div>
               ) : (
                 <Button variant="primary" size="md"

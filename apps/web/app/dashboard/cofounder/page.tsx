@@ -265,7 +265,7 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('ADVERSARIAL_CHALLENGER')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'ADVERSARIAL_CHALLENGER'
- ? ' shadow-lg shadow-consul-rejected/20'
+ ? 'bg-consul-rejected/10 border-consul-rejected/80 text-consul-rejected shadow-lg shadow-consul-rejected/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
@@ -295,7 +295,7 @@ export default function CofounderDashboardPage() {
                 <Code2 className="w-4 h-4 text-consul-agent" /> Technical CTO
               </span>
               {selectedPersona === 'TECHNICAL_CTO' && (
-                <span className="h-2 w-2" />
+                <span className="h-2 w-2 rounded-full bg-consul-agent" />
               )}
             </div>
             <p className="text-xs text-consul-secondary">
@@ -307,7 +307,7 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('COMMERCIAL_GTM')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'COMMERCIAL_GTM'
- ? ' shadow-lg shadow-consul-settled/20'
+ ? 'bg-consul-settled/10 border-consul-settled/80 text-consul-settled shadow-lg shadow-consul-settled/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
@@ -328,7 +328,7 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('PRODUCT_COO')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'PRODUCT_COO'
- ? ' shadow-lg shadow-consul-pending/20'
+ ? 'bg-consul-pending/10 border-consul-pending/80 text-consul-pending shadow-lg shadow-consul-pending/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
@@ -463,10 +463,10 @@ export default function CofounderDashboardPage() {
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                       evalResult.verdict === 'GREENLIGHT'
- ? 'border-consul-settled '
+ ? 'border-consul-settled bg-consul-settled/10 text-consul-settled'
                         : evalResult.verdict === 'CONDITIONAL_APPROVAL'
- ? 'border-consul-pending '
- : 'border-consul-rejected '
+ ? 'border-consul-pending bg-consul-pending/10 text-consul-pending'
+ : 'border-consul-rejected bg-consul-rejected/10 text-consul-rejected'
                     }`}>
                       Verdict: {evalResult.verdict.replace('_', ' ')}
                     </span>
@@ -633,7 +633,7 @@ export default function CofounderDashboardPage() {
                 </div>
 
                 {/* Singular Focus for Today */}
-                <div className="border border-consul-agent/40  p-4 space-y-1">
+                <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-4 space-y-1">
                   <div className="text-xs font-bold text-consul-agent font-mono uppercase tracking-wider flex items-center gap-1.5">
                     <Target className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
                   </div>

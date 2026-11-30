@@ -3,6 +3,10 @@ import assert from 'node:assert';
 import { VaultWebAuthnService, WebAuthnDeps } from '../agents/webauthn.js';
 import { CryptographicApprovalVault } from '../agents/vault.js';
 import { consulDb } from '../db/sqlite.js';
+import type { Principal } from '../auth/auth.js';
+
+const signingPrincipal = (name: string): Principal =>
+  ({ kind: 'user', userId: `usr_test_${name}`, email: `${name}@test.local`, name, role: 'ADMIN', orgId: 'local' });
 
 // ── Stubbed SimpleWebAuthn deps — exercises our ceremony lifecycle (challenge
 // issue/consume, role binding, replay rejection) without an authenticator. ──
@@ -123,7 +127,7 @@ describe('vault sign ceremony precedence', () => {
       beneficiaryDetails: 'B', amountUSD: 1000,
       generatedByAgent: 'test', agentEvaluationSummary: 'e', verifiableEvidenceProof: 'p',
     });
-    const res = await testVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD One' });
+    const res = await testVault.signActionRequest(action.actionId, { signerRole: 'MANAGING_DIRECTOR' }, signingPrincipal('MD One'));
     assert.equal(res.success, false);
     assert.match(res.message, /WebAuthn sign ceremony is required/);
   });
@@ -134,7 +138,7 @@ describe('vault sign ceremony precedence', () => {
       beneficiaryDetails: 'B', amountUSD: 1000,
       generatedByAgent: 'test', agentEvaluationSummary: 'e', verifiableEvidenceProof: 'p',
     });
-    const res = await testVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID Fresh' });
+    const res = await testVault.signActionRequest(action.actionId, { signerRole: 'INVESTMENT_DIRECTOR' }, signingPrincipal('ID Fresh'));
     assert.ok(res.success);
     assert.equal(res.request.signatures[0].signatureScheme, 'HMAC');
   });
@@ -149,12 +153,11 @@ describe('vault sign ceremony precedence', () => {
     const opts = await webauthn.issueSignOptions(action.actionId, 'MANAGING_DIRECTOR', 'MD One');
     const res = await testVault.signActionRequest(action.actionId, {
       signerRole: 'MANAGING_DIRECTOR',
-      signerName: 'MD One',
       webauthn: {
         challenge: (opts as { challenge: string }).challenge,
         response: makeAssertionResponse(),
       },
-    });
+    }, signingPrincipal('MD One'));
     assert.ok(res.success);
     const sig = res.request.signatures[0];
     assert.equal(sig.signatureScheme, 'WEBAUTHN');

@@ -7,9 +7,13 @@ import { resolveSession, Principal } from '../auth/auth.js';
  * Bearer-token guard for orchestrator routes.
  *
  * Contract: when CONSUL_API_KEY is set, every request under the guarded mount
- * must send `Authorization: Bearer <CONSUL_API_KEY>`. When unset (the default
- * local-first dev mode), requests pass through unauthenticated — the server
- * logs a loud warning at boot so the open posture is never silent.
+ * must authenticate as EITHER the service credential
+ * (`Authorization: Bearer <CONSUL_API_KEY>`) OR a live session token resolvable
+ * to a user principal (attachPrincipal runs first on /api/v1). When unset (the
+ * default local-first dev mode), requests pass through unauthenticated — the
+ * server logs a loud warning at boot so the open posture is never silent.
+ * Role enforcement stays with consulGuard/requireRole — reads need any
+ * authenticated principal, mutations need MEMBER+.
  */
 export function requireApiKey(req: Request, res: Response, next: NextFunction) {
   const expected = process.env.CONSUL_API_KEY;
@@ -17,6 +21,14 @@ export function requireApiKey(req: Request, res: Response, next: NextFunction) {
     return next();
   }
 
+  // attachPrincipal already resolved the bearer — a session principal or the
+  // service principal both satisfy this guard.
+  const principal = (res.locals.principal ?? { kind: 'anonymous' }) as Principal;
+  if (principal.kind !== 'anonymous') {
+    return next();
+  }
+
+  // Fallback for mounts where attachPrincipal did not run: direct key match.
   const header = req.headers.authorization || '';
   const provided = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : '';
   const valid =
@@ -25,7 +37,7 @@ export function requireApiKey(req: Request, res: Response, next: NextFunction) {
 
   if (!valid) {
     return res.status(401).json({
-      error: 'Unauthorized — this Consul API requires "Authorization: Bearer <CONSUL_API_KEY>".',
+      error: 'Unauthorized — this Consul API requires "Authorization: Bearer <CONSUL_API_KEY>" or a valid session token.',
     });
   }
   return next();

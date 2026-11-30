@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -27,10 +27,36 @@ import {
 } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 import Countersign from './brand/Countersign';
+import { apiFetch } from '../utils/api';
+
+type SidebarPrincipal = {
+  kind: 'user' | 'service' | 'anonymous';
+  name?: string;
+  email?: string;
+  role?: string;
+  orgId?: string;
+} | null;
 
 export default function AppSidebar() {
   const pathname = usePathname();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [principal, setPrincipal] = useState<SidebarPrincipal>(null);
+  const [authMode, setAuthMode] = useState<'accounts' | 'solo' | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/auth/me')
+      .then(async (res) => {
+        if (!res.ok || !alive) return;
+        const data = await res.json();
+        if (alive) {
+          setPrincipal(data.principal ?? null);
+          setAuthMode(data.authMode ?? null);
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const navigationGroups = [
     {
@@ -140,29 +166,52 @@ export default function AppSidebar() {
           </div>
 
           <div className="px-2 font-mono text-[9px] text-consul-muted leading-relaxed">
-            <div>ORG: SOLO-FOUNDER</div>
-            <div>provider: simulation</div>
+            <div>AUTH: {(authMode ?? 'solo').toUpperCase()}</div>
+            <div>IDENTITY: {(principal?.kind ?? 'anonymous').toUpperCase()}</div>
           </div>
-          {/* User Profile Pill (Sample 4 Bottom Widget) */}
-          <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-consul-raised border border-consul-hairline flex items-center justify-center text-consul-ink font-bold text-xs">
-                JM
-              </div>
-              <div className="text-left">
-                <div className="text-xs font-bold text-consul-ink">Justin M.</div>
-                <div className="text-[10px] text-consul-muted font-mono">Solo Founder</div>
-              </div>
+          {/* User Profile Pill — only rendered for an authenticated principal */}
+          {(!principal || principal.kind === 'anonymous') && (
+            <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
+              <div className="text-[10px] text-consul-muted font-mono px-1">No active session</div>
+              <button
+                onClick={() => setIsSettingsOpen(true)}
+                className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
+                title="Open Settings"
+              >
+                <Settings className="w-3.5 h-3.5" />
+              </button>
             </div>
+          )}
+          {principal && principal.kind !== 'anonymous' && (
+            <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-consul-raised border border-consul-hairline flex items-center justify-center text-consul-ink font-bold text-xs">
+                  {(principal.name ?? principal.email ?? 'SVC')
+                    .split(/\s+/)
+                    .map(w => w[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+                <div className="text-left">
+                  <div className="text-xs font-bold text-consul-ink">
+                    {principal.name ?? (principal.kind === 'service' ? 'API Service' : principal.email)}
+                  </div>
+                  <div className="text-[10px] text-consul-muted font-mono">
+                    {principal.role ?? principal.kind}
+                  </div>
+                </div>
+              </div>
 
-            <button
-              onClick={() => setIsSettingsOpen(true)}
-              className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
-              title="Open Settings"
-            >
-              <Settings className="w-3.5 h-3.5" />
-            </button>
-          </div>
+              <button
+                onClick={() => setIsSettingsOpen(true)}
+                className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
+                title="Open Settings"
+              >
+                <Settings className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 

@@ -9,6 +9,7 @@ import { PitchDeckDataRoomAgent, DataRoomGenerationRequest, VentureDataRoomResul
 import { ventureCovenantsEngine, CovenantAuditRequest, CovenantAuditResult } from '../agents/covenants.js';
 import { capTableSimulator, CapTableSimulationRequest, CapTableSimulationResult } from '../agents/captable.js';
 import { cryptographicApprovalVault, ConsequentialActionRequest } from '../agents/vault.js';
+import type { Principal } from '../auth/auth.js';
 import { autonomousResolverAgent, ResolverExecutionRequest, ResolverExecutionResult, SovereignSkillMetadata } from '../agents/resolver.js';
 import { agenticCofounderAgent, ProposalEvaluationRequest, ProposalEvaluationResult, StandupSyncRequest, StandupSyncResult, ArchitectureDecisionRecord } from '../agents/cofounder.js';
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
@@ -180,7 +181,30 @@ export class OrchestratorService {
     provider?: AIProviderType,
     model?: string
   ): Promise<MilestoneVerificationResult> {
-    return milestoneEscrowAgent.verifyAndDisburse(submission, provider, model);
+    const result = await milestoneEscrowAgent.verifyAndDisburse(submission, provider, model);
+    // The agent verdict is advisory — capital release is gated by the HITL
+    // vault. An APPROVED verification files a GRANT_DISBURSEMENT action and
+    // the payout stays PENDING until the vault collects its signatures and a
+    // settlement adapter executes the action. No one-click disbursement.
+    if (result.status === 'APPROVED' && submission.requestedDisbursementUSD > 0) {
+      const action = cryptographicApprovalVault.createActionRequest({
+        actionType: 'GRANT_DISBURSEMENT',
+        startupId: submission.startupId,
+        startupName: submission.startupName,
+        beneficiaryDetails: `${submission.recipientMobileMoney.carrierOrNetwork} ${submission.recipientMobileMoney.phoneNumber}`,
+        amountUSD: submission.requestedDisbursementUSD,
+        generatedByAgent: 'MilestoneEscrowAgent (Agent 5)',
+        agentEvaluationSummary: result.evaluationRationale,
+        verifiableEvidenceProof: submission.submittedProofDetails,
+      });
+      result.vaultActionId = action.actionId;
+      if (result.disbursement) {
+        result.disbursement.status = 'PENDING';
+        result.disbursement.receiptNote =
+          `Payout held pending vault attestation — action ${action.actionId} requires ${action.requiredSignaturesCount} signature(s) before release.`;
+      }
+    }
+    return result;
   }
 
   async assessRegulatoryCompliance(
@@ -220,13 +244,26 @@ export class OrchestratorService {
   signVaultAction(
     actionId: string,
     signer: {
-      signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
-      signerName: string;
+      signerRole?: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
       signature?: string;
       webauthn?: { challenge: string; response: { id: string; response: { signature: string } } & Record<string, unknown> };
-    }
+    },
+    principal: Principal
   ) {
-    return cryptographicApprovalVault.signActionRequest(actionId, signer);
+    // The signing office derives from the caller's role when not specified:
+    // ADMIN/service sign as MANAGING_DIRECTOR, MEMBER as INVESTMENT_DIRECTOR.
+    // signerName is never taken from the client — the vault binds it to the
+    // authenticated principal.
+    const signerRole =
+      signer.signerRole ??
+      (principal.kind === 'service' || (principal.kind === 'user' && principal.role === 'ADMIN')
+        ? 'MANAGING_DIRECTOR'
+        : 'INVESTMENT_DIRECTOR');
+    return cryptographicApprovalVault.signActionRequest(actionId, { ...signer, signerRole }, principal);
+  }
+
+  rejectVaultAction(actionId: string, reason: string) {
+    return cryptographicApprovalVault.rejectActionRequest(actionId, reason);
   }
 
   executeVaultAction(actionId: string, adapterName = 'manual') {

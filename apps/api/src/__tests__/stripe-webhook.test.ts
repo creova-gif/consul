@@ -68,8 +68,8 @@ describe('Stripe webhook — settlement confirmation', () => {
         agentEvaluationSummary: 'e',
         verifiableEvidenceProof: 'p',
       });
-      await cryptographicApprovalVault.signActionRequest(a.actionId, { signerRole: 'MANAGING_DIRECTOR', signerName: 'MD Two' });
-      await cryptographicApprovalVault.signActionRequest(a.actionId, { signerRole: 'INVESTMENT_DIRECTOR', signerName: 'ID Two' });
+      await cryptographicApprovalVault.signActionRequest(a.actionId, { signerRole: 'MANAGING_DIRECTOR' }, { kind: 'user', userId: 'usr_md2', email: 'md@test.local', name: 'MD Two', role: 'ADMIN', orgId: 'local' });
+      await cryptographicApprovalVault.signActionRequest(a.actionId, { signerRole: 'INVESTMENT_DIRECTOR' }, { kind: 'user', userId: 'usr_id2', email: 'id@test.local', name: 'ID Two', role: 'MEMBER', orgId: 'local' });
       // manual adapter → EXECUTING without any ref; set it as the adapter would
       const executing = await cryptographicApprovalVault.executeActionRequest(a.actionId, 'manual');
       executing.settlementRef = 'plink_webhook_test';

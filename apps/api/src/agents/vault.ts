@@ -3,6 +3,7 @@ import { consulDb } from '../db/sqlite.js';
 import { createStripeAdapter, manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-adapters.js';
 import { createScopedFetch } from '../runtime/egress.js';
 import { VaultWebAuthnService, vaultWebAuthn } from './webauthn.js';
+import type { Principal } from '../auth/auth.js';
 
 export type ActionSecurityTier = 'LOW_AUTONOMOUS' | 'MEDIUM_SINGLE_SIG' | 'CRITICAL_DUAL_SIG';
 export type ApprovalStatus = 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
@@ -165,18 +166,37 @@ export class CryptographicApprovalVault {
     return `${request.actionId}:${request.amountUSD}:${signerRole}:${signerName}:${request.createdAt}`;
   }
 
+  /**
+   * Record a signature. The signer identity is NEVER taken from the request:
+   * it is derived from the authenticated `principal` (session user or service
+   * credential). Anonymous callers are rejected (statusCode 401); VIEWERs
+   * cannot sign (403) — signing is a designated-signer office requiring a
+   * mutating principal per the Consul role model.
+   */
   async signActionRequest(
     actionId: string,
     signer: {
       signerRole: 'MANAGING_DIRECTOR' | 'INVESTMENT_DIRECTOR' | 'LEGAL_COMPLIANCE_HEAD';
-      signerName: string;
-      signerSecretOrPassword?: string;
       /** Base64 Ed25519 signature over signaturePayloadFor — required when a signer key is registered. */
       signature?: string;
       /** WebAuthn ceremony proof — required when a hardware credential is registered for this signer. */
       webauthn?: { challenge: string; response: { id: string; response: { signature: string } } & Record<string, unknown> };
-    }
+    },
+    principal: Principal
   ): Promise<{ success: boolean; request: ConsequentialActionRequest; message: string }> {
+    if (!principal || principal.kind === 'anonymous') {
+      const err = new Error('Vault signing requires an authenticated principal — sign in or present the service API key.') as Error & { statusCode?: number };
+      err.statusCode = 401;
+      throw err;
+    }
+    if (principal.kind === 'user' && principal.role === 'VIEWER') {
+      const err = new Error('Forbidden — role VIEWER cannot sign vault actions.') as Error & { statusCode?: number };
+      err.statusCode = 403;
+      throw err;
+    }
+    // Identity is the session principal — a client-supplied name is never trusted.
+    const signerName = principal.kind === 'user' ? principal.name : 'service-operator';
+
     const request = this.pendingQueue.get(actionId);
     if (!request) {
       throw new Error(`Action request ${actionId} not found in pending vault.`);
@@ -203,9 +223,9 @@ export class CryptographicApprovalVault {
     // action; a registered Ed25519 key requires a signature over the
     // canonical payload; with neither we fall back to the HMAC dev
     // scheme and record that honestly on the signature.
-    const signaturePayload = this.signaturePayloadFor(request, signer.signerRole, signer.signerName);
-    const hasWebAuthn = this.webauthn.hasCredentials(signer.signerRole, signer.signerName);
-    const registeredKey = consulDb.getSignerKey(signer.signerRole, signer.signerName);
+    const signaturePayload = this.signaturePayloadFor(request, signer.signerRole, signerName);
+    const hasWebAuthn = this.webauthn.hasCredentials(signer.signerRole, signerName);
+    const registeredKey = consulDb.getSignerKey(signer.signerRole, signerName);
 
     let signatureHash: string;
     let signatureScheme: SignatureScheme;
@@ -216,7 +236,7 @@ export class CryptographicApprovalVault {
         return {
           success: false,
           request,
-          message: `Role ${signer.signerRole} (${signer.signerName}) has a registered hardware credential — a WebAuthn sign ceremony is required.`,
+          message: `Role ${signer.signerRole} (${signerName}) has a registered hardware credential — a WebAuthn sign ceremony is required.`,
         };
       }
       const assertion = await this.webauthn.verifySignAssertion(signer.webauthn.challenge, actionId, signer.webauthn.response);
@@ -228,7 +248,7 @@ export class CryptographicApprovalVault {
         return {
           success: false,
           request,
-          message: `Role ${signer.signerRole} (${signer.signerName}) has a registered Ed25519 key — a signature over the canonical payload is required.`,
+          message: `Role ${signer.signerRole} (${signerName}) has a registered Ed25519 key — a signature over the canonical payload is required.`,
         };
       }
       const pubKey = crypto.createPublicKey({ key: Buffer.from(registeredKey.public_key, 'hex'), format: 'der', type: 'spki' });
@@ -248,7 +268,7 @@ export class CryptographicApprovalVault {
 
     request.signatures.push({
       signerRole: signer.signerRole,
-      signerName: signer.signerName,
+      signerName,
       signatureHash,
       signatureScheme,
       signerPublicKey,
@@ -270,7 +290,7 @@ export class CryptographicApprovalVault {
     consulDb.appendAuditEvent('vault.signature', {
       actionId,
       signerRole: signer.signerRole,
-      signerName: signer.signerName,
+      signerName,
       signatureScheme,
       resultingStatus: request.status,
       signatureCount: request.signatures.length,
@@ -436,8 +456,9 @@ export class CryptographicApprovalVault {
   }
 
   private seedDefaultRequests() {
-    // Seed initial realistic pending vault requests
-    const sample1 = this.createActionRequest({
+    // Seed initial realistic pending vault requests. Signatures are never
+    // fabricated here — they only ever come from real assertion paths.
+    this.createActionRequest({
       actionType: 'GRANT_DISBURSEMENT',
       startupId: 's_seed_01',
       startupName: 'TalentGrid East Africa',
@@ -446,12 +467,6 @@ export class CryptographicApprovalVault {
       generatedByAgent: 'MilestoneEscrowAgent (Agent 5)',
       agentEvaluationSummary: 'Audit verified 12 newly employed software engineers earning 35% above statutory minimum living wages.',
       verifiableEvidenceProof: 'Signed employment contracts with matching monthly payroll bank remittance receipts.',
-    });
-
-    // Director 1 signs off initially
-    this.signActionRequest(sample1.actionId, {
-      signerRole: 'MANAGING_DIRECTOR',
-      signerName: 'Kweku Mensah',
     });
 
     this.createActionRequest({

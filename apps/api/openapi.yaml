@@ -275,14 +275,6 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object } } } }
       responses:
         '200': { description: Cap-table simulation }
-  /api/v1/orchestrator/demo-pipeline:
-    post:
-      tags: [Orchestrator]
-      summary: Run the demo scoring pipeline
-      requestBody: { content: { application/json: { schema: { type: object } } } }
-      responses:
-        '200': { description: Pipeline output }
-
   /api/v1/orchestrator/resolve:
     post:
       tags: [Runs]
@@ -456,6 +448,12 @@ paths:
       tags: [Vault]
       summary: Sign an action request
       description: |
+        The signature binds to the authenticated session principal — the
+        signer name is derived server-side and a client-supplied identity is
+        never trusted. `signer.signerRole` picks the office signed under
+        (default: ADMIN/service → MANAGING_DIRECTOR, MEMBER →
+        INVESTMENT_DIRECTOR). Roles with registered Ed25519 keys or WebAuthn
+        credentials are designated to those named signers.
         Strongest ceremony wins: if the signer has a registered WebAuthn
         credential, `signer.webauthn` (challenge + assertion from
         `/vault/webauthn/sign/options`) is required and the signature is
@@ -474,10 +472,8 @@ paths:
                 actionId: { type: string }
                 signer:
                   type: object
-                  required: [signerRole, signerName]
                   properties:
                     signerRole: { $ref: '#/components/schemas/SignerRole' }
-                    signerName: { type: string }
                     signature: { type: string, format: base64, description: Ed25519 signature over the canonical payload }
                     webauthn:
                       type: object
@@ -495,6 +491,25 @@ paths:
                   success: { type: boolean }
                   request: { $ref: '#/components/schemas/VaultAction' }
                   message: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /api/v1/orchestrator/vault/{actionId}/reject:
+    post:
+      tags: [Vault]
+      summary: Reject a pending action request
+      description: Moves the action to terminal REJECTED with the reason recorded on the evaluation summary.
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        '200': { description: Rejected action record }
         '400': { $ref: '#/components/responses/Error' }
   /api/v1/orchestrator/vault/audit:
     get:

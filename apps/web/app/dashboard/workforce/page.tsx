@@ -363,7 +363,7 @@ Validate that economic growth translates into fair, formal employment and verifi
             <button
               onClick={handleExecuteResolver}
               disabled={resolving}
-              className="py-2.5 px-5 bg-consul-panel hover: hover: text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-50"
+              className="py-2.5 px-5 bg-consul-panel hover:bg-consul-raised hover:border-consul-muted text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-50"
             >
               {resolving ? (
                 <>
@@ -391,8 +391,10 @@ Validate that economic growth translates into fair, formal employment and verifi
             <h3 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider">Run Event Stream</h3>
             {liveRunStatus && (
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
- liveRunStatus === 'DONE' ? ' '
- : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED' ? ' '
+                liveRunStatus === 'DONE'
+ ? 'text-consul-settled border-consul-settled/40 bg-consul-settled/10'
+                  : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED'
+ ? 'text-consul-rejected border-consul-rejected/40 bg-consul-rejected/10'
                 : 'text-consul-agent border-consul-agent/40 bg-consul-agent/10'
               }`}>
                 {liveRunStatus}
@@ -466,8 +468,10 @@ Validate that economic growth translates into fair, formal employment and verifi
                   <div key={task.taskId} className="flex items-center justify-between bg-consul-void px-3 py-2 rounded-lg border border-consul-hairline">
                     <span className="text-[11px] text-consul-secondary truncate">{task.name}</span>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
- task.status === 'DONE' ? ' '
- : task.status === 'FAILED' ? ' '
+                      task.status === 'DONE'
+ ? 'text-consul-settled border-consul-settled/40 bg-consul-settled/10'
+                        : task.status === 'FAILED'
+ ? 'text-consul-rejected border-consul-rejected/40 bg-consul-rejected/10'
                       : 'bg-consul-panel text-consul-secondary border-consul-hairline'
                     }`}>{task.status}</span>
                   </div>
@@ -511,7 +515,7 @@ Validate that economic growth translates into fair, formal employment and verifi
           </div>
 
           {/* Recommended Immediate Actions */}
-          <div className="border border-consul-agent/40 p-4  space-y-2">
+          <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-4 space-y-2">
             <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-consul-settled" /> Immediate Founder Action Items (Next 24 Hours)
             </div>

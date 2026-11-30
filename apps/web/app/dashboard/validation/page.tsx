@@ -42,21 +42,21 @@ const VERTICALS: VerticalOption[] = [
     name: 'HealthTech & BioTech',
     failureRate: 21.8,
     killerTrap: 'Burning cash before clearing IRB/clinical trials, FDA/CE clearances, or hospital Value Analysis Committees (VAC).',
- badgeColor: ' ',
+    badgeColor: 'border-consul-hairline text-consul-secondary bg-consul-panel',
   },
   {
     id: 'CLIMATETECH_HARDWARE',
     name: 'ClimateTech & Hardware',
     failureRate: 13.6,
     killerTrap: 'Negative gross margins at volume and failure to reach Bill-of-Materials (BOM) cost parity before CapEx depletion.',
- badgeColor: ' ',
+    badgeColor: 'border-consul-hairline text-consul-secondary bg-consul-panel',
   },
   {
     id: 'AGRITECH_SUPPLYCHAIN',
     name: 'AgriTech & Supply Chain',
     failureRate: 19.5,
     killerTrap: 'Seasonality cash flow starvation and relying on smartphone apps where smallholders lack stable 4G or device literacy.',
- badgeColor: ' ',
+    badgeColor: 'border-consul-hairline text-consul-secondary bg-consul-panel',
   },
   {
     id: 'FINTECH_REGULATED',
@@ -70,7 +70,7 @@ const VERTICALS: VerticalOption[] = [
     name: 'Consumer & EdTech',
     failureRate: 22.1,
     killerTrap: 'High user churn, skyrocketing ad CAC, and selling to bureaucratic school districts with frozen annual budgets.',
- badgeColor: ' ',
+    badgeColor: 'border-consul-hairline text-consul-secondary bg-consul-panel',
   },
 ];
 
@@ -452,7 +452,7 @@ export default function ValidationPage() {
               )}
 
               {/* Actionable Wedge Strategy & Next Experiment */}
-              <div className="border border-consul-agent/40 p-3.5  space-y-2">
+              <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-3.5 space-y-2">
                 <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Actionable Wedge Strategy
                 </div>

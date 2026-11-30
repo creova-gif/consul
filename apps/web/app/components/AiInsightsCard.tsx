@@ -34,7 +34,7 @@ export default function AiInsightsCard({
       {/* Top Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-consul-hairline">
         <div className="flex items-center gap-2">
-          <span className="p-1.5   text-consul-agent border border-consul-agent/40">
+          <span className="p-1.5 rounded-md text-consul-agent border border-consul-agent/40 bg-consul-agent/10">
             <Sparkles className="w-3.5 h-3.5" />
           </span>
           <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">

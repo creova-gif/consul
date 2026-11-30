@@ -14,7 +14,7 @@ const variants: Record<Variant, string> = {
     'bg-transparent text-consul-secondary border border-consul-hairline hover:text-consul-ink hover:border-consul-muted font-medium',
   agent: 'bg-consul-agent text-consul-ink hover:bg-consul-agent/85 font-semibold',
   danger:
- 'bg-transparent border hover:font-medium',
+    'bg-transparent border border-consul-rejected/50 text-consul-rejected hover:bg-consul-rejected/10 font-semibold',
   ghost: 'bg-transparent text-consul-secondary hover:text-consul-ink font-medium',
 };
 
