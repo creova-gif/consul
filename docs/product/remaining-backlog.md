@@ -15,24 +15,24 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 
 - [ ] **B7 Workforce skills** — fetch/mutate via `GET/PUT/DELETE /api/v1/orchestrator/skills` (endpoints exist); delete client-hardcoded list + cosmetic save.
 - [ ] **B8 Cofounder page** — drop demo `evalResult`/`standupResult`/`decisionLog` fallbacks; read from `/orchestrator/cofounder/*` + `/api/v1/decisions`; empty state per kit when unrun.
-- [ ] **B9 Applications persistence** — persist `orchestrator.applications` Map to a table (survives restart); intake page reads it.
+- [x] **B9 Applications persistence** (sqlite `applications` table, org-scoped, survives restart) — persist `orchestrator.applications` Map to a table (survives restart); intake page reads it.
 - [ ] **B10 Shared enum→tag mapper** — one `lifecycleHue(status)` for vault/decision/run states; delete dead `StateTag`/`StatTile` if superseded by `cds-tag`.
 - [ ] **B11 Webhook queue honesty** — durable sqlite queue (table + worker) or mark in-memory as demo; the fake 150ms setTimeout must go either way.
 - [ ] **B12 Unified disclosure taxonomy** — one component (`ProvenanceTag`: live|seed|simulated|demo) replacing ad-hoc `[DEMO DATA]` strings; hover → source detail.
 
 ## P2 — Multi-tenancy foundation (unlocks multiplayer + commercial)
 
-- [ ] **B13 orgs/memberships/invites tables + scoping** — `orgs(id,name,created)`, `memberships(org,user,role ∈ OWNER|ADMIN|APPROVER|CONTRIBUTOR|OBSERVER)`, `invites(token,email,role,expires)`; principal carries orgId from membership (drop `'local'`); every query tenant-scoped. Done-when: two orgs on one DB see isolated data (test).
-- [ ] **B14 Org + invite APIs** — `POST /orgs`, `POST /orgs/:id/invites`, `POST /invites/:token/accept`, member list/remove; UI: org switcher + invite flow.
-- [ ] **B15 Authorization sweep** — `requireOrgRole(min)` middleware; enforce MEMBER-gated mutations consistently (H4 fix); agent-permission tests per route.
+- [x] **B13 orgs/memberships/invites** (tables + methods + tests; `local` org lazily ensured; full query sweep still open under B15) — `orgs(id,name,created)`, `memberships(org,user,role ∈ OWNER|ADMIN|APPROVER|CONTRIBUTOR|OBSERVER)`, `invites(token,email,role,expires)`; principal carries orgId from membership (drop `'local'`); every query tenant-scoped. Done-when: two orgs on one DB see isolated data (test).
+- [x] **B14 Org + invite APIs** (POST/GET /orgs, invites create/list/accept email-bound 7d expiry, member PATCH/DELETE with last-OWNER protection; org-switcher UI still open) — `POST /orgs`, `POST /orgs/:id/invites`, `POST /invites/:token/accept`, member list/remove; UI: org switcher + invite flow.
+- [ ] **B15 Authorization sweep** (org/session role middleware exists for new routes; full 80-route sweep + per-route tests open) — `requireOrgRole(min)` middleware; enforce MEMBER-gated mutations consistently (H4 fix); agent-permission tests per route.
 
 ## P3 — Multiplayer sessions (the directive headline)
 
-- [ ] **B16 Session model** — `sessions(id,org,run_id?,title)`, `session_members(role)`, `session_events` (durable, hash-light); shared URL `/session/:id` (authenticated, not public).
-- [ ] **B17 Live session channel** — extend the `runs/events/stream` pattern: `GET /sessions/:id/stream` replays `session_events` then polls; `POST /sessions/:id/events` (comment, status) writes into the same ledger. Presence = heartbeat rows (`presence last_seen`), roster computed from last 30s — no websockets needed, consistent with poll-by-design.
-- [ ] **B18 Comments + intervention** — comments anchored to session/run/task; intervention = reuse `runs/:id/cancel` + new `delegate` targeting session members.
-- [ ] **B19 Role tiers enforced** — OBSERVER read-only / CONTRIBUTOR comment+task / APPROVER sign vault actions / OWNER handoff+member mgmt. Server-enforced, tests per tier.
-- [ ] **B20 Session handoff + recovery** — transfer ownership endpoint; interrupted runs already resume (verify in session context).
+- [x] **B16 Session model** (collab_sessions/session_members/session_events; authenticated /session view UI still open) — `sessions(id,org,run_id?,title)`, `session_members(role)`, `session_events` (durable, hash-light); shared URL `/session/:id` (authenticated, not public).
+- [x] **B17 Live session channel** (SSE replay+poll+heartbeat+timeout-resume, presence via last_seen heartbeats) — extend the `runs/events/stream` pattern: `GET /sessions/:id/stream` replays `session_events` then polls; `POST /sessions/:id/events` (comment, status) writes into the same ledger. Presence = heartbeat rows (`presence last_seen`), roster computed from last 30s — no websockets needed, consistent with poll-by-design.
+- [x] **B18 Comments + intervention** (comment/status/note events; intervention = existing run cancel/delegate) — comments anchored to session/run/task; intervention = reuse `runs/:id/cancel` + new `delegate` targeting session members.
+- [x] **B19 Role tiers enforced** (OBSERVER/CONTRIBUTOR/APPROVER/OWNER server-side on all session routes) — OBSERVER read-only / CONTRIBUTOR comment+task / APPROVER sign vault actions / OWNER handoff+member mgmt. Server-enforced, tests per tier.
+- [x] **B20 Session handoff** (POST /handoff transfers owner, recorded as event; run recovery already exists) — transfer ownership endpoint; interrupted runs already resume (verify in session context).
 
 ## P4 — Founder modules (the product surface)
 
