@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Request, Response } from 'express';
 import { orchestratorService } from '../orchestrator/orchestrator.js';
 
@@ -15,7 +16,20 @@ export interface WhatsAppInboundMessage {
 }
 
 export class WhatsAppWebhookController {
-  private verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'founderos_verify_token_2026';
+  private verifyToken = process.env.WHATSAPP_VERIFY_TOKEN;
+  private appSecret = process.env.WHATSAPP_APP_SECRET;
+
+  private verifySignature(req: Request): boolean {
+    const header = req.headers['x-hub-signature-256'];
+    if (!this.appSecret || typeof header !== 'string' || !header.startsWith('sha256=')) return false;
+    const raw: Buffer = (req as any).rawBody ?? Buffer.from(JSON.stringify(req.body ?? {}));
+    const expected = 'sha256=' + crypto.createHmac('sha256', this.appSecret).update(raw).digest('hex');
+    try {
+      return crypto.timingSafeEqual(Buffer.from(header), Buffer.from(expected));
+    } catch {
+      return false;
+    }
+  }
 
   // Meta Webhook Verification Challenge (GET)
   verifyWebhook = (req: Request, res: Response) => {
@@ -23,7 +37,7 @@ export class WhatsAppWebhookController {
     const token = req.query['hub.verify_token'];
     const challenge = req.query['hub.challenge'];
 
-    if (mode === 'subscribe' && token === this.verifyToken) {
+    if (this.verifyToken && mode === 'subscribe' && token === this.verifyToken) {
       console.log('[WhatsApp Webhook] Verification successful');
       return res.status(200).send(challenge);
     }
@@ -32,6 +46,11 @@ export class WhatsAppWebhookController {
 
   // Inbound Message Handler (POST)
   handleInbound = (req: Request, res: Response) => {
+    const signatureVerified = this.verifySignature(req);
+    if (this.appSecret && !signatureVerified) {
+      return res.status(401).json({ error: 'invalid webhook signature' });
+    }
+
     // 1. FAST ACK: Return 200 OK within <50ms to satisfy WhatsApp 3-second SLA
     res.status(200).json({ status: 'EVENT_RECEIVED' });
 
@@ -80,6 +99,10 @@ export class WhatsAppWebhookController {
         const upper = rawText.toUpperCase();
 
         if (upper.includes('MILESTONE') || upper.includes('PROOF') || upper.includes('DISBURSE')) {
+          if (!signatureVerified) {
+            console.log(`[WhatsApp Webhook] Refused unsigned milestone intent from ${message.from}`);
+            return;
+          }
           console.log(`[WhatsApp Webhook] Detected Milestone submission intent from ${message.from}`);
           const milestoneId = `wa_ms_${message.from}_${Date.now()}`;
           const milestoneResult = await orchestratorService.verifyAndDisburseMilestone({

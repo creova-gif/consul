@@ -70,7 +70,10 @@ export default function CovenantsPage() {
       {/* Top 3 Metric Micro-Ribbon (Matching Sample 4) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="consul-card rounded-2xl p-4">
-          <div className="text-xs text-consul-secondary font-medium">Customer Repeat Retention</div>
+          <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
+            <span>Customer Repeat Retention</span>
+            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">38.4%</span>
  <span className="cds-tag cds-tag--settled text-[11px] font-mono font-bold px-1.5 py-0.2 rounded border ">
@@ -80,7 +83,10 @@ export default function CovenantsPage() {
         </div>
 
         <div className="consul-card rounded-2xl p-4">
-          <div className="text-xs text-consul-secondary font-medium">Verified Active Contracts</div>
+          <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
+            <span>Verified Active Contracts</span>
+            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">1,842</span>
  <span className="cds-tag cds-tag--settled text-[11px] font-mono font-bold px-1.5 py-0.2 rounded border ">
@@ -90,7 +96,10 @@ export default function CovenantsPage() {
         </div>
 
         <div className="consul-card rounded-2xl p-4">
-          <div className="text-xs text-consul-secondary font-medium">Average Contract Value (ACV)</div>
+          <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
+            <span>Average Contract Value (ACV)</span>
+            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">$154.60</span>
             <span className="text-[11px] font-mono text-consul-secondary font-bold bg-consul-panel px-1.5 py-0.2 rounded border border-consul-hairline">
@@ -272,6 +281,7 @@ export default function CovenantsPage() {
         <div className="pt-2 flex items-center justify-between">
           <div className="text-xs text-consul-secondary">
             Authorization: <span className="text-consul-settled font-bold">100% Conditions Met</span> · Mobile Money Escrow Rails Active
+            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted ml-2">[DEMO DATA]</span>
           </div>
 
           <button
@@ -285,11 +295,11 @@ export default function CovenantsPage() {
           >
             {disbursed ? (
               <>
-                <CheckCircle2 className="w-4 h-4" /> Disbursed $10,000 via M-Pesa Escrow
+                <CheckCircle2 className="w-4 h-4" /> Demo control — no disbursement executed
               </>
             ) : (
               <>
-                <Unlock className="w-4 h-4" /> Authorize & Release Tranche 2 ($10,000)
+                <Unlock className="w-4 h-4" /> Authorize & Release Tranche 2 ($10,000) [DEMO]
               </>
             )}
           </button>

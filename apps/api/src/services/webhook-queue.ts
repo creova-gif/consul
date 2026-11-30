@@ -14,12 +14,12 @@ export class WebhookQueueService {
   private queue: WebhookEventPayload[] = [];
   private secretKey: string;
 
-  constructor(secretKey: string = process.env.WEBHOOK_SECRET || 'consul_webhook_secret_key_demo') {
+  constructor(secretKey: string = process.env.WEBHOOK_SECRET || crypto.randomBytes(32).toString('hex')) {
     this.secretKey = secretKey;
   }
 
   verifyHmacSignature(rawBody: string, signatureHeader?: string): boolean {
-    if (!signatureHeader) return true; // In development/simulation, allow optional bypass
+    if (!signatureHeader) return false;
     try {
       const expected = crypto
         .createHmac('sha256', this.secretKey)
@@ -55,10 +55,13 @@ export class WebhookQueueService {
       this.queue.pop();
     }
 
-    // Simulate fast async background worker
-    setTimeout(() => {
-      event.processingStatus = 'COMPLETED';
-    }, 150);
+    if (!verified) {
+      event.processingStatus = 'FAILED';
+    } else {
+      setTimeout(() => {
+        event.processingStatus = 'COMPLETED';
+      }, 150);
+    }
 
     return {
       eventId,

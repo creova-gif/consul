@@ -6,6 +6,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
+import { webhookQueueService } from './services/webhook-queue.js';
 import { stripeWebhookController } from './webhooks/stripe.js';
 import { aiProviderService } from './ai/provider.js';
 import { requireApiKey, attachPrincipal, consulGuard, requireRole } from './middleware/auth.js';
@@ -38,7 +39,7 @@ app.use(cors({ origin: corsOrigins }));
 // Stripe webhook needs the raw body for signature verification — mount the
 // raw parser on that path alone, before the JSON parser consumes it.
 app.use('/api/v1/webhooks/stripe', express.raw({ type: '*/*' }));
-app.use(express.json());
+app.use(express.json({ verify: (req: any, _res: any, buf: Buffer) => { req.rawBody = buf; } }));
 
 if (!process.env.CONSUL_API_KEY) {
   console.warn(
@@ -954,8 +955,8 @@ app.get('/api/v1/orchestrator/yc-dossier', (_req: Request, res: Response) => {
 app.post('/api/v1/webhooks/ingest', (req: Request, res: Response) => {
   try {
     const { source, payload } = req.body;
-    const signature = req.headers['x-hub-signature-256'] as string | undefined;
-    const { webhookQueueService } = require('./services/webhook-queue.js');
+    const signatureHeader = req.headers['x-hub-signature-256'] as string | undefined;
+    const signature = signatureHeader?.replace(/^sha256=/, '');
     const result = webhookQueueService.enqueue(source || 'MERCURY', payload || {}, signature);
     res.status(200).json(result);
   } catch (err: any) {
@@ -965,7 +966,6 @@ app.post('/api/v1/webhooks/ingest', (req: Request, res: Response) => {
 
 app.get('/api/v1/webhooks/events', (_req: Request, res: Response) => {
   try {
-    const { webhookQueueService } = require('./services/webhook-queue.js');
     res.json({ events: webhookQueueService.getRecentEvents() });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
