@@ -146,6 +146,10 @@ export class ConsulDatabase {
     orgs: { id: string; name: string; slug: string | null; createdBy: string | null; createdAt: string }[];
     memberships: { orgId: string; userId: string; role: string; createdAt: string }[];
     invites: { token: string; orgId: string; email: string; role: string; invitedBy: string | null; expiresAt: string; acceptedAt: string | null; createdAt: string }[];
+    collabSessions: { id: string; orgId: string; title: string; runId: string | null; ownerId: string; status: string; createdAt: string; updatedAt: string }[];
+    sessionMembers: { sessionId: string; userId: string; role: string; lastSeen: string | null; joinedAt: string }[];
+    sessionEvents: { id: number; sessionId: string; kind: string; actorId: string | null; body: any; createdAt: string }[];
+    sessionEventSeq: number;
   } = {
     decisions: [],
     proposals: [],
@@ -170,6 +174,10 @@ export class ConsulDatabase {
     orgs: [],
     memberships: [],
     invites: [],
+    collabSessions: [],
+    sessionMembers: [],
+    sessionEvents: [],
+    sessionEventSeq: 0,
   };
 
   constructor() {
@@ -444,6 +452,39 @@ export class ConsulDatabase {
           accepted_at TEXT,
           created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS collab_sessions (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          run_id TEXT,
+          owner_id TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'ACTIVE',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_collab_sessions_org ON collab_sessions(org_id);
+
+        CREATE TABLE IF NOT EXISTS session_members (
+          session_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'OBSERVER',
+          last_seen TEXT,
+          joined_at TEXT NOT NULL,
+          PRIMARY KEY (session_id, user_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS session_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          session_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          actor_id TEXT,
+          body_json TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_session_events ON session_events(session_id, id);
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -1363,6 +1404,125 @@ export class ConsulDatabase {
         .map(r => ({ token: r.token, orgId: r.org_id, email: r.email, role: r.role, invitedBy: r.invited_by, expiresAt: r.expires_at, acceptedAt: r.accepted_at, createdAt: r.created_at }));
     }
     return this.memoryFallbackStore.invites.filter(i => i.orgId === orgId);
+  }
+
+  // --- Collaborative sessions (multiplayer) ---
+
+  createCollabSession(id: string, orgId: string, title: string, ownerId: string, runId: string | null = null) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO collab_sessions (id, org_id, title, run_id, owner_id, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)`).run(id, orgId, title, runId, ownerId, now, now);
+    } else {
+      this.memoryFallbackStore.collabSessions.push({ id, orgId, title, runId, ownerId, status: 'ACTIVE', createdAt: now, updatedAt: now });
+    }
+  }
+
+  getCollabSession(id: string): { id: string; orgId: string; title: string; runId: string | null; ownerId: string; status: string; createdAt: string; updatedAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM collab_sessions WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, title: r.title, runId: r.run_id, ownerId: r.owner_id, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.collabSessions.find(x => x.id === id);
+  }
+
+  listCollabSessions(orgId: string): { id: string; orgId: string; title: string; runId: string | null; ownerId: string; status: string; createdAt: string; updatedAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM collab_sessions WHERE org_id = ? ORDER BY updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, runId: r.run_id, ownerId: r.owner_id, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.collabSessions.filter(x => x.orgId === orgId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  updateCollabSession(id: string, patch: { title?: string; status?: string; ownerId?: string; runId?: string | null }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?'];
+      const vals: any[] = [now];
+      if (patch.title !== undefined) { sets.push('title = ?'); vals.push(patch.title); }
+      if (patch.status !== undefined) { sets.push('status = ?'); vals.push(patch.status); }
+      if (patch.ownerId !== undefined) { sets.push('owner_id = ?'); vals.push(patch.ownerId); }
+      if (patch.runId !== undefined) { sets.push('run_id = ?'); vals.push(patch.runId); }
+      vals.push(id);
+      this.db.prepare(`UPDATE collab_sessions SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const x = this.memoryFallbackStore.collabSessions.find(v => v.id === id);
+      if (x) { Object.assign(x, patch, { updatedAt: now }); }
+    }
+  }
+
+  addSessionMember(sessionId: string, userId: string, role: string) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO session_members (session_id, user_id, role, last_seen, joined_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(session_id, user_id) DO UPDATE SET role = excluded.role, last_seen = excluded.last_seen`)
+        .run(sessionId, userId, role, now, now);
+    } else {
+      const m = this.memoryFallbackStore.sessionMembers.find(x => x.sessionId === sessionId && x.userId === userId);
+      if (m) { m.role = role; m.lastSeen = now; } else this.memoryFallbackStore.sessionMembers.push({ sessionId, userId, role, lastSeen: now, joinedAt: now });
+    }
+  }
+
+  getSessionMember(sessionId: string, userId: string): { sessionId: string; userId: string; role: string; lastSeen: string | null; joinedAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM session_members WHERE session_id = ? AND user_id = ?').get(sessionId, userId) as any;
+      return r ? { sessionId: r.session_id, userId: r.user_id, role: r.role, lastSeen: r.last_seen, joinedAt: r.joined_at } : undefined;
+    }
+    return this.memoryFallbackStore.sessionMembers.find(m => m.sessionId === sessionId && m.userId === userId);
+  }
+
+  listSessionMembers(sessionId: string): { sessionId: string; userId: string; role: string; lastSeen: string | null; joinedAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM session_members WHERE session_id = ? ORDER BY joined_at').all(sessionId) as any[])
+        .map(r => ({ sessionId: r.session_id, userId: r.user_id, role: r.role, lastSeen: r.last_seen, joinedAt: r.joined_at }));
+    }
+    return this.memoryFallbackStore.sessionMembers.filter(m => m.sessionId === sessionId);
+  }
+
+  heartbeatSessionMember(sessionId: string, userId: string) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE session_members SET last_seen = ? WHERE session_id = ? AND user_id = ?').run(now, sessionId, userId);
+    } else {
+      const m = this.memoryFallbackStore.sessionMembers.find(x => x.sessionId === sessionId && x.userId === userId);
+      if (m) m.lastSeen = now;
+    }
+  }
+
+  removeSessionMember(sessionId: string, userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM session_members WHERE session_id = ? AND user_id = ?').run(sessionId, userId);
+    } else {
+      const i = this.memoryFallbackStore.sessionMembers.findIndex(m => m.sessionId === sessionId && m.userId === userId);
+      if (i >= 0) this.memoryFallbackStore.sessionMembers.splice(i, 1);
+    }
+  }
+
+  appendSessionEvent(sessionId: string, kind: string, actorId: string | null, body: any): number {
+    const now = new Date().toISOString();
+    const bodyJson = JSON.stringify(body ?? {});
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('INSERT INTO session_events (session_id, kind, actor_id, body_json, created_at) VALUES (?, ?, ?, ?, ?)')
+        .run(sessionId, kind, actorId, bodyJson, now);
+      return Number(r.lastInsertRowid);
+    }
+    this.memoryFallbackStore.sessionEventSeq += 1;
+    const id = this.memoryFallbackStore.sessionEventSeq;
+    this.memoryFallbackStore.sessionEvents.push({ id, sessionId, kind, actorId, body: body ?? {}, createdAt: now });
+    return id;
+  }
+
+  listSessionEvents(sessionId: string, afterId = 0): { id: number; sessionId: string; kind: string; actorId: string | null; body: any; createdAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM session_events WHERE session_id = ? AND id > ? ORDER BY id').all(sessionId, afterId) as any[])
+        .map(r => ({ id: r.id, sessionId: r.session_id, kind: r.kind, actorId: r.actor_id, body: JSON.parse(r.body_json), createdAt: r.created_at }));
+    }
+    return this.memoryFallbackStore.sessionEvents
+      .filter(e => e.sessionId === sessionId && e.id > afterId)
+      .sort((a, b) => a.id - b.id)
+      .map(e => ({ ...e }));
   }
 }
 

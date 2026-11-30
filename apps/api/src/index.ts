@@ -1203,6 +1203,222 @@ app.delete('/api/v1/orgs/:orgId/members/:userId', (req: Request, res: Response) 
   }
 });
 
+
+// --- Collaborative sessions (multiplayer AI) ---
+function sessionAccess(req: Request, res: Response, sessionId: string): { p: Principal; session: any; role: OrgRole } | null {
+  const p = orgPrincipal(req, res);
+  if (!p) { res.status(401).json({ error: 'Authentication required' }); return null; }
+  const session = consulDb.getCollabSession(sessionId);
+  if (!session) { res.status(404).json({ error: 'Session not found' }); return null; }
+  let role: OrgRole | null = null;
+  if (p.kind === 'user') {
+    const m = consulDb.getSessionMember(sessionId, p.userId);
+    role = (m?.role as OrgRole) ?? null;
+    if (p.userId === session.ownerId) role = 'OWNER';
+  } else {
+    role = 'OWNER'; // service principal
+  }
+  if (!role) { res.status(403).json({ error: 'Not a member of this session' }); return null; }
+  return { p, session, role };
+}
+
+function requireSessionRole(req: Request, res: Response, sessionId: string, min: OrgRole) {
+  const access = sessionAccess(req, res, sessionId);
+  if (!access) return null;
+  if (ORG_ROLE_RANK[access.role] < ORG_ROLE_RANK[min]) {
+    res.status(403).json({ error: `Requires ${min} role in this session` });
+    return null;
+  }
+  return access;
+}
+
+app.post('/api/v1/sessions', (req: Request, res: Response) => {
+  try {
+    const p = orgPrincipal(req, res);
+    if (!p || p.kind !== 'user') return res.status(401).json({ error: 'Sign in to create a session' });
+    const orgId = String(req.body?.orgId || 'local');
+    const title = String(req.body?.title || '').trim();
+    if (!title) return res.status(400).json({ error: 'Session title is required' });
+    const orgRole = orgRoleOf(p, orgId);
+    if (!orgRole) return res.status(403).json({ error: 'Not a member of this org' });
+    const id = `ses_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createCollabSession(id, orgId, title, p.userId, req.body?.runId ?? null);
+    consulDb.addSessionMember(id, p.userId, 'OWNER');
+    consulDb.appendSessionEvent(id, 'system', p.userId, { text: `Session created by ${p.name || p.email}` });
+    res.status(201).json({ session: consulDb.getCollabSession(id) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/sessions', (req: Request, res: Response) => {
+  try {
+    const p = orgPrincipal(req, res);
+    if (!p) return res.status(401).json({ error: 'Authentication required' });
+    const orgId = String(req.query.orgId || 'local');
+    if (p.kind !== 'service' && !orgRoleOf(p, orgId)) {
+      return res.status(403).json({ error: 'Not a member of this org' });
+    }
+    res.json({ sessions: consulDb.listCollabSessions(orgId) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/sessions/:id', (req: Request, res: Response) => {
+  try {
+    const access = sessionAccess(req, res, req.params.id);
+    if (!access) return;
+    const members = consulDb.listSessionMembers(req.params.id).map(m => ({
+      ...m,
+      online: m.lastSeen ? Date.now() - new Date(m.lastSeen).getTime() < 30_000 : false,
+    }));
+    res.json({ session: access.session, members });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/sessions/:id/members', (req: Request, res: Response) => {
+  try {
+    const access = sessionAccess(req, res, req.params.id);
+    if (!access) return;
+    const isSessionOwner = access.role === 'OWNER';
+    const orgAdmin = access.p.kind === 'service' || (access.p.kind === 'user' && ['ADMIN', 'OWNER'].includes(orgRoleOf(access.p, access.session.orgId) || ''));
+    if (!isSessionOwner && !orgAdmin) return res.status(403).json({ error: 'Requires session OWNER or org ADMIN' });
+    const userId = String(req.body?.userId || '');
+    const role = String(req.body?.role || 'CONTRIBUTOR').toUpperCase();
+    if (!ORG_ROLES.includes(role as OrgRole)) return res.status(400).json({ error: `role must be one of ${ORG_ROLES.join(', ')}` });
+    if (access.p.kind === 'user' && userId !== access.p.userId) {
+      const orgRole = orgRoleOf(access.p, access.session.orgId);
+      const targetOrgRole = orgRoleOf({ kind: 'user', userId, email: '', name: '', role: 'MEMBER', orgId: '' } as Principal, access.session.orgId);
+      if (orgRole !== 'OWNER' && targetOrgRole !== null && ORG_ROLE_RANK[orgRole as OrgRole] < ORG_ROLE_RANK[targetOrgRole as OrgRole]) {
+        return res.status(403).json({ error: 'Cannot grant a role above your own org role' });
+      }
+    }
+    consulDb.addSessionMember(req.params.id, userId, role);
+    consulDb.appendSessionEvent(req.params.id, 'system', access.p.kind === 'user' ? access.p.userId : null, { text: `Member added with role ${role}` });
+    res.status(201).json({ member: consulDb.getSessionMember(req.params.id, userId) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/v1/sessions/:id/members/:userId', (req: Request, res: Response) => {
+  try {
+    const access = sessionAccess(req, res, req.params.id);
+    if (!access) return;
+    const isSessionOwner = access.role === 'OWNER';
+    const orgAdmin = access.p.kind === 'service' || (access.p.kind === 'user' && ['ADMIN', 'OWNER'].includes(orgRoleOf(access.p, access.session.orgId) || ''));
+    if (!isSessionOwner && !orgAdmin) return res.status(403).json({ error: 'Requires session OWNER or org ADMIN' });
+    if (req.params.userId === access.session.ownerId) return res.status(409).json({ error: 'Cannot remove the session owner — hand off first' });
+    consulDb.removeSessionMember(req.params.id, req.params.userId);
+    consulDb.appendSessionEvent(req.params.id, 'system', access.p.kind === 'user' ? access.p.userId : null, { text: 'Member removed' });
+    res.json({ removed: req.params.userId });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/sessions/:id/presence', (req: Request, res: Response) => {
+  try {
+    const access = sessionAccess(req, res, req.params.id);
+    if (!access || access.p.kind !== 'user') return;
+    consulDb.heartbeatSessionMember(req.params.id, access.p.userId);
+    res.json({ ok: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/sessions/:id/events', (req: Request, res: Response) => {
+  try {
+    const access = requireSessionRole(req, res, req.params.id, 'CONTRIBUTOR');
+    if (!access) return;
+    const kind = String(req.body?.kind || 'comment');
+    if (!['comment', 'status', 'note'].includes(kind)) return res.status(400).json({ error: 'kind must be comment|status|note' });
+    const id = consulDb.appendSessionEvent(req.params.id, kind, access.p.kind === 'user' ? access.p.userId : null, req.body?.body ?? {});
+    res.status(201).json({ id });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/sessions/:id/events', (req: Request, res: Response) => {
+  try {
+    const access = sessionAccess(req, res, req.params.id);
+    if (!access) return;
+    const after = Number(req.query.after || 0);
+    res.json({ events: consulDb.listSessionEvents(req.params.id, after) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/sessions/:id/handoff', (req: Request, res: Response) => {
+  try {
+    const access = sessionAccess(req, res, req.params.id);
+    if (!access) return;
+    if (access.role !== 'OWNER' && !(access.p.kind === 'user' && orgRoleOf(access.p, access.session.orgId) === 'OWNER')) {
+      return res.status(403).json({ error: 'Requires session OWNER or org OWNER' });
+    }
+    const userId = String(req.body?.userId || '');
+    const target = consulDb.getSessionMember(req.params.id, userId);
+    if (!target) return res.status(404).json({ error: 'Target is not a session member' });
+    consulDb.updateCollabSession(req.params.id, { ownerId: userId });
+    consulDb.addSessionMember(req.params.id, userId, 'OWNER');
+    consulDb.appendSessionEvent(req.params.id, 'handoff', access.p.kind === 'user' ? access.p.userId : null, { to: userId });
+    res.json({ session: consulDb.getCollabSession(req.params.id) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/sessions/:id/status', (req: Request, res: Response) => {
+  try {
+    const access = requireSessionRole(req, res, req.params.id, 'CONTRIBUTOR');
+    if (!access) return;
+    const status = String(req.body?.status || '').toUpperCase();
+    if (!['ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED'].includes(status)) {
+      return res.status(400).json({ error: 'status must be ACTIVE|PAUSED|COMPLETED|ARCHIVED' });
+    }
+    consulDb.updateCollabSession(req.params.id, { status });
+    consulDb.appendSessionEvent(req.params.id, 'status', access.p.kind === 'user' ? access.p.userId : null, { status });
+    res.json({ session: consulDb.getCollabSession(req.params.id) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// SSE stream — replays durable session_events then polls sqlite (same
+// pattern as the run-events stream; fetch-reader carries the auth header).
+app.get('/api/v1/sessions/:id/stream', (req: Request, res: Response) => {
+  const access = sessionAccess(req, res, req.params.id);
+  if (!access) return;
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  const send = (event: string, data: unknown) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  let cursor = Number(req.query.after || 0);
+  let closed = false;
+  const startedAt = Date.now();
+  const heartbeat = setInterval(() => { if (!closed) res.write(': heartbeat\n\n'); }, 15_000);
+  const poll = setInterval(() => {
+    if (closed || Date.now() - startedAt > 5 * 60_000) {
+      clearInterval(poll); clearInterval(heartbeat);
+      if (!closed) { closed = true; send('stream.timeout', { resumeAfter: cursor }); res.end(); }
+      return;
+    }
+    const events = consulDb.listSessionEvents(req.params.id, cursor);
+    for (const e of events) { cursor = e.id; send('session.event', e); }
+    if (access.p.kind === 'user') consulDb.heartbeatSessionMember(req.params.id, access.p.userId);
+  }, 400);
+  req.on('close', () => { closed = true; clearInterval(poll); clearInterval(heartbeat); });
+});
+
 registerDefaultExecutors(localBackend);
 const resumedRunCount = localBackend.resumeOrphans();
 if (resumedRunCount > 0) {
