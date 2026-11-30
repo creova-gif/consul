@@ -74,6 +74,7 @@ export default function AppSidebar() {
         { name: 'Decision Records', path: '/dashboard/decisions', icon: Scale, tag: 'ADR' },
         { name: 'Sessions', path: '/dashboard/sessions', icon: MessagesSquare, tag: 'LIVE' },
         { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
+        { name: 'Goals', path: '/dashboard/goals', icon: CheckCircle2, tag: 'OKR' },
       ],
     },
     {

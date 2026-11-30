@@ -150,6 +150,8 @@ export class ConsulDatabase {
     sessionMembers: { sessionId: string; userId: string; role: string; lastSeen: string | null; joinedAt: string }[];
     sessionEvents: { id: number; sessionId: string; kind: string; actorId: string | null; body: any; createdAt: string }[];
     sessionEventSeq: number;
+    goals: { id: string; orgId: string; title: string; description: string | null; horizon: string | null; status: string; ownerId: string | null; createdAt: string; updatedAt: string }[];
+    milestones: { id: string; goalId: string; title: string; status: string; dueDate: string | null; createdAt: string; updatedAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -178,6 +180,8 @@ export class ConsulDatabase {
     sessionMembers: [],
     sessionEvents: [],
     sessionEventSeq: 0,
+    goals: [],
+    milestones: [],
   };
 
   constructor() {
@@ -474,6 +478,32 @@ export class ConsulDatabase {
           joined_at TEXT NOT NULL,
           PRIMARY KEY (session_id, user_id)
         );
+
+        CREATE TABLE IF NOT EXISTS goals (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          title TEXT NOT NULL,
+          description TEXT,
+          horizon TEXT,
+          status TEXT NOT NULL DEFAULT 'ACTIVE',
+          owner_id TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_goals_org ON goals(org_id);
+
+        CREATE TABLE IF NOT EXISTS milestones (
+          id TEXT PRIMARY KEY,
+          goal_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'PENDING',
+          due_date TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_milestones_goal ON milestones(goal_id);
 
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1523,6 +1553,100 @@ export class ConsulDatabase {
       .filter(e => e.sessionId === sessionId && e.id > afterId)
       .sort((a, b) => a.id - b.id)
       .map(e => ({ ...e }));
+  }
+
+  // --- Goals & milestones ---
+
+  createGoal(id: string, orgId: string, title: string, description: string | null, horizon: string | null, ownerId: string | null) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO goals (id, org_id, title, description, horizon, status, owner_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?)`).run(id, orgId, title, description, horizon, ownerId, now, now);
+    } else {
+      this.memoryFallbackStore.goals.push({ id, orgId, title, description, horizon, status: 'ACTIVE', ownerId, createdAt: now, updatedAt: now });
+    }
+  }
+
+  getGoal(id: string): { id: string; orgId: string; title: string; description: string | null; horizon: string | null; status: string; ownerId: string | null; createdAt: string; updatedAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM goals WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, title: r.title, description: r.description, horizon: r.horizon, status: r.status, ownerId: r.owner_id, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.goals.find(g => g.id === id);
+  }
+
+  listGoals(orgId: string): { id: string; orgId: string; title: string; description: string | null; horizon: string | null; status: string; ownerId: string | null; createdAt: string; updatedAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM goals WHERE org_id = ? ORDER BY updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, description: r.description, horizon: r.horizon, status: r.status, ownerId: r.owner_id, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.goals.filter(g => g.orgId === orgId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  updateGoal(id: string, patch: { title?: string; description?: string | null; horizon?: string | null; status?: string }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of ['title', 'description', 'horizon', 'status'] as const) {
+        if (patch[k] !== undefined) { sets.push(`${k} = ?`); vals.push(patch[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE goals SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const g = this.memoryFallbackStore.goals.find(x => x.id === id);
+      if (g) { Object.assign(g, patch, { updatedAt: now }); }
+    }
+  }
+
+  createMilestone(id: string, goalId: string, title: string, dueDate: string | null = null) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO milestones (id, goal_id, title, status, due_date, created_at, updated_at)
+        VALUES (?, ?, ?, 'PENDING', ?, ?, ?)`).run(id, goalId, title, dueDate, now, now);
+    } else {
+      this.memoryFallbackStore.milestones.push({ id, goalId, title, status: 'PENDING', dueDate, createdAt: now, updatedAt: now });
+    }
+  }
+
+  getMilestone(id: string): { id: string; goalId: string; title: string; status: string; dueDate: string | null; createdAt: string; updatedAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM milestones WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, goalId: r.goal_id, title: r.title, status: r.status, dueDate: r.due_date, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.milestones.find(m => m.id === id);
+  }
+
+  listMilestones(goalId: string): { id: string; goalId: string; title: string; status: string; dueDate: string | null; createdAt: string; updatedAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM milestones WHERE goal_id = ? ORDER BY created_at').all(goalId) as any[])
+        .map(r => ({ id: r.id, goalId: r.goal_id, title: r.title, status: r.status, dueDate: r.due_date, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.milestones.filter(m => m.goalId === goalId);
+  }
+
+  updateMilestone(id: string, patch: { title?: string; status?: string; dueDate?: string | null }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const [k, col] of [['title', 'title'], ['status', 'status'], ['dueDate', 'due_date']] as const) {
+        if (patch[k as 'title' | 'status' | 'dueDate'] !== undefined) { sets.push(`${col} = ?`); vals.push(patch[k as 'title' | 'status' | 'dueDate']); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE milestones SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const m = this.memoryFallbackStore.milestones.find(x => x.id === id);
+      if (m) { Object.assign(m, patch, { updatedAt: now }); }
+    }
+  }
+
+  deleteMilestone(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM milestones WHERE id = ?').run(id);
+    } else {
+      const i = this.memoryFallbackStore.milestones.findIndex(m => m.id === id);
+      if (i >= 0) this.memoryFallbackStore.milestones.splice(i, 1);
+    }
   }
 }
 

@@ -1419,6 +1419,121 @@ app.get('/api/v1/sessions/:id/stream', (req: Request, res: Response) => {
   req.on('close', () => { closed = true; clearInterval(poll); clearInterval(heartbeat); });
 });
 
+
+// --- Goals & milestones ---
+const GOAL_STATUSES = ['ACTIVE', 'ACHIEVED', 'ABANDONED'];
+const MILESTONE_STATUSES = ['PENDING', 'IN_PROGRESS', 'DONE', 'BLOCKED'];
+
+function orgMemberOrService(req: Request, res: Response, orgId: string): Principal | null {
+  const p = orgPrincipal(req, res);
+  if (!p) { res.status(401).json({ error: 'Authentication required' }); return null; }
+  if (p.kind !== 'service' && !orgRoleOf(p, orgId)) {
+    res.status(403).json({ error: 'Not a member of this org' });
+    return null;
+  }
+  return p;
+}
+
+app.post('/api/v1/goals', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const title = String(req.body?.title || '').trim();
+    if (!title) return res.status(400).json({ error: 'Goal title is required' });
+    const id = `goal_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createGoal(id, orgId, title,
+      req.body?.description ? String(req.body.description) : null,
+      req.body?.horizon ? String(req.body.horizon) : null,
+      p.kind === 'user' ? p.userId : null);
+    res.status(201).json({ goal: consulDb.getGoal(id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/goals', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const goals = consulDb.listGoals(orgId).map(g => ({
+      ...g,
+      milestones: consulDb.listMilestones(g.id),
+      progress: (() => {
+        const ms = consulDb.listMilestones(g.id);
+        return ms.length ? Math.round(ms.filter(m => m.status === 'DONE').length / ms.length * 100) : 0;
+      })(),
+    }));
+    res.json({ goals });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/goals/:id', (req: Request, res: Response) => {
+  try {
+    const goal = consulDb.getGoal(req.params.id);
+    if (!goal) return res.status(404).json({ error: 'Goal not found' });
+    if (!orgMemberOrService(req, res, goal.orgId)) return;
+    const milestones = consulDb.listMilestones(goal.id);
+    res.json({ goal, milestones });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/goals/:id', (req: Request, res: Response) => {
+  try {
+    const goal = consulDb.getGoal(req.params.id);
+    if (!goal) return res.status(404).json({ error: 'Goal not found' });
+    if (!orgMemberOrService(req, res, goal.orgId)) return;
+    const status = req.body?.status ? String(req.body.status).toUpperCase() : undefined;
+    if (status && !GOAL_STATUSES.includes(status)) return res.status(400).json({ error: `status must be one of ${GOAL_STATUSES.join(', ')}` });
+    consulDb.updateGoal(goal.id, {
+      title: req.body?.title !== undefined ? String(req.body.title) : undefined,
+      description: req.body?.description !== undefined ? (req.body.description === null ? null : String(req.body.description)) : undefined,
+      horizon: req.body?.horizon !== undefined ? (req.body.horizon === null ? null : String(req.body.horizon)) : undefined,
+      status,
+    });
+    res.json({ goal: consulDb.getGoal(goal.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/goals/:id/milestones', (req: Request, res: Response) => {
+  try {
+    const goal = consulDb.getGoal(req.params.id);
+    if (!goal) return res.status(404).json({ error: 'Goal not found' });
+    if (!orgMemberOrService(req, res, goal.orgId)) return;
+    const title = String(req.body?.title || '').trim();
+    if (!title) return res.status(400).json({ error: 'Milestone title is required' });
+    const id = `ms_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createMilestone(id, goal.id, title, req.body?.dueDate ? String(req.body.dueDate) : null);
+    res.status(201).json({ milestone: consulDb.getMilestone(id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/milestones/:id', (req: Request, res: Response) => {
+  try {
+    const ms = consulDb.getMilestone(req.params.id);
+    if (!ms) return res.status(404).json({ error: 'Milestone not found' });
+    const goal = consulDb.getGoal(ms.goalId);
+    if (!goal || !orgMemberOrService(req, res, goal.orgId)) return;
+    const status = req.body?.status ? String(req.body.status).toUpperCase() : undefined;
+    if (status && !MILESTONE_STATUSES.includes(status)) return res.status(400).json({ error: `status must be one of ${MILESTONE_STATUSES.join(', ')}` });
+    consulDb.updateMilestone(ms.id, {
+      title: req.body?.title !== undefined ? String(req.body.title) : undefined,
+      status,
+      dueDate: req.body?.dueDate !== undefined ? (req.body.dueDate === null ? null : String(req.body.dueDate)) : undefined,
+    });
+    res.json({ milestone: consulDb.getMilestone(ms.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/milestones/:id', (req: Request, res: Response) => {
+  try {
+    const ms = consulDb.getMilestone(req.params.id);
+    if (!ms) return res.status(404).json({ error: 'Milestone not found' });
+    const goal = consulDb.getGoal(ms.goalId);
+    if (!goal || !orgMemberOrService(req, res, goal.orgId)) return;
+    consulDb.deleteMilestone(ms.id);
+    res.json({ deleted: ms.id });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 registerDefaultExecutors(localBackend);
 const resumedRunCount = localBackend.resumeOrphans();
 if (resumedRunCount > 0) {
