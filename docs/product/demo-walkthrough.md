@@ -25,8 +25,7 @@ First run seeds: 3 ADRs, 7 venture domains (tagged `source:'seed'`), 2 vault dem
 
 ## Known demo limitations (honest)
 
-- Session **UI page not built yet** — demo via API/`curl` or the SSE stream until B16-UI lands.
-- Org switcher/invite UI pending (API complete).
+- Session UI at `/dashboard/sessions` (roster, live comments, handoff); orgs/invites at `/dashboard/orgs`. Invite acceptance is token-paste (no email delivery yet — B37).
 - Billing absent — do not demo pricing.
 - Mobile: desktop-first by design.
 

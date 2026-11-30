@@ -23,15 +23,15 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 ## P2 — Multi-tenancy foundation (unlocks multiplayer + commercial)
 
 - [x] **B13 orgs/memberships/invites** (tables + methods + tests; `local` org lazily ensured; full query sweep still open under B15) — `orgs(id,name,created)`, `memberships(org,user,role ∈ OWNER|ADMIN|APPROVER|CONTRIBUTOR|OBSERVER)`, `invites(token,email,role,expires)`; principal carries orgId from membership (drop `'local'`); every query tenant-scoped. Done-when: two orgs on one DB see isolated data (test).
-- [x] **B14 Org + invite APIs** (POST/GET /orgs, invites create/list/accept email-bound 7d expiry, member PATCH/DELETE with last-OWNER protection; org-switcher UI still open) — `POST /orgs`, `POST /orgs/:id/invites`, `POST /invites/:token/accept`, member list/remove; UI: org switcher + invite flow.
+- [x] **B14 Org + invite APIs** (POST/GET /orgs, invites create/list/accept email-bound 7d expiry, member PATCH/DELETE with last-OWNER protection; orgs page UI shipped (`/dashboard/orgs`)) — `POST /orgs`, `POST /orgs/:id/invites`, `POST /invites/:token/accept`, member list/remove; UI: org switcher + invite flow.
 - [ ] **B15 Authorization sweep** (org/session role middleware exists for new routes; full 80-route sweep + per-route tests open) — `requireOrgRole(min)` middleware; enforce MEMBER-gated mutations consistently (H4 fix); agent-permission tests per route.
 
 ## P3 — Multiplayer sessions (the directive headline)
 
-- [x] **B16 Session model** (collab_sessions/session_members/session_events; authenticated /session view UI still open) — `sessions(id,org,run_id?,title)`, `session_members(role)`, `session_events` (durable, hash-light); shared URL `/session/:id` (authenticated, not public).
+- [x] **B16 Session model** (collab_sessions/session_members/session_events; session UI shipped (`/dashboard/sessions` + `[id]`: roster, presence, comments, handoff)) — `sessions(id,org,run_id?,title)`, `session_members(role)`, `session_events` (durable, hash-light); shared URL `/session/:id` (authenticated, not public).
 - [x] **B17 Live session channel** (SSE replay+poll+heartbeat+timeout-resume, presence via last_seen heartbeats) — extend the `runs/events/stream` pattern: `GET /sessions/:id/stream` replays `session_events` then polls; `POST /sessions/:id/events` (comment, status) writes into the same ledger. Presence = heartbeat rows (`presence last_seen`), roster computed from last 30s — no websockets needed, consistent with poll-by-design.
-- [x] **B18 Comments + intervention** (comment/status/note events; intervention = existing run cancel/delegate) — comments anchored to session/run/task; intervention = reuse `runs/:id/cancel` + new `delegate` targeting session members.
-- [x] **B19 Role tiers enforced** (OBSERVER/CONTRIBUTOR/APPROVER/OWNER server-side on all session routes) — OBSERVER read-only / CONTRIBUTOR comment+task / APPROVER sign vault actions / OWNER handoff+member mgmt. Server-enforced, tests per tier.
+- [x] **B18 Comments + intervention** (comment/status/note events + UI composer; intervention = existing run cancel/delegate) — comments anchored to session/run/task; intervention = reuse `runs/:id/cancel` + new `delegate` targeting session members.
+- [x] **B19 Role tiers enforced** (OBSERVER/CONTRIBUTOR/APPROVER/OWNER server-side; UI hides composer for OBSERVER) — OBSERVER read-only / CONTRIBUTOR comment+task / APPROVER sign vault actions / OWNER handoff+member mgmt. Server-enforced, tests per tier.
 - [x] **B20 Session handoff** (POST /handoff transfers owner, recorded as event; run recovery already exists) — transfer ownership endpoint; interrupted runs already resume (verify in session context).
 
 ## P4 — Founder modules (the product surface)

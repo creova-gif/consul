@@ -23,7 +23,9 @@ import {
   Sliders,
   DollarSign,
   Database,
-  Scale
+  Scale,
+  MessagesSquare,
+  Building2
 } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 import Countersign from './brand/Countersign';
@@ -70,6 +72,8 @@ export default function AppSidebar() {
         { name: 'Connected Rails', path: '/dashboard/integrations', icon: Layers },
         { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
         { name: 'Decision Records', path: '/dashboard/decisions', icon: Scale, tag: 'ADR' },
+        { name: 'Sessions', path: '/dashboard/sessions', icon: MessagesSquare, tag: 'LIVE' },
+        { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
       ],
     },
     {
