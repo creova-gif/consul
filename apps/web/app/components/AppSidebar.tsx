@@ -75,6 +75,7 @@ export default function AppSidebar() {
         { name: 'Sessions', path: '/dashboard/sessions', icon: MessagesSquare, tag: 'LIVE' },
         { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
         { name: 'Goals', path: '/dashboard/goals', icon: CheckCircle2, tag: 'OKR' },
+        { name: 'Risks', path: '/dashboard/risks', icon: ShieldAlert, tag: 'REG' },
       ],
     },
     {

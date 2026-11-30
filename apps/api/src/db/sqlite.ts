@@ -152,6 +152,7 @@ export class ConsulDatabase {
     sessionEventSeq: number;
     goals: { id: string; orgId: string; title: string; description: string | null; horizon: string | null; status: string; ownerId: string | null; createdAt: string; updatedAt: string }[];
     milestones: { id: string; goalId: string; title: string; status: string; dueDate: string | null; createdAt: string; updatedAt: string }[];
+    risks: { id: string; orgId: string; title: string; description: string | null; category: string | null; likelihood: string; impact: string; status: string; mitigation: string | null; ownerId: string | null; createdAt: string; updatedAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -182,6 +183,7 @@ export class ConsulDatabase {
     sessionEventSeq: 0,
     goals: [],
     milestones: [],
+    risks: [],
   };
 
   constructor() {
@@ -504,6 +506,23 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_milestones_goal ON milestones(goal_id);
+
+        CREATE TABLE IF NOT EXISTS risks (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          title TEXT NOT NULL,
+          description TEXT,
+          category TEXT,
+          likelihood TEXT NOT NULL DEFAULT 'MEDIUM',
+          impact TEXT NOT NULL DEFAULT 'MEDIUM',
+          status TEXT NOT NULL DEFAULT 'OPEN',
+          mitigation TEXT,
+          owner_id TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_risks_org ON risks(org_id);
 
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1646,6 +1665,55 @@ export class ConsulDatabase {
     } else {
       const i = this.memoryFallbackStore.milestones.findIndex(m => m.id === id);
       if (i >= 0) this.memoryFallbackStore.milestones.splice(i, 1);
+    }
+  }
+
+  // --- Risk register ---
+
+  createRisk(id: string, orgId: string, title: string, fields: { description?: string | null; category?: string | null; likelihood?: string; impact?: string; mitigation?: string | null; ownerId?: string | null }) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, title, description: fields.description ?? null, category: fields.category ?? null,
+      likelihood: fields.likelihood ?? 'MEDIUM', impact: fields.impact ?? 'MEDIUM', status: 'OPEN',
+      mitigation: fields.mitigation ?? null, ownerId: fields.ownerId ?? null, createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO risks (id, org_id, title, description, category, likelihood, impact, status, mitigation, owner_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?)`).run(id, orgId, title, row.description, row.category, row.likelihood, row.impact, row.mitigation, row.ownerId, now, now);
+    } else {
+      this.memoryFallbackStore.risks.push(row);
+    }
+  }
+
+  getRisk(id: string): { id: string; orgId: string; title: string; description: string | null; category: string | null; likelihood: string; impact: string; status: string; mitigation: string | null; ownerId: string | null; createdAt: string; updatedAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM risks WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, title: r.title, description: r.description, category: r.category, likelihood: r.likelihood, impact: r.impact, status: r.status, mitigation: r.mitigation, ownerId: r.owner_id, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.risks.find(r => r.id === id);
+  }
+
+  listRisks(orgId: string): { id: string; orgId: string; title: string; description: string | null; category: string | null; likelihood: string; impact: string; status: string; mitigation: string | null; ownerId: string | null; createdAt: string; updatedAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM risks WHERE org_id = ? ORDER BY updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, description: r.description, category: r.category, likelihood: r.likelihood, impact: r.impact, status: r.status, mitigation: r.mitigation, ownerId: r.owner_id, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.risks.filter(r => r.orgId === orgId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  updateRisk(id: string, patch: { title?: string; description?: string | null; category?: string | null; likelihood?: string; impact?: string; status?: string; mitigation?: string | null }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      const map: Record<string, string> = { title: 'title', description: 'description', category: 'category', likelihood: 'likelihood', impact: 'impact', status: 'status', mitigation: 'mitigation' };
+      for (const k of Object.keys(map)) {
+        const v = (patch as any)[k];
+        if (v !== undefined) { sets.push(`${map[k]} = ?`); vals.push(v); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE risks SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const r = this.memoryFallbackStore.risks.find(x => x.id === id);
+      if (r) { Object.assign(r, patch, { updatedAt: now }); }
     }
   }
 }

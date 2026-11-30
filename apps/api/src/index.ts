@@ -1420,6 +1420,64 @@ app.get('/api/v1/sessions/:id/stream', (req: Request, res: Response) => {
 });
 
 
+
+// --- Risk register ---
+const RISK_LEVELS = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const RISK_STATUSES = ['OPEN', 'MITIGATING', 'ACCEPTED', 'CLOSED'];
+
+app.post('/api/v1/risks', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const title = String(req.body?.title || '').trim();
+    if (!title) return res.status(400).json({ error: 'Risk title is required' });
+    const lvl = (v: any, d: string) => { const x = String(v || d).toUpperCase(); return RISK_LEVELS.includes(x) ? x : null; };
+    const likelihood = lvl(req.body?.likelihood, 'MEDIUM');
+    const impact = lvl(req.body?.impact, 'MEDIUM');
+    if (!likelihood || !impact) return res.status(400).json({ error: `likelihood/impact must be one of ${RISK_LEVELS.join(', ')}` });
+    const id = `risk_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createRisk(id, orgId, title, {
+      description: req.body?.description ? String(req.body.description) : null,
+      category: req.body?.category ? String(req.body.category) : null,
+      likelihood, impact,
+      mitigation: req.body?.mitigation ? String(req.body.mitigation) : null,
+      ownerId: p.kind === 'user' ? p.userId : null,
+    });
+    res.status(201).json({ risk: consulDb.getRisk(id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/risks', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const W: Record<string, number> = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
+    const score = (r: any) => (W[r.likelihood] || 0) * (W[r.impact] || 0);
+    const risks = consulDb.listRisks(orgId)
+      .map(r => ({ ...r, score: score(r) }))
+      .sort((a, b) => b.score - a.score || b.updatedAt.localeCompare(a.updatedAt));
+    res.json({ risks });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
+  try {
+    const risk = consulDb.getRisk(req.params.id);
+    if (!risk) return res.status(404).json({ error: 'Risk not found' });
+    if (!orgMemberOrService(req, res, risk.orgId)) return;
+    const patch: any = {};
+    for (const k of ['title', 'description', 'category', 'likelihood', 'impact', 'status', 'mitigation'] as const) {
+      if (req.body?.[k] !== undefined) patch[k] = req.body[k] === null ? null : String(req.body[k]).toUpperCase();
+    }
+    if (patch.likelihood && !RISK_LEVELS.includes(patch.likelihood)) return res.status(400).json({ error: 'Invalid likelihood' });
+    if (patch.impact && !RISK_LEVELS.includes(patch.impact)) return res.status(400).json({ error: 'Invalid impact' });
+    if (patch.status && !RISK_STATUSES.includes(patch.status)) return res.status(400).json({ error: `status must be one of ${RISK_STATUSES.join(', ')}` });
+    consulDb.updateRisk(risk.id, patch);
+    res.json({ risk: consulDb.getRisk(risk.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Goals & milestones ---
 const GOAL_STATUSES = ['ACTIVE', 'ACHIEVED', 'ABANDONED'];
 const MILESTONE_STATUSES = ['PENDING', 'IN_PROGRESS', 'DONE', 'BLOCKED'];
