@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   UserCheck, 
   ShieldAlert, 
@@ -34,92 +34,30 @@ export default function CofounderDashboardPage() {
   const [proposalTitle, setProposalTitle] = useState('Build automated self-serve billing & CRM sync before manual pilot launch');
   const [proposalDescription, setProposalDescription] = useState('Spend 4 weeks building automated Stripe billing and Hubspot bidirectional synchronization to handle anticipated enterprise onboarding.');
   const [isEvaluating, setIsEvaluating] = useState(false);
-  const [evalResult, setEvalResult] = useState<any>({
-    evaluationId: 'eval_demo_101',
-    persona: 'ADVERSARIAL_CHALLENGER',
-    personaTitle: 'Adversarial Challenger & Co-Founder',
-    proposalTitle: 'Build automated self-serve billing & CRM sync before manual pilot launch',
-    verdict: 'CONDITIONAL_APPROVAL',
-    executiveSummary: 'This proposal solves genuine operational friction, but the current plan risks premature engineering before validating customer willingness to pay. We should strip 60% of the planned feature scope and run a 48-hour concierge falsification test first.',
-    adversarialRedFlags: [
-      'Premature Optimization: Building automated self-serve workflows before manual concierge delivery proves customer retention.',
-      'Runway Dilution: Estimated 3 weeks of solo engineering burns $4,500 of opportunity cost without guaranteed pipeline expansion.',
-      'False Positive Feedback Risk: Over-indexing on spoken praise rather than prepaid pilot commitments or deposit receipts.'
-    ],
-    strategicAlignmentScore: 82,
-    feasibilityRiskScore: 38,
-    tradeOffAnalysis: {
-      whatWeGain: [
-        'Immediate clarity on whether enterprise operators actually care about the workflow bridge.',
-        'Preserves 85% of engineering runway by leveraging existing APIs instead of building custom backend rails.'
-      ],
-      whatWeSacrifice: [
-        'Polished UI polish in the first week (must accept manual spreadsheet/concierge backend workarounds).'
-      ]
-    },
-    recommended48HourFalsificationTest: 'Offer the solution manually to 5 target prospects. Require a signed non-binding Letter of Intent (LOI) or a $250 refundable deposit before committing a single line of backend database code.',
-    benchmarkStandardsCited: [
-      'AgentArch Enterprise Alignment Benchmark (Multi-agent state consistency)',
-      'SWE-bench Verified Architectural Rigor (Zero unnecessary code debt)',
-      'Rob Fitzpatrick "The Mom Test" (Falsification over polite validation)'
-    ]
-  });
+  const [evalResult, setEvalResult] = useState<any>(null);
 
   // Standup state
   const [yesterdayShipped, setYesterdayShipped] = useState('Shipped manual CSV import for consignment notes');
   const [todayFocus, setTodayFocus] = useState('Redesign landing page footer; Set up social media calendar; Call 2 target shippers');
   const [activeBlockers, setActiveBlockers] = useState('Waiting on payment gateway webhook sandbox credentials');
   const [isSyncingStandup, setIsSyncingStandup] = useState(false);
-  const [standupResult, setStandupResult] = useState<any>({
-    syncId: 'sync_demo_202',
-    timestamp: new Date().toISOString(),
-    cofounderTone: 'Direct, focused, uncompromising on the North Star metric.',
-    northStarDriftDetected: true,
-    driftWarningMessage: 'Warning: 2 out of 3 tasks on today\'s schedule are non-essential administrative vanity tasks that do not impact Weekly Active Shippers.',
-    unforgivingFeedback: 'Good job shipping the CSV importer yesterday. However, today’s plan lists redesigning footers and social calendars. As your co-founder, I am killing those. We have 8.5 months of runway left. The ONLY thing that matters today is getting 2 customer discovery calls completed.',
-    singularPriorityForToday: 'Conduct 2 customer discovery interviews focused strictly on their manual demurrage reconciliation pain point.',
-    suggestedDelegations: [
-      {
-        role: 'Head of Growth (Markdown Skill)',
-        action: 'Automate cold outbound sequence to 20 logistics directors while you focus on live customer interviews.'
-      },
-      {
-        role: 'General Counsel (Markdown Skill)',
-        action: 'Audit Delaware C-Corp bylaws asynchronously in the background.'
-      }
-    ]
-  });
+  const [standupResult, setStandupResult] = useState<any>(null);
 
   // Immutable Decision Log (ADRs)
-  const decisionLog = [
-    {
-      id: 'ADR-001',
-      date: '2026-10-25',
-      title: 'Adopt Sovereign Markdown Workforce over Proprietary SaaS Agent APIs',
-      status: 'ACCEPTED',
-      context: 'YC "Own Your Intelligence" benchmark requires founders to own their operational intelligence in version-controlled git repositories rather than renting black-box SaaS.',
-      decision: 'Store all 6 core operational roles (CCO, CFO, GC, Head of Growth, Head of Capital Markets, Impact Auditor) as versioned .md files in the founder repository.',
-      consequences: 'Zero vendor lock-in, fully inspectable prompts, enables offline simulation, requires local orchestrator maintenance.'
-    },
-    {
-      id: 'ADR-002',
-      date: '2026-10-28',
-      title: 'Cryptographic Dual-Signature Covenant Gate for Milestone Capital Release',
-      status: 'ACCEPTED',
-      context: 'Venture covenants require strict dual-party verification before releasing grant tranches or SAFE capital reserves.',
-      decision: 'Implement HMAC-SHA256 signature vault requiring dual key-pair verification (Founder + Lead Partner/Auditor) before triggering M-Pesa or wire disbursements.',
-      consequences: 'Eliminates unauthorized treasury drain; introduces an asynchronous human-in-the-loop cryptographic signing step.'
-    },
-    {
-      id: 'ADR-003',
-      date: '2026-10-30',
-      title: 'Embed Adversarial Red-Teaming in Co-Founder Decision Loops',
-      status: 'ACCEPTED',
-      context: 'Solo founders suffer from confirmation bias and premature scaling without a challenging co-founder.',
-      decision: 'Mandate Reflexion self-critique loops on all feature/strategic proposals with automated 48-hour falsification experiments.',
-      consequences: 'Stops premature engineering waste; forces founders to validate willingness to pay before writing production code.'
-    }
-  ];
+  const [decisionLog, setDecisionLog] = useState<any[]>([]);
+  const [decisionsError, setDecisionsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/orchestrator/cofounder/decisions')
+      .then(async res => {
+        if (!res.ok) throw new Error(`Decisions API ${res.status}`);
+        const data = await res.json();
+        if (alive) setDecisionLog(data.decisions || []);
+      })
+      .catch(err => alive && setDecisionsError(err.message || 'Failed to load decision log'));
+    return () => { alive = false; };
+  }, []);
 
   const handleEvaluate = async () => {
     setIsEvaluating(true);
@@ -448,6 +386,11 @@ export default function CofounderDashboardPage() {
 
           {/* Right Evaluation Result */}
           <div className="lg:col-span-7 space-y-6">
+            {!evalResult && (
+              <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-xl p-10 text-center">
+                <p className="text-sm text-consul-secondary">No evaluation yet — submit a proposal to run the co-founder red team.</p>
+              </div>
+            )}
             {evalResult && (
               <div className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-6">
                 {/* Header & Verdict */}
@@ -603,6 +546,11 @@ export default function CofounderDashboardPage() {
 
           {/* Standup Review Output */}
           <div className="lg:col-span-7 space-y-6">
+            {!standupResult && (
+              <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-xl p-10 text-center">
+                <p className="text-sm text-consul-secondary">No standup review yet — submit today\'s sync to get the co-founder read.</p>
+              </div>
+            )}
             {standupResult && (
               <div className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-consul-hairline pb-4">
@@ -748,6 +696,9 @@ export default function CofounderDashboardPage() {
             </div>
           </div>
 
+          {decisionsError && (
+            <div className="text-[11px] font-mono text-consul-secondary">Decision log unavailable: {decisionsError}</div>
+          )}
           <div className="space-y-4">
             {decisionLog.map((adr) => (
               <div key={adr.id} className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-4">

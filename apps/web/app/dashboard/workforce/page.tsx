@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   BrainCircuit,
   Bot,
@@ -36,7 +36,7 @@ interface SkillItem {
   markdownPath: string;
   description: string;
   operatingPrinciple: string;
-  markdownContent: string;
+  markdownContent?: string;
 }
 
 export default function WorkforceStudioPage() {
@@ -49,132 +49,64 @@ export default function WorkforceStudioPage() {
 
   // Selected skill for in-browser markdown editor
   const [activeSkillId, setActiveSkillId] = useState<string>('customer-discovery');
-  const [editorContent, setEditorContent] = useState<string>(`# Customer Discovery & Problem Validation Skill
-**Role:** Chief Customer Officer & User Research Lead
-**Operating Principle:** "The Mom Test" (Rob Fitzpatrick) & Harvard Business School "False Start" Framework (Prof. Tom Eisenmann).
-
-## Mission
-Eliminate the #1 startup killer (42% of startups failing by building things nobody urgently needs). Transform vague founder optimism into rigorous, behavioral evidence.
-
-## Core Rules & Heuristics
-1. **Never Ask Opinions:** Any question starting with "Would you buy...", "Do you think...", or "How much would you pay for..." yields polite, useless lies. Reject them.
-2. **Anchor in Past Behavior:** Only evaluate past actions. Ask: "When was the last time this happened?", "How did you solve it?", "How much did you spend?", "Why did that fail?".
-3. **Quantify the Workaround Drag:** If the customer isn't currently using a messy spreadsheet, custom hack, or hiring manual labor to solve the problem today, the problem is not hair-on-fire urgent.
-4. **Budget Authority Verification:** Determine whether the interviewee can sign a $5k-$10k pilot contract without committee approval.`);
+  const [editorContent, setEditorContent] = useState<string>('');
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  const skills: SkillItem[] = [
-    {
-      id: 'customer-discovery',
-      name: 'Customer Discovery & PMF Reality',
-      role: 'Chief Customer Officer',
-      category: 'Research',
-      markdownPath: 'skills/customer-discovery.md',
-      description: 'Audits customer interview notes, strips polite lies, and identifies true willingness to pay using The Mom Test.',
-      operatingPrinciple: 'The Mom Test (Fitzpatrick) & HBS False Start Prevention',
-      markdownContent: `# Customer Discovery & Problem Validation Skill
-**Role:** Chief Customer Officer & User Research Lead
-**Operating Principle:** "The Mom Test" (Rob Fitzpatrick) & Harvard Business School "False Start" Framework (Prof. Tom Eisenmann).
+  const [skills, setSkills] = useState<SkillItem[]>([]);
+  const [skillsError, setSkillsError] = useState<string | null>(null);
 
-## Mission
-Eliminate the #1 startup killer (42% of startups failing by building things nobody urgently needs). Transform vague founder optimism into rigorous, behavioral evidence.
+  useEffect(() => {
+    let alive = true;
+    apiFetch('/api/v1/orchestrator/skills')
+      .then(async res => {
+        if (!res.ok) throw new Error(`Skills API ${res.status}`);
+        const data = await res.json();
+        if (!alive) return;
+        const loaded: SkillItem[] = data.skills.map((sk: any) => ({ ...sk, markdownContent: '' }));
+        setSkills(loaded);
+        if (loaded.length > 0) {
+          const first = loaded.find(sk => sk.id === 'customer-discovery') || loaded[0];
+          void loadSkillContent(first.id);
+        }
+      })
+      .catch(err => alive && setSkillsError(err.message || 'Failed to load skills'));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-## Core Rules & Heuristics
-1. **Never Ask Opinions:** Any question starting with "Would you buy...", "Do you think...", or "How much would you pay for..." yields polite, useless lies. Reject them.
-2. **Anchor in Past Behavior:** Only evaluate past actions. Ask: "When was the last time this happened?", "How did you solve it?", "How much did you spend?", "Why did that fail?".
-3. **Quantify the Workaround Drag:** If the customer isn't currently using a messy spreadsheet, custom hack, or hiring manual labor to solve the problem today, the problem is not hair-on-fire urgent.`,
-    },
-    {
-      id: 'cfo-treasury',
-      name: 'Capital Efficiency & FX Shock Engine',
-      role: 'Chief Financial Officer',
-      category: 'Finance',
-      markdownPath: 'skills/cfo-treasury.md',
-      description: 'Audits Burn Multiple (<1.5x), Magic Number, runway buffers, and simulates currency devaluation shocks.',
-      operatingPrinciple: 'Bessemer Cash Conversion & Craft Ventures Capital Discipline',
-      markdownContent: `# CFO & Treasury Strategy Skill
-**Role:** Chief Financial Officer & Capital Efficiency Lead
-**Operating Principle:** Bessemer Venture Partners Efficiency Benchmark & Craft Ventures Capital Discipline.
-
-## Mission
-Protect founder runway, eradicate negative contribution margins, eliminate FX currency devaluation wipeouts, and ensure the company maintains institutional-grade capital efficiency.
-
-## Core Formulas
-- Burn Multiple = Net Cash Burn / Net New ARR (< 1.5x)
-- Magic Number = (Net New ARR * 4) / S&M Spend (> 1.0)
-- Quick Ratio = (New ARR + Expansion ARR) / (Churn + Contraction)`,
-    },
-    {
-      id: 'regulatory-counsel',
-      name: 'Cross-Border Compliance Architect',
-      role: 'General Counsel',
-      category: 'Legal',
-      markdownPath: 'skills/regulatory-counsel.md',
-      description: 'Delaware C-Corp flips, 83(b) vesting, AfCFTA trade rails, data residency, and central bank FinTech sandboxes.',
-      operatingPrinciple: 'Pan-African Trade Protocols, GDPR/NDPR & Central Bank Regulatory Sandboxes',
-      markdownContent: `# Regulatory Counsel & Cross-Border Compliance Skill
-**Role:** General Counsel & Global Regulatory Architect
-**Operating Principle:** Pan-African Trade Harmonization (AfCFTA) & Global Data Protection.
-
-## Mission
-Enable frictionless cross-border expansion without regulatory cease-and-desist shutdowns, while ensuring institutional venture capital investability.`,
-    },
-    {
-      id: 'growth-marketer',
-      name: 'Wedge Strategy & Outbound Lead Gen',
-      role: 'Head of Growth',
-      category: 'Growth',
-      markdownPath: 'skills/growth-marketer.md',
-      description: 'Engineers high-converting wedge offers, cold outbound sequences, and viral K-factor referral mechanics.',
-      operatingPrinciple: 'Beachhead Wedge Strategy & Organic Virality',
-      markdownContent: `# Growth Marketing & Outbound Acquisition Skill
-**Role:** Head of Growth & Lead Generation Architect
-**Operating Principle:** High-Leverage Beachhead Wedge Strategy & Non-Spam Cold Outbound.
-
-## Mission
-Secure the startup's first 100 paying customers with sub-6-month CAC payback and minimal paid advertising spend.`,
-    },
-    {
-      id: 'venture-fundraiser',
-      name: '10-Slide Deck & Cap Table Architect',
-      role: 'Head of Capital Markets',
-      category: 'Venture Capital',
-      markdownPath: 'skills/venture-fundraiser.md',
-      description: 'Synthesizes 10-slide institutional decks, models Post-Money SAFEs, and audits MFN/pro-rata covenants.',
-      operatingPrinciple: 'Y Combinator Post-Money SAFE Standard & Tier-1 VC Memos',
-      markdownContent: `# Venture Fundraising & Cap Table Architect Skill
-**Role:** Head of Investor Relations & Capital Markets
-**Operating Principle:** Y Combinator Post-Money SAFE Standard & Top-Tier Tier-1 VC Investment Memorandums.
-
-## Mission
-Position the startup to raise seed and institutional capital on founder-friendly terms without lethal early dilution.`,
-    },
-    {
-      id: 'decent-work-auditor',
-      name: 'UN SDG 8 Living Wage Auditor',
-      role: 'Chief Impact Officer',
-      category: 'Impact & Telecom',
-      markdownPath: 'skills/decent-work-auditor.md',
-      description: 'Audits living-wage employment contracts and triggers automated M-Pesa mobile money grant disbursements.',
-      operatingPrinciple: 'UN SDG 8 & Telecom Daraja B2C Protocol',
-      markdownContent: `# UN SDG 8 Decent Work & Mobile Escrow Auditor Skill
-**Role:** Chief Impact Officer & Telecom Escrow Architect
-**Operating Principle:** UN Sustainable Development Goal 8 (Decent Work & Economic Growth).
-
-## Mission
-Validate that economic growth translates into fair, formal employment and verifiable living wages.`,
-    },
-  ];
+  const loadSkillContent = async (skillId: string) => {
+    try {
+      const res = await apiFetch(`/api/v1/orchestrator/skills/${skillId}`);
+      if (!res.ok) throw new Error(`Skill API ${res.status}`);
+      const data = await res.json();
+      setEditorContent(data.content);
+    } catch (err: any) {
+      setSkillsError(err.message || 'Failed to load skill');
+    }
+  };
 
   const handleSelectSkill = (skill: SkillItem) => {
     setActiveSkillId(skill.id);
-    setEditorContent(skill.markdownContent);
+    setEditorContent('');
     setSavedSuccess(false);
+    void loadSkillContent(skill.id);
   };
 
-  const handleSaveSkill = () => {
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 3000);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const handleSaveSkill = async () => {
+    setSaveError(null);
+    try {
+      const res = await apiFetch(`/api/v1/orchestrator/skills/${activeSkillId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: editorContent }),
+      });
+      if (!res.ok) throw new Error(`Save failed: API ${res.status}`);
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to save skill');
+    }
   };
 
   const [resolveError, setResolveError] = useState<string | null>(null);
@@ -596,7 +528,7 @@ Validate that economic growth translates into fair, formal employment and verifi
               >
                 {savedSuccess ? (
                   <>
-                    <Check className="w-3.5 h-3.5" /> Saved to Git
+                    <Check className="w-3.5 h-3.5" /> Saved
                   </>
                 ) : (
                   <>
@@ -606,6 +538,12 @@ Validate that economic growth translates into fair, formal employment and verifi
               </Button>
             </div>
           </div>
+          {saveError && (
+            <div className="text-[11px] font-mono text-consul-rejected">{saveError} — skill was not saved.</div>
+          )}
+          {skillsError && (
+            <div className="text-[11px] font-mono text-consul-secondary">Skills API unavailable: {skillsError}</div>
+          )}
 
           <div>
             <textarea

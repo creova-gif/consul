@@ -142,6 +142,7 @@ export class ConsulDatabase {
     webauthnChallenges: Map<string, WebAuthnChallengeRow>;
     ventureEntities: Map<string, VentureEntityRow>;
     ventureHydrated: Set<string>;
+    applications: { id: string; orgId: string; app: any; score: any | null; createdAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -162,6 +163,7 @@ export class ConsulDatabase {
     webauthnChallenges: new Map(),
     ventureEntities: new Map(),
     ventureHydrated: new Set(),
+    applications: [],
   };
 
   constructor() {
@@ -397,6 +399,16 @@ export class ConsulDatabase {
           hydrated_at TEXT NOT NULL,
           PRIMARY KEY (org_id, domain)
         );
+
+        CREATE TABLE IF NOT EXISTS applications (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          app_json TEXT NOT NULL,
+          score_json TEXT,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_applications_org ON applications(org_id);
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -1177,6 +1189,34 @@ export class ConsulDatabase {
     });
 
     return status;
+  }
+
+  saveApplication(id: string | undefined, app: any, score: any, orgId = 'local') {
+    const appId = id || `app_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const createdAt = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT OR REPLACE INTO applications (id, org_id, app_json, score_json, created_at)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(appId, orgId, JSON.stringify(app), score ? JSON.stringify(score) : null, createdAt);
+    } else {
+      const idx = this.memoryFallbackStore.applications.findIndex(a => a.id === appId);
+      const row = { id: appId, orgId, app, score: score ?? null, createdAt };
+      if (idx >= 0) this.memoryFallbackStore.applications[idx] = row;
+      else this.memoryFallbackStore.applications.unshift(row);
+    }
+  }
+
+  listApplications(orgId = 'local'): { app: any; score?: any }[] {
+    if (this.isNativeSqlite && this.db) {
+      const rows = this.db.prepare(
+        'SELECT app_json, score_json FROM applications WHERE org_id = ? ORDER BY created_at DESC'
+      ).all(orgId) as { app_json: string; score_json: string | null }[];
+      return rows.map(r => ({ app: JSON.parse(r.app_json), score: r.score_json ? JSON.parse(r.score_json) : undefined }));
+    }
+    return this.memoryFallbackStore.applications
+      .filter(a => a.orgId === orgId)
+      .map(a => ({ app: a.app, score: a.score ?? undefined }));
   }
 }
 

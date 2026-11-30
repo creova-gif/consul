@@ -15,12 +15,12 @@ import { agenticCofounderAgent, ProposalEvaluationRequest, ProposalEvaluationRes
 import { VerticalPackRegistry, IndustryVerticalConfig } from '../agents/verticals.js';
 import { AIProviderType } from '../ai/types.js';
 import { consulBrain } from '../brain/brain.js';
+import { consulDb } from '../db/sqlite.js';
 
 export class OrchestratorService {
   private customerDiscoveryValidatorAgent = new CustomerDiscoveryValidatorAgent();
   private pitchDeckDataRoomAgent = new PitchDeckDataRoomAgent();
   // In-memory accelerator state (can sync with Firestore)
-  private applications: Map<string, { app: StartupApplication; score?: ApplicationScoreResult }> = new Map();
   
   private mentors: MentorProfile[] = [
     {
@@ -89,7 +89,7 @@ export class OrchestratorService {
     model?: string
   ): Promise<ApplicationScoreResult> {
     const result = await applicationScorerAgent.scoreApplication(app, provider, model);
-    this.applications.set(app.id, { app, score: result });
+    consulDb.saveApplication(app.id, app, result);
     return result;
   }
 
@@ -346,7 +346,7 @@ export class OrchestratorService {
   }
 
   getApplications() {
-    return Array.from(this.applications.values());
+    return consulDb.listApplications();
   }
 
   getMentors() {
