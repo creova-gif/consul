@@ -1,0 +1,32 @@
+{
+  "$schema": "https://github.com/garrytan/gstack/blob/main/docs/pregate.md#pregate-v1",
+  "runner": null,
+  "dependencies": {
+    "apps/web/**": ["apps/api/src/__tests__/e2e.test.ts"],
+    ".cursor/**": ["apps/api/src/__tests__/e2e.test.ts"],
+    ".github/**": ["apps/api/src/__tests__/e2e.test.ts"],
+    ".env.example": ["apps/api/src/__tests__/e2e.test.ts"],
+    "docs/**": ["apps/api/src/__tests__/e2e.test.ts"],
+    "package.json": ["apps/api/src/__tests__/e2e.test.ts"],
+    "package-lock.json": [
+      "apps/api/src/__tests__/agents.test.ts",
+      "apps/api/src/__tests__/auth.test.ts",
+      "apps/api/src/__tests__/byok.test.ts",
+      "apps/api/src/__tests__/decisions.test.ts",
+      "apps/api/src/__tests__/e2e.test.ts",
+      "apps/api/src/__tests__/intake.test.ts",
+      "apps/api/src/__tests__/runtime.test.ts",
+      "apps/api/src/__tests__/settlement-adapters.test.ts",
+      "apps/api/src/__tests__/stripe-webhook.test.ts",
+      "apps/api/src/__tests__/vault.test.ts",
+      "apps/api/src/__tests__/venture.test.ts",
+      "apps/api/src/__tests__/webauthn.test.ts"
+    ],
+    "apps/api/package.json": ["apps/api/src/__tests__/e2e.test.ts"],
+    "apps/web/package.json": ["apps/api/src/__tests__/e2e.test.ts"]
+  },
+  "empty_lanes": [],
+  "selection": {},
+  "warn": [],
+  "strays": { "allow": [] }
+}

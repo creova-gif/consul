@@ -32,3 +32,11 @@ data/
 
 # local tool state
 .devin/
+
+# host agent tooling (not product code)
+.agents/
+
+# gstack pregate policy must be committable even though .gstack/ holds tmp state
+!.gstack/
+.gstack/*
+!.gstack/pregate.json

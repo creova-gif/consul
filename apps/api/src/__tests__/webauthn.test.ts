@@ -1,3 +1,4 @@
+import './isolate-db.js';
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert';
 import { VaultWebAuthnService, WebAuthnDeps } from '../agents/webauthn.js';

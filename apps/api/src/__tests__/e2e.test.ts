@@ -1,3 +1,4 @@
+import './isolate-db.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { orchestratorService } from '../orchestrator/orchestrator.js';

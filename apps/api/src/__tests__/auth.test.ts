@@ -1,3 +1,4 @@
+import './isolate-db.js';
 import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import { bootstrap, register, login, logout, resolveSession, verifyPassword } from '../auth/auth.js';
