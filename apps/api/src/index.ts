@@ -1035,6 +1035,174 @@ app.get('/api/v1/orchestrator/investors', (_req: Request, res: Response) => {
 // existed to feed it. GET / now falls through to 404.
 
 
+
+// --- Orgs, memberships & invites (multi-tenancy foundation) ---
+const ORG_ROLES = ['OWNER', 'ADMIN', 'APPROVER', 'CONTRIBUTOR', 'OBSERVER'] as const;
+type OrgRole = (typeof ORG_ROLES)[number];
+const ORG_ROLE_RANK: Record<OrgRole, number> = { OBSERVER: 0, CONTRIBUTOR: 1, APPROVER: 2, ADMIN: 3, OWNER: 4 };
+const LOCAL_ORG_ID = 'local';
+
+function orgPrincipal(req: Request, res: Response): Principal | null {
+  const p = (res.locals.principal ?? { kind: 'anonymous' }) as Principal;
+  return p.kind === 'anonymous' ? null : p;
+}
+
+function orgRoleOf(p: Principal, orgId: string): OrgRole | null {
+  if (p.kind === 'service') return 'OWNER';
+  if (p.kind !== 'user') return null;
+  const m = consulDb.getMembership(orgId, p.userId);
+  return (m?.role as OrgRole) ?? null;
+}
+
+function requireOrgRole(req: Request, res: Response, orgId: string, min: OrgRole): Principal | null {
+  const p = orgPrincipal(req, res);
+  if (!p) {
+    res.status(401).json({ error: 'Authentication required' });
+    return null;
+  }
+  const role = orgRoleOf(p, orgId);
+  if (!role || ORG_ROLE_RANK[role] < ORG_ROLE_RANK[min]) {
+    res.status(403).json({ error: `Requires ${min} role in this org` });
+    return null;
+  }
+  return p;
+}
+
+function ensureLocalOrg() {
+  if (!consulDb.getOrg(LOCAL_ORG_ID)) {
+    consulDb.createOrg(LOCAL_ORG_ID, 'Local Workspace', null, 'local');
+  }
+}
+
+app.post('/api/v1/orgs', (req: Request, res: Response) => {
+  try {
+    const p = orgPrincipal(req, res);
+    if (!p || p.kind !== 'user') return res.status(401).json({ error: 'Sign in to create an organization' });
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Organization name is required' });
+    const id = `org_${crypto.randomBytes(8).toString('hex')}`;
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || null;
+    consulDb.createOrg(id, name, p.userId, slug);
+    consulDb.upsertMembership(id, p.userId, 'OWNER');
+    res.status(201).json({ org: consulDb.getOrg(id) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/orgs', (req: Request, res: Response) => {
+  try {
+    ensureLocalOrg();
+    const p = orgPrincipal(req, res);
+    if (!p) return res.status(401).json({ error: 'Authentication required' });
+    if (p.kind === 'service') return res.json({ orgs: consulDb.listOrgs() });
+    if (p.kind !== 'user') return res.status(401).json({ error: 'Authentication required' });
+    const orgs = consulDb.listOrgsForUser(p.userId).map(m => ({
+      ...consulDb.getOrg(m.orgId),
+      role: m.role,
+    })).filter(o => o && o.id);
+    res.json({ orgs });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/orgs/:orgId', (req: Request, res: Response) => {
+  try {
+    ensureLocalOrg();
+    if (!requireOrgRole(req, res, req.params.orgId, 'OBSERVER')) return;
+    const org = consulDb.getOrg(req.params.orgId);
+    if (!org) return res.status(404).json({ error: 'Organization not found' });
+    const members = consulDb.listMemberships(req.params.orgId);
+    res.json({ org, members });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/orgs/:orgId/invites', (req: Request, res: Response) => {
+  try {
+    ensureLocalOrg();
+    const p = requireOrgRole(req, res, req.params.orgId, 'ADMIN');
+    if (!p) return;
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const role = String(req.body?.role || 'CONTRIBUTOR').toUpperCase();
+    if (!email || !email.includes('@')) return res.status(400).json({ error: 'A valid email is required' });
+    if (!ORG_ROLES.includes(role as OrgRole)) return res.status(400).json({ error: `role must be one of ${ORG_ROLES.join(', ')}` });
+    const token = `inv_${crypto.randomBytes(24).toString('hex')}`;
+    const expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
+    consulDb.createInvite(token, req.params.orgId, email, role, p.kind === 'user' ? p.userId : null, expiresAt);
+    res.status(201).json({ invite: { token, email, role, expiresAt }, acceptPath: `/invite/${token}` });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/v1/orgs/:orgId/invites', (req: Request, res: Response) => {
+  try {
+    ensureLocalOrg();
+    if (!requireOrgRole(req, res, req.params.orgId, 'ADMIN')) return;
+    res.json({ invites: consulDb.listInvites(req.params.orgId) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/invites/:token/accept', (req: Request, res: Response) => {
+  try {
+    const p = orgPrincipal(req, res);
+    if (!p || p.kind !== 'user') return res.status(401).json({ error: 'Sign in to accept an invite' });
+    const invite = consulDb.getInvite(req.params.token);
+    if (!invite) return res.status(404).json({ error: 'Invite not found' });
+    if (invite.acceptedAt) return res.status(409).json({ error: 'Invite already accepted' });
+    if (new Date(invite.expiresAt).getTime() < Date.now()) return res.status(410).json({ error: 'Invite expired' });
+    if (invite.email !== p.email.toLowerCase()) {
+      return res.status(403).json({ error: `This invite was issued to ${invite.email}` });
+    }
+    consulDb.upsertMembership(invite.orgId, p.userId, invite.role);
+    consulDb.markInviteAccepted(invite.token);
+    res.json({ org: consulDb.getOrg(invite.orgId), role: invite.role });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/v1/orgs/:orgId/members/:userId', (req: Request, res: Response) => {
+  try {
+    ensureLocalOrg();
+    if (!requireOrgRole(req, res, req.params.orgId, 'ADMIN')) return;
+    const role = String(req.body?.role || '').toUpperCase();
+    if (!ORG_ROLES.includes(role as OrgRole)) return res.status(400).json({ error: `role must be one of ${ORG_ROLES.join(', ')}` });
+    const target = consulDb.getMembership(req.params.orgId, req.params.userId);
+    if (!target) return res.status(404).json({ error: 'Member not found' });
+    if (target.role === 'OWNER' && role !== 'OWNER') {
+      const owners = consulDb.listMemberships(req.params.orgId).filter(m => m.role === 'OWNER');
+      if (owners.length <= 1) return res.status(409).json({ error: 'Cannot demote the last OWNER' });
+    }
+    consulDb.upsertMembership(req.params.orgId, req.params.userId, role);
+    res.json({ member: consulDb.getMembership(req.params.orgId, req.params.userId) });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/v1/orgs/:orgId/members/:userId', (req: Request, res: Response) => {
+  try {
+    ensureLocalOrg();
+    if (!requireOrgRole(req, res, req.params.orgId, 'ADMIN')) return;
+    const target = consulDb.getMembership(req.params.orgId, req.params.userId);
+    if (!target) return res.status(404).json({ error: 'Member not found' });
+    if (target.role === 'OWNER') {
+      const owners = consulDb.listMemberships(req.params.orgId).filter(m => m.role === 'OWNER');
+      if (owners.length <= 1) return res.status(409).json({ error: 'Cannot remove the last OWNER' });
+    }
+    consulDb.removeMembership(req.params.orgId, req.params.userId);
+    res.json({ removed: req.params.userId });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 registerDefaultExecutors(localBackend);
 const resumedRunCount = localBackend.resumeOrphans();
 if (resumedRunCount > 0) {

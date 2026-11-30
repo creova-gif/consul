@@ -143,6 +143,9 @@ export class ConsulDatabase {
     ventureEntities: Map<string, VentureEntityRow>;
     ventureHydrated: Set<string>;
     applications: { id: string; orgId: string; app: any; score: any | null; createdAt: string }[];
+    orgs: { id: string; name: string; slug: string | null; createdBy: string | null; createdAt: string }[];
+    memberships: { orgId: string; userId: string; role: string; createdAt: string }[];
+    invites: { token: string; orgId: string; email: string; role: string; invitedBy: string | null; expiresAt: string; acceptedAt: string | null; createdAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -164,6 +167,9 @@ export class ConsulDatabase {
     ventureEntities: new Map(),
     ventureHydrated: new Set(),
     applications: [],
+    orgs: [],
+    memberships: [],
+    invites: [],
   };
 
   constructor() {
@@ -409,6 +415,35 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_applications_org ON applications(org_id);
+
+        CREATE TABLE IF NOT EXISTS orgs (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          slug TEXT,
+          created_by TEXT,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS memberships (
+          org_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'CONTRIBUTOR',
+          created_at TEXT NOT NULL,
+          PRIMARY KEY (org_id, user_id)
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_memberships_user ON memberships(user_id);
+
+        CREATE TABLE IF NOT EXISTS invites (
+          token TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL,
+          email TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'CONTRIBUTOR',
+          invited_by TEXT,
+          expires_at TEXT NOT NULL,
+          accepted_at TEXT,
+          created_at TEXT NOT NULL
+        );
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -1217,6 +1252,117 @@ export class ConsulDatabase {
     return this.memoryFallbackStore.applications
       .filter(a => a.orgId === orgId)
       .map(a => ({ app: a.app, score: a.score ?? undefined }));
+  }
+
+  // --- Orgs / memberships / invites ---
+
+  createOrg(id: string, name: string, createdBy: string | null, slug: string | null = null) {
+    const createdAt = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('INSERT INTO orgs (id, name, slug, created_by, created_at) VALUES (?, ?, ?, ?, ?)')
+        .run(id, name, slug, createdBy, createdAt);
+    } else {
+      this.memoryFallbackStore.orgs.push({ id, name, slug, createdBy, createdAt });
+    }
+  }
+
+  getOrg(id: string): { id: string; name: string; slug: string | null; createdBy: string | null; createdAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM orgs WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, name: r.name, slug: r.slug, createdBy: r.created_by, createdAt: r.created_at } : undefined;
+    }
+    return this.memoryFallbackStore.orgs.find(o => o.id === id);
+  }
+
+  listOrgs(): { id: string; name: string; slug: string | null; createdBy: string | null; createdAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM orgs ORDER BY created_at DESC').all() as any[])
+        .map(r => ({ id: r.id, name: r.name, slug: r.slug, createdBy: r.created_by, createdAt: r.created_at }));
+    }
+    return this.memoryFallbackStore.orgs;
+  }
+
+  upsertMembership(orgId: string, userId: string, role: string) {
+    const createdAt = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT INTO memberships (org_id, user_id, role, created_at) VALUES (?, ?, ?, ?)
+        ON CONFLICT(org_id, user_id) DO UPDATE SET role = excluded.role
+      `).run(orgId, userId, role, createdAt);
+    } else {
+      const m = this.memoryFallbackStore.memberships.find(x => x.orgId === orgId && x.userId === userId);
+      if (m) m.role = role; else this.memoryFallbackStore.memberships.push({ orgId, userId, role, createdAt });
+    }
+  }
+
+  getMembership(orgId: string, userId: string): { orgId: string; userId: string; role: string; createdAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM memberships WHERE org_id = ? AND user_id = ?').get(orgId, userId) as any;
+      return r ? { orgId: r.org_id, userId: r.user_id, role: r.role, createdAt: r.created_at } : undefined;
+    }
+    return this.memoryFallbackStore.memberships.find(m => m.orgId === orgId && m.userId === userId);
+  }
+
+  listMemberships(orgId: string): { orgId: string; userId: string; role: string; createdAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM memberships WHERE org_id = ? ORDER BY created_at').all(orgId) as any[])
+        .map(r => ({ orgId: r.org_id, userId: r.user_id, role: r.role, createdAt: r.created_at }));
+    }
+    return this.memoryFallbackStore.memberships.filter(m => m.orgId === orgId);
+  }
+
+  listOrgsForUser(userId: string): { orgId: string; role: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT org_id, role FROM memberships WHERE user_id = ?').all(userId) as any[])
+        .map(r => ({ orgId: r.org_id, role: r.role }));
+    }
+    return this.memoryFallbackStore.memberships.filter(m => m.userId === userId)
+      .map(m => ({ orgId: m.orgId, role: m.role }));
+  }
+
+  removeMembership(orgId: string, userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM memberships WHERE org_id = ? AND user_id = ?').run(orgId, userId);
+    } else {
+      const i = this.memoryFallbackStore.memberships.findIndex(m => m.orgId === orgId && m.userId === userId);
+      if (i >= 0) this.memoryFallbackStore.memberships.splice(i, 1);
+    }
+  }
+
+  createInvite(token: string, orgId: string, email: string, role: string, invitedBy: string | null, expiresAt: string) {
+    const createdAt = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO invites (token, org_id, email, role, invited_by, expires_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`).run(token, orgId, email.toLowerCase(), role, invitedBy, expiresAt, createdAt);
+    } else {
+      this.memoryFallbackStore.invites.push({ token, orgId, email: email.toLowerCase(), role, invitedBy, expiresAt, acceptedAt: null, createdAt });
+    }
+  }
+
+  getInvite(token: string): { token: string; orgId: string; email: string; role: string; invitedBy: string | null; expiresAt: string; acceptedAt: string | null; createdAt: string } | undefined {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM invites WHERE token = ?').get(token) as any;
+      return r ? { token: r.token, orgId: r.org_id, email: r.email, role: r.role, invitedBy: r.invited_by, expiresAt: r.expires_at, acceptedAt: r.accepted_at, createdAt: r.created_at } : undefined;
+    }
+    return this.memoryFallbackStore.invites.find(i => i.token === token);
+  }
+
+  markInviteAccepted(token: string) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE invites SET accepted_at = ? WHERE token = ?').run(now, token);
+    } else {
+      const i = this.memoryFallbackStore.invites.find(x => x.token === token);
+      if (i) i.acceptedAt = now;
+    }
+  }
+
+  listInvites(orgId: string): { token: string; orgId: string; email: string; role: string; invitedBy: string | null; expiresAt: string; acceptedAt: string | null; createdAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM invites WHERE org_id = ? ORDER BY created_at DESC').all(orgId) as any[])
+        .map(r => ({ token: r.token, orgId: r.org_id, email: r.email, role: r.role, invitedBy: r.invited_by, expiresAt: r.expires_at, acceptedAt: r.accepted_at, createdAt: r.created_at }));
+    }
+    return this.memoryFallbackStore.invites.filter(i => i.orgId === orgId);
   }
 }
 
