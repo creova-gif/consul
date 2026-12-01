@@ -1826,6 +1826,71 @@ app.delete('/api/v1/finance/plans/:id', (req: Request, res: Response) => {
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
+// --- Fundraising pipeline ---
+const DEAL_STAGES = ['TARGET', 'OUTREACH', 'PARTNER_MEETING', 'DD', 'TERM_SHEET', 'CLOSED', 'PASSED'];
+
+app.post('/api/v1/deals', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const investorName = String(req.body?.investorName || '').trim();
+    if (!investorName) return res.status(400).json({ error: 'investorName is required' });
+    const stage = String(req.body?.stage || 'TARGET');
+    if (!DEAL_STAGES.includes(stage)) return res.status(400).json({ error: `stage must be one of: ${DEAL_STAGES.join(', ')}` });
+    const checkSizeUsd = req.body?.checkSizeUsd != null ? Math.max(0, Math.floor(Number(req.body.checkSizeUsd))) : null;
+    if (checkSizeUsd != null && !isFinite(checkSizeUsd)) return res.status(400).json({ error: 'checkSizeUsd must be a number' });
+    const deal = consulDb.createDeal(crypto.randomUUID(), orgId, investorName, {
+      stage,
+      round: req.body?.round ? String(req.body.round) : null,
+      checkSizeUsd,
+      notes: req.body?.notes ? String(req.body.notes) : null,
+    });
+    res.status(201).json(deal);
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/deals', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ deals: consulDb.listDeals(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/deals/:id', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const existing = consulDb.listDeals(orgId).find((d: any) => d.id === req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Deal not found' });
+    const stage = req.body?.stage !== undefined ? String(req.body.stage) : undefined;
+    if (stage !== undefined && !DEAL_STAGES.includes(stage)) return res.status(400).json({ error: `stage must be one of: ${DEAL_STAGES.join(', ')}` });
+    const checkSizeUsd = req.body?.checkSizeUsd !== undefined
+      ? (req.body.checkSizeUsd == null ? null : Math.max(0, Math.floor(Number(req.body.checkSizeUsd))))
+      : undefined;
+    consulDb.updateDeal(req.params.id, orgId, {
+      investorName: req.body?.investorName !== undefined ? String(req.body.investorName).trim() : undefined,
+      stage,
+      round: req.body?.round !== undefined ? (req.body.round ? String(req.body.round) : null) : undefined,
+      checkSizeUsd,
+      notes: req.body?.notes !== undefined ? (req.body.notes ? String(req.body.notes) : null) : undefined,
+    });
+    res.json({ updated: req.params.id });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/deals/:id', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const existing = consulDb.listDeals(orgId).find((d: any) => d.id === req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Deal not found' });
+    consulDb.deleteDeal(req.params.id, orgId);
+    res.json({ deleted: req.params.id });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Research workspace ---
 const RESEARCH_KINDS = ['market', 'competitor', 'customer', 'technology', 'regulatory', 'other'];
 const RESEARCH_CONFIDENCE = ['LOW', 'MEDIUM', 'HIGH'];

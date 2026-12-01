@@ -626,6 +626,20 @@ export class ConsulDatabase {
 
         CREATE INDEX IF NOT EXISTS idx_subs_org ON subscriptions(org_id);
 
+        CREATE TABLE IF NOT EXISTS deal_pipeline (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          investor_name TEXT NOT NULL,
+          stage TEXT NOT NULL DEFAULT 'TARGET',
+          round TEXT,
+          check_size_usd INTEGER,
+          notes TEXT,
+          updated_at TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_deals_org ON deal_pipeline(org_id, stage);
+
         CREATE TABLE IF NOT EXISTS artifacts (
           id TEXT PRIMARY KEY,
           run_id TEXT NOT NULL,
@@ -2413,6 +2427,58 @@ export class ConsulDatabase {
       if (store.sessionMembers) store.sessionMembers = store.sessionMembers.filter((m: any) => m.userId !== userId);
       const i = store.users.findIndex((u: any) => u.user_id === userId || u.userId === userId);
       if (i >= 0) store.users.splice(i, 1);
+    }
+  }
+
+  // --- Fundraising pipeline ---
+
+  createDeal(id: string, orgId: string, investorName: string, fields: { stage?: string; round?: string | null; checkSizeUsd?: number | null; notes?: string | null }) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, investorName, stage: fields.stage || 'TARGET', round: fields.round ?? null,
+      checkSizeUsd: fields.checkSizeUsd ?? null, notes: fields.notes ?? null, createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO deal_pipeline (id, org_id, investor_name, stage, round, check_size_usd, notes, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(id, orgId, investorName, row.stage, row.round, row.checkSizeUsd, row.notes, now, now);
+    } else {
+      if (!(this as any)._memDeals) (this as any)._memDeals = [];
+      (this as any)._memDeals.push(row);
+    }
+    return row;
+  }
+
+  listDeals(orgId: string) {
+    const map = (r: any) => ({ id: r.id ?? r.deal_id, orgId: r.org_id ?? r.orgId, investorName: r.investor_name ?? r.investorName,
+      stage: r.stage, round: r.round ?? null, checkSizeUsd: r.check_size_usd ?? r.checkSizeUsd ?? null,
+      notes: r.notes ?? null, createdAt: r.created_at ?? r.createdAt, updatedAt: r.updated_at ?? r.updatedAt });
+    if (this.isNativeSqlite && this.db) {
+      const order = `CASE stage WHEN 'CLOSED' THEN 0 WHEN 'DD' THEN 1 WHEN 'PARTNER_MEETING' THEN 2 WHEN 'OUTREACH' THEN 3 ELSE 4 END`;
+      return (this.db.prepare(`SELECT * FROM deal_pipeline WHERE org_id = ? ORDER BY ${order}, updated_at DESC`).all(orgId) as any[]).map(map);
+    }
+    return ((this as any)._memDeals || []).filter((d: any) => d.orgId === orgId)
+      .sort((a: any, b: any) => b.updatedAt.localeCompare(a.updatedAt)).map((d: any) => ({ ...d }));
+  }
+
+  updateDeal(id: string, orgId: string, patch: { investorName?: string; stage?: string; round?: string | null; checkSizeUsd?: number | null; notes?: string | null }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      const m: Record<string, string> = { investorName: 'investor_name', stage: 'stage', round: 'round', checkSizeUsd: 'check_size_usd', notes: 'notes' };
+      for (const k of Object.keys(m)) { const v = (patch as any)[k]; if (v !== undefined) { sets.push(`${m[k]} = ?`); vals.push(v); } }
+      vals.push(id, orgId);
+      this.db.prepare(`UPDATE deal_pipeline SET ${sets.join(', ')} WHERE id = ? AND org_id = ?`).run(...vals);
+    } else {
+      const d = ((this as any)._memDeals || []).find((x: any) => x.id === id && x.orgId === orgId);
+      if (d) Object.assign(d, patch, { updatedAt: now });
+    }
+  }
+
+  deleteDeal(id: string, orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM deal_pipeline WHERE id = ? AND org_id = ?').run(id, orgId);
+    } else {
+      const arr = (this as any)._memDeals || [];
+      const i = arr.findIndex((x: any) => x.id === id && x.orgId === orgId);
+      if (i >= 0) arr.splice(i, 1);
     }
   }
 

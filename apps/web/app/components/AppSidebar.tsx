@@ -84,6 +84,7 @@ export default function AppSidebar() {
         { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
         { name: 'Research', path: '/dashboard/research', icon: Telescope },
         { name: 'Finance', path: '/dashboard/finance', icon: TrendingUp },
+        { name: 'Pipeline', path: '/dashboard/pipeline', icon: TrendingUp, tag: 'FUND' },
         { name: 'Billing', path: '/dashboard/billing', icon: CreditCard },
       ],
     },
