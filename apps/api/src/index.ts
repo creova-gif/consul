@@ -1891,6 +1891,54 @@ app.delete('/api/v1/deals/:id', (req: Request, res: Response) => {
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
+// --- Founder home / daily briefing ---
+app.get('/api/v1/briefing', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+
+    const goals = consulDb.listGoals(orgId);
+    const activeGoals = goals.filter((g: any) => g.status === 'ACTIVE');
+    const goalProgress = activeGoals.map((g: any) => {
+      const ms = consulDb.listMilestones(g.id);
+      const done = ms.filter((m: any) => m.status === 'DONE').length;
+      return { id: g.id, title: g.title, horizon: g.horizon, progress: ms.length ? Math.round((done / ms.length) * 100) : 0, milestones: ms.length };
+    });
+
+    const RISK_W: Record<string, number> = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
+    const topRisks = consulDb.listRisks(orgId)
+      .filter((r: any) => r.status === 'OPEN' || r.status === 'MITIGATING')
+      .map((r: any) => ({ id: r.id, title: r.title, likelihood: r.likelihood, impact: r.impact, score: (RISK_W[r.likelihood] || 1) * (RISK_W[r.impact] || 1), status: r.status }))
+      .sort((a: any, b: any) => b.score - a.score).slice(0, 5);
+
+    const now = Date.now();
+    const upcomingMeetings = consulDb.listMeetings(orgId)
+      .filter((m: any) => m.status === 'SCHEDULED' && new Date(m.scheduledAt).getTime() >= now - 86400000)
+      .sort((a: any, b: any) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime())
+      .slice(0, 5)
+      .map((m: any) => ({ id: m.id, title: m.title, scheduledAt: m.scheduledAt, attendees: m.attendees }));
+
+    const pendingApprovals = consulDb.getVaultActions().filter((a: any) => a.status === 'PENDING' || a.status === 'pending').length;
+    const recentRuns = consulDb.listRuns(5).map((r: any) => ({ runId: r.run_id, kind: r.kind, status: r.status, createdAt: r.created_at }));
+    const deals = consulDb.listDeals(orgId);
+    const dealSummary = { total: deals.length, open: deals.filter((d: any) => !['CLOSED', 'PASSED'].includes(d.stage)).length, closed: deals.filter((d: any) => d.stage === 'CLOSED').length };
+    const usage: Record<string, number> = {};
+    for (const u of consulDb.getUsage(orgId)) usage[u.metric] = u.value;
+
+    res.json({
+      orgId,
+      generatedAt: new Date().toISOString(),
+      goals: { active: activeGoals.length, total: goals.length, progress: goalProgress },
+      risks: { open: consulDb.listRisks(orgId).filter((r: any) => r.status === 'OPEN' || r.status === 'MITIGATING').length, top: topRisks },
+      meetings: upcomingMeetings,
+      pendingApprovals,
+      recentRuns,
+      deals: dealSummary,
+      usage,
+    });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Research workspace ---
 const RESEARCH_KINDS = ['market', 'competitor', 'customer', 'technology', 'regulatory', 'other'];
 const RESEARCH_CONFIDENCE = ['LOW', 'MEDIUM', 'HIGH'];
