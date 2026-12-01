@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,6 +70,34 @@ app.post('/api/v1/webhooks/stripe', stripeWebhookController.handleEvent);
 // --- Multi-Agent Orchestrator Routes ---
 // Bearer auth applies when CONSUL_API_KEY is set; webhook routes above stay
 // public because Meta/WhatsApp calls them with their own verify/signature scheme.
+
+// --- Observability: request metrics (B41) ---
+const httpMetrics = { requests: 0, errors: 0, byRoute: new Map<string, number>(), startedAt: Date.now() };
+app.use((req: Request, res: Response, next: NextFunction) => {
+  httpMetrics.requests++;
+  const route = `${req.method} ${req.baseUrl}${req.route?.path || req.path}`;
+  httpMetrics.byRoute.set(route, (httpMetrics.byRoute.get(route) || 0) + 1);
+  res.on('finish', () => { if (res.statusCode >= 500) httpMetrics.errors++; });
+  next();
+});
+
+app.get('/metrics', (_req: Request, res: Response) => {
+  const uptimeSec = Math.floor((Date.now() - httpMetrics.startedAt) / 1000);
+  const routes = Array.from(httpMetrics.byRoute.entries())
+    .sort((a, b) => b[1] - a[1]).slice(0, 50)
+    .map(([r, c]) => `consul_http_requests_total{route="${r.replace(/"/g, '\"')}"} ${c}`);
+  res.type('text/plain').send([
+    '# HELP consul_uptime_seconds Process uptime',
+    `consul_uptime_seconds ${uptimeSec}`,
+    '# HELP consul_http_requests_total HTTP requests by route',
+    ...routes,
+    '# HELP consul_http_errors_total HTTP 5xx responses',
+    `consul_http_errors_total ${httpMetrics.errors}`,
+    `consul_db_users ${consulDb.userCount()}`,
+    '',
+  ].join('\n'));
+});
+
 app.use('/api/v1', rateLimit);
 app.use('/api/v1', attachPrincipal, consulGuard);
 app.use('/api/v1/orchestrator', requireApiKey);

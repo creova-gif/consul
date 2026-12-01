@@ -66,7 +66,7 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 - [ ] **B38 Deploy reality** — Dockerfiles (B3) → compose/stack doc; `trust proxy` config; env validation on boot (fail-fast list).
 - [ ] **B39 Frontend test lane** — Playwright smoke (login → dashboard → vault sign flow); a11y check (axe) on key pages; add to CI.
 - [ ] **B40 Agent permission tests** — per-route authorization matrix test (B15 companion).
-- [ ] **B41 Observability** — structured request log + `/metrics` (prom-client or hand-rolled counters); error tracking optional (Sentry).
+- [x] **B41 Observability** (v1: /metrics Prometheus text + request/error counters; tracing/Sentry remain) — structured request log + `/metrics` (prom-client or hand-rolled counters); error tracking optional (Sentry).
 - [ ] **B42 Backup/DR runbook** — sqlite backup procedure + restore verification; documented RPO.
 
 ### Notes
