@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
+  CalendarDays,
   UserCheck,
   Target,
   ShieldAlert,
@@ -76,6 +77,7 @@ export default function AppSidebar() {
         { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
         { name: 'Goals', path: '/dashboard/goals', icon: CheckCircle2, tag: 'OKR' },
         { name: 'Risks', path: '/dashboard/risks', icon: ShieldAlert, tag: 'REG' },
+        { name: 'Meetings', path: '/dashboard/meetings', icon: CalendarDays },
       ],
     },
     {

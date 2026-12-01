@@ -153,6 +153,7 @@ export class ConsulDatabase {
     goals: { id: string; orgId: string; title: string; description: string | null; horizon: string | null; status: string; ownerId: string | null; createdAt: string; updatedAt: string }[];
     milestones: { id: string; goalId: string; title: string; status: string; dueDate: string | null; createdAt: string; updatedAt: string }[];
     risks: { id: string; orgId: string; title: string; description: string | null; category: string | null; likelihood: string; impact: string; status: string; mitigation: string | null; ownerId: string | null; createdAt: string; updatedAt: string }[];
+    meetings: { id: string; orgId: string; title: string; scheduledAt: string | null; attendees: string | null; agenda: string | null; notes: string | null; status: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -184,6 +185,7 @@ export class ConsulDatabase {
     goals: [],
     milestones: [],
     risks: [],
+    meetings: [],
   };
 
   constructor() {
@@ -523,6 +525,22 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_risks_org ON risks(org_id);
+
+        CREATE TABLE IF NOT EXISTS meetings (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          title TEXT NOT NULL,
+          scheduled_at TEXT,
+          attendees TEXT,
+          agenda TEXT,
+          notes TEXT,
+          status TEXT NOT NULL DEFAULT 'SCHEDULED',
+          created_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_meetings_org ON meetings(org_id);
 
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1714,6 +1732,54 @@ export class ConsulDatabase {
     } else {
       const r = this.memoryFallbackStore.risks.find(x => x.id === id);
       if (r) { Object.assign(r, patch, { updatedAt: now }); }
+    }
+  }
+
+  // --- Meetings ---
+
+  createMeeting(id: string, orgId: string, title: string, fields: { scheduledAt?: string | null; attendees?: string | null; agenda?: string | null; createdBy?: string | null }) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, title, scheduledAt: fields.scheduledAt ?? null, attendees: fields.attendees ?? null,
+      agenda: fields.agenda ?? null, notes: null, status: 'SCHEDULED', createdBy: fields.createdBy ?? null, createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO meetings (id, org_id, title, scheduled_at, attendees, agenda, notes, status, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, NULL, 'SCHEDULED', ?, ?, ?)`).run(id, orgId, title, row.scheduledAt, row.attendees, row.agenda, row.createdBy, now, now);
+    } else {
+      this.memoryFallbackStore.meetings.push(row);
+    }
+  }
+
+  getMeeting(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM meetings WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, title: r.title, scheduledAt: r.scheduled_at, attendees: r.attendees, agenda: r.agenda, notes: r.notes, status: r.status, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.meetings.find(m => m.id === id);
+  }
+
+  listMeetings(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM meetings WHERE org_id = ? ORDER BY scheduled_at IS NULL, scheduled_at DESC, updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, scheduledAt: r.scheduled_at, attendees: r.attendees, agenda: r.agenda, notes: r.notes, status: r.status, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.meetings.filter(m => m.orgId === orgId)
+      .sort((a, b) => (b.scheduledAt || '').localeCompare(a.scheduledAt || '') || b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  updateMeeting(id: string, patch: { title?: string; scheduledAt?: string | null; attendees?: string | null; agenda?: string | null; notes?: string | null; status?: string }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      const map: Record<string, string> = { title: 'title', scheduledAt: 'scheduled_at', attendees: 'attendees', agenda: 'agenda', notes: 'notes', status: 'status' };
+      for (const k of Object.keys(map)) {
+        const v = (patch as any)[k];
+        if (v !== undefined) { sets.push(`${map[k]} = ?`); vals.push(v); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE meetings SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const m = this.memoryFallbackStore.meetings.find(x => x.id === id);
+      if (m) { Object.assign(m, patch, { updatedAt: now }); }
     }
   }
 }

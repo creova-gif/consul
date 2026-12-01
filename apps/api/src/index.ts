@@ -1478,6 +1478,51 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
+
+// --- Meetings ---
+const MEETING_STATUSES = ['SCHEDULED', 'HELD', 'CANCELLED'];
+
+app.post('/api/v1/meetings', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const title = String(req.body?.title || '').trim();
+    if (!title) return res.status(400).json({ error: 'Meeting title is required' });
+    const id = `mtg_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createMeeting(id, orgId, title, {
+      scheduledAt: req.body?.scheduledAt ? String(req.body.scheduledAt) : null,
+      attendees: req.body?.attendees ? String(req.body.attendees) : null,
+      agenda: req.body?.agenda ? String(req.body.agenda) : null,
+      createdBy: p.kind === 'user' ? p.userId : null,
+    });
+    res.status(201).json({ meeting: consulDb.getMeeting(id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/meetings', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ meetings: consulDb.listMeetings(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/meetings/:id', (req: Request, res: Response) => {
+  try {
+    const mtg = consulDb.getMeeting(req.params.id);
+    if (!mtg) return res.status(404).json({ error: 'Meeting not found' });
+    if (!orgMemberOrService(req, res, mtg.orgId)) return;
+    const patch: any = {};
+    for (const k of ['title', 'scheduledAt', 'attendees', 'agenda', 'notes', 'status'] as const) {
+      if (req.body?.[k] !== undefined) patch[k] = req.body[k] === null ? null : String(req.body[k]);
+    }
+    if (patch.status && !MEETING_STATUSES.includes(patch.status)) return res.status(400).json({ error: `status must be one of ${MEETING_STATUSES.join(', ')}` });
+    consulDb.updateMeeting(mtg.id, patch);
+    res.json({ meeting: consulDb.getMeeting(mtg.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Goals & milestones ---
 const GOAL_STATUSES = ['ACTIVE', 'ACHIEVED', 'ABANDONED'];
 const MILESTONE_STATUSES = ['PENDING', 'IN_PROGRESS', 'DONE', 'BLOCKED'];
