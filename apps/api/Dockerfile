@@ -28,4 +28,8 @@ RUN npm install --workspace=apps/api --omit=dev
 
 EXPOSE 8080
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3   CMD wget -qO- http://127.0.0.1:8080/health >/dev/null 2>&1 || exit 1
+
+# CONSUL_API_KEY is mandatory in production (enforced at boot).
+# CONSUL_DB_PATH should point at a mounted volume for persistence.
 CMD ["node", "apps/api/dist/index.js"]

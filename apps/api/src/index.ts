@@ -29,6 +29,9 @@ import { vaultWebAuthn } from './agents/webauthn.js';
 dotenv.config();
 
 const app = express();
+// Behind a reverse proxy/CDN the socket address is the proxy's — trust one
+// hop so rate limits and logs see the real client IP.
+app.set('trust proxy', 1);
 const port = process.env.PORT || 8080;
 // Local-first posture: bind loopback by default; CONSUL_BIND_ADDR overrides
 // (e.g. '0.0.0.0' for a container/deploy target that terminates TLS upstream).
@@ -42,6 +45,10 @@ app.use('/api/v1/webhooks/stripe', express.raw({ type: '*/*' }));
 app.use(express.json({ verify: (req: any, _res: any, buf: Buffer) => { req.rawBody = buf; } }));
 
 if (!process.env.CONSUL_API_KEY) {
+  if (process.env.NODE_ENV === 'production') {
+    // Fail fast: an unauthenticated orchestrator must never reach production.
+    throw new Error('[Auth] CONSUL_API_KEY is required when NODE_ENV=production — refusing to boot unauthenticated.');
+  }
   console.warn(
     '[Auth] CONSUL_API_KEY is not set — orchestrator endpoints are unauthenticated ' +
     '(local dev mode). Set CONSUL_API_KEY to require Bearer auth.'
