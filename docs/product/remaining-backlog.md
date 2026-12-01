@@ -59,7 +59,7 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 - [ ] **B34 Stripe Billing** — checkout + customer portal + `customer.subscription.*` webhook handling (reuse webhook ingress + signature verify); solo $29 / team $19-seat / studio $199.
 - [~] **B35 Onboarding flow** (sample seed + checklist status API + /onboarding page; first-run redirect + create-company wizard polish remain) — create-company wizard, sample company seed (already have domain seeds — gate behind "sample" flag), first-run checklist; walkthrough page.
 - [~] **B36 Account settings** (export + delete APIs live w/ last-owner guard; settings UI pending) — profile, session management, API keys, privacy: `GET /account/export` (JSON dump), `DELETE /account` (with ledger-immutability note).
-- [ ] **B37 Public marketing surface** — landing page separate from the instrument (day register allowed there), pricing page, docs site basics.
+- [~] **B37 Public marketing surface** (/welcome landing + /pricing live w/ real plan data; docs site remains) — landing page separate from the instrument (day register allowed there), pricing page, docs site basics.
 
 ## P7 — Ops + testing gates
 
