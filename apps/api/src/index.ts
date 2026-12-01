@@ -1488,6 +1488,78 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+// --- Artifacts (versioned run deliverables) + workspace handoffs ---
+app.post('/api/v1/runs/:runId/artifacts', (req: Request, res: Response) => {
+  try {
+    const run = consulDb.getRun?.(req.params.runId) || (consulDb as any).getRunById?.(req.params.runId);
+    if (!run) return res.status(404).json({ error: 'Run not found' });
+    const orgId = String(run.org_id ?? run.orgId);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const kind = String(req.body?.kind || 'deliverable');
+    const contentJson = JSON.stringify(req.body?.content ?? req.body ?? {});
+    const id = `art_${crypto.randomBytes(8).toString('hex')}`;
+    const version = consulDb.createArtifact(id, req.params.runId, kind, req.body?.title ? String(req.body.title) : null, contentJson);
+    res.status(201).json({ artifact: consulDb.getArtifact(id), version });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/runs/:runId/artifacts', (req: Request, res: Response) => {
+  try {
+    const run = consulDb.getRun?.(req.params.runId) || (consulDb as any).getRunById?.(req.params.runId);
+    if (!run) return res.status(404).json({ error: 'Run not found' });
+    const orgId = String(run.org_id ?? run.orgId);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const kind = req.query.kind ? String(req.query.kind) : undefined;
+    res.json({ artifacts: consulDb.listArtifacts(req.params.runId, kind) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/artifacts/:id', (req: Request, res: Response) => {
+  try {
+    const art = consulDb.getArtifact(req.params.id);
+    if (!art) return res.status(404).json({ error: 'Artifact not found' });
+    const run = consulDb.getRun?.(art.runId) || (consulDb as any).getRunById?.(art.runId);
+    const orgId = run ? String((run as any).org_id ?? (run as any).orgId) : 'local';
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ artifact: art });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/handoffs', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const fromAgent = String(req.body?.fromAgent || '').trim();
+    const toAgent = String(req.body?.toAgent || '').trim();
+    if (!fromAgent || !toAgent) return res.status(400).json({ error: 'fromAgent and toAgent are required' });
+    const id = `ho_${crypto.randomBytes(8).toString('hex')}`;
+    const h = consulDb.createHandoff(id, orgId, fromAgent, toAgent, req.body?.runId ? String(req.body.runId) : null, JSON.stringify(req.body?.context ?? {}));
+    res.status(201).json({ handoff: h });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/handoffs', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ handoffs: consulDb.listHandoffs(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/handoffs/:id', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const status = String(req.body?.status || '').toUpperCase();
+    if (!['PENDING', 'ACCEPTED', 'COMPLETED', 'REJECTED'].includes(status)) return res.status(400).json({ error: 'Invalid status' });
+    consulDb.updateHandoffStatus(req.params.id, status as any);
+    res.json({ handoff: consulDb.listHandoffs(orgId).find(h => h.id === req.params.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Agent configs: model routing, budgets, permissions ---
 app.get('/api/v1/agents/configs', (req: Request, res: Response) => {
   try {

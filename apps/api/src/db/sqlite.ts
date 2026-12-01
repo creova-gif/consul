@@ -626,6 +626,32 @@ export class ConsulDatabase {
 
         CREATE INDEX IF NOT EXISTS idx_subs_org ON subscriptions(org_id);
 
+        CREATE TABLE IF NOT EXISTS artifacts (
+          id TEXT PRIMARY KEY,
+          run_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          version INTEGER NOT NULL,
+          title TEXT,
+          content_json TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_artifacts_run ON artifacts(run_id, kind, version);
+
+        CREATE TABLE IF NOT EXISTS workspace_handoffs (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL,
+          run_id TEXT,
+          from_agent TEXT NOT NULL,
+          to_agent TEXT NOT NULL,
+          context_json TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'PENDING',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_handoffs_org ON workspace_handoffs(org_id, created_at);
+
         CREATE TABLE IF NOT EXISTS skill_versions (
           id TEXT PRIMARY KEY,
           skill_id TEXT NOT NULL,
@@ -2236,6 +2262,74 @@ export class ConsulDatabase {
       this.db.prepare('DELETE FROM agent_configs WHERE agent_key = ? AND org_id = ?').run(agentKey, orgId);
     } else {
       (this as any)._memAgentConfigs?.delete?.(`${orgId}|${agentKey}`);
+    }
+  }
+
+  // --- Artifacts (versioned deliverables) ---
+
+  createArtifact(id: string, runId: string, kind: string, title: string | null, contentJson: string) {
+    const now = new Date().toISOString();
+    const nextVersion = (this.listArtifacts(runId, kind)[0]?.version || 0) + 1;
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO artifacts (id, run_id, kind, version, title, content_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, runId, kind, nextVersion, title, contentJson, now);
+    } else {
+      if (!(this as any)._memArtifacts) (this as any)._memArtifacts = [];
+      (this as any)._memArtifacts.push({ id, runId, kind, version: nextVersion, title, contentJson, createdAt: now });
+    }
+    return nextVersion;
+  }
+
+  listArtifacts(runId: string, kind?: string): { id: string; runId: string; kind: string; version: number; title: string | null; contentJson: string; createdAt: string }[] {
+    const map = (r: any) => ({ id: r.id ?? r.artifact_id, runId: r.run_id ?? r.runId, kind: r.kind, version: r.version, title: r.title ?? null, contentJson: r.content_json ?? r.contentJson, createdAt: r.created_at ?? r.createdAt });
+    if (this.isNativeSqlite && this.db) {
+      const rows = kind
+        ? this.db.prepare('SELECT * FROM artifacts WHERE run_id = ? AND kind = ? ORDER BY version DESC').all(runId, kind) as any[]
+        : this.db.prepare('SELECT * FROM artifacts WHERE run_id = ? ORDER BY kind, version DESC').all(runId) as any[];
+      return rows.map(map);
+    }
+    return ((this as any)._memArtifacts || []).filter((a: any) => a.runId === runId && (!kind || a.kind === kind))
+      .sort((a: any, b: any) => b.version - a.version).map((a: any) => ({ ...a }));
+  }
+
+  getArtifact(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM artifacts WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, runId: r.run_id, kind: r.kind, version: r.version, title: r.title, contentJson: r.content_json, createdAt: r.created_at } : undefined;
+    }
+    return ((this as any)._memArtifacts || []).find((a: any) => a.id === id);
+  }
+
+  // --- Workspace handoffs (agent→agent context transfer) ---
+
+  createHandoff(id: string, orgId: string, fromAgent: string, toAgent: string, runId: string | null, contextJson: string) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, runId, fromAgent, toAgent, contextJson, status: 'PENDING', createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO workspace_handoffs (id, org_id, run_id, from_agent, to_agent, context_json, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`).run(id, orgId, runId, fromAgent, toAgent, contextJson, now, now);
+    } else {
+      if (!(this as any)._memHandoffs) (this as any)._memHandoffs = [];
+      (this as any)._memHandoffs.push(row);
+    }
+    return row;
+  }
+
+  listHandoffs(orgId: string): { id: string; orgId: string; runId: string | null; fromAgent: string; toAgent: string; contextJson: string; status: string; createdAt: string; updatedAt: string }[] {
+    const map = (r: any) => ({ id: r.id ?? r.handoff_id, orgId: r.org_id ?? r.orgId, runId: r.run_id ?? r.runId ?? null, fromAgent: r.from_agent ?? r.fromAgent, toAgent: r.to_agent ?? r.toAgent, contextJson: r.context_json ?? r.contextJson, status: r.status, createdAt: r.created_at ?? r.createdAt, updatedAt: r.updated_at ?? r.updatedAt });
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM workspace_handoffs WHERE org_id = ? ORDER BY created_at DESC').all(orgId) as any[]).map(map);
+    }
+    return ((this as any)._memHandoffs || []).filter((h: any) => h.orgId === orgId).sort((a: any, b: any) => b.createdAt.localeCompare(a.createdAt)).map((h: any) => ({ ...h }));
+  }
+
+  updateHandoffStatus(id: string, status: 'PENDING' | 'ACCEPTED' | 'COMPLETED' | 'REJECTED') {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE workspace_handoffs SET status = ?, updated_at = ? WHERE id = ?').run(status, now, id);
+    } else {
+      const h = ((this as any)._memHandoffs || []).find((x: any) => x.id === id);
+      if (h) { h.status = status; h.updatedAt = now; }
     }
   }
 
