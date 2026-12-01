@@ -47,7 +47,21 @@ Env checklist for any non-localhost deploy:
 - `CONSUL_MASTER_KEY` — required to decrypt BYOK keys across restarts
 - `WEBHOOK_SECRET` — required; unsigned webhooks are rejected (fixed this cycle)
 - `WHATSAPP_APP_SECRET` + `WHATSAPP_VERIFY_TOKEN` — required for WhatsApp webhook
-- `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` — settlement rail only (not billing yet)
+- `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` + `STRIPE_PRICE_SOLO/TEAM/STUDIO` — subscription billing (checkout, portal, `customer.subscription.*` sync). Unset → checkout/portal return honest 503.
+- `RESEND_API_KEY` + `MAIL_FROM` — invite emails; unset → invites still work via shareable token (`acceptPath`). `MAIL_FROM` must be a verified Resend domain to reach non-owner addresses (`onboarding@resend.dev` only delivers to the Resend account owner).
+- `CONSUL_WEB_URL` — public web origin used in emailed invite links and Stripe checkout return URLs (defaults to first `CONSUL_CORS_ORIGIN` entry).
+
+### Stripe catalog (CREOVA acct_1UcXZDJkbOdgWtEb)
+
+| Plan | Live price | Test/sandbox price |
+|---|---|---|
+| Solo $29/mo flat | `price_1Uhv2KJkbOdgWtEb22zEjMoT` | `price_1UhvBzJkbOdgWtEb1kh82uq1` |
+| Team $19/seat/mo | `price_1Uhv2yJkbOdgWtEbFOqgGSx0` | `price_1UhvCCJkbOdgWtEbcRP6LdUM` |
+| Studio $199/mo flat | `price_1Uhv2zJkbOdgWtEbWQaoyoDs` | `price_1UhvCCJkbOdgWtEbcr1edo9K` |
+
+Billing model: Team is per-seat (checkout `quantity=seats`); Solo/Studio are flat (`quantity=1`) — encoded in `apps/api/src/billing/stripe.ts` `PER_SEAT_PLANS`.
+
+Local webhook dev: `stripe listen --forward-to localhost:8080/api/v1/webhooks/stripe --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,payment_intent.succeeded` → prints a `whsec_` for `STRIPE_WEBHOOK_SECRET`. For deployed envs create a webhook endpoint in the Stripe dashboard pointing at `https://<api-host>/api/v1/webhooks/stripe` with the same event list.
 
 ## 4. Health & observability
 
@@ -63,6 +77,6 @@ Env checklist for any non-localhost deploy:
 2. Rotate `WEBHOOK_SECRET`/`WHATSAPP_APP_SECRET`; unsigned traffic now fails closed.
 3. Check `audit_events` for unexpected agent runs.
 
-## 6. User data rights (B36 pending)
+## 6. User data rights (B36 shipped)
 
-Account deletion/export endpoints not yet built — interim: manual sqlite row removal per `user_id` + `org_id` scope; document in privacy page when B36 lands.
+`GET /api/v1/account/export` returns the user's data as JSON; `DELETE /api/v1/account` deletes the account (refuses while the user is the last OWNER of any org).

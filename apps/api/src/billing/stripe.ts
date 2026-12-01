@@ -40,16 +40,20 @@ async function stripePost(path: string, params: URLSearchParams): Promise<any> {
   return res.json();
 }
 
+/** Plans billed per seat vs flat — team is $19/seat, solo & studio are flat. */
+const PER_SEAT_PLANS = new Set(['team']);
+
 /** Creates a Stripe Checkout session in subscription mode. */
 export async function createCheckoutSession(orgId: string, planCode: string, seats: number, baseUrl: string) {
   const priceId = priceIdForPlan(planCode);
   if (!priceId) {
     throw new Error(`No Stripe price configured for plan "${planCode}" (set ${`STRIPE_PRICE_${planCode.toUpperCase()}`}).`);
   }
+  const quantity = PER_SEAT_PLANS.has(planCode) ? Math.max(1, seats) : 1;
   const params = new URLSearchParams();
   params.set('mode', 'subscription');
   params.set('line_items[0][price]', priceId);
-  params.set('line_items[0][quantity]', String(Math.max(1, seats)));
+  params.set('line_items[0][quantity]', String(quantity));
   params.set('success_url', `${baseUrl}/dashboard/billing?checkout=success`);
   params.set('cancel_url', `${baseUrl}/dashboard/billing?checkout=cancelled`);
   params.set('metadata[orgId]', orgId);
