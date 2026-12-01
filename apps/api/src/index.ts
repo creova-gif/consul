@@ -9,6 +9,7 @@ import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { webhookQueueService } from './services/webhook-queue.js';
 import { stripeWebhookController } from './webhooks/stripe.js';
 import { stripeBillingConfigured, createCheckoutSession, createPortalSession } from './billing/stripe.js';
+import { sendInviteEmail } from './notify/invite-email.js';
 import { aiProviderService } from './ai/provider.js';
 import { requireApiKey, attachPrincipal, consulGuard, requireRole } from './middleware/auth.js';
 import { bootstrap, register, login, logout } from './auth/auth.js';
@@ -1160,7 +1161,7 @@ app.get('/api/v1/orgs/:orgId', (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/v1/orgs/:orgId/invites', (req: Request, res: Response) => {
+app.post('/api/v1/orgs/:orgId/invites', async (req: Request, res: Response) => {
   try {
     ensureLocalOrg();
     const p = requireOrgRole(req, res, req.params.orgId, 'ADMIN');
@@ -1172,7 +1173,14 @@ app.post('/api/v1/orgs/:orgId/invites', (req: Request, res: Response) => {
     const token = `inv_${crypto.randomBytes(24).toString('hex')}`;
     const expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
     consulDb.createInvite(token, req.params.orgId, email, role, p.kind === 'user' ? p.userId : null, expiresAt);
-    res.status(201).json({ invite: { token, email, role, expiresAt }, acceptPath: `/invite/${token}` });
+    const org = consulDb.getOrg(req.params.orgId);
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const acceptUrl = `${baseUrl}/invite/${token}`;
+    // Fire-and-forget email when RESEND_API_KEY is configured; the token
+    // and link are always returned so paste-based acceptance always works.
+    const mail = sendInviteEmail(email, org?.name || req.params.orgId, role, acceptUrl)
+      .catch(() => ({ sent: false }));
+    res.status(201).json({ invite: { token, email, role, expiresAt }, acceptPath: `/invite/${token}`, emailed: (await mail).sent });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
