@@ -1489,6 +1489,32 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+// --- Account: data export & deletion ---
+app.get('/api/v1/account/export', (req: Request, res: Response) => {
+  try {
+    const p = res.locals.principal as Principal;
+    if (!p || p.kind !== 'user') return res.status(401).json({ error: 'Sign in required' });
+    const data = consulDb.exportUserData(p.userId);
+    if (!data) return res.status(404).json({ error: 'User not found' });
+    res.setHeader('Content-Disposition', `attachment; filename="consul-export-${p.userId}.json"`);
+    res.json(data);
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/account', (req: Request, res: Response) => {
+  try {
+    const p = res.locals.principal as Principal;
+    if (!p || p.kind !== 'user') return res.status(401).json({ error: 'Sign in required' });
+    const blocked = consulDb.orgsWhereUserIsLastOwner(p.userId);
+    if (blocked.length > 0) {
+      return res.status(409).json({ error: `Cannot delete account — you are the last OWNER of org(s): ${blocked.join(', ')}. Transfer ownership first.` });
+    }
+    consulDb.deleteUserAccount(p.userId);
+    res.json({ deleted: p.userId, note: 'Profile, sessions and memberships removed. Org content you authored is retained per ledger immutability.' });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Artifacts (versioned run deliverables) + workspace handoffs ---
 app.post('/api/v1/runs/:runId/artifacts', (req: Request, res: Response) => {
   try {

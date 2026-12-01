@@ -2333,6 +2333,89 @@ export class ConsulDatabase {
     }
   }
 
+  // --- Account export & deletion ---
+
+  exportUserData(userId: string) {
+    const user = this.getUserById(userId);
+    if (!user) return null;
+    const { password_hash: _ph, ...safeUser } = user as any;
+    const orgs = this.listOrgsForUser(userId).map(o => ({
+      orgId: o.orgId, role: o.role,
+      org: (() => { const org = this.getOrg(o.orgId); return org ? { id: org.id, name: org.name, slug: org.slug, createdAt: org.createdAt } : null; })(),
+    }));
+    const authored = {
+      documents: this.listDocumentsForUser(userId),
+      goals: this.listGoalsForUser(userId),
+      meetings: this.listMeetingsForUser(userId),
+      research: this.listResearchForUser(userId),
+    };
+    const sessionMemberships = this.listSessionMembershipsForUser(userId);
+    return { exportedAt: new Date().toISOString(), user: safeUser, orgs, authored, sessionMemberships };
+  }
+
+  private listDocumentsForUser(userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT id, org_id, title, kind, version, created_at, updated_at FROM documents WHERE created_by = ?').all(userId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, kind: r.kind, version: r.version, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.documents.filter(d => d.createdBy === userId)
+      .map(d => ({ id: d.id, orgId: d.orgId, title: d.title, kind: d.kind, version: d.version, createdAt: d.createdAt, updatedAt: d.updatedAt }));
+  }
+  private listGoalsForUser(userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT id, org_id, title, status, horizon, created_at, updated_at FROM goals WHERE owner_id = ?').all(userId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, status: r.status, horizon: r.horizon, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.goals.filter(g => g.ownerId === userId)
+      .map(g => ({ id: g.id, orgId: g.orgId, title: g.title, status: g.status, horizon: g.horizon, createdAt: g.createdAt, updatedAt: g.updatedAt }));
+  }
+  private listMeetingsForUser(userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT id, org_id, title, scheduled_at, status, created_at, updated_at FROM meetings WHERE created_by = ?').all(userId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, scheduledAt: r.scheduled_at, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.meetings.filter(m => m.createdBy === userId)
+      .map(m => ({ id: m.id, orgId: m.orgId, title: m.title, scheduledAt: m.scheduledAt, status: m.status, createdAt: m.createdAt, updatedAt: m.updatedAt }));
+  }
+  private listResearchForUser(userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT id, org_id, topic, kind, status, confidence, created_at, updated_at FROM research_items WHERE created_by = ?').all(userId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, topic: r.topic, kind: r.kind, status: r.status, confidence: r.confidence, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.researchItems.filter(i => i.createdBy === userId)
+      .map(i => ({ id: i.id, orgId: i.orgId, topic: i.topic, kind: i.kind, status: i.status, confidence: i.confidence, createdAt: i.createdAt, updatedAt: i.updatedAt }));
+  }
+  listSessionMembershipsForUser(userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT session_id, user_id, role, joined_at, last_seen FROM session_members WHERE user_id = ?').all(userId) as any[])
+        .map(r => ({ sessionId: r.session_id, userId: r.user_id, role: r.role, joinedAt: r.joined_at, lastSeen: r.last_seen }));
+    }
+    return (this.memoryFallbackStore as any).sessionMembers?.filter((m: any) => m.userId === userId) || [];
+  }
+
+  orgsWhereUserIsLastOwner(userId: string): string[] {
+    return this.listOrgsForUser(userId)
+      .filter(o => o.role === 'OWNER')
+      .filter(o => this.listMemberships(o.orgId).filter(m => m.role === 'OWNER').length <= 1)
+      .map(o => o.orgId);
+  }
+
+  deleteUserAccount(userId: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM memberships WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM session_members WHERE user_id = ?').run(userId);
+      this.db.prepare('DELETE FROM users WHERE user_id = ?').run(userId);
+    } else {
+      const store = this.memoryFallbackStore as any;
+      store.sessions = store.sessions.filter((x: any) => x.user_id !== userId && x.userId !== userId);
+      store.memberships = store.memberships.filter((m: any) => m.userId !== userId);
+      if (store.sessionMembers) store.sessionMembers = store.sessionMembers.filter((m: any) => m.userId !== userId);
+      const i = store.users.findIndex((u: any) => u.user_id === userId || u.userId === userId);
+      if (i >= 0) store.users.splice(i, 1);
+    }
+  }
+
   agentMonthlyTokensUsed(agentKey: string, orgId: string): number {
     const usage = this.getUsage(orgId).find(u => u.metric === `agent:${agentKey}:tokens`);
     return usage?.value || 0;
