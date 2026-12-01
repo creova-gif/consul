@@ -11,6 +11,10 @@ RUN npm install --workspace=apps/web
 COPY apps/web ./apps/web
 
 ENV NEXT_TELEMETRY_DISABLED=1
+# Baked into client bundles at build time — pass the deploy-time API origin:
+#   docker build --build-arg NEXT_PUBLIC_API_URL=https://api.example.com ...
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm --workspace=apps/web run build
 
 # Production Runner Stage — Next standalone output bundles a traced
@@ -27,6 +31,10 @@ ENV HOSTNAME=0.0.0.0
 COPY --from=builder /app/apps/web/.next/standalone ./
 COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder /app/apps/web/public ./apps/web/public
+
+# The standalone bundle inherits the repo-root package.json ("type":"module"),
+# but server.js is CommonJS — scope it back to commonjs for Node to load it.
+RUN printf '{"type":"commonjs","private":true}\n' > /app/apps/web/package.json
 
 EXPOSE 3000
 

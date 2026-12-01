@@ -40,7 +40,7 @@ RPO: last scheduled backup (recommend hourly in production). RTO: ~15 min for fi
 
 ## 3. Deploy
 
-`apps/api/Dockerfile` + `apps/web/Dockerfile` are multi-stage node:22-alpine builds with HEALTHCHECKs; the web image uses Next `output:'standalone'` (verified locally — `docker build` itself not yet run). `infra/deploy-cloud-run.sh` targets Cloud Run. First deploy must validate: env vars (`CONSUL_API_KEY` — **mandatory in production, API refuses to boot without it**, `CONSUL_MASTER_KEY`, `WEBHOOK_SECRET`, `WHATSAPP_APP_SECRET`, `STRIPE_*`), `CONSUL_BIND_ADDR`, `CONSUL_CORS_ORIGIN` for the web origin, and a persistent volume mounted at the data dir for `data/`.
+`apps/api/Dockerfile` + `apps/web/Dockerfile` are multi-stage node:22-alpine builds with HEALTHCHECKs; the web image uses Next `output:'standalone'`. **Both images build and serve verified** (2026-12-01): api refuses to boot without `CONSUL_API_KEY` under NODE_ENV=production (fail-fast confirmed), serves `/health` + `/metrics` with the key set; web serves all routes. Web client bundle bakes the API origin at build time — pass `--build-arg NEXT_PUBLIC_API_URL=<public-api-origin>` when the API isn't on localhost:8080. `infra/deploy-cloud-run.sh` targets Cloud Run. First deploy must validate: env vars (`CONSUL_API_KEY` — **mandatory in production, API refuses to boot without it**, `CONSUL_MASTER_KEY`, `WEBHOOK_SECRET`, `WHATSAPP_APP_SECRET`, `STRIPE_*`), `CONSUL_BIND_ADDR`, `CONSUL_CORS_ORIGIN` for the web origin, and a persistent volume mounted at the data dir for `data/`.
 
 Env checklist for any non-localhost deploy:
 - `CONSUL_API_KEY` — required if binding publicly (solo mode is open by design)
