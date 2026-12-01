@@ -1518,6 +1518,67 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+// --- Onboarding: sample company seed + checklist (B35) ---
+app.post('/api/v1/onboarding/sample', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const uid = p.kind === 'user' ? p.userId : null;
+    const seeded: string[] = [];
+
+    // Sample company: "Northwind Analytics" — B2B SaaS analytics
+    const g1 = `goal_${crypto.randomBytes(6).toString('hex')}`;
+    consulDb.createGoal(g1, orgId, '[SAMPLE] Reach $25k MRR', 'Sample goal — replace with your own target.', 'Q4 2027', uid);
+    consulDb.createMilestone(`ms_${crypto.randomBytes(6).toString('hex')}`, g1, 'Close first 10 design partners');
+    consulDb.createMilestone(`ms_${crypto.randomBytes(6).toString('hex')}`, g1, 'Ship self-serve onboarding');
+    seeded.push('goals');
+
+    const r1 = `risk_${crypto.randomBytes(6).toString('hex')}`;
+    consulDb.createRisk(r1, orgId, '[SAMPLE] Incumbent bundles analytics free', { likelihood: 'MEDIUM', impact: 'HIGH', category: 'competition', mitigation: 'Focus on agent-native workflows they cannot copy' });
+    seeded.push('risks');
+
+    const d1 = `doc_${crypto.randomBytes(6).toString('hex')}`;
+    consulDb.createDocument(d1, orgId, '[SAMPLE] Company one-pager', 'doc',
+      '# Northwind Analytics\n\nAgent-native product analytics for B2B SaaS.\n\n## Problem\nFounders cannot see which agent actions drive retention.\n\n## Solution\nAttribute every agent run to revenue outcomes.', uid);
+    seeded.push('documents');
+
+    const res1 = `res_${crypto.randomBytes(6).toString('hex')}`;
+    consulDb.createResearchItem(res1, orgId, '[SAMPLE] Agent analytics market size', { kind: 'market', confidence: 'MEDIUM', findings: 'Sample finding — replace with real research.', sourceUrl: null });
+    seeded.push('research');
+
+    const a = { startingRevenue: 0, monthlyGrowthPct: 20, grossMarginPct: 75, monthlyOpex: 12000, startingCash: 250000, months: 18 };
+    const pid = `plan_${crypto.randomBytes(6).toString('hex')}`;
+    consulDb.createFinancialPlan(pid, orgId, '[SAMPLE] Seed runway plan', JSON.stringify(a), JSON.stringify((() => {
+      const rows: any[] = []; let rev = 0, cash = a.startingCash;
+      for (let m = 1; m <= a.months; m++) { rev = m === 1 ? 0 : rev * (1 + a.monthlyGrowthPct / 100); const gp = rev * a.grossMarginPct / 100; const net = gp - a.monthlyOpex; cash += net; rows.push({ month: m, revenue: Math.round(rev), grossProfit: Math.round(gp), net: Math.round(net), cash: Math.round(cash) }); }
+      return rows;
+    })()), uid);
+    seeded.push('finance');
+
+    res.status(201).json({ seeded, orgId });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/onboarding/status', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const checklist = [
+      { key: 'org', label: 'Organization created', done: !!consulDb.getOrg(orgId) || orgId === 'local' },
+      { key: 'members', label: 'Team invited', done: consulDb.listMemberships(orgId).length > 1 || orgId === 'local' },
+      { key: 'goal', label: 'First goal defined', done: consulDb.listGoals(orgId).length > 0 },
+      { key: 'risk', label: 'Risk register started', done: consulDb.listRisks(orgId).length > 0 },
+      { key: 'doc', label: 'Company doc written', done: consulDb.listDocuments(orgId).length > 0 },
+      { key: 'research', label: 'Market research logged', done: consulDb.listResearchItems(orgId).length > 0 },
+      { key: 'plan', label: 'Financial plan modeled', done: consulDb.listFinancialPlans(orgId).length > 0 },
+      { key: 'session', label: 'Agent session run', done: consulDb.listCollabSessions(orgId).length > 0 },
+    ];
+    res.json({ orgId, checklist, complete: checklist.every(c => c.done), progress: Math.round(checklist.filter(c => c.done).length / checklist.length * 100) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Account: data export & deletion ---
 app.get('/api/v1/account/export', (req: Request, res: Response) => {
   try {
