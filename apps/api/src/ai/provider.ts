@@ -49,6 +49,10 @@ export class AIProviderService {
     if (options.agentKey) {
       const orgId = options.orgId || 'local';
       const cfg = consulDb.getAgentConfig(options.agentKey, orgId);
+      // Permission matrix (B40): permissions.llm === false denies all model calls.
+      if (cfg?.permissions && cfg.permissions.llm === false) {
+        throw new Error(`Agent "${options.agentKey}" is not permitted to call the LLM (permissions.llm=false).`);
+      }
       if (cfg?.monthlyTokenBudget != null) {
         const used = consulDb.agentMonthlyTokensUsed(options.agentKey, orgId);
         if (used >= cfg.monthlyTokenBudget) {
