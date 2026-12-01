@@ -9,6 +9,7 @@ import {
   FileText,
   Telescope,
   TrendingUp,
+  CreditCard,
   UserCheck,
   Target,
   ShieldAlert,
@@ -83,6 +84,7 @@ export default function AppSidebar() {
         { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
         { name: 'Research', path: '/dashboard/research', icon: Telescope },
         { name: 'Finance', path: '/dashboard/finance', icon: TrendingUp },
+        { name: 'Billing', path: '/dashboard/billing', icon: CreditCard },
       ],
     },
     {

@@ -40,8 +40,9 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 - [ ] **B22 Risk register** — `risks(id,org,severity,likelihood,mitigation,owner,state)` + page; reuse decision-record pattern.
 - [ ] **B23 Meeting prep/follow-up** — `meetings`, `meeting_items`; prep = agent-generated brief from brain+venture; follow-up writes decisions/actions back.
 - [ ] **B24 Company documents/knowledge** — `documents` store (title, body, version, org-scoped); Brain becomes its retrieval layer (embeddings deferred — substring first, honest).
-- [ ] **B25 Idea development pipeline** — structured idea→hypothesis→validation-evidence flow building on existing `validate-discovery` + validation page.
-- [ ] **B26 Financial planning** — `financial_models` (assumptions table explicit per directive: name, value, basis, confidence) + scenario compare; build on covenants/captable data.
+- [x] **B25 Research workspace** (idea pipeline via validate-discovery remains)
+- [ ] **B25b Idea development pipeline** — structured idea→hypothesis→validation-evidence flow building on existing `validate-discovery` + validation page.
+- [~] **B26 Financial planning** (v1 shipped: explicit-assumption projections; scenario compare remains) — `financial_models` (assumptions table explicit per directive: name, value, basis, confidence) + scenario compare; build on covenants/captable data.
 - [ ] **B27 Fundraising prep** — investor pipeline stage tracking on top of `orchestrator/investors` + dataroom.
 - [ ] **B28 Founder home / daily briefing** — `dashboard` page rebuilt per brand kit: condition, agent activity, unresolved decisions, next actions — NOT card soup.
 
@@ -54,7 +55,7 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 
 ## P6 — Commercial surface
 
-- [ ] **B33 Plans/entitlements** — `plans`, `subscriptions`, `entitlements`, `usage_meters` tables; metering hooks on token_telemetry + run counts.
+- [x] **B33 Plans/entitlements** (v1: plans/subscriptions/usage_meters + metering wired into logTokenSpend; Stripe checkout is B34) — `plans`, `subscriptions`, `entitlements`, `usage_meters` tables; metering hooks on token_telemetry + run counts.
 - [ ] **B34 Stripe Billing** — checkout + customer portal + `customer.subscription.*` webhook handling (reuse webhook ingress + signature verify); solo $29 / team $19-seat / studio $199.
 - [ ] **B35 Onboarding flow** — create-company wizard, sample company seed (already have domain seeds — gate behind "sample" flag), first-run checklist; walkthrough page.
 - [ ] **B36 Account settings** — profile, session management, API keys, privacy: `GET /account/export` (JSON dump), `DELETE /account` (with ledger-immutability note).

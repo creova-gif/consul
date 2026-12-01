@@ -77,6 +77,7 @@ export class AIProviderService {
       model: result.model,
       tokensUsed: tokens,
       costUSD,
+      orgId: options.orgId,
     });
 
     return result;

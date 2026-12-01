@@ -1482,6 +1482,52 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+// --- Billing: plans, subscriptions, usage metering ---
+app.get('/api/v1/billing/plans', (_req: Request, res: Response) => {
+  try { res.json({ plans: consulDb.listPlans() }); }
+  catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/billing/subscription', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const sub = consulDb.getSubscription(orgId);
+    const plan = sub ? consulDb.getPlan(sub.planCode) : null;
+    res.json({ subscription: sub || null, plan: plan || null, usage: consulDb.getUsage(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/billing/subscription', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    // Plan changes require OWNER/ADMIN
+    if (p.kind === 'user') {
+      const role = orgRoleOf(p, orgId);
+      if (role !== 'OWNER' && role !== 'ADMIN') {
+        return res.status(403).json({ error: 'Only org OWNER or ADMIN can change the subscription' });
+      }
+    }
+    const plan = consulDb.getPlan(String(req.body?.planCode || ''));
+    if (!plan) return res.status(400).json({ error: 'Unknown plan code' });
+    const seats = Math.max(1, Math.min(plan.seatLimit, Number(req.body?.seats) || 1));
+    consulDb.upsertSubscription(orgId, plan.code, seats);
+    res.json({ subscription: consulDb.getSubscription(orgId), plan });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/billing/usage', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const period = req.query.period ? String(req.query.period) : undefined;
+    res.json({ period: period || consulDb.currentPeriod(), usage: consulDb.getUsage(orgId, period) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Financial plans (explicit assumptions → computed projection) ---
 interface PlanAssumptions {
   startingRevenue: number; monthlyGrowthPct: number; grossMarginPct: number;

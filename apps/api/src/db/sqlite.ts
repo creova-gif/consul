@@ -605,6 +605,36 @@ export class ConsulDatabase {
 
         CREATE INDEX IF NOT EXISTS idx_finplans_org ON financial_plans(org_id, updated_at);
 
+        CREATE TABLE IF NOT EXISTS plans (
+          code TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          price_cents INTEGER NOT NULL,
+          seat_limit INTEGER NOT NULL,
+          features_json TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS subscriptions (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL UNIQUE,
+          plan_code TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'ACTIVE',
+          seats INTEGER NOT NULL DEFAULT 1,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_subs_org ON subscriptions(org_id);
+
+        CREATE TABLE IF NOT EXISTS usage_meters (
+          org_id TEXT NOT NULL,
+          period TEXT NOT NULL,
+          metric TEXT NOT NULL,
+          value REAL NOT NULL DEFAULT 0,
+          updated_at TEXT NOT NULL,
+          PRIMARY KEY (org_id, period, metric)
+        );
+
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           session_id TEXT NOT NULL,
@@ -731,7 +761,7 @@ export class ConsulDatabase {
     return this.memoryFallbackStore.decisions.find(d => d.id === id);
   }
 
-  logTokenSpend(telemetry: { provider: string; model: string; tokensUsed: number; costUSD: number }) {
+  logTokenSpend(telemetry: { provider: string; model: string; tokensUsed: number; costUSD: number; orgId?: string }) {
     const row: TokenTelemetryRow = {
       id: `tok_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       timestamp: new Date().toISOString(),
@@ -750,6 +780,11 @@ export class ConsulDatabase {
     } else {
       this.memoryFallbackStore.telemetry.unshift(row);
     }
+
+    const orgId = telemetry.orgId || 'local';
+    this.incrementUsage(orgId, 'tokens', telemetry.tokensUsed);
+    this.incrementUsage(orgId, 'ai_calls', 1);
+    this.incrementUsage(orgId, 'ai_cost_usd', telemetry.costUSD);
   }
 
   getTokenTelemetrySummary() {
@@ -2013,6 +2048,87 @@ export class ConsulDatabase {
       const i = this.memoryFallbackStore.financialPlans.findIndex(x => x.id === id);
       if (i >= 0) this.memoryFallbackStore.financialPlans.splice(i, 1);
     }
+  }
+
+  // --- Billing: plans, subscriptions, usage meters ---
+
+  private static readonly PLAN_SEEDS = [
+    { code: 'solo', name: 'Solo Founder', priceCents: 2900, seatLimit: 1, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs'] },
+    { code: 'team', name: 'Team', priceCents: 1900, seatLimit: 10, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals'] },
+    { code: 'studio', name: 'Venture Studio', priceCents: 19900, seatLimit: 50, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals', 'portfolio_view', 'priority_support'] },
+  ];
+
+  listPlans() {
+    if (this.isNativeSqlite && this.db) {
+      const now = new Date().toISOString();
+      for (const p of ConsulDatabase.PLAN_SEEDS) {
+        this.db.prepare(`INSERT OR IGNORE INTO plans (code, name, price_cents, seat_limit, features_json, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
+          .run(p.code, p.name, p.priceCents, p.seatLimit, JSON.stringify(p.features), now);
+      }
+      return (this.db.prepare('SELECT * FROM plans ORDER BY price_cents').all() as any[])
+        .map(r => ({ code: r.code, name: r.name, priceCents: r.price_cents, seatLimit: r.seat_limit, features: JSON.parse(r.features_json) }));
+    }
+    return ConsulDatabase.PLAN_SEEDS.map(p => ({ ...p, features: [...p.features] }));
+  }
+
+  getPlan(code: string) {
+    return this.listPlans().find(p => p.code === code);
+  }
+
+  getSubscription(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM subscriptions WHERE org_id = ?').get(orgId) as any;
+      return r ? { id: r.id, orgId: r.org_id, planCode: r.plan_code, status: r.status, seats: r.seats, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return (this as any)._memSubs?.get?.(orgId);
+  }
+
+  upsertSubscription(orgId: string, planCode: string, seats: number) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO subscriptions (id, org_id, plan_code, status, seats, created_at, updated_at)
+        VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)
+        ON CONFLICT(org_id) DO UPDATE SET plan_code = excluded.plan_code, seats = excluded.seats, status = 'ACTIVE', updated_at = excluded.updated_at`)
+        .run(`sub_${orgId}`, orgId, planCode, seats, now, now);
+    } else {
+      if (!(this as any)._memSubs) (this as any)._memSubs = new Map();
+      (this as any)._memSubs.set(orgId, { id: `sub_${orgId}`, orgId, planCode, status: 'ACTIVE', seats, createdAt: now, updatedAt: now });
+    }
+  }
+
+  currentPeriod(): string {
+    return new Date().toISOString().slice(0, 7);
+  }
+
+  incrementUsage(orgId: string, metric: string, amount: number, period?: string) {
+    const p = period || this.currentPeriod();
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO usage_meters (org_id, period, metric, value, updated_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(org_id, period, metric) DO UPDATE SET value = value + excluded.value, updated_at = excluded.updated_at`)
+        .run(orgId, p, metric, amount, now);
+    } else {
+      const key = `${orgId}|${p}|${metric}`;
+      if (!(this as any)._memUsage) (this as any)._memUsage = new Map();
+      const cur = (this as any)._memUsage.get(key) || { orgId, period: p, metric, value: 0, updatedAt: now };
+      cur.value += amount; cur.updatedAt = now;
+      (this as any)._memUsage.set(key, cur);
+    }
+  }
+
+  getUsage(orgId: string, period?: string): { metric: string; value: number }[] {
+    const p = period || this.currentPeriod();
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT metric, value FROM usage_meters WHERE org_id = ? AND period = ?').all(orgId, p) as any[])
+        .map(r => ({ metric: r.metric, value: r.value }));
+    }
+    const out: { metric: string; value: number }[] = [];
+    if ((this as any)._memUsage) {
+      for (const v of (this as any)._memUsage.values()) {
+        if (v.orgId === orgId && v.period === p) out.push({ metric: v.metric, value: v.value });
+      }
+    }
+    return out;
   }
 }
 

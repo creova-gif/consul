@@ -11,6 +11,7 @@ export interface AICompletionOptions {
   temperature?: number;
   maxTokens?: number;
   responseFormat?: 'json' | 'text';
+  orgId?: string;
 }
 
 export interface AICompletionResult {
