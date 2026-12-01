@@ -1480,6 +1480,64 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+// --- Research workspace ---
+const RESEARCH_KINDS = ['market', 'competitor', 'customer', 'technology', 'regulatory', 'other'];
+const RESEARCH_CONFIDENCE = ['LOW', 'MEDIUM', 'HIGH'];
+const RESEARCH_STATUSES = ['OPEN', 'VALIDATED', 'INVALIDATED'];
+
+app.post('/api/v1/research', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const topic = String(req.body?.topic || '').trim();
+    if (!topic) return res.status(400).json({ error: 'Research topic is required' });
+    const kind = String(req.body?.kind || 'market').toLowerCase();
+    if (!RESEARCH_KINDS.includes(kind)) return res.status(400).json({ error: `kind must be one of ${RESEARCH_KINDS.join(', ')}` });
+    const confidence = String(req.body?.confidence || 'MEDIUM').toUpperCase();
+    if (!RESEARCH_CONFIDENCE.includes(confidence)) return res.status(400).json({ error: 'Invalid confidence' });
+    const id = `res_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createResearchItem(id, orgId, topic, {
+      kind, query: req.body?.query ? String(req.body.query) : null,
+      findings: req.body?.findings ? String(req.body.findings) : null,
+      sourceUrl: req.body?.sourceUrl ? String(req.body.sourceUrl) : null,
+      confidence, createdBy: p.kind === 'user' ? p.userId : null,
+    });
+    res.status(201).json({ item: consulDb.getResearchItem(id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/research', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const kind = req.query.kind ? String(req.query.kind) : null;
+    const status = req.query.status ? String(req.query.status) : null;
+    let items = consulDb.listResearchItems(orgId);
+    if (kind) items = items.filter(i => i.kind === kind);
+    if (status) items = items.filter(i => i.status === status);
+    res.json({ items });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/research/:id', (req: Request, res: Response) => {
+  try {
+    const item = consulDb.getResearchItem(req.params.id);
+    if (!item) return res.status(404).json({ error: 'Research item not found' });
+    if (!orgMemberOrService(req, res, item.orgId)) return;
+    const patch: any = {};
+    for (const k of ['topic', 'kind', 'query', 'findings', 'sourceUrl', 'confidence', 'status'] as const) {
+      if (req.body?.[k] !== undefined) patch[k] = req.body[k] === null ? null : String(req.body[k]);
+    }
+    if (patch.kind && !RESEARCH_KINDS.includes(patch.kind.toLowerCase())) return res.status(400).json({ error: 'Invalid kind' });
+    if (patch.confidence && !RESEARCH_CONFIDENCE.includes(patch.confidence.toUpperCase())) return res.status(400).json({ error: 'Invalid confidence' });
+    if (patch.status && !RESEARCH_STATUSES.includes(patch.status.toUpperCase())) return res.status(400).json({ error: `status must be one of ${RESEARCH_STATUSES.join(', ')}` });
+    consulDb.updateResearchItem(item.id, patch);
+    res.json({ item: consulDb.getResearchItem(item.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Documents (company knowledge, versioned) ---
 const DOC_KINDS = ['doc', 'note', 'spec', 'plan', 'policy'];
 

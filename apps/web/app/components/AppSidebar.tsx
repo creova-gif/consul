@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   CalendarDays,
   FileText,
+  Telescope,
   UserCheck,
   Target,
   ShieldAlert,
@@ -79,6 +80,7 @@ export default function AppSidebar() {
         { name: 'Risks', path: '/dashboard/risks', icon: ShieldAlert, tag: 'REG' },
         { name: 'Meetings', path: '/dashboard/meetings', icon: CalendarDays },
         { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
+        { name: 'Research', path: '/dashboard/research', icon: Telescope },
       ],
     },
     {

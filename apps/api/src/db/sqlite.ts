@@ -156,6 +156,7 @@ export class ConsulDatabase {
     meetings: { id: string; orgId: string; title: string; scheduledAt: string | null; attendees: string | null; agenda: string | null; notes: string | null; status: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
     documents: { id: string; orgId: string; title: string; kind: string; body: string; version: number; createdBy: string | null; createdAt: string; updatedAt: string }[];
     documentVersions: { id: string; documentId: string; version: number; body: string; editedBy: string | null; createdAt: string }[];
+    researchItems: { id: string; orgId: string; topic: string; kind: string; query: string | null; findings: string | null; sourceUrl: string | null; confidence: string; status: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -190,6 +191,7 @@ export class ConsulDatabase {
     meetings: [],
     documents: [],
     documentVersions: [],
+    researchItems: [],
   };
 
   constructor() {
@@ -570,6 +572,23 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_doc_versions ON document_versions(document_id, version);
+
+        CREATE TABLE IF NOT EXISTS research_items (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          topic TEXT NOT NULL,
+          kind TEXT NOT NULL DEFAULT 'market',
+          query TEXT,
+          findings TEXT,
+          source_url TEXT,
+          confidence TEXT NOT NULL DEFAULT 'MEDIUM',
+          status TEXT NOT NULL DEFAULT 'OPEN',
+          created_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_research_org ON research_items(org_id, updated_at);
 
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1890,6 +1909,55 @@ export class ConsulDatabase {
       for (let j = this.memoryFallbackStore.documentVersions.length - 1; j >= 0; j--) {
         if (this.memoryFallbackStore.documentVersions[j].documentId === id) this.memoryFallbackStore.documentVersions.splice(j, 1);
       }
+    }
+  }
+
+  // --- Research workspace ---
+
+  createResearchItem(id: string, orgId: string, topic: string, fields: { kind?: string; query?: string | null; findings?: string | null; sourceUrl?: string | null; confidence?: string; createdBy?: string | null }) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, topic, kind: fields.kind || 'market', query: fields.query ?? null,
+      findings: fields.findings ?? null, sourceUrl: fields.sourceUrl ?? null,
+      confidence: fields.confidence || 'MEDIUM', status: 'OPEN', createdBy: fields.createdBy ?? null, createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO research_items (id, org_id, topic, kind, query, findings, source_url, confidence, status, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?)`).run(id, orgId, topic, row.kind, row.query, row.findings, row.sourceUrl, row.confidence, row.createdBy, now, now);
+    } else {
+      this.memoryFallbackStore.researchItems.push(row);
+    }
+  }
+
+  getResearchItem(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM research_items WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, topic: r.topic, kind: r.kind, query: r.query, findings: r.findings, sourceUrl: r.source_url, confidence: r.confidence, status: r.status, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.researchItems.find(x => x.id === id);
+  }
+
+  listResearchItems(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM research_items WHERE org_id = ? ORDER BY updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, topic: r.topic, kind: r.kind, query: r.query, findings: r.findings, sourceUrl: r.source_url, confidence: r.confidence, status: r.status, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.researchItems.filter(x => x.orgId === orgId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  updateResearchItem(id: string, patch: { topic?: string; kind?: string; query?: string | null; findings?: string | null; sourceUrl?: string | null; confidence?: string; status?: string }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      const map: Record<string, string> = { topic: 'topic', kind: 'kind', query: 'query', findings: 'findings', sourceUrl: 'source_url', confidence: 'confidence', status: 'status' };
+      for (const k of Object.keys(map)) {
+        const v = (patch as any)[k];
+        if (v !== undefined) { sets.push(`${map[k]} = ?`); vals.push(v); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE research_items SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const r = this.memoryFallbackStore.researchItems.find(x => x.id === id);
+      if (r) { Object.assign(r, patch, { updatedAt: now }); }
     }
   }
 }
