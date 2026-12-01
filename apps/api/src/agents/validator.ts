@@ -119,6 +119,7 @@ Return your analysis as valid JSON matching this schema:
         { role: 'user', content: prompt },
       ],
       {
+        agentKey: 'pmf-validator',
         provider: provider || 'simulation',
         responseFormat: 'json',
         temperature: 0.2,

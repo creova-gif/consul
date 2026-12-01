@@ -130,6 +130,7 @@ ${JSON.stringify(investorPool, null, 2)}`;
         { role: 'user', content: userPrompt },
       ],
       {
+        agentKey: 'investor-matcher',
         provider,
         model: customModel,
         responseFormat: 'json',

@@ -127,6 +127,7 @@ Output STRICTLY valid JSON matching:
         { role: 'user', content: userPrompt },
       ],
       {
+        agentKey: 'regulatory-copilot',
         provider,
         model: customModel,
         responseFormat: 'json',

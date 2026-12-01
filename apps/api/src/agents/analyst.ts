@@ -108,6 +108,7 @@ FX Stress Shock: -${simulateDevaluationPct}% local currency devaluation drops ru
         { role: 'user', content: userPrompt },
       ],
       {
+        agentKey: 'portfolio-analyst',
         provider,
         model: customModel,
         responseFormat: 'json',

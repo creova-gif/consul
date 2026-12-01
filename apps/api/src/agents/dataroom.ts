@@ -115,6 +115,7 @@ REQUIREMENTS:
         { role: 'user', content: prompt },
       ],
       {
+        agentKey: 'dataroom-generator',
         provider: provider || 'simulation',
         responseFormat: 'json',
         temperature: 0.2,

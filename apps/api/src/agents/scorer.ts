@@ -95,6 +95,7 @@ Tech Stack: ${app.techStackSummary || 'Not specified'}`;
         { role: 'user', content: userPrompt },
       ],
       {
+        agentKey: 'application-scorer',
         provider,
         model: customModel,
         responseFormat: 'json',

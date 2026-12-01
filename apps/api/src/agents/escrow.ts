@@ -121,6 +121,7 @@ Requested Grant/Stipend: $${submission.requestedDisbursementUSD} (${submission.r
         { role: 'user', content: userPrompt },
       ],
       {
+        agentKey: 'milestone-escrow',
         provider,
         model: customModel,
         responseFormat: 'json',

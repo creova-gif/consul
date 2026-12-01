@@ -82,6 +82,7 @@ ${JSON.stringify(mentorPool, null, 2)}`;
         { role: 'user', content: userPrompt },
       ],
       {
+        agentKey: 'mentor-matcher',
         provider,
         model: customModel,
         responseFormat: 'json',

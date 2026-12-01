@@ -317,6 +317,7 @@ Return strictly valid JSON matching this schema:
         { role: 'user', content: prompt },
       ],
       {
+        agentKey: 'autonomous-resolver',
         provider: provider || 'simulation',
         responseFormat: 'json',
         temperature: 0.2,

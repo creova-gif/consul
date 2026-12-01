@@ -122,6 +122,7 @@ Evaluate this proposal with adversarial red-teaming rigor.
         { role: 'user', content: prompt },
       ],
       {
+        agentKey: 'agentic-cofounder',
         provider: provider || 'simulation',
         responseFormat: 'json',
         temperature: 0.2,
@@ -181,6 +182,7 @@ Analyze priority drift, verify whether today's plan directly moves the North Sta
         { role: 'user', content: prompt },
       ],
       {
+        agentKey: 'cofounder-standup',
         provider: provider || 'simulation',
         responseFormat: 'json',
         temperature: 0.2,
