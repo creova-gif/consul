@@ -626,6 +626,15 @@ export class ConsulDatabase {
 
         CREATE INDEX IF NOT EXISTS idx_subs_org ON subscriptions(org_id);
 
+        CREATE TABLE IF NOT EXISTS stripe_billing (
+          org_id TEXT PRIMARY KEY,
+          customer_id TEXT,
+          subscription_id TEXT,
+          price_id TEXT,
+          status TEXT,
+          updated_at TEXT NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS deal_pipeline (
           id TEXT PRIMARY KEY,
           org_id TEXT NOT NULL DEFAULT 'local',
@@ -2479,6 +2488,46 @@ export class ConsulDatabase {
       const arr = (this as any)._memDeals || [];
       const i = arr.findIndex((x: any) => x.id === id && x.orgId === orgId);
       if (i >= 0) arr.splice(i, 1);
+    }
+  }
+
+  // --- Stripe billing linkage ---
+
+  setStripeBilling(orgId: string, fields: { customerId?: string | null; subscriptionId?: string | null; priceId?: string | null; status?: string | null }) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO stripe_billing (org_id, customer_id, subscription_id, price_id, status, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(org_id) DO UPDATE SET
+          customer_id = COALESCE(excluded.customer_id, stripe_billing.customer_id),
+          subscription_id = COALESCE(excluded.subscription_id, stripe_billing.subscription_id),
+          price_id = COALESCE(excluded.price_id, stripe_billing.price_id),
+          status = COALESCE(excluded.status, stripe_billing.status),
+          updated_at = excluded.updated_at`)
+        .run(orgId, fields.customerId ?? null, fields.subscriptionId ?? null, fields.priceId ?? null, fields.status ?? null, now);
+    } else {
+      if (!(this as any)._memStripeBilling) (this as any)._memStripeBilling = new Map();
+      const ex = (this as any)._memStripeBilling.get(orgId) || { orgId };
+      Object.assign(ex, Object.fromEntries(Object.entries(fields).filter(([, v]) => v != null)), { updatedAt: now });
+      (this as any)._memStripeBilling.set(orgId, ex);
+    }
+  }
+
+  getStripeBilling(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM stripe_billing WHERE org_id = ?').get(orgId) as any;
+      return r ? { orgId: r.org_id, customerId: r.customer_id, subscriptionId: r.subscription_id, priceId: r.price_id, status: r.status, updatedAt: r.updated_at } : undefined;
+    }
+    return (this as any)._memStripeBilling?.get?.(orgId);
+  }
+
+  setSubscriptionStatus(orgId: string, status: string) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE subscriptions SET status = ?, updated_at = ? WHERE org_id = ?').run(status, now, orgId);
+    } else {
+      const sub = (this as any)._memSubs?.get?.(orgId);
+      if (sub) { sub.status = status; sub.updatedAt = now; }
     }
   }
 

@@ -74,10 +74,48 @@ export class StripeWebhookController {
       return res.status(400).json({ error: err instanceof Error ? err.message : 'Signature verification failed' });
     }
 
+    const obj = event.data?.object ?? {};
+
+    // Subscription lifecycle — billing rail (B34)
+    if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
+      const sub = obj as Record<string, any>;
+      const orgId = sub.metadata?.orgId as string | undefined;
+      if (orgId) {
+        const map: Record<string, string> = { active: 'ACTIVE', trialing: 'TRIALING', past_due: 'PAST_DUE', unpaid: 'PAST_DUE', canceled: 'CANCELED', incomplete_expired: 'CANCELED' };
+        const status = event.type === 'customer.subscription.deleted' ? 'CANCELED' : (map[sub.status as string] || 'ACTIVE');
+        consulDb.setSubscriptionStatus(orgId, status);
+        consulDb.setStripeBilling(orgId, { subscriptionId: sub.id as string, status });
+        consulDb.appendAuditEvent('stripe.subscription_synced', { orgId, subscriptionId: sub.id, status, eventId: event.id });
+        return res.json({ received: true, handled: 'subscription', orgId, status });
+      }
+      return res.json({ received: true, handled: false, reason: 'subscription has no orgId metadata' });
+    }
+
     if (event.type !== 'checkout.session.completed') {
       return res.json({ received: true, handled: false, type: event.type });
     }
-    const session = event.data?.object ?? {};
+    const session = obj as Record<string, any>;
+
+    // Billing checkout — subscription mode with org metadata (B34)
+    const billingOrgId = session.metadata?.orgId as string | undefined;
+    if (billingOrgId && session.mode === 'subscription') {
+      const planCode = String(session.metadata?.planCode || '');
+      const seats = Math.max(1, Number(session.metadata?.seats) || 1);
+      const plan = consulDb.getPlan(planCode);
+      if (plan) {
+        consulDb.upsertSubscription(billingOrgId, plan.code, Math.min(plan.seatLimit, seats));
+        consulDb.setStripeBilling(billingOrgId, {
+          customerId: (session.customer as string) || null,
+          subscriptionId: (session.subscription as string) || null,
+          priceId: null,
+          status: 'ACTIVE',
+        });
+        consulDb.appendAuditEvent('stripe.checkout_completed', { orgId: billingOrgId, planCode, sessionId: session.id, eventId: event.id });
+        return res.json({ received: true, handled: 'billing_checkout', orgId: billingOrgId, planCode });
+      }
+      return res.json({ received: true, handled: false, reason: `unknown planCode "${planCode}"` });
+    }
+
     const linkId = session.payment_link as string | undefined;
     if (!linkId) {
       return res.json({ received: true, matched: false, reason: 'session has no payment_link' });

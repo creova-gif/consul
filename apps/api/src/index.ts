@@ -8,6 +8,7 @@ import { orchestratorService } from './orchestrator/orchestrator.js';
 import { whatsAppWebhookController } from './webhooks/whatsapp.js';
 import { webhookQueueService } from './services/webhook-queue.js';
 import { stripeWebhookController } from './webhooks/stripe.js';
+import { stripeBillingConfigured, createCheckoutSession, createPortalSession } from './billing/stripe.js';
 import { aiProviderService } from './ai/provider.js';
 import { requireApiKey, attachPrincipal, consulGuard, requireRole } from './middleware/auth.js';
 import { bootstrap, register, login, logout } from './auth/auth.js';
@@ -1760,6 +1761,41 @@ app.get('/api/v1/billing/usage', (req: Request, res: Response) => {
     const period = req.query.period ? String(req.query.period) : undefined;
     res.json({ period: period || consulDb.currentPeriod(), usage: consulDb.getUsage(orgId, period) });
   } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/billing/checkout', async (req: Request, res: Response) => {
+  try {
+    if (!stripeBillingConfigured()) {
+      return res.status(503).json({ error: 'Stripe billing not configured (STRIPE_SECRET_KEY + STRIPE_PRICE_* unset). Subscription management is in manual/invoice mode.' });
+    }
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    if (p.kind === 'user') {
+      const role = orgRoleOf(p, orgId);
+      if (role !== 'OWNER' && role !== 'ADMIN') return res.status(403).json({ error: 'Only org OWNER or ADMIN can start checkout' });
+    }
+    const plan = consulDb.getPlan(String(req.body?.planCode || ''));
+    if (!plan) return res.status(400).json({ error: 'Unknown plan code' });
+    const seats = Math.max(1, Math.min(plan.seatLimit, Number(req.body?.seats) || 1));
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const session = await createCheckoutSession(orgId, plan.code, seats, baseUrl);
+    res.json({ checkoutUrl: session.url, sessionId: session.id });
+  } catch (err: any) { res.status(502).json({ error: err.message }); }
+});
+
+app.post('/api/v1/billing/portal', async (req: Request, res: Response) => {
+  try {
+    if (!stripeBillingConfigured()) {
+      return res.status(503).json({ error: 'Stripe billing not configured (STRIPE_SECRET_KEY unset).' });
+    }
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const session = await createPortalSession(orgId, baseUrl);
+    res.json({ portalUrl: session.url });
+  } catch (err: any) { res.status(502).json({ error: err.message }); }
 });
 
 // --- Financial plans (explicit assumptions → computed projection) ---

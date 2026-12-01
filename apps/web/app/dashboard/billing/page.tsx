@@ -61,6 +61,32 @@ export default function BillingPage() {
     await load();
   };
 
+  const checkout = async (planCode: string) => {
+    setBusy(`co-${planCode}`);
+    const res = await apiFetch('/api/v1/billing/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orgId: 'local', planCode, seats }),
+    });
+    const data = await res.json();
+    if (res.ok && data.checkoutUrl) { window.location.href = data.checkoutUrl; return; }
+    setError(data.error || 'Checkout unavailable');
+    setBusy(null);
+  };
+
+  const portal = async () => {
+    setBusy('portal');
+    const res = await apiFetch('/api/v1/billing/portal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orgId: 'local' }),
+    });
+    const data = await res.json();
+    if (res.ok && data.portalUrl) { window.location.href = data.portalUrl; return; }
+    setError(data.error || 'Portal unavailable');
+    setBusy(null);
+  };
+
   if (loading) return <div className="p-6 text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>;
 
   return (
@@ -68,7 +94,7 @@ export default function BillingPage() {
       <div>
         <h1 className="text-xl font-bold text-consul-ink font-display">Billing & Plan</h1>
         <p className="text-xs text-consul-secondary mt-1">
-          Subscription and usage — Stripe checkout lands in B34; plan assignment is live now.
+          Subscription, usage, and payment — card checkout via Stripe when configured; manual plan assignment always available.
         </p>
       </div>
 
@@ -93,9 +119,14 @@ export default function BillingPage() {
                   <input type="number" min={1} max={p.seatLimit} value={seats} onChange={e => setSeats(Number(e.target.value))}
                     className="w-16 bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-xs text-consul-ink" />
                 )}
-                <Button variant={active ? 'secondary' : 'primary'} size="sm" onClick={() => void choose(p.code)} disabled={busy === p.code} className="flex-1">
+                <Button variant={active ? 'secondary' : 'primary'} size="sm" onClick={() => void choose(p.code)} disabled={busy === p.code || busy === `co-${p.code}`} className="flex-1">
                   {busy === p.code ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : active ? 'Current plan' : 'Switch'}
                 </Button>
+                {!active && (
+                  <Button variant="ghost" size="sm" onClick={() => void checkout(p.code)} disabled={busy === `co-${p.code}`} title="Pay by card via Stripe">
+                    {busy === `co-${p.code}` ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Card'}
+                  </Button>
+                )}
               </div>
             </div>
           );
@@ -105,7 +136,10 @@ export default function BillingPage() {
       <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-5">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-consul-ink flex items-center gap-2"><CreditCard className="w-4 h-4" /> Usage — {period}</h3>
-          {currentPlan && <span className="text-[11px] font-mono text-consul-secondary">{currentPlan.name} · {sub?.seats || 1} seat(s) · {sub?.status}</span>}
+          <div className="flex items-center gap-2">
+            {currentPlan && <span className="text-[11px] font-mono text-consul-secondary">{currentPlan.name} · {sub?.seats || 1} seat(s) · {sub?.status}</span>}
+            {sub && <Button variant="ghost" size="sm" onClick={() => void portal()} disabled={busy === 'portal'}>Manage billing</Button>}
+          </div>
         </div>
         {usage.length === 0 ? (
           <p className="text-xs text-consul-secondary">No metered usage this period yet — AI calls meter automatically.</p>
