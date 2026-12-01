@@ -154,6 +154,8 @@ export class ConsulDatabase {
     milestones: { id: string; goalId: string; title: string; status: string; dueDate: string | null; createdAt: string; updatedAt: string }[];
     risks: { id: string; orgId: string; title: string; description: string | null; category: string | null; likelihood: string; impact: string; status: string; mitigation: string | null; ownerId: string | null; createdAt: string; updatedAt: string }[];
     meetings: { id: string; orgId: string; title: string; scheduledAt: string | null; attendees: string | null; agenda: string | null; notes: string | null; status: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
+    documents: { id: string; orgId: string; title: string; kind: string; body: string; version: number; createdBy: string | null; createdAt: string; updatedAt: string }[];
+    documentVersions: { id: string; documentId: string; version: number; body: string; editedBy: string | null; createdAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -186,6 +188,8 @@ export class ConsulDatabase {
     milestones: [],
     risks: [],
     meetings: [],
+    documents: [],
+    documentVersions: [],
   };
 
   constructor() {
@@ -541,6 +545,31 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_meetings_org ON meetings(org_id);
+
+        CREATE TABLE IF NOT EXISTS documents (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          title TEXT NOT NULL,
+          kind TEXT NOT NULL DEFAULT 'doc',
+          body TEXT NOT NULL DEFAULT '',
+          version INTEGER NOT NULL DEFAULT 1,
+          created_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_documents_org ON documents(org_id, updated_at);
+
+        CREATE TABLE IF NOT EXISTS document_versions (
+          id TEXT PRIMARY KEY,
+          document_id TEXT NOT NULL,
+          version INTEGER NOT NULL,
+          body TEXT NOT NULL,
+          edited_by TEXT,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_doc_versions ON document_versions(document_id, version);
 
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1780,6 +1809,87 @@ export class ConsulDatabase {
     } else {
       const m = this.memoryFallbackStore.meetings.find(x => x.id === id);
       if (m) { Object.assign(m, patch, { updatedAt: now }); }
+    }
+  }
+
+  // --- Documents (company knowledge, versioned) ---
+
+  createDocument(id: string, orgId: string, title: string, kind: string, body: string, createdBy: string | null) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, title, kind, body, version: 1, createdBy, createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO documents (id, org_id, title, kind, body, version, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)`).run(id, orgId, title, kind, body, createdBy, now, now);
+      this.db.prepare(`INSERT INTO document_versions (id, document_id, version, body, edited_by, created_at)
+        VALUES (?, ?, 1, ?, ?, ?)`).run(`dv_${id}_1`, id, body, createdBy, now);
+    } else {
+      this.memoryFallbackStore.documents.push(row);
+      this.memoryFallbackStore.documentVersions.push({ id: `dv_${id}_1`, documentId: id, version: 1, body, editedBy: createdBy, createdAt: now });
+    }
+  }
+
+  getDocument(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM documents WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, title: r.title, kind: r.kind, body: r.body, version: r.version, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.documents.find(d => d.id === id);
+  }
+
+  listDocuments(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM documents WHERE org_id = ? ORDER BY updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, title: r.title, kind: r.kind, body: r.body, version: r.version, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.documents.filter(d => d.orgId === orgId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  updateDocument(id: string, patch: { title?: string; kind?: string; body?: string }, editedBy: string | null) {
+    const now = new Date().toISOString();
+    const doc = this.getDocument(id);
+    if (!doc) return;
+    const newVersion = doc.version + 1;
+    if (this.isNativeSqlite && this.db) {
+      const sets: string[] = ['version = ?', 'updated_at = ?']; const vals: any[] = [newVersion, now];
+      if (patch.title !== undefined) { sets.push('title = ?'); vals.push(patch.title); }
+      if (patch.kind !== undefined) { sets.push('kind = ?'); vals.push(patch.kind); }
+      if (patch.body !== undefined) { sets.push('body = ?'); vals.push(patch.body); }
+      vals.push(id);
+      this.db.prepare(`UPDATE documents SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+      this.db.prepare(`INSERT INTO document_versions (id, document_id, version, body, edited_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)`).run(`dv_${id}_${newVersion}_${Date.now()}`, id, newVersion, patch.body ?? doc.body, editedBy, now);
+    } else {
+      const d = this.memoryFallbackStore.documents.find(x => x.id === id)!;
+      Object.assign(d, patch, { version: newVersion, updatedAt: now });
+      this.memoryFallbackStore.documentVersions.push({ id: `dv_${id}_${newVersion}_${Date.now()}`, documentId: id, version: newVersion, body: patch.body ?? doc.body, editedBy, createdAt: now });
+    }
+  }
+
+  listDocumentVersions(documentId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM document_versions WHERE document_id = ? ORDER BY version DESC').all(documentId) as any[])
+        .map(r => ({ id: r.id, documentId: r.document_id, version: r.version, body: r.body, editedBy: r.edited_by, createdAt: r.created_at }));
+    }
+    return this.memoryFallbackStore.documentVersions.filter(v => v.documentId === documentId)
+      .sort((a, b) => b.version - a.version);
+  }
+
+  getDocumentVersion(documentId: string, version: number) {
+    const v = this.listDocumentVersions(documentId).find(x => x.version === version);
+    return v ? v.body : null;
+  }
+
+  deleteDocument(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM document_versions WHERE document_id = ?').run(id);
+      this.db.prepare('DELETE FROM documents WHERE id = ?').run(id);
+    } else {
+      const i = this.memoryFallbackStore.documents.findIndex(d => d.id === id);
+      if (i >= 0) this.memoryFallbackStore.documents.splice(i, 1);
+      for (let j = this.memoryFallbackStore.documentVersions.length - 1; j >= 0; j--) {
+        if (this.memoryFallbackStore.documentVersions[j].documentId === id) this.memoryFallbackStore.documentVersions.splice(j, 1);
+      }
     }
   }
 }

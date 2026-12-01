@@ -1479,6 +1479,81 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 });
 
 
+
+// --- Documents (company knowledge, versioned) ---
+const DOC_KINDS = ['doc', 'note', 'spec', 'plan', 'policy'];
+
+app.post('/api/v1/documents', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const title = String(req.body?.title || '').trim();
+    if (!title) return res.status(400).json({ error: 'Document title is required' });
+    const kind = String(req.body?.kind || 'doc').toLowerCase();
+    if (!DOC_KINDS.includes(kind)) return res.status(400).json({ error: `kind must be one of ${DOC_KINDS.join(', ')}` });
+    const id = `doc_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createDocument(id, orgId, title, kind, String(req.body?.body || ''), p.kind === 'user' ? p.userId : null);
+    res.status(201).json({ document: consulDb.getDocument(id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/documents', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const docs = consulDb.listDocuments(orgId).map(d => ({ ...d, body: d.body.slice(0, 500) }));
+    res.json({ documents: docs });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/documents/:id', (req: Request, res: Response) => {
+  try {
+    const doc = consulDb.getDocument(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found' });
+    if (!orgMemberOrService(req, res, doc.orgId)) return;
+    res.json({ document: doc, versions: consulDb.listDocumentVersions(doc.id).map(v => ({ version: v.version, editedBy: v.editedBy, createdAt: v.createdAt })) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/documents/:id/versions/:version', (req: Request, res: Response) => {
+  try {
+    const doc = consulDb.getDocument(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found' });
+    if (!orgMemberOrService(req, res, doc.orgId)) return;
+    const body = consulDb.getDocumentVersion(doc.id, Number(req.params.version));
+    if (body === null) return res.status(404).json({ error: 'Version not found' });
+    res.json({ documentId: doc.id, version: Number(req.params.version), body });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/documents/:id', (req: Request, res: Response) => {
+  try {
+    const doc = consulDb.getDocument(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found' });
+    const p = orgMemberOrService(req, res, doc.orgId);
+    if (!p) return;
+    const kind = req.body?.kind !== undefined ? String(req.body.kind).toLowerCase() : undefined;
+    if (kind && !DOC_KINDS.includes(kind)) return res.status(400).json({ error: `kind must be one of ${DOC_KINDS.join(', ')}` });
+    consulDb.updateDocument(doc.id, {
+      title: req.body?.title !== undefined ? String(req.body.title) : undefined,
+      kind,
+      body: req.body?.body !== undefined ? String(req.body.body) : undefined,
+    }, p.kind === 'user' ? p.userId : null);
+    res.json({ document: consulDb.getDocument(doc.id) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/documents/:id', (req: Request, res: Response) => {
+  try {
+    const doc = consulDb.getDocument(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Document not found' });
+    if (!orgMemberOrService(req, res, doc.orgId)) return;
+    consulDb.deleteDocument(doc.id);
+    res.json({ deleted: doc.id });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Meetings ---
 const MEETING_STATUSES = ['SCHEDULED', 'HELD', 'CANCELLED'];
 

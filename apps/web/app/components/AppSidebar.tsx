@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   CalendarDays,
+  FileText,
   UserCheck,
   Target,
   ShieldAlert,
   BrainCircuit,
   Layers,
-  FileText,
   PieChart,
   Lock,
   Cpu,
@@ -78,6 +78,7 @@ export default function AppSidebar() {
         { name: 'Goals', path: '/dashboard/goals', icon: CheckCircle2, tag: 'OKR' },
         { name: 'Risks', path: '/dashboard/risks', icon: ShieldAlert, tag: 'REG' },
         { name: 'Meetings', path: '/dashboard/meetings', icon: CalendarDays },
+        { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
       ],
     },
     {
