@@ -40,6 +40,9 @@ const port = process.env.PORT || 8080;
 const bindAddr = process.env.CONSUL_BIND_ADDR || '127.0.0.1';
 
 const corsOrigins = (process.env.CONSUL_CORS_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000').split(',');
+// User-facing links (invite accept, Stripe checkout return) must point at the
+// web app, not this API — override with CONSUL_WEB_URL in deployments.
+const webBaseUrl = (process.env.CONSUL_WEB_URL || corsOrigins[0]).replace(/\/$/, '');
 app.use(cors({ origin: corsOrigins }));
 // Stripe webhook needs the raw body for signature verification — mount the
 // raw parser on that path alone, before the JSON parser consumes it.
@@ -1174,8 +1177,7 @@ app.post('/api/v1/orgs/:orgId/invites', async (req: Request, res: Response) => {
     const expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
     consulDb.createInvite(token, req.params.orgId, email, role, p.kind === 'user' ? p.userId : null, expiresAt);
     const org = consulDb.getOrg(req.params.orgId);
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const acceptUrl = `${baseUrl}/invite/${token}`;
+    const acceptUrl = `${webBaseUrl}/invite/${token}`;
     // Fire-and-forget email when RESEND_API_KEY is configured; the token
     // and link are always returned so paste-based acceptance always works.
     const mail = sendInviteEmail(email, org?.name || req.params.orgId, role, acceptUrl)
@@ -1786,8 +1788,7 @@ app.post('/api/v1/billing/checkout', async (req: Request, res: Response) => {
     const plan = consulDb.getPlan(String(req.body?.planCode || ''));
     if (!plan) return res.status(400).json({ error: 'Unknown plan code' });
     const seats = Math.max(1, Math.min(plan.seatLimit, Number(req.body?.seats) || 1));
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const session = await createCheckoutSession(orgId, plan.code, seats, baseUrl);
+    const session = await createCheckoutSession(orgId, plan.code, seats, webBaseUrl);
     res.json({ checkoutUrl: session.url, sessionId: session.id });
   } catch (err: any) { res.status(502).json({ error: err.message }); }
 });
@@ -1800,8 +1801,7 @@ app.post('/api/v1/billing/portal', async (req: Request, res: Response) => {
     const orgId = String(req.body?.orgId || 'local');
     const p = orgMemberOrService(req, res, orgId);
     if (!p) return;
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
-    const session = await createPortalSession(orgId, baseUrl);
+    const session = await createPortalSession(orgId, webBaseUrl);
     res.json({ portalUrl: session.url });
   } catch (err: any) { res.status(502).json({ error: err.message }); }
 });
