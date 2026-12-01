@@ -626,6 +626,31 @@ export class ConsulDatabase {
 
         CREATE INDEX IF NOT EXISTS idx_subs_org ON subscriptions(org_id);
 
+        CREATE TABLE IF NOT EXISTS skill_versions (
+          id TEXT PRIMARY KEY,
+          skill_id TEXT NOT NULL,
+          version INTEGER NOT NULL,
+          content TEXT NOT NULL,
+          edited_by TEXT,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_skill_versions ON skill_versions(skill_id, version);
+
+        CREATE TABLE IF NOT EXISTS agent_configs (
+          agent_key TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          provider TEXT,
+          model TEXT,
+          max_calls_per_run INTEGER,
+          max_tokens_per_run INTEGER,
+          monthly_token_budget INTEGER,
+          permissions_json TEXT,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_agent_configs_org ON agent_configs(org_id);
+
         CREATE TABLE IF NOT EXISTS usage_meters (
           org_id TEXT NOT NULL,
           period TEXT NOT NULL,
@@ -761,7 +786,7 @@ export class ConsulDatabase {
     return this.memoryFallbackStore.decisions.find(d => d.id === id);
   }
 
-  logTokenSpend(telemetry: { provider: string; model: string; tokensUsed: number; costUSD: number; orgId?: string }) {
+  logTokenSpend(telemetry: { provider: string; model: string; tokensUsed: number; costUSD: number; orgId?: string; agentKey?: string }) {
     const row: TokenTelemetryRow = {
       id: `tok_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       timestamp: new Date().toISOString(),
@@ -785,6 +810,10 @@ export class ConsulDatabase {
     this.incrementUsage(orgId, 'tokens', telemetry.tokensUsed);
     this.incrementUsage(orgId, 'ai_calls', 1);
     this.incrementUsage(orgId, 'ai_cost_usd', telemetry.costUSD);
+    if (telemetry.agentKey) {
+      this.incrementUsage(orgId, `agent:${telemetry.agentKey}:tokens`, telemetry.tokensUsed);
+      this.incrementUsage(orgId, `agent:${telemetry.agentKey}:calls`, 1);
+    }
   }
 
   getTokenTelemetrySummary() {
@@ -2114,6 +2143,105 @@ export class ConsulDatabase {
       cur.value += amount; cur.updatedAt = now;
       (this as any)._memUsage.set(key, cur);
     }
+  }
+
+  // --- Skill versions (markdown workforce versioning) ---
+
+  recordSkillVersion(skillId: string, content: string, editedBy: string | null) {
+    const now = new Date().toISOString();
+    const nextVersion = (this.listSkillVersions(skillId)[0]?.version || 0) + 1;
+    const id = `skv_${skillId}_${nextVersion}_${Date.now()}`;
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO skill_versions (id, skill_id, version, content, edited_by, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
+        .run(id, skillId, nextVersion, content, editedBy, now);
+    } else {
+      if (!(this as any)._memSkillVersions) (this as any)._memSkillVersions = [];
+      (this as any)._memSkillVersions.push({ id, skillId, version: nextVersion, content, editedBy, createdAt: now });
+    }
+    return nextVersion;
+  }
+
+  listSkillVersions(skillId: string): { id: string; skillId: string; version: number; content: string; editedBy: string | null; createdAt: string }[] {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM skill_versions WHERE skill_id = ? ORDER BY version DESC').all(skillId) as any[])
+        .map(r => ({ id: r.id, skillId: r.skill_id, version: r.version, content: r.content, editedBy: r.edited_by, createdAt: r.created_at }));
+    }
+    return ((this as any)._memSkillVersions || []).filter((v: any) => v.skillId === skillId)
+      .sort((a: any, b: any) => b.version - a.version);
+  }
+
+  getSkillVersion(skillId: string, version: number) {
+    return this.listSkillVersions(skillId).find(v => v.version === version);
+  }
+
+  // --- Agent configs (model routing + budgets + permissions) ---
+
+  private static readonly AGENT_CONFIG_MERGE = true;
+
+  getAgentConfig(agentKey: string, orgId = 'local') {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM agent_configs WHERE agent_key = ? AND org_id = ?').get(agentKey, orgId) as any;
+      return r ? this.mapAgentConfig(r) : undefined;
+    }
+    return (this as any)._memAgentConfigs?.get?.(`${orgId}|${agentKey}`);
+  }
+
+  private mapAgentConfig(r: any) {
+    return { agentKey: r.agent_key, orgId: r.org_id, provider: r.provider, model: r.model,
+      maxCallsPerRun: r.max_calls_per_run, maxTokensPerRun: r.max_tokens_per_run,
+      monthlyTokenBudget: r.monthly_token_budget,
+      permissions: r.permissions_json ? JSON.parse(r.permissions_json) : null,
+      updatedAt: r.updated_at };
+  }
+
+  upsertAgentConfig(agentKey: string, orgId: string, fields: { provider?: string | null; model?: string | null; maxCallsPerRun?: number | null; maxTokensPerRun?: number | null; monthlyTokenBudget?: number | null; permissions?: any }) {
+    const now = new Date().toISOString();
+    const existing = this.getAgentConfig(agentKey, orgId);
+    const merged = {
+      provider: fields.provider !== undefined ? fields.provider : existing?.provider ?? null,
+      model: fields.model !== undefined ? fields.model : existing?.model ?? null,
+      maxCallsPerRun: fields.maxCallsPerRun !== undefined ? fields.maxCallsPerRun : existing?.maxCallsPerRun ?? null,
+      maxTokensPerRun: fields.maxTokensPerRun !== undefined ? fields.maxTokensPerRun : existing?.maxTokensPerRun ?? null,
+      monthlyTokenBudget: fields.monthlyTokenBudget !== undefined ? fields.monthlyTokenBudget : existing?.monthlyTokenBudget ?? null,
+      permissions: fields.permissions !== undefined ? fields.permissions : existing?.permissions ?? null,
+    };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO agent_configs (agent_key, org_id, provider, model, max_calls_per_run, max_tokens_per_run, monthly_token_budget, permissions_json, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(agent_key) DO UPDATE SET provider = excluded.provider, model = excluded.model,
+          max_calls_per_run = excluded.max_calls_per_run, max_tokens_per_run = excluded.max_tokens_per_run,
+          monthly_token_budget = excluded.monthly_token_budget, permissions_json = excluded.permissions_json, updated_at = excluded.updated_at`)
+        .run(agentKey, orgId, merged.provider, merged.model, merged.maxCallsPerRun, merged.maxTokensPerRun, merged.monthlyTokenBudget,
+          merged.permissions ? JSON.stringify(merged.permissions) : null, now);
+    } else {
+      if (!(this as any)._memAgentConfigs) (this as any)._memAgentConfigs = new Map();
+      (this as any)._memAgentConfigs.set(`${orgId}|${agentKey}`, { agentKey, orgId, ...merged, updatedAt: now });
+    }
+    return this.getAgentConfig(agentKey, orgId);
+  }
+
+  listAgentConfigs(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM agent_configs WHERE org_id = ?').all(orgId) as any[]).map(r => this.mapAgentConfig(r));
+    }
+    const out: any[] = [];
+    if ((this as any)._memAgentConfigs) {
+      for (const v of (this as any)._memAgentConfigs.values()) if (v.orgId === orgId) out.push(v);
+    }
+    return out;
+  }
+
+  deleteAgentConfig(agentKey: string, orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM agent_configs WHERE agent_key = ? AND org_id = ?').run(agentKey, orgId);
+    } else {
+      (this as any)._memAgentConfigs?.delete?.(`${orgId}|${agentKey}`);
+    }
+  }
+
+  agentMonthlyTokensUsed(agentKey: string, orgId: string): number {
+    const usage = this.getUsage(orgId).find(u => u.metric === `agent:${agentKey}:tokens`);
+    return usage?.value || 0;
   }
 
   getUsage(orgId: string, period?: string): { metric: string; value: number }[] {

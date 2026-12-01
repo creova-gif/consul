@@ -819,8 +819,12 @@ app.put('/api/v1/orchestrator/skills/:id', (req: Request, res: Response) => {
     if (!content) {
       return res.status(400).json({ error: 'Missing markdown content' });
     }
+    const prevContent = orchestratorService.getSovereignSkillContent(req.params.id);
+    const editedBy = (res.locals.principal as any)?.kind === 'user' ? (res.locals.principal as any).userId : null;
+    if (prevContent) consulDb.recordSkillVersion(req.params.id, prevContent, editedBy);
     orchestratorService.updateSovereignSkillContent(req.params.id, content);
-    res.json({ success: true, skillId: req.params.id });
+    const newVersion = consulDb.recordSkillVersion(req.params.id, content, editedBy);
+    res.json({ success: true, skillId: req.params.id, version: newVersion });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1482,6 +1486,42 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+
+// --- Agent configs: model routing, budgets, permissions ---
+app.get('/api/v1/agents/configs', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ configs: consulDb.listAgentConfigs(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.put('/api/v1/agents/configs/:agentKey', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const cfg = consulDb.upsertAgentConfig(req.params.agentKey, orgId, {
+      provider: req.body?.provider,
+      model: req.body?.model,
+      maxCallsPerRun: req.body?.maxCallsPerRun,
+      maxTokensPerRun: req.body?.maxTokensPerRun,
+      monthlyTokenBudget: req.body?.monthlyTokenBudget,
+      permissions: req.body?.permissions,
+    });
+    res.json({ config: cfg });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/agents/configs/:agentKey', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    consulDb.deleteAgentConfig(req.params.agentKey, orgId);
+    res.json({ deleted: req.params.agentKey });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
 
 // --- Billing: plans, subscriptions, usage metering ---
 app.get('/api/v1/billing/plans', (_req: Request, res: Response) => {

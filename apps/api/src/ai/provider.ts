@@ -45,6 +45,20 @@ export class AIProviderService {
   }
 
   async complete(messages: AIMessage[], options: AICompletionOptions = {}): Promise<AICompletionResult> {
+    // Per-agent budget + token clamp (B30)
+    if (options.agentKey) {
+      const orgId = options.orgId || 'local';
+      const cfg = consulDb.getAgentConfig(options.agentKey, orgId);
+      if (cfg?.monthlyTokenBudget != null) {
+        const used = consulDb.agentMonthlyTokensUsed(options.agentKey, orgId);
+        if (used >= cfg.monthlyTokenBudget) {
+          throw new Error(`Agent "${options.agentKey}" monthly token budget exhausted (${used}/${cfg.monthlyTokenBudget}). Raise the budget in agent config.`);
+        }
+      }
+      if (cfg?.maxTokensPerRun != null) {
+        options = { ...options, maxTokens: Math.min(options.maxTokens ?? cfg.maxTokensPerRun, cfg.maxTokensPerRun) };
+      }
+    }
     const provider = options.provider || this.defaultProvider;
     let result: AICompletionResult;
 
@@ -78,6 +92,7 @@ export class AIProviderService {
       tokensUsed: tokens,
       costUSD,
       orgId: options.orgId,
+      agentKey: options.agentKey,
     });
 
     return result;

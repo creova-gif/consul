@@ -12,6 +12,7 @@ export interface AICompletionOptions {
   maxTokens?: number;
   responseFormat?: 'json' | 'text';
   orgId?: string;
+  agentKey?: string;
 }
 
 export interface AICompletionResult {

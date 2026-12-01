@@ -48,8 +48,8 @@ Ordered by (a) security/dishonesty debt, (b) foundational dependencies, (c) dire
 
 ## P5 — Agent architecture depth
 
-- [ ] **B29 Versioned agent roles** — `agent_roles(name,version,definition_md,permissions_json)`; skills get versions (edit creates new version).
-- [ ] **B30 Per-agent model config + budgets** — `agent_config(agent,provider,model,max_calls,max_tokens)`; enforce in ModelGateway (per-run budget exists; extend per-agent).
+- [x] **B29 Versioned agent roles** (skill_versions snapshots on every PUT; agent_configs for role-level provider/model/permissions) — `agent_roles(name,version,definition_md,permissions_json)`; skills get versions (edit creates new version).
+- [~] **B30 Per-agent model config + budgets** (agent_configs + monthly budget enforcement + per-run token clamp in provider.complete; enforcement activates when callers pass agentKey — wiring run→agentKey remains) — `agent_config(agent,provider,model,max_calls,max_tokens)`; enforce in ModelGateway (per-run budget exists; extend per-agent).
 - [ ] **B31 Artifact versioning** — `artifacts(run,kind,version,content)`; deliverables show version history.
 - [ ] **B32 Workspace handoffs** — agent→agent context handoff records in run_events (partially exists via delegations — formalize).
 
