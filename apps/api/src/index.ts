@@ -1481,6 +1481,78 @@ app.patch('/api/v1/risks/:id', (req: Request, res: Response) => {
 
 
 
+
+// --- Financial plans (explicit assumptions → computed projection) ---
+interface PlanAssumptions {
+  startingRevenue: number; monthlyGrowthPct: number; grossMarginPct: number;
+  monthlyOpex: number; startingCash: number; months: number;
+}
+
+function projectPlan(a: PlanAssumptions) {
+  const rows: any[] = [];
+  let revenue = a.startingRevenue;
+  let cash = a.startingCash;
+  for (let m = 1; m <= a.months; m++) {
+    revenue = m === 1 ? a.startingRevenue : revenue * (1 + a.monthlyGrowthPct / 100);
+    const grossProfit = revenue * (a.grossMarginPct / 100);
+    const net = grossProfit - a.monthlyOpex;
+    cash += net;
+    rows.push({ month: m, revenue: Math.round(revenue * 100) / 100, grossProfit: Math.round(grossProfit * 100) / 100, net: Math.round(net * 100) / 100, cash: Math.round(cash * 100) / 100 });
+  }
+  return rows;
+}
+
+function validAssumptions(body: any): PlanAssumptions | null {
+  const n = (v: any) => typeof v === 'number' && isFinite(v);
+  const a: PlanAssumptions = {
+    startingRevenue: Number(body?.startingRevenue), monthlyGrowthPct: Number(body?.monthlyGrowthPct ?? 0),
+    grossMarginPct: Number(body?.grossMarginPct ?? 0), monthlyOpex: Number(body?.monthlyOpex ?? 0),
+    startingCash: Number(body?.startingCash ?? 0), months: Number(body?.months ?? 12),
+  };
+  if (![a.startingRevenue, a.monthlyGrowthPct, a.grossMarginPct, a.monthlyOpex, a.startingCash, a.months].every(n)) return null;
+  if (a.months < 1 || a.months > 60 || a.grossMarginPct < 0 || a.grossMarginPct > 100 || a.monthlyGrowthPct < -100) return null;
+  return a;
+}
+
+app.post('/api/v1/finance/plans', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.body?.orgId || 'local');
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Plan name is required' });
+    const a = validAssumptions(req.body);
+    if (!a) return res.status(400).json({ error: 'Invalid assumptions — need numeric startingRevenue, monthlyGrowthPct, grossMarginPct (0-100), monthlyOpex, startingCash, months (1-60)' });
+    const id = `plan_${crypto.randomBytes(8).toString('hex')}`;
+    consulDb.createFinancialPlan(id, orgId, name, JSON.stringify(a), JSON.stringify(projectPlan(a)), p.kind === 'user' ? p.userId : null);
+    res.status(201).json({ plan: consulDb.getFinancialPlan(id), projection: projectPlan(a) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/finance/plans', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const plans = consulDb.listFinancialPlans(orgId).map(p => ({
+      ...p,
+      assumptions: JSON.parse(p.assumptionsJson),
+      projection: JSON.parse(p.projectionJson),
+      assumptionsJson: undefined, projectionJson: undefined,
+    }));
+    res.json({ plans });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/finance/plans/:id', (req: Request, res: Response) => {
+  try {
+    const plan = consulDb.getFinancialPlan(req.params.id);
+    if (!plan) return res.status(404).json({ error: 'Plan not found' });
+    if (!orgMemberOrService(req, res, plan.orgId)) return;
+    consulDb.deleteFinancialPlan(plan.id);
+    res.json({ deleted: plan.id });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Research workspace ---
 const RESEARCH_KINDS = ['market', 'competitor', 'customer', 'technology', 'regulatory', 'other'];
 const RESEARCH_CONFIDENCE = ['LOW', 'MEDIUM', 'HIGH'];

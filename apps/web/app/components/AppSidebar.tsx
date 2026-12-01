@@ -8,6 +8,7 @@ import {
   CalendarDays,
   FileText,
   Telescope,
+  TrendingUp,
   UserCheck,
   Target,
   ShieldAlert,
@@ -81,6 +82,7 @@ export default function AppSidebar() {
         { name: 'Meetings', path: '/dashboard/meetings', icon: CalendarDays },
         { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
         { name: 'Research', path: '/dashboard/research', icon: Telescope },
+        { name: 'Finance', path: '/dashboard/finance', icon: TrendingUp },
       ],
     },
     {

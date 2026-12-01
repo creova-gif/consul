@@ -157,6 +157,7 @@ export class ConsulDatabase {
     documents: { id: string; orgId: string; title: string; kind: string; body: string; version: number; createdBy: string | null; createdAt: string; updatedAt: string }[];
     documentVersions: { id: string; documentId: string; version: number; body: string; editedBy: string | null; createdAt: string }[];
     researchItems: { id: string; orgId: string; topic: string; kind: string; query: string | null; findings: string | null; sourceUrl: string | null; confidence: string; status: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
+    financialPlans: { id: string; orgId: string; name: string; assumptionsJson: string; projectionJson: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
   } = {
     decisions: [],
     proposals: [],
@@ -192,6 +193,7 @@ export class ConsulDatabase {
     documents: [],
     documentVersions: [],
     researchItems: [],
+    financialPlans: [],
   };
 
   constructor() {
@@ -589,6 +591,19 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_research_org ON research_items(org_id, updated_at);
+
+        CREATE TABLE IF NOT EXISTS financial_plans (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          name TEXT NOT NULL,
+          assumptions_json TEXT NOT NULL,
+          projection_json TEXT NOT NULL,
+          created_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_finplans_org ON financial_plans(org_id, updated_at);
 
         CREATE TABLE IF NOT EXISTS session_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1958,6 +1973,45 @@ export class ConsulDatabase {
     } else {
       const r = this.memoryFallbackStore.researchItems.find(x => x.id === id);
       if (r) { Object.assign(r, patch, { updatedAt: now }); }
+    }
+  }
+
+  // --- Financial plans ---
+
+  createFinancialPlan(id: string, orgId: string, name: string, assumptionsJson: string, projectionJson: string, createdBy: string | null) {
+    const now = new Date().toISOString();
+    const row = { id, orgId, name, assumptionsJson, projectionJson, createdBy, createdAt: now, updatedAt: now };
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO financial_plans (id, org_id, name, assumptions_json, projection_json, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(id, orgId, name, assumptionsJson, projectionJson, createdBy, now, now);
+    } else {
+      this.memoryFallbackStore.financialPlans.push(row);
+    }
+  }
+
+  getFinancialPlan(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT * FROM financial_plans WHERE id = ?').get(id) as any;
+      return r ? { id: r.id, orgId: r.org_id, name: r.name, assumptionsJson: r.assumptions_json, projectionJson: r.projection_json, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at } : undefined;
+    }
+    return this.memoryFallbackStore.financialPlans.find(x => x.id === id);
+  }
+
+  listFinancialPlans(orgId: string) {
+    if (this.isNativeSqlite && this.db) {
+      return (this.db.prepare('SELECT * FROM financial_plans WHERE org_id = ? ORDER BY updated_at DESC').all(orgId) as any[])
+        .map(r => ({ id: r.id, orgId: r.org_id, name: r.name, assumptionsJson: r.assumptions_json, projectionJson: r.projection_json, createdBy: r.created_by, createdAt: r.created_at, updatedAt: r.updated_at }));
+    }
+    return this.memoryFallbackStore.financialPlans.filter(x => x.orgId === orgId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  deleteFinancialPlan(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM financial_plans WHERE id = ?').run(id);
+    } else {
+      const i = this.memoryFallbackStore.financialPlans.findIndex(x => x.id === id);
+      if (i >= 0) this.memoryFallbackStore.financialPlans.splice(i, 1);
     }
   }
 }
