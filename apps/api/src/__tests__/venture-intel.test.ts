@@ -129,7 +129,7 @@ test('benchmarks: opt-in contributions, k-anonymity suppression', () => {
   consulDb.upsertBenchmarkContribution('bench4', period, JSON.stringify({ hypothesesTotal: 5, validatedRate: 0.8 }));
   const many = vi.cohortBenchmarks(period);
   assert.equal(many.sufficient, true);
-  assert.equal(many.stats.hypothesesTotal.n, 5);
+  assert.equal(many.stats!.hypothesesTotal.n, 5);
 
   // contribution payload contains only aggregates — no statements/names
   const c = vi.benchmarkContribution('org1');
