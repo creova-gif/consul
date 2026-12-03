@@ -44,6 +44,7 @@ export default function IntelPage() {
   const [entityName, setEntityName] = useState('');
   const [entityKind, setEntityKind] = useState('customer');
   const [showGraph, setShowGraph] = useState(false);
+  const [runningPb, setRunningPb] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
@@ -297,9 +298,25 @@ export default function IntelPage() {
           <div className="text-[11px] font-mono uppercase tracking-wider text-consul-muted mb-2">Playbooks</div>
           <div className="flex flex-wrap gap-1.5">
             {playbooks.map(pb => (
-              <span key={pb.id} className="cds-tag cds-tag--agent text-[10px] font-mono px-2 py-1 rounded border">
-                {pb.name}{pb.industry ? ` · ${pb.industry}` : ''}
-              </span>
+              <button key={pb.id} disabled={runningPb !== null || pb.status !== 'AVAILABLE'}
+                onClick={async () => {
+                  const focus = window.prompt(`Run "${pb.name}" — optional focus (blank = full playbook):`);
+                  if (focus === null) return;
+                  setRunningPb(pb.id);
+                  try {
+                    const res = await apiFetch(`/api/v1/playbooks/${pb.id}/run`, {
+                      method: 'POST', headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ orgId: 'local', focus: focus || undefined }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) { setError(data.error); return; }
+                    window.alert(`Run complete${data.simulated ? ' (simulated provider)' : ''}\n\n${String(data.output?.executiveBriefing || '').slice(0, 400)}`);
+                    await load();
+                  } finally { setRunningPb(null); }
+                }}
+                className="cds-tag cds-tag--agent text-[10px] font-mono px-2 py-1 rounded border hover:border-consul-attested disabled:opacity-50">
+                {runningPb === pb.id ? 'running…' : pb.name}{pb.industry ? ` · ${pb.industry}` : ''}
+              </button>
             ))}
           </div>
         </div>

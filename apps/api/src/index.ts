@@ -1042,10 +1042,12 @@ app.post('/api/v1/executions', (req: Request, res: Response) => {
       actionPayload: req.body?.actionPayload, hypothesisId: req.body?.hypothesisId,
       createdBy: p.kind === 'user' ? p.userId : undefined,
     });
-    // Consequential money movement is gated by the HITL vault — the execution
-    // stays PENDING_APPROVAL until the vault action collects signatures.
-    if (row.kind === 'charge') {
-      const amount = Number((row.action_payload_json ? JSON.parse(row.action_payload_json) : {}).amountUsd) || undefined;
+    // Externally consequential actions are gated by the HITL vault — the
+    // execution stays PENDING_APPROVAL until the vault action collects
+    // signatures. 'charge' additionally carries a USD amount for dual-sig.
+    if (['charge', 'email', 'publish', 'post', 'api_call'].includes(row.kind)) {
+      const payload = row.action_payload_json ? JSON.parse(row.action_payload_json) : {};
+      const amount = row.kind === 'charge' ? (Number(payload.amountUsd) || undefined) : undefined;
       const action = cryptographicApprovalVault.createActionRequest({
         actionType: 'GENERAL_ACTION',
         startupId: orgId,
@@ -1053,7 +1055,7 @@ app.post('/api/v1/executions', (req: Request, res: Response) => {
         beneficiaryDetails: row.recommendation,
         amountUSD: amount,
         generatedByAgent: 'VentureIntel',
-        agentEvaluationSummary: `Recommended execution ${row.id} (${row.kind}) — requires explicit founder approval before any funds move.`,
+        agentEvaluationSummary: `Recommended execution ${row.id} (${row.kind}) — requires explicit founder approval before it touches the outside world.`,
         verifiableEvidenceProof: row.action_payload_json,
       });
       consulDb.updateExecution(row.id, { approval_id: action.actionId });
@@ -1078,6 +1080,19 @@ app.post('/api/v1/executions/:id/result', (req: Request, res: Response) => {
     if (!orgMemberOrService(req, res, orgId)) return;
     const status = String(req.body?.status || '').toUpperCase();
     if (!['EXECUTED', 'FAILED', 'REJECTED'].includes(status)) return res.status(400).json({ error: 'status must be EXECUTED, FAILED or REJECTED' });
+    const existing = consulDb.getExecution(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Execution not found' });
+    // Vault-linked executions cannot claim EXECUTED until the vault action
+    // has collected its required signatures — the ledger stays honest.
+    if (status === 'EXECUTED' && existing.approval_id) {
+      const vaultAction = cryptographicApprovalVault.getAction(existing.approval_id);
+      if (!vaultAction || vaultAction.status !== 'APPROVED') {
+        return res.status(409).json({
+          error: `Vault approval required — action ${existing.approval_id} is ${vaultAction?.status || 'missing'}, not APPROVED`,
+          approvalId: existing.approval_id,
+        });
+      }
+    }
     const row = ventureIntel.recordExecutionResult(req.params.id, orgId, {
       status: status as 'EXECUTED' | 'FAILED' | 'REJECTED',
       resultPayload: req.body?.result, approvalId: req.body?.approvalId,
@@ -1126,6 +1141,61 @@ app.patch('/api/v1/playbooks/:id', (req: Request, res: Response) => {
     if (req.body?.skillId !== undefined) patch.skill_id = req.body.skillId;
     consulDb.updateVenturePlaybook(req.params.id, patch);
     res.json({ playbooks: consulDb.listVenturePlaybooks(orgId) });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+// Execute a playbook as a durable resolver run; results compound into the
+// knowledge graph and (when linked) hypothesis evidence.
+app.post('/api/v1/playbooks/:id/run', async (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const pb = consulDb.listVenturePlaybooks(orgId).find(x => x.id === req.params.id);
+    if (!pb) return res.status(404).json({ error: 'Playbook not found' });
+    if (pb.status !== 'AVAILABLE') return res.status(400).json({ error: `Playbook is ${pb.status}` });
+
+    const hypothesisId = req.body?.hypothesisId ? String(req.body.hypothesisId) : undefined;
+    const focus = req.body?.focus ? String(req.body.focus).trim() : '';
+    const goal = [
+      `Execute the "${pb.name}" playbook.`,
+      pb.description ? `Playbook scope: ${pb.description}` : '',
+      pb.skill_id ? `Primary skill: ${pb.skill_id}` : '',
+      focus ? `Founder focus for this run: ${focus}` : '',
+      ventureIntel.ventureDigest(orgId),
+    ].filter(Boolean).join('\n');
+
+    const spec = resolverRunSpec({ founderGoal: goal, startupContext: req.body?.startupContext },
+      (req.body?.provider || process.env.AI_PROVIDER || 'simulation') as AIProviderType, 'research');
+    const submitted = await localBackend.submit(spec);
+    const run = await waitForRun(submitted.runId, 120_000);
+
+    if (run.status !== 'DONE') {
+      return res.status(run.status === 'FAILED' || run.status === 'CANCELLED' ? 500 : 202)
+        .json({ runId: run.runId, status: run.status, error: run.error });
+    }
+
+    const output = run.output as any;
+    const briefing = String(output?.executiveBriefing || output?.primaryStrategicObjective || `Playbook ${pb.name} completed`).slice(0, 500);
+    const entity = ventureIntel.createEntity(orgId, {
+      kind: 'document', name: `${pb.name} — run ${run.runId.slice(0, 12)}`,
+      payload: { playbookId: pb.id, runId: run.runId, briefing, simulated: run.simulated },
+      source: 'agent', refType: 'run', refId: run.runId,
+    });
+
+    let evidence = null;
+    if (hypothesisId) {
+      const hyp = consulDb.getHypothesis(hypothesisId);
+      if (hyp && hyp.org_id === orgId) {
+        evidence = ventureIntel.createEvidence(orgId, {
+          hypothesisId, observation: briefing, stance: 'neutral',
+          payload: { playbookId: pb.id, runId: run.runId, simulated: run.simulated },
+          createdBy: p.kind === 'user' ? p.userId : undefined,
+        });
+      }
+    }
+
+    res.json({ runId: run.runId, output, entity: entity.id, evidence: evidence?.id ?? null, simulated: run.simulated });
   } catch (err: any) { res.status(400).json({ error: err.message }); }
 });
 
