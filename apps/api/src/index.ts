@@ -1213,7 +1213,13 @@ app.get('/api/v1/intel/metrics', (req: Request, res: Response) => {
   try {
     const orgId = orgIdFrom(req);
     if (!orgMemberOrService(req, res, orgId)) return;
-    res.json({ metrics: ventureIntel.ventureMetrics(orgId) });
+    const metrics = ventureIntel.ventureMetrics(orgId);
+    // Daily snapshot — metrics compound into a trend over time.
+    const today = new Date().toISOString().slice(0, 10);
+    consulDb.upsertIntelSnapshot(orgId, today, JSON.stringify(metrics));
+    const trend = consulDb.listIntelSnapshots(orgId, 30)
+      .map(r => ({ date: r.date, ...JSON.parse(r.metrics_json) }));
+    res.json({ metrics, trend });
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 

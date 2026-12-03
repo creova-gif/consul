@@ -161,6 +161,12 @@ export interface VenturePlaybookRow {
   created_at: string; updated_at: string;
 }
 
+export interface IntelSnapshotRow {
+  org_id: string;
+  date: string;
+  metrics_json: string;
+}
+
 export class ConsulDatabase {
   private dbPath: string;
   private db: any = null;
@@ -170,6 +176,7 @@ export class ConsulDatabase {
     proposals: ProposalEvaluationRow[];
     standups: StandupLogRow[];
     telemetry: TokenTelemetryRow[];
+    intelSnapshots: IntelSnapshotRow[];
     byok: Record<string, { provider: string; masked: string; encrypted?: string; isActive: boolean }>;
     vault: Record<string, VaultActionRow>;
     runs: Map<string, RunRow>;
@@ -214,6 +221,7 @@ export class ConsulDatabase {
     proposals: [],
     standups: [],
     telemetry: [],
+    intelSnapshots: [] as IntelSnapshotRow[],
     byok: {},
     vault: {},
     runs: new Map(),
@@ -907,6 +915,13 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_playbooks_org ON venture_playbooks(org_id, industry);
+
+        CREATE TABLE IF NOT EXISTS intel_snapshots (
+          org_id TEXT NOT NULL,
+          date TEXT NOT NULL,
+          metrics_json TEXT NOT NULL,
+          PRIMARY KEY (org_id, date)
+        );
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -3053,6 +3068,28 @@ export class ConsulDatabase {
       const p = this.memoryFallbackStore.venturePlaybooks.find(x => x.id === id);
       if (p) Object.assign(p, patch, { updated_at: now });
     }
+  }
+
+  upsertIntelSnapshot(orgId: string, date: string, metricsJson: string) {
+    if (!this.db) {
+      const i = this.memoryFallbackStore.intelSnapshots.findIndex(r => r.org_id === orgId && r.date === date);
+      const row = { org_id: orgId, date, metrics_json: metricsJson };
+      if (i >= 0) this.memoryFallbackStore.intelSnapshots[i] = row;
+      else this.memoryFallbackStore.intelSnapshots.push(row);
+      return;
+    }
+    this.db.prepare(`INSERT INTO intel_snapshots (org_id, date, metrics_json) VALUES (?, ?, ?)
+      ON CONFLICT(org_id, date) DO UPDATE SET metrics_json = excluded.metrics_json`)
+      .run(orgId, date, metricsJson);
+  }
+
+  listIntelSnapshots(orgId: string, limit = 90): IntelSnapshotRow[] {
+    if (!this.db) {
+      return this.memoryFallbackStore.intelSnapshots
+        .filter(r => r.org_id === orgId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
+    }
+    return this.db.prepare('SELECT * FROM intel_snapshots WHERE org_id = ? ORDER BY date DESC LIMIT ?')
+      .all(orgId, limit) as IntelSnapshotRow[];
   }
 }
 
