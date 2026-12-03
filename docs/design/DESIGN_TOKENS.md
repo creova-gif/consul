@@ -1,61 +1,71 @@
 # CDS Design Tokens — Consul Design System v1.0
 
-Single authoritative token set. Values marked **Paper** were extracted
-from the approved file's computed styles on 2026-11-27; values marked
-**CDS-derived** are system extensions proposed by CDS (pending design
-review, not Paper-extracted).
+Single authoritative token set — one paper register across product, site,
+and documents. Values were extracted from the approved Paper file
+`01M7WNTK8H4ARFAEGSBVM306D6` (REV B, board 02 — Color).
 
 Machine-readable source of truth: `apps/web/brand/tokens.json`.
 CSS binding: `apps/web/app/globals.css` (`--consul-*`).
 Tailwind binding: `apps/web/tailwind.config.js` (`consul.*`).
 
-## Night register — surfaces (Paper, board 02 OBSIDIAN RAMP)
+## Paper register — surfaces
 
 | Token | CSS var | Value | Role |
 |---|---|---|---|
-| `consul-void` | `--consul-void` | `#08090D` | Root viewport |
-| `consul-ground` | `--consul-ground` | `#0B0D12` | Navigation, side rails |
-| `consul-panel` | `--consul-panel` | `#12151D` | Cards, modals, palette |
-| `consul-raised` | `--consul-raised` | `#1A1E28` | Inputs, dropdowns, hover |
-| `consul-hairline` | `--consul-hairline` | `#23262F` | Borders, dividers |
+| `consul-void` | `--consul-void` | `#F7F5F0` | Root viewport (warm paper) |
+| `consul-ground` | `--consul-ground` | `#F7F5F0` | Navigation, side rails |
+| `consul-panel` | `--consul-panel` | `#FFFFFF` | Cards, modals, palette |
+| `consul-raised` | `--consul-raised` | `#ECE8DF` | Inputs, dropdowns, sunk wells |
+| `consul-hairline` | `--consul-hairline` | `#DEDACF` | Borders, dividers |
+| `consul-grid` | `--consul-grid` | `#E7E3D8` | Engineering grid lines |
 
-## Ink ramp (Paper, board 02)
+## Ink ramp
 
 | Token | Value | Role |
 |---|---|---|
-| `consul-muted` | `#8A8D98` | Captions, inactive labels |
-| `consul-secondary` | `#C9CBD4` | Body text on obsidian |
-| `consul-ink` | `#F2F1EC` | Primary text ("paper-ink" on board) |
+| `consul-muted` | `#6B6459` | Captions, inactive labels |
+| `consul-secondary` | `#6B6459` | Secondary text (same warm gray as muted) |
+| `consul-ink` | `#1B1A17` | Primary text, display ink |
 
-## Lifecycle semantics (Paper, board 02 THE CONTRACT)
+## Lifecycle semantics — THE CONTRACT
 
 | Token | Value | Contract |
 |---|---|---|
-| `consul-attested` | `#22D3EE` | Signed / verified / cited — only when proof exists |
-| `consul-pending` | `#F59E0B` | Queued for signature — unsigned, not "warning" |
-| `consul-rejected` | `#FB7185` | Denied / failed / breached |
-| `consul-settled` | `#34D399` | Fully signed + executed — terminal state |
+| `consul-attested` | `#1F3FA0` | Signed / verified / cited — only when proof exists |
+| `consul-pending` | `#E8490F` | Queued for signature — unsigned, not "warning" |
+| `consul-rejected` | `#C73E1D` | Denied / failed / breached |
+| `consul-settled` | `#1B7F4E` | Fully signed + executed — terminal state |
+
+Text-safe variants for small text on paper (`consul-paper-*-text` /
+`day-*`): attested `#1F3FA0`, pending `#B8370B`, rejected `#9C2F15`,
+settled `#187246`.
 
 NEVER: semantic hue as decoration · two semantics in one element ·
-gradients on state · light surfaces inside the instrument.
+gradients on state · dark surfaces inside the instrument.
 
-## Identity hue (Paper, board 06)
+## Identity hue
 
 | Token | Value | Contract |
 |---|---|---|
-| `consul-agent` | `#6366F1` | Agent identity (WHO) — sigils, workforce surfaces, delegation edges. Never a status. |
-| `consul-agent-ink` | `#A5B4FC` | **CDS-derived** light indigo for agent text on obsidian |
+| `consul-agent` | `#1B1A17` | Agent identity (WHO) — sigils, workforce surfaces, delegation edges. Ink, never a status. |
+| `consul-agent-ink` | `#1B1A17` | Agent monogram text — same ink |
 
-## Day register — documents only (Paper, board 10)
+Agent identity is typographic (mono monogram in an ink hairline square),
+not chromatic — indigo was folded into ink so identity never competes
+with the lifecycle contract.
 
-| Token | Value | Note |
-|---|---|---|
-| `consul-day-paper` | `#F7F5F0` | Paper ground |
-| `consul-day-ink` | `#1B1A17` | Document ink |
-| `consul-day-attested` | `#0E7490` | **CDS-derived** ink-depth attested (cyan-700) |
-| `consul-day-pending` | `#B45309` | **CDS-derived** (amber-700) |
-| `consul-day-rejected` | `#BE123C` | **CDS-derived** (rose-700) |
-| `consul-day-settled` | `#047857` | **CDS-derived** (emerald-700) |
+## Paper aliases (`consul-paper-*`)
+
+Same roles, same values — aliases of the single register for the brandkit
+surface and paper-register components. NOT a parallel palette.
+`consul-paper-*-text` carries the text-safe semantic variants above.
+
+## Day register — documents
+
+`consul-day-*` exists only for certificate/document tone
+(`app/certificate/`): `day-paper #F7F5F0`, `day-ink #1B1A17`, and the
+text-safe semantic variants. Same paper family — documents never leave
+the register.
 
 ## Type roles (Paper, board 03)
 
@@ -79,28 +89,26 @@ Paper is the visual source of truth. To change a token: update Paper
 Tailwind config → update this file. All four are checked in one PR;
 `docs/design/DESIGN_CHANGE_POLICY.md` gates who may approve.
 
-## CDS-derived rules (pending design review)
+## CDS-derived rules
 
 ### Data-visualization palette
 The Paper kit defines no categorical dataviz palette. Rule: categorical
-series differentiate on the **neutral ramp only** — `ink #F2F1EC`,
-`secondary #C9CBD4`, `muted #8A8D98`, `raised/hairline` for baselines.
-Reserved hues never carry data: a breach bar earns `rejected` only when the
-datum IS a rejection/breach state. Agent-derived series may use `agent`
-indigo (identity, not state). Implemented in RadialSpeedometer,
-RevenueAreaChart, OverviewDonutCard, EqualizerBarChart, MetricSparklineTile,
-AiInsightsCard.
+series differentiate on the **neutral ramp only** — `ink #1B1A17`,
+`muted #6B6459`, `hairline/grid` for baselines. Reserved hues never
+carry data: a breach bar earns `rejected` only when the datum IS a
+rejection/breach state. Agent-derived series use `agent` ink (identity,
+not state). Implemented in RadialSpeedometer, RevenueAreaChart,
+OverviewDonutCard, EqualizerBarChart, MetricSparklineTile, AiInsightsCard.
 
 ### Interactive accent (board 08 — PRODUCT UI)
-"Primary action is filled cyan; secondary is hairline." `attested` cyan is
-the brand's action hue AND its state hue: every primary CTA renders
-`bg-consul-attested text-consul-void`; secondary actions are hairline
-outline buttons. Agent-affordance actions (buttons that invoke an agent)
-render `bg-consul-agent` indigo — the WHO axis. Hover/focus affordances
-otherwise brighten on the neutral ramp (`hairline → muted`,
-`secondary → ink`). Cyan is still never decorative: it is allowed on
-primary actions, true attestation markers, focus rings, and the sidebar
-active-nav edge — nowhere else.
+"Primary action is filled attested-blue; secondary is hairline."
+`attested` is the brand's action hue AND its state hue: every primary
+CTA renders `bg-consul-attested text-white`; secondary actions are
+hairline outline buttons. Agent-affordance actions render `bg-consul-agent`
+ink — the WHO axis. Hover/focus affordances otherwise shift on the
+neutral ramp (`hairline → muted`, `muted → ink`). Attested blue is still
+never decorative: it is allowed on primary actions, true attestation
+markers, focus rings, and the sidebar active-nav edge — nowhere else.
 
 ### State tags (board 08)
 States render as bracketed mono tags `[ STATE ]` — "a state must read in
@@ -109,13 +117,10 @@ globals.css emits the brackets via pseudo-elements and a thin state-hue
 border on transparent bg; `components/cds/StateTag.tsx` wraps it for new
 code. Legacy `bg-{hue}/10` fill chips were migrated in bulk.
 
-### Web vs day register (board 07)
-Night register everywhere on .com — product and site share the instrument
-panel. `day-*` tokens exist ONLY for documents (`app/certificate/`); they
-must never appear in app/marketing UI. CTAs are action-named ("Run the
-ledger", "Read the source") — never promises ("Get started free"). Nothing
-animates on scroll; proof over persuasion — sections cite a mechanism (hash,
-run id, file path), no stock imagery or testimonial carousels.
+### Documents & certificates
+Certificates carry the Countersign seal (`tone="day"` → ink register),
+both signatories, and the hash chain. Day tokens are text-safe semantic
+variants of the same palette — documents stay inside the register.
 
 ### Status vocabulary (board 04)
 The only words that mean state — display text is canonical even when the
@@ -142,9 +147,7 @@ name the mechanism instead (run id + citations, inspectable workforce,
 dual-sig/hash-chain/local-first). Internal agent/device identifiers keep
 their names; marketing prose does not.
 
-### Templates (board 10)
-Night = screens, day = documents — never mix registers on one surface.
-Certificates carry the Countersign seal in INK register (`tone="day"`),
-both signatories, and the hash chain. OG card spec lives in
-`app/opengraph-image.tsx` (1200×630, mark + tagline + one proof line,
-dashed [SIMULATED], mono footer — no gradients, mockups, or people).
+### OG card
+Spec lives in `app/opengraph-image.tsx` (1200×630, mark + tagline + one
+proof line, dashed [SIMULATED], mono footer — no gradients, mockups, or
+people) on the paper register.

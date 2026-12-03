@@ -239,7 +239,7 @@ export default function CovenantsPage() {
         <div className="space-y-3">
           <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-consul-settled shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-consul-settled-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-consul-ink">Capital Efficiency Burn Multiple &lt;= 2.0x</div>
                 <div className="text-[11px] text-consul-secondary">Current multiple is 1.33x — audited via Stripe and QuickBooks API.</div>
@@ -252,7 +252,7 @@ export default function CovenantsPage() {
 
           <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-consul-settled shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-consul-settled-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-consul-ink">Minimum Cash Buffer &gt;= 3.0 Months Runway</div>
                 <div className="text-[11px] text-consul-secondary">Bank telemetry reports 6.0 months active runway ($24,000 cash).</div>
@@ -265,7 +265,7 @@ export default function CovenantsPage() {
 
           <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-consul-settled shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-consul-settled-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-consul-ink">Monthly Investor Updates Submitted On Time</div>
                 <div className="text-[11px] text-consul-secondary">P&L, runway, and SDG 8 metrics filed on the 1st of every month.</div>
@@ -280,7 +280,7 @@ export default function CovenantsPage() {
         {/* Action Button */}
         <div className="pt-2 flex items-center justify-between">
           <div className="text-xs text-consul-secondary">
-            Authorization: <span className="text-consul-settled font-bold">100% Conditions Met</span> · Mobile Money Escrow Rails Active
+            Authorization: <span className="text-consul-settled-text font-bold">100% Conditions Met</span> · Mobile Money Escrow Rails Active
             <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted ml-2">[DEMO DATA]</span>
           </div>
 
@@ -290,7 +290,7 @@ export default function CovenantsPage() {
             className={`px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition flex items-center gap-2 ${
               disbursed
                 ? 'bg-consul-raised text-consul-muted cursor-not-allowed'
-                : 'bg-consul-attested hover:bg-consul-attested/85 text-consul-void'
+                : 'bg-consul-attested hover:bg-consul-attested/85 text-white'
             }`}
           >
             {disbursed ? (
@@ -335,7 +335,7 @@ export default function CovenantsPage() {
               <div className="text-[11px] text-consul-secondary">
                 <span className="text-consul-muted">Requirement: </span>{cov.threshold}
               </div>
-              <div className="text-[11px] text-consul-settled">
+              <div className="text-[11px] text-consul-settled-text">
                 <span className="text-consul-muted">Telemetry: </span>{cov.current}
               </div>
             </div>

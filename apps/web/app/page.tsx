@@ -252,9 +252,9 @@ export default function ConsulHomePage() {
             totalPercent="+27.4%"
             totalLabel="Capital Efficiency"
             breakdown={[
-              { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: '#F2F1EC', dotBg: 'bg-consul-ink' },
-              { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: '#C9CBD4', dotBg: 'bg-consul-secondary' },
-              { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: '#8A8D98', dotBg: 'bg-consul-muted' },
+              { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: 'var(--consul-ink)', dotBg: 'bg-consul-ink' },
+              { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: 'var(--consul-muted)', dotBg: 'bg-consul-muted' },
+              { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: 'var(--consul-hairline)', dotBg: 'bg-consul-hairline' },
             ]}
           />
         </div>

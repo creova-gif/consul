@@ -5,8 +5,8 @@
     "fileId": "01M7WNTK8H4ARFAEGSBVM306D6",
     "pageId": "p-1-0",
     "name": "Consul \u2014 Brand Identity Kit",
-    "revision": "REV A \u00b7 2026-11",
-    "tokenContentHash": "811c9dc5",
+    "revision": "REV B",
+    "tokenContentHash": "1f4fff7d",
     "extractedAt": "2026-11-27",
     "baselineCommit": "7eff5c5"
   },
@@ -18,7 +18,7 @@
       "kind": "marketing",
       "artboard": "AZ-0 (07 \u2014 Website)",
       "status": "styled-with-cds-tokens",
-      "notes": "Landing uses night register; OG/social rules from board 10"
+      "notes": "Landing uses the paper register; OG/social rules from board 10"
     },
     {
       "route": "/apply",
@@ -38,7 +38,7 @@
       "kind": "document",
       "artboard": "HN-0 (10 \u2014 Templates)",
       "status": "styled-with-cds-tokens",
-      "notes": "Day register ONLY surface in the app \u2014 settlement certificate"
+      "notes": "Document tone via day-* text-safe variants \u2014 settlement certificate"
     },
     {
       "route": "/dashboard/applications",
@@ -144,7 +144,7 @@
       "kind": "product-agent",
       "artboard": "95-0 (06 \u2014 Agents)",
       "status": "styled-with-cds-tokens",
-      "notes": "Sigils = indigo monograms, deterministic from role"
+      "notes": "Sigils = ink monograms, deterministic from role"
     }
   ],
   "shell": {
@@ -189,10 +189,10 @@
     },
     {
       "id": "DEV-003",
-      "item": "consul-agent-ink #A5B4FC is a CDS extension for agent text on obsidian",
-      "disposition": "documented-derivation \u2014 pending design review",
+      "item": "consul-agent-ink is ink #1B1A17 — agent identity folded into the ink ramp (REV B)",
+      "disposition": "documented-derivation",
       "status": "resolved",
-      "note": "consul-agent-ink = text colour on indigo agent sigils per board 06/08 (CF sigil) \u2014 board-consistent, kept."
+      "note": "Agent identity is typographic (mono monogram, ink hairline) per board 06/08 — no separate identity hue in the paper register."
     },
     {
       "id": "DEV-004",
@@ -229,12 +229,12 @@
     {
       "id": "DEV-006",
       "status": "resolved",
-      "resolution": "Adopted — board-08 literal spec is authoritative; primary=filled attested cyan, secondary=hairline, agent=indigo, red=REJECTED only. Sign-off confirmed via visual verification pass (verify-consul run 20261128T164159Z).",
-      "note": "Board 08 supersedes earlier CDS-derived neutral-primary rule: primary CTAs are now filled attested cyan per the literal spec. ~110 ink-fill/secondary call sites converted; agent-invoking CTAs use indigo (board 06 WHO axis)."
+      "resolution": "Adopted \u2014 board-08 literal spec is authoritative; primary=filled attested blue, secondary=hairline, agent=ink, red=REJECTED only. Sign-off confirmed via visual verification pass (verify-consul run 20261128T164159Z). REV B migrated the register to paper: attested #1F3FA0, agent ink #1B1A17.",
+      "note": "Board 08 supersedes earlier CDS-derived neutral-primary rule: primary CTAs are filled attested blue per the literal spec. Agent-invoking CTAs use ink (WHO axis, REV B)."
     }
   ],
   "components": {
-    "cds": "app/components/cds/{Button,StateTag,StatTile}.tsx \u2014 board-08 primitives: primary=filled cyan, secondary=hairline, agent=indigo, bracketed mono state tags",
+    "cds": "app/components/cds/{Button,StateTag,StatTile}.tsx \u2014 board-08 primitives: primary=filled attested blue, secondary=hairline, agent=ink, bracketed mono state tags",
     "stateTagClass": ".cds-tag + .cds-tag--{pending,attested,settled,rejected,simulated,neutral,agent} \u2014 brackets via pseudo-elements"
   }
 }

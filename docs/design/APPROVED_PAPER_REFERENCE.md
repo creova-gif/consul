@@ -10,9 +10,9 @@ implementation on **2026-11-27** (baseline commit `7eff5c5`).
 | File | Consul — Brand Identity Kit |
 | URL | https://app.paper.design/file/01M7WNTK8H4ARFAEGSBVM306D6/p-1-0 |
 | File ID | `01M7WNTK8H4ARFAEGSBVM306D6` |
-| Page | `p-1-0` (Page 1 — only page in file) |
-| Revision | REV A · 2026-11 (printed on every artboard) |
-| Token content hash | `811c9dc5` (Paper MCP `get_basic_info`) |
+| Page | `p-1-0` (Page 1 — brand system); `p-2-0`, `p-3-0` hold product application boards |
+| Revision | REV B (printed on every artboard) |
+| Token content hash | `1f4fff7d` (Paper MCP `get_basic_info`) |
 | Exported tokens | none — values extracted from node computed styles |
 
 ## Artboard inventory (11)
@@ -39,26 +39,26 @@ All 11 boards were node-inspected and their rules applied app-wide (see `DESIGN_
 From **02 — Color** ("THE CONTRACT — color is the vault lifecycle, never
 decoration"):
 
-- `ATTESTED` `#22D3EE` — signed, verified, cited. The mark's own color;
+- `ATTESTED` `#1F3FA0` — signed, verified, cited. The mark's own color;
   used only when a signature or citation actually exists.
-- `PENDING` `#F59E0B` — queued for a second key. Never means warning;
+- `PENDING` `#E8490F` — queued for a second key. Never means warning;
   means unsigned.
-- `REJECTED` `#FB7185` — denied signature, failed check, breached
+- `REJECTED` `#C73E1D` — denied signature, failed check, breached
   covenant. Reserved; earns its appearance.
-- `SETTLED` `#34D399` — both signatures in, transaction executed, chain
+- `SETTLED` `#1B7F4E` — both signatures in, transaction executed, chain
   verified. The terminal state.
 
 NEVER (verbatim rules): a semantic hue as a decorative accent · two
 semantics in one element · gradients (states are discrete, the ledger
-doesn't blend) · light surfaces inside the instrument (day register lives
-in documents only).
+doesn't blend) · dark surfaces inside the instrument (the kit is
+light-only paper).
 
 From **06 — Agents**:
 
-- `AGENT` `#6366F1` — indigo marks identity (WHO), never WHAT STATE.
-- Sigil: two-letter mono monogram, indigo hairline, square; deterministic
+- `AGENT` `#1B1A17` — ink marks identity (WHO), never WHAT STATE.
+- Sigil: two-letter mono monogram, ink hairline, square; deterministic
   from the agent's role — never a face, mascot, or generated avatar.
-- Running agent = indigo + a semantic status tag, never indigo-as-status.
+- Running agent = ink + a semantic status tag, never ink-as-status.
 - Presence pulse only while a run is live (200ms ease, respects
   reduced-motion).
 - Permission tier is always on the dossier; `[SIMULATED]` tags are part
@@ -69,7 +69,7 @@ From **03 — Type**:
 - DISPLAY — Space Grotesk 700: headers, wordmark, page titles;
   -0.02em tracking, 1.05–1.15 leading, never below 24px, never italic.
 - BODY — Instrument Sans 400/600: 13–16px, 1.45–1.6 leading,
-  `#C9CBD4` on obsidian, ≤72 chars/line, italics for quotes only.
+  `#1B1A17` on paper, ≤72 chars/line, italics for quotes only.
 - DATA — JetBrains Mono 400–700: labels, ids, hashes, statuses,
   citations — "if a machine could have written it, mono carries it."
 - Scale: 32 · 24 · 18 · 15 · 13 · 11(mono) · 10(label).
@@ -78,8 +78,9 @@ From **03 — Type**:
 
 From **10 — Templates**:
 
-- Night = screens, day = documents — never mix registers on one surface.
-- Settlement certificates use day paper `#F7F5F0`, ink mono, countersign
+- One register — screens and documents share the paper surface; day tokens
+  are text-safe variants of the same palette.
+- Settlement certificates use paper `#F7F5F0`, ink mono, countersign
   seal in ink — a document that can't prove itself isn't one.
 - Social/OG cards: mark + tagline + one proof line. No gradients, no
   device mockups, no people.

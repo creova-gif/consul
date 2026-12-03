@@ -217,7 +217,7 @@ export default function ValidationPage() {
 
         {/* Selected Vertical Banner */}
         <div className="mt-3 p-3.5 rounded-xl border border-consul-hairline bg-consul-panel/40 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-consul-pending shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-consul-pending-text shrink-0 mt-0.5" />
           <div className="text-xs text-consul-secondary">
             <span className="font-semibold text-consul-ink">#1 Killer Trap for {activeVerticalInfo.name}: </span>
             {activeVerticalInfo.killerTrap}
@@ -302,7 +302,7 @@ export default function ValidationPage() {
                       className="rounded border-consul-hairline bg-consul-panel text-consul-agent focus:ring-0 focus:ring-offset-0 h-3 w-3"
                     />
                     <span className="text-consul-secondary flex items-center gap-1">
-                      <Lock className="w-2.5 h-2.5 text-consul-settled" />
+                      <Lock className="w-2.5 h-2.5 text-consul-settled-text" />
                       Client PII Guard
                     </span>
                   </label>
@@ -317,7 +317,7 @@ export default function ValidationPage() {
                 {autoRedactPii && piiAnalysis.redactedCount > 0 && (
  <div className="cds-tag cds-tag--settled mt-1.5 p-2 rounded-lg border flex items-center justify-between text-[11px] ">
                     <span className="flex items-center gap-1.5 font-mono">
-                      <ShieldCheck className="w-3.5 h-3.5 text-consul-settled shrink-0" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-consul-settled-text shrink-0" />
                       {piiAnalysis.redactedCount} sensitive item(s) sanitized (phones/cards/emails redacted before AI dispatch)
                     </span>
  <span className="cds-tag cds-tag--settled text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded font-mono">
@@ -406,7 +406,7 @@ export default function ValidationPage() {
 
                 <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
                   <div className="text-[10px] text-consul-secondary flex items-center gap-1 mb-1">
-                    <DollarSign className="w-3 h-3 text-consul-settled" /> Willingness to Pay & Authority
+                    <DollarSign className="w-3 h-3 text-consul-settled-text" /> Willingness to Pay & Authority
                   </div>
                   <div className="text-lg font-bold text-consul-ink">{result.willingnessToPayScore}%</div>
                   <div className="text-[10px] text-consul-muted mt-0.5">Discretionary signing authority validated</div>
@@ -416,7 +416,7 @@ export default function ValidationPage() {
               {/* Behavioral Evidence */}
               <div>
                 <h3 className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled" /> Behavioral Workaround Proof
+                  <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled-text" /> Behavioral Workaround Proof
                 </h3>
                 <div className="space-y-2">
                   {result.behavioralEvidence?.map((ev: any, idx: number) => (
@@ -424,7 +424,7 @@ export default function ValidationPage() {
                       <div className="font-medium text-consul-ink mb-1">"{ev.quoteEvidence}"</div>
                       <div className="text-[10px] text-consul-secondary space-y-0.5">
                         {ev.existingWorkaroundsObserved?.map((w: string, wIdx: number) => (
-                          <div key={wIdx} className="flex items-center gap-1 text-consul-settled">
+                          <div key={wIdx} className="flex items-center gap-1 text-consul-settled-text">
                             <span>•</span> {w}
                           </div>
                         ))}
@@ -437,13 +437,13 @@ export default function ValidationPage() {
               {/* Mom Test Violations */}
               {result.momTestViolations && result.momTestViolations.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold text-consul-rejected font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5 text-consul-rejected" /> Mom Test Biases to Eliminate
+                  <h3 className="text-xs font-semibold text-consul-rejected-text font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-consul-rejected-text" /> Mom Test Biases to Eliminate
                   </h3>
                   <div className="bg-consul-rejected/10 border border-consul-rejected/40 p-3 rounded-xl space-y-1.5">
                     {result.momTestViolations.map((v: string, vIdx: number) => (
-                      <div key={vIdx} className="text-xs text-consul-rejected flex items-start gap-1.5">
-                        <span className="text-consul-rejected mt-0.5">•</span>
+                      <div key={vIdx} className="text-xs text-consul-rejected-text flex items-start gap-1.5">
+                        <span className="text-consul-rejected-text mt-0.5">•</span>
                         <span>{v}</span>
                       </div>
                     ))}

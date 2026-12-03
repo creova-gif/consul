@@ -113,7 +113,7 @@ export default function MemoryExplorerPage() {
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${KIND_COLORS[hit.kind] || 'bg-consul-panel text-consul-secondary border-consul-hairline'}`}>
                 {hit.kind}
               </span>
-              <button onClick={() => forget(hit.memoryId)} className="text-consul-muted hover:text-consul-rejected transition" title="Forget this memory">
+              <button onClick={() => forget(hit.memoryId)} className="text-consul-muted hover:text-consul-rejected-text transition" title="Forget this memory">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </div>

@@ -88,11 +88,11 @@ export default function OnboardingPage() {
             return (
               <div key={c.key} className="flex items-center gap-3 py-3">
                 {c.done
-                  ? <CheckCircle2 className="w-4 h-4 text-consul-attested shrink-0" />
+                  ? <CheckCircle2 className="w-4 h-4 text-consul-attested-text shrink-0" />
                   : <Circle className="w-4 h-4 text-consul-muted shrink-0" />}
                 <span className={`text-sm flex-1 ${c.done ? 'text-consul-secondary line-through' : 'text-consul-ink'}`}>{c.label}</span>
                 {!c.done && link && (
-                  <Link href={link.href} className="text-[11px] font-mono text-consul-attested hover:underline">{link.label} →</Link>
+                  <Link href={link.href} className="text-[11px] font-mono text-consul-attested-text hover:underline">{link.label} →</Link>
                 )}
               </div>
             );

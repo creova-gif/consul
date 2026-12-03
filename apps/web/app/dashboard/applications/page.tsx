@@ -94,7 +94,7 @@ export default function AdmissionsPage() {
               onClick={() => setSelectedFilter(filter)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                 selectedFilter === filter
-                  ? 'bg-consul-agent text-consul-ink'
+                  ? 'bg-consul-agent text-white'
                   : 'bg-consul-panel text-consul-secondary hover:text-consul-ink border border-consul-hairline'
               }`}
             >
@@ -157,7 +157,7 @@ export default function AdmissionsPage() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-black text-consul-ink">{selectedApp.score}/100</div>
-                  <span className="text-[10px] font-bold text-consul-settled">{selectedApp.status}</span>
+                  <span className="text-[10px] font-bold text-consul-settled-text">{selectedApp.status}</span>
                 </div>
               </div>
 
@@ -168,7 +168,7 @@ export default function AdmissionsPage() {
                 </div>
                 <div className="p-3 rounded-lg bg-consul-void border border-consul-hairline">
                   <div className="text-consul-secondary">SDG 8 Jobs Created</div>
-                  <div className="text-base font-bold text-consul-settled mt-0.5">+{selectedApp.sdgJobs} verified</div>
+                  <div className="text-base font-bold text-consul-settled-text mt-0.5">+{selectedApp.sdgJobs} verified</div>
                 </div>
               </div>
 

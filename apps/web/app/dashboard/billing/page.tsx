@@ -112,7 +112,7 @@ export default function BillingPage() {
               <div className="mt-2 font-mono text-2xl text-consul-ink">{fmt$(p.priceCents)}<span className="text-xs text-consul-secondary">/mo</span></div>
               <div className="text-[11px] font-mono text-consul-secondary mt-1">up to {p.seatLimit} seat{p.seatLimit > 1 ? 's' : ''}</div>
               <ul className="mt-3 space-y-1">
-                {p.features.map(f => <li key={f} className="text-[11px] font-mono text-consul-secondary flex items-center gap-1.5"><Check className="w-3 h-3 text-consul-attested" />{f}</li>)}
+                {p.features.map(f => <li key={f} className="text-[11px] font-mono text-consul-secondary flex items-center gap-1.5"><Check className="w-3 h-3 text-consul-attested-text" />{f}</li>)}
               </ul>
               <div className="mt-4 flex items-center gap-2">
                 {p.code === 'team' && (

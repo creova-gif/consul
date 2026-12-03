@@ -16,11 +16,12 @@ No agent may silently reinterpret the kit.
 
 ## Binding contracts (from the boards — non-negotiable)
 
-- Lifecycle hues are reserved words: `#22D3EE`=attested, `#F59E0B`=pending,
-  `#FB7185`=rejected, `#34D399`=settled, `#6366F1`=agent-identity.
+- Lifecycle hues are reserved words: `#1F3FA0`=attested, `#E8490F`=pending,
+  `#C73E1D`=rejected, `#1B7F4E`=settled, `#1B1A17`=agent-identity.
   Never decoration, never swapped, never two semantics in one element.
 - No gradients on state. States are discrete; the ledger doesn't blend.
-- Night register = screens; day register = documents only (certificates).
+- One paper register — screens and documents share it; `day-*`/`paper-*`
+  tokens are aliases and text-safe variants, never a second palette.
 - Agents render as deterministic monogram sigils — never faces,
   mascots, or generated avatars.
 - `[SIMULATED]` artifacts use dashed borders and never animate.

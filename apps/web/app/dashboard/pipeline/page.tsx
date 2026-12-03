@@ -62,7 +62,7 @@ export default function PipelinePage() {
         </div>
         <div className="flex gap-4 font-mono text-xs">
           <span className="text-consul-secondary">OPEN <span className="text-consul-ink font-bold">${(openUsd / 1000).toFixed(0)}k</span></span>
-          <span className="text-consul-secondary">CLOSED <span className="text-consul-settled font-bold">${(closedUsd / 1000).toFixed(0)}k</span></span>
+          <span className="text-consul-secondary">CLOSED <span className="text-consul-settled-text font-bold">${(closedUsd / 1000).toFixed(0)}k</span></span>
         </div>
       </div>
 
@@ -90,7 +90,7 @@ export default function PipelinePage() {
               <div key={d.id} className="rounded border border-consul-hairline p-2 space-y-1.5 bg-consul-ink/5">
                 <div className="flex items-start justify-between gap-1">
                   <span className="text-xs font-semibold text-consul-ink leading-tight">{d.investorName}</span>
-                  <button onClick={() => remove(d)} className="text-consul-secondary hover:text-consul-rejected shrink-0">
+                  <button onClick={() => remove(d)} className="text-consul-secondary hover:text-consul-rejected-text shrink-0">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>

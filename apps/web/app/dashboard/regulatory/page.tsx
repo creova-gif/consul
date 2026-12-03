@@ -298,7 +298,7 @@ export default function RegulatoryPage() {
                       <div key={i} className="p-3 rounded-xl bg-consul-void border border-consul-hairline text-xs space-y-1">
                         <div className="flex items-center justify-between font-bold text-consul-ink">
                           <span>{sbox.sandboxName} ({sbox.jurisdiction})</span>
-                          <span className="text-[10px] text-consul-settled font-semibold">{sbox.eligibilityStatus}</span>
+                          <span className="text-[10px] text-consul-settled-text font-semibold">{sbox.eligibilityStatus}</span>
                         </div>
                         <p className="text-consul-secondary text-[11px]">{sbox.rationale}</p>
                       </div>
@@ -316,7 +316,7 @@ export default function RegulatoryPage() {
                       <div key={i} className="p-3 rounded-xl bg-consul-void border border-consul-hairline text-xs space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-consul-ink">{req.requirementTitle}</span>
-                          <span className="text-[10px] font-bold text-consul-pending">{req.urgency.replace(/_/g, ' ')}</span>
+                          <span className="text-[10px] font-bold text-consul-pending-text">{req.urgency.replace(/_/g, ' ')}</span>
                         </div>
                         <div className="text-[11px] text-consul-secondary">{req.regulatoryBody} · Est. Cost: ${req.estimatedCostUSD} · Timeline: {req.estimatedTimelineMonths} mo</div>
                         <p className="text-[11px] text-consul-secondary">{req.practicalGuidance}</p>

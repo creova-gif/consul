@@ -100,8 +100,8 @@ export default function RevenueAreaChart() {
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
           <defs>
             <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#C9CBD4" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#C9CBD4" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#6B6459" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#6B6459" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -113,7 +113,7 @@ export default function RevenueAreaChart() {
               y1={y}
               x2={width - paddingX}
               y2={y}
-              stroke="rgba(255, 255, 255, 0.05)"
+              stroke="var(--consul-grid)"
               strokeDasharray="4 4"
             />
           ))}

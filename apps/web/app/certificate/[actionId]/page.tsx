@@ -77,7 +77,7 @@ export default function SettlementCertificatePage() {
   if (error || !action) {
     return (
       <div className="max-w-2xl mx-auto py-16 text-center">
-        <p className="text-xs font-mono uppercase tracking-[0.2em] text-consul-rejected">CERTIFICATE UNAVAILABLE</p>
+        <p className="text-xs font-mono uppercase tracking-[0.2em] text-consul-rejected-text">CERTIFICATE UNAVAILABLE</p>
         <p className="mt-3 text-sm text-consul-secondary">{error || 'Action not found in the vault ledger.'}</p>
       </div>
     );

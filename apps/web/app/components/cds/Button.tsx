@@ -5,16 +5,16 @@ import Link from 'next/link';
 
 type Variant = 'primary' | 'secondary' | 'agent' | 'danger' | 'ghost';
 
-// Board 08 UI RULES: primary action is filled cyan; secondary is hairline.
-// Agent-indigo is reserved for agent-affordance actions (WHO, board 06).
+// Board 08 UI RULES: primary action is filled attested blue; secondary is hairline.
+// Agent ink is reserved for agent-affordance actions (WHO, board 06).
 // Red only means REJECTED.
 const variants: Record<Variant, string> = {
-  primary: 'bg-consul-attested text-consul-void hover:bg-consul-attested/85 font-semibold',
+  primary: 'bg-consul-attested text-white hover:bg-consul-attested/85 font-semibold',
   secondary:
     'bg-transparent text-consul-secondary border border-consul-hairline hover:text-consul-ink hover:border-consul-muted font-medium',
-  agent: 'bg-consul-agent text-consul-ink hover:bg-consul-agent/85 font-semibold',
+  agent: 'bg-consul-agent text-consul-panel hover:bg-consul-agent/85 font-semibold',
   danger:
-    'bg-transparent border border-consul-rejected/50 text-consul-rejected hover:bg-consul-rejected/10 font-semibold',
+    'bg-transparent border border-consul-rejected/50 text-consul-rejected-text hover:bg-consul-rejected/10 font-semibold',
   ghost: 'bg-transparent text-consul-secondary hover:text-consul-ink font-medium',
 };
 

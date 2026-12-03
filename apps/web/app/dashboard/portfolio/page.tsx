@@ -112,10 +112,10 @@ export default function PortfolioPage() {
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
           <div className="text-xs text-consul-secondary flex items-center justify-between">
             <span>Avg Cash Runway</span>
-            <Zap className="w-4 h-4 text-consul-pending" />
+            <Zap className="w-4 h-4 text-consul-pending-text" />
           </div>
           <div className="text-2xl font-black text-consul-ink">{avgRunway} <span className="text-xs font-normal text-consul-muted">months</span></div>
-          <div className="text-[11px] text-consul-pending font-medium">1 startup &lt; 90 days</div>
+          <div className="text-[11px] text-consul-pending-text font-medium">1 startup &lt; 90 days</div>
         </div>
 
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
@@ -130,10 +130,10 @@ export default function PortfolioPage() {
 
       {/* Critical Runway Warnings */}
       <div className="p-4 rounded-xl bg-consul-pending/10 border border-consul-pending/40 flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-consul-pending shrink-0 mt-0.5" />
+        <ShieldAlert className="w-5 h-5 text-consul-pending-text shrink-0 mt-0.5" />
         <div className="space-y-0.5 text-xs">
-          <div className="font-bold text-consul-pending">Runway Alert Triggered: DevTalentHub has 2.8 months remaining</div>
-          <p className="text-consul-pending/80">
+          <div className="font-bold text-consul-pending-text">Runway Alert Triggered: DevTalentHub has 2.8 months remaining</div>
+          <p className="text-consul-pending-text/80">
             Monthly burn ($3,800) exceeds current revenue growth. Recommended action: schedule emergency mentor clinic and trigger Investor Matcher Agent for bridge financing.
           </p>
         </div>
@@ -163,7 +163,7 @@ export default function PortfolioPage() {
                 <tr key={s.id} className="hover:bg-consul-raised/40 transition">
                   <td className="py-3 px-4 font-bold text-consul-ink">{s.name}</td>
                   <td className="py-3 px-4">${s.mrr.toLocaleString()}</td>
-                  <td className={`py-3 px-4 font-semibold ${s.momGrowth >= 0 ? 'text-consul-settled' : 'text-consul-rejected'}`}>
+                  <td className={`py-3 px-4 font-semibold ${s.momGrowth >= 0 ? 'text-consul-settled-text' : 'text-consul-rejected-text'}`}>
                     {s.momGrowth >= 0 ? `+${s.momGrowth}%` : `${s.momGrowth}%`}
                   </td>
                   <td className="py-3 px-4">${s.monthlyBurn.toLocaleString()}</td>

@@ -218,10 +218,10 @@ export default function ApplyPage() {
         <div className="lg:col-span-5">
           {error && (
  <div className="cds-tag cds-tag--rejected p-4 rounded-xl border text-sm flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 shrink-0 text-consul-rejected" />
+              <AlertTriangle className="w-5 h-5 shrink-0 text-consul-rejected-text" />
               <div>
                 <div className="font-bold">Evaluation Failed</div>
-                <div className="text-xs text-consul-rejected mt-0.5">{error}</div>
+                <div className="text-xs text-consul-rejected-text mt-0.5">{error}</div>
               </div>
             </div>
           )}

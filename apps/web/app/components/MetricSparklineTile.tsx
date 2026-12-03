@@ -19,34 +19,34 @@ export default function MetricSparklineTile({
   theme = 'emerald',
 }: MetricSparklineTileProps) {
   // CDS dataviz rule: tile accents differentiate on the neutral ramp + agent
-  // indigo; reserved lifecycle hues are never borrowed for metric decoration
+  // ink; reserved lifecycle hues are never borrowed for metric decoration
   const themeStyles = {
     gold: {
       border: 'border-consul-hairline',
       bg: 'bg-consul-panel',
       text: 'text-consul-secondary',
-      stroke: '#8A8D98',
+      stroke: 'var(--consul-muted)',
       iconBg: 'bg-consul-raised text-consul-muted border-consul-hairline',
     },
     emerald: {
       border: 'border-consul-hairline',
       bg: 'bg-consul-panel',
       text: 'text-consul-ink',
-      stroke: '#C9CBD4',
+      stroke: 'var(--consul-secondary)',
       iconBg: 'bg-consul-raised text-consul-secondary border-consul-hairline',
     },
     purple: {
       border: 'border-consul-agent/30',
       bg: 'bg-consul-agent/10',
       text: 'text-consul-agent',
-      stroke: '#6366F1',
+      stroke: 'var(--consul-agent)',
       iconBg: 'bg-consul-agent/20 text-consul-agent border-consul-agent/40',
     },
     cyan: {
       border: 'border-consul-hairline',
       bg: 'bg-consul-panel',
       text: 'text-consul-ink',
-      stroke: '#F2F1EC',
+      stroke: 'var(--consul-ink)',
       iconBg: 'bg-consul-raised text-consul-ink border-consul-hairline',
     },
   }[theme];

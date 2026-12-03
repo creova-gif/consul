@@ -99,7 +99,7 @@ export default function HardwarePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Cpu className="w-6 h-6 text-consul-pending" /> Hardware IoT & NVIDIA Isaac Sim Telemetry
+            <Cpu className="w-6 h-6 text-consul-pending-text" /> Hardware IoT & NVIDIA Isaac Sim Telemetry
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Real-time physical device monitoring, ROS2 bridges, and NVIDIA Isaac Sim digital twin simulation benchmarks.
@@ -156,8 +156,8 @@ export default function HardwarePage() {
             {/* NVIDIA Isaac Sim Digital Twin */}
             <div className="p-3 rounded-xl bg-consul-void border border-consul-pending/40 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-pending">NVIDIA Isaac Sim Twin</span>
-                <span className="text-[10px] text-consul-settled font-mono">{dev.nvidiaIsaacSimTwin.simStatus}</span>
+                <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-pending-text">NVIDIA Isaac Sim Twin</span>
+                <span className="text-[10px] text-consul-settled-text font-mono">{dev.nvidiaIsaacSimTwin.simStatus}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px] text-consul-secondary">
                 <div>Sim Rate: <strong className="text-consul-ink">{dev.nvidiaIsaacSimTwin.simSpeedFPS} FPS</strong></div>

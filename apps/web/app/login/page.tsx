@@ -56,7 +56,7 @@ export default function LoginPage() {
   return (
     <div className="max-w-md mx-auto mt-16 rounded-2xl border border-consul-hairline bg-consul-panel/60 p-8">
       <div className="flex items-center gap-3 mb-6">
-        <ShieldCheck className="w-6 h-6 text-consul-settled" />
+        <ShieldCheck className="w-6 h-6 text-consul-settled-text" />
         <div>
           <h1 className="text-lg font-semibold">Consul Sign-in</h1>
           <p className="text-xs text-consul-secondary">This Consul instance has accounts enabled.</p>
@@ -66,13 +66,13 @@ export default function LoginPage() {
       <div className="flex gap-2 mb-6 text-xs">
         <button
           onClick={() => setMode('signin')}
-          className={`px-3 py-1.5 rounded-lg border ${mode === 'signin' ? 'border-consul-settled/60 text-consul-settled' : 'border-consul-hairline text-consul-secondary'}`}
+          className={`px-3 py-1.5 rounded-lg border ${mode === 'signin' ? 'border-consul-settled/60 text-consul-settled-text' : 'border-consul-hairline text-consul-secondary'}`}
         >
           Sign in
         </button>
         <button
           onClick={() => setMode('bootstrap')}
-          className={`px-3 py-1.5 rounded-lg border ${mode === 'bootstrap' ? 'border-consul-settled/60 text-consul-settled' : 'border-consul-hairline text-consul-secondary'}`}
+          className={`px-3 py-1.5 rounded-lg border ${mode === 'bootstrap' ? 'border-consul-settled/60 text-consul-settled-text' : 'border-consul-hairline text-consul-secondary'}`}
         >
           Create first account
         </button>

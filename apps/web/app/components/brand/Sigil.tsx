@@ -1,7 +1,7 @@
 /**
  * Consul agent sigil — monogram seal per the brand kit (board 06 — Agents).
  * Agents are documents, not faces: a two-letter JetBrains Mono monogram in an
- * indigo hairline square. Indigo means WHO, never WHAT STATE.
+ * ink hairline square. Ink means WHO, never WHAT STATE.
  */
 
 interface SigilProps {
@@ -9,7 +9,7 @@ interface SigilProps {
   name: string;
   /** Square size in px. Below 24 the monogram still holds per the sigil ladder. */
   size?: number;
-  /** Delegated/live presence — renders the indigo 8% fill. */
+  /** Delegated/live presence — renders the ink 8% fill. */
   active?: boolean;
 }
 
@@ -30,7 +30,7 @@ export default function Sigil({ name, size = 40, active = false }: SigilProps) {
         width: size,
         height: size,
         border: '1px solid var(--consul-agent)',
-        background: active ? 'rgba(99, 102, 241, 0.08)' : '#101220',
+        background: active ? 'rgba(27, 26, 23, 0.08)' : 'var(--consul-panel)',
       }}
     >
       <span

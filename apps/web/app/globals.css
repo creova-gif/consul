@@ -184,34 +184,63 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Consul brand tokens — source of truth: apps/web/brand/tokens.json
      (extracted from approved Paper file 01M7WNTK8H4ARFAEGSBVM306D6,
-     board 02 — Color, REV A 2026-11; see docs/design/DESIGN_TOKENS.md) */
-  --consul-void: #08090D;
-  --consul-ground: #0B0D12;
-  --consul-panel: #12151D;
-  --consul-raised: #1A1E28;
-  --consul-hairline: #23262F;
-  --consul-muted: #8A8D98;
-  --consul-secondary: #C9CBD4;
-  --consul-ink: #F2F1EC;
-  --consul-attested: #22D3EE;
-  --consul-pending: #F59E0B;
-  --consul-rejected: #FB7185;
-  --consul-settled: #34D399;
-  /* Identity hue — agent sigils, workforce surfaces. WHO, never WHAT STATE */
-  --consul-agent: #6366F1;
-  --consul-agent-ink: #A5B4FC;
-  /* Day register — documents only, shared family surface with OpsGraph.
-     Same hue contract, ink-depth values for paper contrast. */
+     board 02 — Color, REV B 2026-11; see docs/design/DESIGN_TOKENS.md)
+     Single paper register: warm instrument surfaces + lifecycle hue that
+     always means state. */
+  --consul-void: #F7F5F0;
+  --consul-ground: #F7F5F0;
+  --consul-panel: #FFFFFF;
+  --consul-raised: #ECE8DF;
+  --consul-hairline: #DEDACF;
+  --consul-grid: #E7E3D8;
+  --consul-muted: #6B6459;
+  --consul-secondary: #6B6459;
+  --consul-ink: #1B1A17;
+  --consul-attested: #1F3FA0;
+  --consul-pending: #E8490F;
+  --consul-rejected: #C73E1D;
+  --consul-settled: #1B7F4E;
+  /* Text-safe semantic variants — small text on paper (AA). Fills, dots,
+     borders, and large marks use the element hues above. */
+  --consul-attested-text: #1F3FA0;
+  --consul-pending-text: #B8370B;
+  --consul-rejected-text: #9C2F15;
+  --consul-settled-text: #187246;
+  /* Identity hue — agent sigils, workforce surfaces. WHO, never WHAT STATE.
+     Folded into ink: agent identity is typographic, not chromatic. */
+  --consul-agent: #1B1A17;
+  --consul-agent-ink: #1B1A17;
+  /* Day register — documents only. Text-safe semantic variants for small
+     text on paper; surfaces share the same warm paper family. */
   --consul-day-paper: #F7F5F0;
   --consul-day-ink: #1B1A17;
-  --consul-day-attested: #0E7490;
-  --consul-day-pending: #B45309;
-  --consul-day-rejected: #BE123C;
-  --consul-day-settled: #047857;
+  --consul-day-attested: #1F3FA0;
+  --consul-day-pending: #B8370B;
+  --consul-day-rejected: #9C2F15;
+  --consul-day-settled: #187246;
+
+  /* Consul paper aliases — same roles, same values; used by the brandkit
+     surface and any paper-register component. Not a parallel palette. */
+  --consul-paper-ground: var(--consul-void);
+  --consul-paper-surface: var(--consul-panel);
+  --consul-paper-sunk: var(--consul-raised);
+  --consul-paper-grid: var(--consul-grid);
+  --consul-paper-hairline: var(--consul-hairline);
+  --consul-paper-muted: var(--consul-muted);
+  --consul-paper-ink: var(--consul-ink);
+  --consul-paper-attested: var(--consul-attested);
+  --consul-paper-pending: var(--consul-pending);
+  --consul-paper-settled: var(--consul-settled);
+  --consul-paper-rejected: var(--consul-rejected);
+  --consul-paper-agent: var(--consul-agent);
+  --consul-paper-attested-text: #1F3FA0;
+  --consul-paper-pending-text: #B8370B;
+  --consul-paper-settled-text: #187246;
+  --consul-paper-rejected-text: #9C2F15;
 
   /* Type roles — Paper board 03. Families vendored via @fontsource
      in app/layout.tsx so the app renders correctly offline. */
@@ -320,10 +349,10 @@ h1, .font-display {
 }
 .cds-tag::before { content: '[ '; }
 .cds-tag::after  { content: ' ]'; }
-.cds-tag--pending  { color: var(--consul-pending);  border-color: color-mix(in srgb, var(--consul-pending) 50%, transparent); }
-.cds-tag--attested { color: var(--consul-attested); border-color: color-mix(in srgb, var(--consul-attested) 50%, transparent); }
-.cds-tag--settled  { color: var(--consul-settled);  border-color: color-mix(in srgb, var(--consul-settled) 50%, transparent); }
-.cds-tag--rejected { color: var(--consul-rejected); border-color: color-mix(in srgb, var(--consul-rejected) 50%, transparent); }
+.cds-tag--pending  { color: var(--consul-pending-text);  border-color: color-mix(in srgb, var(--consul-pending) 50%, transparent); }
+.cds-tag--attested { color: var(--consul-attested-text); border-color: color-mix(in srgb, var(--consul-attested) 50%, transparent); }
+.cds-tag--settled  { color: var(--consul-settled-text);  border-color: color-mix(in srgb, var(--consul-settled) 50%, transparent); }
+.cds-tag--rejected { color: var(--consul-rejected-text); border-color: color-mix(in srgb, var(--consul-rejected) 50%, transparent); }
 .cds-tag--neutral  { color: var(--consul-secondary); border-color: var(--consul-hairline); }
 .cds-tag--simulated { color: var(--consul-secondary); border-color: var(--consul-muted); border-style: dashed; }
 .cds-tag--agent    { color: var(--consul-agent);    border-color: color-mix(in srgb, var(--consul-agent) 50%, transparent); }

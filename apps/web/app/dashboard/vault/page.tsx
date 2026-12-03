@@ -309,7 +309,7 @@ export default function VaultPage() {
 
         <div className="flex items-center gap-2">
           {signerHasHardwareKey ? (
-            <span className="flex items-center gap-1.5 text-consul-attested font-semibold" title="Hardware credential registered — signatures require a WebAuthn ceremony">
+            <span className="flex items-center gap-1.5 text-consul-attested-text font-semibold" title="Hardware credential registered — signatures require a WebAuthn ceremony">
               <Fingerprint className="w-3.5 h-3.5" /> Hardware Key
             </span>
           ) : (
@@ -332,12 +332,12 @@ export default function VaultPage() {
         </h2>
 
         {fetchError && (
- <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected rounded-xl px-4 py-3">
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected-text rounded-xl px-4 py-3">
             {fetchError}
           </div>
         )}
         {signError && (
- <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected rounded-xl px-4 py-3">
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected-text rounded-xl px-4 py-3">
             {signError}
           </div>
         )}
@@ -401,7 +401,7 @@ export default function VaultPage() {
                 </div>
                 <div>
                   <span className="text-consul-secondary font-semibold">Audited Evidence: </span>
-                  <span className="text-consul-settled font-mono">{action.verifiableEvidenceProof}</span>
+                  <span className="text-consul-settled-text font-mono">{action.verifiableEvidenceProof}</span>
                 </div>
               </div>
 
@@ -419,15 +419,15 @@ export default function VaultPage() {
                   <div key={idx} className="flex items-center justify-between text-xs font-mono">
                     <div className="flex items-center gap-2">
                       {sig.signatureScheme === 'WEBAUTHN' ? (
-                        <Fingerprint className="w-3.5 h-3.5 text-consul-attested" />
+                        <Fingerprint className="w-3.5 h-3.5 text-consul-attested-text" />
                       ) : (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled-text" />
                       )}
                       <span className="text-consul-secondary font-bold">{sig.signerName} ({sig.signerRole})</span>
                       {sig.signatureScheme && (
                         <span className={`text-[9px] px-1.5 py-0.5 rounded border ${
                           sig.signatureScheme === 'WEBAUTHN'
-                            ? 'text-consul-attested border-consul-attested/40'
+                            ? 'text-consul-attested-text border-consul-attested/40'
                             : 'text-consul-muted border-consul-hairline'
                         }`}>
                           [{sig.signatureScheme}]
@@ -442,11 +442,11 @@ export default function VaultPage() {
               {/* Action Buttons */}
               <div className="flex items-center justify-between pt-2">
                 {action.executionTransactionHash ? (
-                  <div className="text-xs text-consul-settled font-mono flex items-center gap-1.5">
+                  <div className="text-xs text-consul-settled-text font-mono flex items-center gap-1.5">
                     <Hash className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
                   </div>
                 ) : action.status === 'APPROVED' ? (
-                  <div className="text-xs text-consul-pending flex items-center gap-1.5">
+                  <div className="text-xs text-consul-pending-text flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" /> Authorized — awaiting external execution adapter.
                   </div>
                 ) : (
@@ -491,7 +491,7 @@ export default function VaultPage() {
             <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Settlement Ledger
           </h2>
           {ledgerError && (
- <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected rounded-xl px-4 py-3">
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected-text rounded-xl px-4 py-3">
               {ledgerError}
             </div>
           )}
@@ -506,12 +506,12 @@ export default function VaultPage() {
                       {entry.settlementAdapter ? ` · adapter: ${entry.settlementAdapter}` : ''}
                     </div>
                     {entry.settlementError && (
-                      <div className="text-[10px] font-mono text-consul-rejected truncate">
+                      <div className="text-[10px] font-mono text-consul-rejected-text truncate">
                         adapter failed: {entry.settlementError}
                       </div>
                     )}
                     {entry.executionState === 'EXECUTING' && entry.settlementRef && (
-                      <div className="text-[10px] font-mono text-consul-pending mt-1">
+                      <div className="text-[10px] font-mono text-consul-pending-text mt-1">
                         issued: {entry.settlementRef} — awaiting receipt
                         {entry.settlementIssuedProof?.match(/https:\/\/\S+/) && (
                           <a
@@ -571,7 +571,7 @@ export default function VaultPage() {
                               disabled={ledgerBusy === entry.actionId}
                               className={`px-2.5 py-1 rounded-lg font-semibold transition disabled:opacity-40 ${
                                 a.name === 'sandbox'
-                                  ? 'border border-dashed border-consul-pending/50 text-consul-pending'
+                                  ? 'border border-dashed border-consul-pending/50 text-consul-pending-text'
                                   : 'bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline'
                               }`}
                             >

@@ -175,7 +175,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {activeTab === 'BYOK' && (
             <div className="space-y-4">
               <div className="p-3.5 rounded-xl bg-consul-void border border-consul-hairline text-consul-secondary flex items-start gap-3">
-                <Shield className="w-4 h-4 text-consul-settled shrink-0 mt-0.5" />
+                <Shield className="w-4 h-4 text-consul-settled-text shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-bold text-consul-ink">Zero-SaaS Leak Guarantee</div>
                   <p className="text-[11px] text-consul-secondary leading-relaxed">
@@ -216,7 +216,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : saveStatus.anthropic === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-consul-ink text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-white text-xs flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" /> Retry
                     </button>
@@ -263,7 +263,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : saveStatus.openai === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-consul-ink text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-white text-xs flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" /> Retry
                     </button>
@@ -310,7 +310,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   ) : saveStatus.gemini === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
-                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-consul-ink text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-white text-xs flex items-center gap-1"
                     >
                       <AlertTriangle className="w-3.5 h-3.5" /> Retry
                     </button>
@@ -366,7 +366,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 </div>
                 <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-1">
                   <div className="text-consul-secondary">Estimated Daily Compute Cost</div>
-                  <div className="text-2xl font-black text-consul-settled">
+                  <div className="text-2xl font-black text-consul-settled-text">
                     ${telemetry.todayEstimatedSpendUSD?.toFixed(2)}
                   </div>
                   <div className="text-[10px] text-consul-muted">85%+ cheaper than human headcount</div>
@@ -376,7 +376,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
                 <div className="font-bold text-consul-ink flex items-center justify-between">
                   <span>Cumulative Burn Saved This Month</span>
-                  <span className="text-consul-settled font-mono font-bold">+$36,000 / mo</span>
+                  <span className="text-consul-settled-text font-mono font-bold">+$36,000 / mo</span>
                 </div>
                 <p className="text-consul-secondary text-[11px] leading-relaxed">
                   Calculated against standard outsourced legal retainer ($3k/mo), fractional CFO modeling ($5k/mo), outsourced customer research agency ($8k/mo), and junior developer burn ($20k/mo).
@@ -392,10 +392,10 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
  ? 'border-consul-rejected/50 bg-consul-rejected/5'
  : 'border-consul-pending/50 bg-consul-pending/5'
               }`}>
-                <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected' : 'text-consul-pending'}`} />
+                <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected-text' : 'text-consul-pending-text'}`} />
                 <div className="space-y-2 flex-1">
                   <div className="font-bold flex items-center justify-between">
-                    <span className={daysRemaining83b <= 5 ? 'text-consul-rejected' : 'text-consul-pending'}>
+                    <span className={daysRemaining83b <= 5 ? 'text-consul-rejected-text' : 'text-consul-pending-text'}>
                       IRS Section 83(b) Election Statutory Deadline
                     </span>
                     <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${

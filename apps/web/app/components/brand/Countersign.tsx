@@ -1,6 +1,6 @@
 /**
  * Consul mark — The Countersign. Two co-signing arc strokes with a deliberate
- * gap at the spine: cyan = founder signature, ink = agent countersignature.
+ * gap at the spine: attested blue = founder signature, ink = agent countersignature.
  * Canonical export: apps/web/brand/countersign.svg (keep in sync).
  * Rules: never close the gap, never gradient the strokes, never recolor
  * outside the semantic contract, never rotate.

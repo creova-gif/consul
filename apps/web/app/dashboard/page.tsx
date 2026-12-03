@@ -46,7 +46,7 @@ export default function FounderHome() {
       .catch(e => setErr(e.message));
   }, []);
 
-  if (err) return <div className="p-8 text-sm text-consul-rejected font-mono">[ERR] {err}</div>;
+  if (err) return <div className="p-8 text-sm text-consul-rejected-text font-mono">[ERR] {err}</div>;
   if (!b) return <div className="p-8 text-consul-secondary flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading briefing…</div>;
 
   const dateStr = new Date(b.generatedAt).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -68,7 +68,7 @@ export default function FounderHome() {
           <Link key={s.label} href={s.href}
             className="rounded-lg border border-consul-hairline bg-consul-panel p-4 hover:border-consul-agent/50 transition-colors">
             <div className="font-mono text-[10px] text-consul-secondary">{s.label}</div>
-            <div className={`text-2xl font-black mt-1 ${s.warn ? 'text-consul-pending' : 'text-consul-ink'}`}>{s.value}</div>
+            <div className={`text-2xl font-black mt-1 ${s.warn ? 'text-consul-pending-text' : 'text-consul-ink'}`}>{s.value}</div>
           </Link>
         ))}
       </div>
@@ -119,7 +119,7 @@ export default function FounderHome() {
           <div className="flex items-center gap-6 text-xs">
             <span className="text-consul-secondary">Total <span className="font-mono text-consul-ink font-bold">{b.deals.total}</span></span>
             <span className="text-consul-secondary">Open <span className="font-mono text-consul-agent font-bold">{b.deals.open}</span></span>
-            <span className="text-consul-secondary">Closed <span className="font-mono text-consul-settled font-bold">{b.deals.closed}</span></span>
+            <span className="text-consul-secondary">Closed <span className="font-mono text-consul-settled-text font-bold">{b.deals.closed}</span></span>
           </div>
           {b.deals.total === 0 && <p className="text-[10px] text-consul-secondary mt-2">No deals tracked yet.</p>}
         </Section>

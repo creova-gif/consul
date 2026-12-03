@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 
-// Board 10 — SOCIAL / OG CARD spec: night register, mark + tagline + one
+// Board 10 — SOCIAL / OG CARD spec: paper register, mark + tagline + one
 // proof line, dashed [SIMULATED], mono footer. No gradients, no mockups.
 export const runtime = 'edge';
 export const alt = 'Consul — Own your intelligence.';
@@ -20,7 +20,7 @@ export default async function OG() {
         style={{
           width: 1200,
           height: 630,
-          background: '#08090D',
+          background: '#F7F5F0',
           display: 'flex',
           flexDirection: 'column',
           padding: 64,
@@ -33,13 +33,13 @@ export default async function OG() {
             {/* Countersign — two co-signing arcs, spine gap open right */}
             <div style={{ display: 'flex', position: 'relative', width: 56, height: 56 }}>
               <div style={{ position: 'absolute', top: 0, left: 0, width: 56, height: 28, overflow: 'hidden', display: 'flex' }}>
-                <div style={{ width: 56, height: 56, borderRadius: 28, border: '4px solid #22D3EE', borderRightColor: 'transparent', boxSizing: 'border-box' }} />
+                <div style={{ width: 56, height: 56, borderRadius: 28, border: '4px solid #1F3FA0', borderRightColor: 'transparent', boxSizing: 'border-box' }} />
               </div>
               <div style={{ position: 'absolute', bottom: 0, left: 0, width: 56, height: 28, overflow: 'hidden', display: 'flex' }}>
-                <div style={{ position: 'absolute', top: -28, left: 0, width: 56, height: 56, borderRadius: 28, border: '4px solid #F2F1EC', borderRightColor: 'transparent', boxSizing: 'border-box' }} />
+                <div style={{ position: 'absolute', top: -28, left: 0, width: 56, height: 56, borderRadius: 28, border: '4px solid #1B1A17', borderRightColor: 'transparent', boxSizing: 'border-box' }} />
               </div>
             </div>
-            <div style={{ fontFamily: 'Space Grotesk', fontSize: 34, fontWeight: 700, color: '#F2F1EC', letterSpacing: '-0.02em' }}>
+            <div style={{ fontFamily: 'Space Grotesk', fontSize: 34, fontWeight: 700, color: '#1B1A17', letterSpacing: '-0.02em' }}>
               Consul
             </div>
           </div>
@@ -47,8 +47,8 @@ export default async function OG() {
             style={{
               fontSize: 16,
               letterSpacing: '0.08em',
-              color: '#8A8D98',
-              border: '1px dashed #8A8D98',
+              color: '#6B6459',
+              border: '1px dashed #6B6459',
               padding: '6px 12px',
             }}
           >
@@ -62,7 +62,7 @@ export default async function OG() {
             fontFamily: 'Space Grotesk',
             fontSize: 96,
             fontWeight: 700,
-            color: '#F2F1EC',
+            color: '#1B1A17',
             letterSpacing: '-0.02em',
             lineHeight: 1.08,
             marginTop: 96,
@@ -80,12 +80,12 @@ export default async function OG() {
             alignItems: 'center',
             justifyContent: 'space-between',
             fontSize: 20,
-            color: '#8A8D98',
+            color: '#6B6459',
             letterSpacing: '0.06em',
           }}
         >
           <div>consul.fo · sovereign founder OS</div>
-          <div style={{ color: '#22D3EE' }}>2 OF 2 SIGNED</div>
+          <div style={{ color: '#187246' }}>2 OF 2 SIGNED</div>
         </div>
       </div>
     ),

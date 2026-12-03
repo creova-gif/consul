@@ -37,14 +37,14 @@ export default function InviteAcceptPage() {
         )}
         {state === 'done' && (
           <>
-            <CheckCircle2 className="w-8 h-8 text-consul-settled mx-auto" />
+            <CheckCircle2 className="w-8 h-8 text-consul-settled-text mx-auto" />
             <p className="text-sm text-consul-ink font-medium">{message}</p>
             <p className="text-xs text-consul-secondary">Redirecting to dashboard…</p>
           </>
         )}
         {state === 'error' && (
           <>
-            <XCircle className="w-8 h-8 text-consul-rejected mx-auto" />
+            <XCircle className="w-8 h-8 text-consul-rejected-text mx-auto" />
             <p className="text-sm text-consul-ink font-medium">Invite failed</p>
             <p className="text-xs text-consul-secondary">{message}</p>
             <button onClick={() => router.push('/dashboard/orgs')} className="text-xs text-consul-agent hover:underline">

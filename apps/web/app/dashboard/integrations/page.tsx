@@ -222,7 +222,7 @@ export default function IntegrationsDashboardPage() {
 
         {/* Security / Secret Manager Status */}
         <div className="flex items-center gap-2 bg-consul-panel border border-consul-hairline rounded-xl px-4 py-3 text-xs">
-          <Shield className="w-4 h-4 text-consul-settled shrink-0" />
+          <Shield className="w-4 h-4 text-consul-settled-text shrink-0" />
           <div>
             <div className="font-semibold text-consul-ink">GCP Secret Manager Active</div>
             <div className="text-consul-secondary">Zero plain-text keys in memory (AES-256)</div>
@@ -234,7 +234,7 @@ export default function IntegrationsDashboardPage() {
       <div className="bg-consul-panel border border-consul-agent/40 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-consul-agent font-bold text-sm">
-            <Zap className="w-4 h-4 text-consul-pending" />
+            <Zap className="w-4 h-4 text-consul-pending-text" />
             Live Webhook & Ingestion Pipeline Simulator
           </div>
           <p className="text-xs text-consul-secondary max-w-xl">
@@ -242,7 +242,7 @@ export default function IntegrationsDashboardPage() {
           </p>
           {testWebhookStatus && (
  <div className="cds-tag cds-tag--settled mt-3 p-3 rounded-lg border text-xs font-mono flex items-center gap-2 animate-in fade-in">
-              <Check className="w-4 h-4 shrink-0 text-consul-settled" />
+              <Check className="w-4 h-4 shrink-0 text-consul-settled-text" />
               <span>{testWebhookStatus}</span>
             </div>
           )}
@@ -280,7 +280,7 @@ export default function IntegrationsDashboardPage() {
             onClick={() => setSelectedCategory(cat.id)}
             className={`px-3.5 py-2 rounded-lg transition whitespace-nowrap border ${
               selectedCategory === cat.id
-                ? 'bg-consul-agent border-consul-agent text-consul-ink font-bold'
+                ? 'bg-consul-agent border-consul-agent text-white font-bold'
                 : 'bg-consul-panel border-consul-hairline text-consul-secondary hover:text-consul-ink hover:border-consul-hairline'
             }`}
           >
@@ -339,7 +339,7 @@ export default function IntegrationsDashboardPage() {
                   {isConnected && item.lastSync && (
                     <div className="flex items-center justify-between">
                       <span>Telemetry:</span>
-                      <span className="text-consul-settled font-medium">{item.lastSync}</span>
+                      <span className="text-consul-settled-text font-medium">{item.lastSync}</span>
                     </div>
                   )}
                 </div>
@@ -361,7 +361,7 @@ export default function IntegrationsDashboardPage() {
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                     isConnected
                       ? 'bg-consul-raised hover:bg-consul-raised text-consul-secondary border border-consul-hairline'
-                      : 'bg-consul-attested hover:bg-consul-attested/85 text-consul-void'
+                      : 'bg-consul-attested hover:bg-consul-attested/85 text-white'
                   }`}
                 >
                   {isConnected ? 'Disconnect' : 'Connect'}

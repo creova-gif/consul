@@ -126,7 +126,7 @@ export default function FinancePage() {
               className={`w-full text-left px-4 py-3 rounded-xl border transition ${selected?.id === p.id ? 'bg-consul-raised border-consul-attested/40' : 'bg-consul-panel/60 border-consul-hairline hover:bg-consul-raised/40'}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-consul-ink truncate">{p.name}</span>
-                <button onClick={e => { e.stopPropagation(); void remove(p.id); }} className="text-consul-muted hover:text-consul-rejected transition">
+                <button onClick={e => { e.stopPropagation(); void remove(p.id); }} className="text-consul-muted hover:text-consul-rejected-text transition">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -163,7 +163,7 @@ export default function FinancePage() {
                   </thead>
                   <tbody className="divide-y divide-consul-hairline">
                     {selected.projection.map(r => (
-                      <tr key={r.month} className={r.cash < 0 ? 'text-consul-rejected' : 'text-consul-ink'}>
+                      <tr key={r.month} className={r.cash < 0 ? 'text-consul-rejected-text' : 'text-consul-ink'}>
                         <td className="px-4 py-2 font-mono text-consul-secondary">{r.month}</td>
                         <td className="px-4 py-2 text-right font-mono">${fmt(r.revenue)}</td>
                         <td className="px-4 py-2 text-right font-mono">${fmt(r.grossProfit)}</td>

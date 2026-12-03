@@ -27,9 +27,9 @@ interface DecisionRecord {
 const statusStyle = (status: string) => {
   switch (status) {
     case 'ACCEPTED':
-      return 'bg-consul-settled/15 text-consul-settled border-consul-settled/40';
+      return 'bg-consul-settled/15 text-consul-settled-text border-consul-settled/40';
     case 'PROPOSED':
-      return 'bg-consul-pending/15 text-consul-pending border-consul-pending/40';
+      return 'bg-consul-pending/15 text-consul-pending-text border-consul-pending/40';
     case 'SUPERSEDED':
       return 'bg-consul-raised/15 text-consul-secondary border-consul-hairline';
     default:
@@ -42,7 +42,7 @@ const sourceIcon = (type: string) => {
     case 'memory':
       return <BrainCircuit className="w-3 h-3 text-consul-agent" />;
     case 'run':
-      return <GitBranch className="w-3 h-3 text-consul-pending" />;
+      return <GitBranch className="w-3 h-3 text-consul-pending-text" />;
     default:
       return <FileText className="w-3 h-3 text-consul-secondary" />;
   }
@@ -135,7 +135,7 @@ export default function DecisionsPage() {
           </Button>
         </div>
         {askError && (
-          <p className="mt-2 text-xs text-consul-rejected flex items-center gap-1.5" role="alert">
+          <p className="mt-2 text-xs text-consul-rejected-text flex items-center gap-1.5" role="alert">
             <AlertTriangle className="w-3.5 h-3.5" /> {askError}
           </p>
         )}

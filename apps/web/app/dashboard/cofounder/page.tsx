@@ -203,13 +203,13 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('ADVERSARIAL_CHALLENGER')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'ADVERSARIAL_CHALLENGER'
- ? 'bg-consul-rejected/10 border-consul-rejected/80 text-consul-rejected shadow-lg shadow-consul-rejected/20'
+ ? 'bg-consul-rejected/10 border-consul-rejected/80 text-consul-rejected-text shadow-lg shadow-consul-rejected/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-consul-rejected" /> Adversarial Challenger
+                <Flame className="w-4 h-4 text-consul-rejected-text" /> Adversarial Challenger
               </span>
               {selectedPersona === 'ADVERSARIAL_CHALLENGER' && (
                 <span className="h-2 w-2 rounded-full bg-consul-rejected" />
@@ -245,13 +245,13 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('COMMERCIAL_GTM')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'COMMERCIAL_GTM'
- ? 'bg-consul-settled/10 border-consul-settled/80 text-consul-settled shadow-lg shadow-consul-settled/20'
+ ? 'bg-consul-settled/10 border-consul-settled/80 text-consul-settled-text shadow-lg shadow-consul-settled/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-consul-settled" /> Commercial GTM Lead
+                <TrendingUp className="w-4 h-4 text-consul-settled-text" /> Commercial GTM Lead
               </span>
               {selectedPersona === 'COMMERCIAL_GTM' && (
                 <span className="h-2 w-2 rounded-full bg-consul-settled" />
@@ -266,13 +266,13 @@ export default function CofounderDashboardPage() {
             onClick={() => setSelectedPersona('PRODUCT_COO')}
             className={`p-3.5 rounded-lg border text-left transition flex flex-col justify-between ${
               selectedPersona === 'PRODUCT_COO'
- ? 'bg-consul-pending/10 border-consul-pending/80 text-consul-pending shadow-lg shadow-consul-pending/20'
+ ? 'bg-consul-pending/10 border-consul-pending/80 text-consul-pending-text shadow-lg shadow-consul-pending/20'
                 : 'bg-consul-raised/50 border-consul-hairline text-consul-secondary hover:border-consul-hairline'
             }`}
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-consul-pending" /> Product & Ops COO
+                <Target className="w-4 h-4 text-consul-pending-text" /> Product & Ops COO
               </span>
               {selectedPersona === 'PRODUCT_COO' && (
                 <span className="h-2 w-2 rounded-full bg-consul-pending" />
@@ -406,10 +406,10 @@ export default function CofounderDashboardPage() {
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                       evalResult.verdict === 'GREENLIGHT'
- ? 'border-consul-settled bg-consul-settled/10 text-consul-settled'
+ ? 'border-consul-settled bg-consul-settled/10 text-consul-settled-text'
                         : evalResult.verdict === 'CONDITIONAL_APPROVAL'
- ? 'border-consul-pending bg-consul-pending/10 text-consul-pending'
- : 'border-consul-rejected bg-consul-rejected/10 text-consul-rejected'
+ ? 'border-consul-pending bg-consul-pending/10 text-consul-pending-text'
+ : 'border-consul-rejected bg-consul-rejected/10 text-consul-rejected-text'
                     }`}>
                       Verdict: {evalResult.verdict.replace('_', ' ')}
                     </span>
@@ -426,7 +426,7 @@ export default function CofounderDashboardPage() {
                   </div>
                   <div className="bg-consul-raised/40 border border-consul-hairline rounded-lg p-3">
                     <div className="text-xs text-consul-secondary">Feasibility & Runway Risk</div>
-                    <div className="text-2xl font-black text-consul-pending mt-1">
+                    <div className="text-2xl font-black text-consul-pending-text mt-1">
                       {evalResult.feasibilityRiskScore}<span className="text-sm font-normal text-consul-secondary">/100 (Low)</span>
                     </div>
                   </div>
@@ -440,7 +440,7 @@ export default function CofounderDashboardPage() {
 
                 {/* Adversarial Red Flags */}
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-consul-rejected flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-consul-rejected-text flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" /> Adversarial Red Flags Detected
                   </h4>
                   <div className="space-y-2">
@@ -566,9 +566,9 @@ export default function CofounderDashboardPage() {
                 {/* Priority Drift Warning Banner */}
                 {standupResult.northStarDriftDetected && (
                   <div className="bg-consul-pending/10 border border-consul-pending/60 rounded-xl p-4 flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-consul-pending shrink-0 mt-0.5" />
-                    <div className="text-xs text-consul-pending">
-                      <div className="font-bold text-consul-pending text-sm">North Star Drift Detected</div>
+                    <AlertTriangle className="w-5 h-5 text-consul-pending-text shrink-0 mt-0.5" />
+                    <div className="text-xs text-consul-pending-text">
+                      <div className="font-bold text-consul-pending-text text-sm">North Star Drift Detected</div>
                       {standupResult.driftWarningMessage}
                     </div>
                   </div>
@@ -729,7 +729,7 @@ export default function CofounderDashboardPage() {
                     <div className="text-consul-ink leading-relaxed">{adr.decision}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-pending font-mono uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
+                    <div className="font-bold text-consul-pending-text font-mono uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
                     <div className="text-consul-secondary leading-relaxed">{adr.consequences}</div>
                   </div>
                 </div>

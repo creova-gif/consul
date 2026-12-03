@@ -22,9 +22,9 @@ function sigilSvg(name, size = 40) {
   const fontSize = Math.max(6.5, size * 0.34);
   const mono = monogram(name);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Agent sigil ${mono}">
-  <!-- Consul agent sigil — ${mono}. Indigo = WHO (identity), never a status. -->
-  <rect x="0.5" y="0.5" width="${size - 1}" height="${size - 1}" fill="#101220" stroke="#6366F1" stroke-width="1"/>
-  <text x="50%" y="50%" dy="0.36em" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="700" font-size="${fontSize}" fill="#A5B4FC">${mono}</text>
+  <!-- Consul agent sigil — ${mono}. Ink = WHO (identity), never a status. -->
+  <rect x="0.5" y="0.5" width="${size - 1}" height="${size - 1}" fill="#FFFFFF" stroke="#1B1A17" stroke-width="1"/>
+  <text x="50%" y="50%" dy="0.36em" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-weight="700" font-size="${fontSize}" fill="#1B1A17">${mono}</text>
 </svg>
 `;
 }

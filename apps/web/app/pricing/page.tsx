@@ -35,7 +35,7 @@ export default function PricingPage() {
     <div className="min-h-screen bg-consul-ground text-consul-ink">
       <div className="max-w-5xl mx-auto px-6 py-16">
         <div className="text-center mb-12">
-          <div className="font-mono text-[11px] text-consul-attested uppercase tracking-widest mb-3">[PRICING]</div>
+          <div className="font-mono text-[11px] text-consul-attested-text uppercase tracking-widest mb-3">[PRICING]</div>
           <h1 className="text-4xl font-display font-bold">Your AI co-founder team,<br />priced per company.</h1>
           <p className="mt-4 text-consul-secondary max-w-xl mx-auto">
             Every plan includes the full agentic OS — workforce, sessions, vault, goals, finance.
@@ -55,7 +55,7 @@ export default function PricingPage() {
                 <ul className="mt-5 space-y-2 flex-1">
                   {p.features.map(f => (
                     <li key={f} className="flex items-start gap-2 text-xs text-consul-secondary">
-                      <Check className="w-3.5 h-3.5 text-consul-attested mt-0.5 shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />
                       {FEATURE_LABELS[f] || f}
                     </li>
                   ))}
@@ -74,7 +74,7 @@ export default function PricingPage() {
           <p className="text-xs font-mono text-consul-muted">
             Usage-metered AI calls included · Stripe checkout in private beta · [DEMO] pricing subject to change
           </p>
-          <Link href="/" className="inline-block mt-4 text-xs font-mono text-consul-attested hover:underline">
+          <Link href="/" className="inline-block mt-4 text-xs font-mono text-consul-attested-text hover:underline">
             ← Back to Consul
           </Link>
         </div>

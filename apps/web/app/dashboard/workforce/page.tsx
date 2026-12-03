@@ -223,7 +223,7 @@ export default function WorkforceStudioPage() {
             onClick={() => setOperatingMode('FOUNDER_MODE')}
             className={`px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 ${
               operatingMode === 'FOUNDER_MODE'
-                ? 'bg-consul-agent text-consul-ink shadow-md shadow-consul-agent'
+                ? 'bg-consul-agent text-white shadow-md shadow-consul-agent'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -233,7 +233,7 @@ export default function WorkforceStudioPage() {
             onClick={() => setOperatingMode('ACCELERATOR_MODE')}
             className={`px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 ${
               operatingMode === 'ACCELERATOR_MODE'
-                ? 'bg-consul-agent text-consul-ink shadow-md shadow-consul-agent'
+                ? 'bg-consul-agent text-white shadow-md shadow-consul-agent'
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
@@ -324,9 +324,9 @@ export default function WorkforceStudioPage() {
             {liveRunStatus && (
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                 liveRunStatus === 'DONE'
- ? 'text-consul-settled border-consul-settled/40 bg-consul-settled/10'
+ ? 'text-consul-settled-text border-consul-settled/40 bg-consul-settled/10'
                   : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED'
- ? 'text-consul-rejected border-consul-rejected/40 bg-consul-rejected/10'
+ ? 'text-consul-rejected-text border-consul-rejected/40 bg-consul-rejected/10'
                 : 'text-consul-agent border-consul-agent/40 bg-consul-agent/10'
               }`}>
                 {liveRunStatus}
@@ -379,7 +379,7 @@ export default function WorkforceStudioPage() {
               </div>
               <div className="bg-consul-void px-3 py-2 rounded-xl border border-consul-hairline text-center">
                 <div className="text-[10px] text-consul-secondary">Monthly Burn Saved</div>
-                <div className="text-lg font-black text-consul-settled">
+                <div className="text-lg font-black text-consul-settled-text">
                   ${resolvedResult.sovereignWorkforceSummary.burnSavingsMonthlyUSD.toLocaleString()}
                 </div>
               </div>
@@ -401,9 +401,9 @@ export default function WorkforceStudioPage() {
                     <span className="text-[11px] text-consul-secondary truncate">{task.name}</span>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                       task.status === 'DONE'
- ? 'text-consul-settled border-consul-settled/40 bg-consul-settled/10'
+ ? 'text-consul-settled-text border-consul-settled/40 bg-consul-settled/10'
                         : task.status === 'FAILED'
- ? 'text-consul-rejected border-consul-rejected/40 bg-consul-rejected/10'
+ ? 'text-consul-rejected-text border-consul-rejected/40 bg-consul-rejected/10'
                       : 'bg-consul-panel text-consul-secondary border-consul-hairline'
                     }`}>{task.status}</span>
                   </div>
@@ -449,7 +449,7 @@ export default function WorkforceStudioPage() {
           {/* Recommended Immediate Actions */}
           <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-4 space-y-2">
             <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-consul-settled" /> Immediate Founder Action Items (Next 24 Hours)
+              <CheckCircle2 className="w-4 h-4 text-consul-settled-text" /> Immediate Founder Action Items (Next 24 Hours)
             </div>
             <div className="space-y-1">
               {resolvedResult.recommendedImmediateActions.map((action: string, aIdx: number) => (
@@ -539,7 +539,7 @@ export default function WorkforceStudioPage() {
             </div>
           </div>
           {saveError && (
-            <div className="text-[11px] font-mono text-consul-rejected">{saveError} — skill was not saved.</div>
+            <div className="text-[11px] font-mono text-consul-rejected-text">{saveError} — skill was not saved.</div>
           )}
           {skillsError && (
             <div className="text-[11px] font-mono text-consul-secondary">Skills API unavailable: {skillsError}</div>
@@ -557,7 +557,7 @@ export default function WorkforceStudioPage() {
 
           <div className="text-[11px] text-consul-muted flex items-center justify-between">
             <span>Sovereign Storage: Plain-text Markdown stored locally in your repository.</span>
-            <span className="text-consul-settled font-medium">Zero vendor lock-in</span>
+            <span className="text-consul-settled-text font-medium">Zero vendor lock-in</span>
           </div>
         </div>
       </div>

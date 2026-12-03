@@ -208,7 +208,7 @@ export default function ResearchPage() {
               </div>
               {selected.sourceUrl && (
                 <a href={selected.sourceUrl} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-consul-attested hover:underline">
+                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-consul-attested-text hover:underline">
                   <ExternalLink className="w-3 h-3" /> {selected.sourceUrl}
                 </a>
               )}

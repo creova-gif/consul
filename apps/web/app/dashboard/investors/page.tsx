@@ -108,7 +108,7 @@ export default function InvestorsPage() {
                 </div>
                 <div className="p-2 rounded-lg bg-consul-void border border-consul-hairline">
                   <span className="text-[10px] text-consul-muted block">MoM Growth</span>
-                  <span className="font-bold text-consul-settled">+{deal.momGrowthPct}%</span>
+                  <span className="font-bold text-consul-settled-text">+{deal.momGrowthPct}%</span>
                 </div>
                 <div className="p-2 rounded-lg bg-consul-void border border-consul-hairline">
                   <span className="text-[10px] text-consul-muted block">SDG 8 Jobs</span>
