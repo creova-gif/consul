@@ -271,6 +271,13 @@ export default function IntelPage() {
             <Button variant="primary" size="sm" onClick={() => void createEntity()} disabled={!entityName.trim()}>
               <Plus className="w-3.5 h-3.5" /> Add
             </Button>
+            <Button variant="ghost" size="sm" onClick={async () => {
+              const res = await apiFetch('/api/v1/intel/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orgId: 'local' }) });
+              const data = await res.json();
+              if (res.ok) window.alert(`Synced modules → graph: ${data.sync.created} new, ${data.sync.updated} updated, ${data.sync.pruned} pruned`);
+              else setError(data.error);
+              await load();
+            }}>Sync modules → graph</Button>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {entities.map(en => (
