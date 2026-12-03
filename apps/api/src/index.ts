@@ -28,6 +28,7 @@ import { deleteEntity, getEntity, listDomain, listDomains, putEntity, VENTURE_DO
 import { decisionService } from './decisions/service.js';
 import { vaultWebAuthn } from './agents/webauthn.js';
 import { cryptographicApprovalVault } from './agents/vault.js';
+import { syncStripeToGraph, stripeConnectorConfigured } from './integrations/stripe-sync.js';
 
 dotenv.config();
 
@@ -1238,6 +1239,27 @@ app.get('/api/v1/intel/metrics', (req: Request, res: Response) => {
 
 // Benchmark opt-in — org contributes anonymized aggregate metrics to the
 // cohort. Only numeric rates/counts leave the org; suppressed below k=5.
+// External connectors — Stripe revenue/subscription state → KG metrics.
+app.get('/api/v1/intel/connectors', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ connectors: [
+      { id: 'stripe', configured: stripeConnectorConfigured(), description: 'Revenue, subscriptions, customers → finance/metric KG nodes' },
+    ] });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/intel/connectors/stripe/sync', async (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const result = await syncStripeToGraph(orgId);
+    res.json({ result });
+  } catch (err: any) { res.status(502).json({ error: err.message }); }
+});
+
 app.post('/api/v1/intel/benchmarks/opt-in', (req: Request, res: Response) => {
   try {
     const orgId = orgIdFrom(req, req.body);
