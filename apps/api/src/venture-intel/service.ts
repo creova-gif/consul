@@ -445,6 +445,73 @@ export function ventureMetrics(orgId: string) {
   };
 }
 
+
+// ---------- Privacy-preserving benchmarks (opt-in, k-anonymous) ----------
+
+/** Metrics safe to share across the cohort — aggregate rates and counts
+ * only. No statements, names, URLs, or payloads ever leave the org. */
+export function benchmarkContribution(orgId: string) {
+  const m = ventureMetrics(orgId);
+  return {
+    hypothesesTotal: m.hypotheses.total,
+    hypothesesValidatedRate: m.hypotheses.validatedRate,
+    experimentsTotal: m.experiments.total,
+    experimentCompletionRate: m.experiments.completionRate,
+    evidenceTotal: m.evidence.total,
+    evidenceAvgConfidence: m.evidence.avgConfidence,
+    evidenceSourceCount: m.evidence.sourceUrls,
+    executionsTotal: m.executions.total,
+    executionApprovalRate: m.executions.approvalRate,
+    kgEntities: m.knowledge.entities,
+    kgEdges: m.knowledge.edges,
+    gatesDecided: m.gates.decided,
+  };
+}
+
+export function currentPeriod(): string {
+  return new Date().toISOString().slice(0, 7); // YYYY-MM
+}
+
+const K_ANONYMITY = 5;
+
+function pct(xs: number[], p: number): number {
+  if (!xs.length) return 0;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(p * s.length))];
+}
+
+function cohortStat(values: number[]) {
+  const n = values.length;
+  return {
+    n,
+    mean: n ? values.reduce((a, b) => a + b, 0) / n : 0,
+    median: pct(values, 0.5),
+    p25: pct(values, 0.25),
+    p75: pct(values, 0.75),
+  };
+}
+
+/** Cross-org benchmark aggregates. Only orgs that explicitly opted in
+ * contribute; results are suppressed below the k-anonymity threshold so
+ * no individual venture's data can be inferred. */
+export function cohortBenchmarks(period?: string) {
+  const p = period || currentPeriod();
+  const rows = consulDb.listBenchmarkContributions(p);
+  const orgs = new Set(rows.map(r => r.org_id));
+  if (orgs.size < K_ANONYMITY) {
+    return { period: p, sufficient: false, contributingOrgs: orgs.size, requiredOrgs: K_ANONYMITY,
+      note: `Need at least ${K_ANONYMITY} opted-in ventures for this period to protect privacy.` };
+  }
+  const contributions = rows.map(r => JSON.parse(r.metrics_json) as Record<string, number>);
+  const keys = Object.keys(contributions[0] || {});
+  const stats: Record<string, ReturnType<typeof cohortStat>> = {};
+  for (const k of keys) {
+    stats[k] = cohortStat(contributions.map(c => Number(c[k]) || 0));
+  }
+  return { period: p, sufficient: true, contributingOrgs: orgs.size, kAnonymity: K_ANONYMITY, stats };
+}
+
+// ---------- Founder intelligence digest (for agent prompts + briefing) ----------
 // ---------- Founder intelligence digest (for agent prompts + briefing) ----------
 // ---------- Founder intelligence digest (for agent prompts + briefing) ---
 

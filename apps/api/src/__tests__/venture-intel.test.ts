@@ -114,3 +114,32 @@ test('module sync: goals/risks/research mirror into KG idempotently', () => {
   vi.syncInternalModules('org1');
   assert.ok(!consulDb.listKgEntities('org1').some(e => e.ref_id === 'doc1'));
 });
+
+test('benchmarks: opt-in contributions, k-anonymity suppression', () => {
+  const period = vi.currentPeriod();
+  // 4 orgs -> suppressed
+  for (let i = 0; i < 4; i++) {
+    consulDb.upsertBenchmarkContribution(`bench${i}`, period, JSON.stringify({ hypothesesTotal: 3, validatedRate: 0.5 }));
+  }
+  const few = vi.cohortBenchmarks(period);
+  assert.equal(few.sufficient, false);
+  assert.equal(few.contributingOrgs, 4);
+
+  // 5th org -> cohort stats appear
+  consulDb.upsertBenchmarkContribution('bench4', period, JSON.stringify({ hypothesesTotal: 5, validatedRate: 0.8 }));
+  const many = vi.cohortBenchmarks(period);
+  assert.equal(many.sufficient, true);
+  assert.equal(many.stats.hypothesesTotal.n, 5);
+
+  // contribution payload contains only aggregates — no statements/names
+  const c = vi.benchmarkContribution('org1');
+  const keys = Object.keys(c);
+  assert.ok(keys.every(k => /Total|Rate|Count|Confidence|Entities|Edges|Decided/.test(k)));
+
+  // opt-in flag round-trips
+  consulDb.createOrg('orgX', 'Org X', null, null);
+  consulDb.setBenchmarkOptIn('orgX', true);
+  assert.equal(consulDb.getBenchmarkOptIn('orgX'), true);
+  consulDb.setBenchmarkOptIn('orgX', false);
+  assert.equal(consulDb.getBenchmarkOptIn('orgX'), false);
+});

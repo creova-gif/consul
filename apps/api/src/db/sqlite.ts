@@ -177,6 +177,8 @@ export class ConsulDatabase {
     standups: StandupLogRow[];
     telemetry: TokenTelemetryRow[];
     intelSnapshots: IntelSnapshotRow[];
+    benchmarkOptIns: Record<string, number>;
+    benchmarkContributions: { org_id: string; period: string; metrics_json: string; created_at: string }[];
     byok: Record<string, { provider: string; masked: string; encrypted?: string; isActive: boolean }>;
     vault: Record<string, VaultActionRow>;
     runs: Map<string, RunRow>;
@@ -222,6 +224,8 @@ export class ConsulDatabase {
     standups: [],
     telemetry: [],
     intelSnapshots: [] as IntelSnapshotRow[],
+    benchmarkOptIns: {} as Record<string, number>,
+    benchmarkContributions: [] as { org_id: string; period: string; metrics_json: string; created_at: string }[],
     byok: {},
     vault: {},
     runs: new Map(),
@@ -922,6 +926,14 @@ export class ConsulDatabase {
           metrics_json TEXT NOT NULL,
           PRIMARY KEY (org_id, date)
         );
+
+        CREATE TABLE IF NOT EXISTS benchmark_contributions (
+          org_id TEXT NOT NULL,
+          period TEXT NOT NULL,
+          metrics_json TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          PRIMARY KEY (org_id, period)
+        );
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -950,6 +962,12 @@ export class ConsulDatabase {
       } catch {
         // Column already exists — safe to ignore.
       }
+      try {
+        this.db.exec('ALTER TABLE orgs ADD COLUMN benchmark_opt_in INTEGER NOT NULL DEFAULT 0');
+      } catch {
+        // Column already exists — safe to ignore.
+      }
+
 
       this.seedInitialAdrs();
     } catch (err: any) {
@@ -3090,6 +3108,48 @@ export class ConsulDatabase {
     }
     return this.db.prepare('SELECT * FROM intel_snapshots WHERE org_id = ? ORDER BY date DESC LIMIT ?')
       .all(orgId, limit) as IntelSnapshotRow[];
+  }
+
+  getBenchmarkOptIn(orgId: string): boolean {
+    if (this.isNativeSqlite && this.db) {
+      const r = this.db.prepare('SELECT benchmark_opt_in FROM orgs WHERE id = ?').get(orgId) as any;
+      return !!(r && r.benchmark_opt_in);
+    }
+    return !!this.memoryFallbackStore.benchmarkOptIns[orgId];
+  }
+
+  setBenchmarkOptIn(orgId: string, optIn: boolean) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('UPDATE orgs SET benchmark_opt_in = ? WHERE id = ?').run(optIn ? 1 : 0, orgId);
+      return;
+    }
+    this.memoryFallbackStore.benchmarkOptIns[orgId] = optIn ? 1 : 0;
+  }
+
+  upsertBenchmarkContribution(orgId: string, period: string, metricsJson: string) {
+    const ts = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO benchmark_contributions (org_id, period, metrics_json, created_at) VALUES (?, ?, ?, ?)
+        ON CONFLICT(org_id, period) DO UPDATE SET metrics_json = excluded.metrics_json, created_at = excluded.created_at`)
+        .run(orgId, period, metricsJson, ts);
+      return;
+    }
+    const i = this.memoryFallbackStore.benchmarkContributions.findIndex(r => r.org_id === orgId && r.period === period);
+    const row = { org_id: orgId, period, metrics_json: metricsJson, created_at: ts };
+    if (i >= 0) this.memoryFallbackStore.benchmarkContributions[i] = row;
+    else this.memoryFallbackStore.benchmarkContributions.push(row);
+  }
+
+  listBenchmarkContributions(period?: string) {
+    if (this.isNativeSqlite && this.db) {
+      const sql = period
+        ? 'SELECT * FROM benchmark_contributions WHERE period = ? ORDER BY created_at DESC'
+        : 'SELECT * FROM benchmark_contributions ORDER BY period DESC, created_at DESC';
+      return (period ? this.db.prepare(sql).all(period) : this.db.prepare(sql).all()) as any[];
+    }
+    const rows = this.memoryFallbackStore.benchmarkContributions;
+    return (period ? rows.filter(r => r.period === period) : [...rows])
+      .sort((a, b) => b.period.localeCompare(a.period));
   }
 }
 

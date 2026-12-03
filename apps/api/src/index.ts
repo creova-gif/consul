@@ -1225,9 +1225,36 @@ app.get('/api/v1/intel/metrics', (req: Request, res: Response) => {
     // Daily snapshot — metrics compound into a trend over time.
     const today = new Date().toISOString().slice(0, 10);
     consulDb.upsertIntelSnapshot(orgId, today, JSON.stringify(metrics));
+    // Opted-in orgs also contribute anonymized aggregates to cohort benchmarks.
+    if (consulDb.getBenchmarkOptIn(orgId)) {
+      consulDb.upsertBenchmarkContribution(orgId, ventureIntel.currentPeriod(),
+        JSON.stringify(ventureIntel.benchmarkContribution(orgId)));
+    }
     const trend = consulDb.listIntelSnapshots(orgId, 30)
       .map(r => ({ date: r.date, ...JSON.parse(r.metrics_json) }));
     res.json({ metrics, trend });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+// Benchmark opt-in — org contributes anonymized aggregate metrics to the
+// cohort. Only numeric rates/counts leave the org; suppressed below k=5.
+app.post('/api/v1/intel/benchmarks/opt-in', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    if (p.kind === 'anonymous' || p.kind === 'service') {
+      return res.status(403).json({ error: 'Benchmark opt-in requires a signed-in user' });
+    }
+    const optIn = req.body?.optIn !== false;
+    consulDb.setBenchmarkOptIn(orgId, optIn);
+    res.json({ orgId, benchmarkOptIn: optIn });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/intel/benchmarks', (req: Request, res: Response) => {
+  try {
+    res.json({ benchmarks: ventureIntel.cohortBenchmarks(req.query.period ? String(req.query.period) : undefined) });
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
