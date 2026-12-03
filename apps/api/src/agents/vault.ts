@@ -37,7 +37,7 @@ export { manualSettlementAdapter, sandboxSettlementAdapter } from './settlement-
 
 export interface ConsequentialActionRequest {
   actionId: string;
-  actionType: 'GRANT_DISBURSEMENT' | 'RBF_ADVANCE_APPROVAL' | 'CAP_TABLE_REALLOCATION' | 'REGULATORY_SUBMISSION';
+  actionType: 'GRANT_DISBURSEMENT' | 'RBF_ADVANCE_APPROVAL' | 'CAP_TABLE_REALLOCATION' | 'REGULATORY_SUBMISSION' | 'GENERAL_ACTION';
   startupId: string;
   startupName: string;
   beneficiaryDetails: string;

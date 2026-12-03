@@ -27,6 +27,7 @@ import { AIProviderType } from './ai/types.js';
 import { deleteEntity, getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
 import { decisionService } from './decisions/service.js';
 import { vaultWebAuthn } from './agents/webauthn.js';
+import { cryptographicApprovalVault } from './agents/vault.js';
 
 dotenv.config();
 
@@ -1041,6 +1042,23 @@ app.post('/api/v1/executions', (req: Request, res: Response) => {
       actionPayload: req.body?.actionPayload, hypothesisId: req.body?.hypothesisId,
       createdBy: p.kind === 'user' ? p.userId : undefined,
     });
+    // Consequential money movement is gated by the HITL vault — the execution
+    // stays PENDING_APPROVAL until the vault action collects signatures.
+    if (row.kind === 'charge') {
+      const amount = Number((row.action_payload_json ? JSON.parse(row.action_payload_json) : {}).amountUsd) || undefined;
+      const action = cryptographicApprovalVault.createActionRequest({
+        actionType: 'GENERAL_ACTION',
+        startupId: orgId,
+        startupName: `Org ${orgId}`,
+        beneficiaryDetails: row.recommendation,
+        amountUSD: amount,
+        generatedByAgent: 'VentureIntel',
+        agentEvaluationSummary: `Recommended execution ${row.id} (${row.kind}) — requires explicit founder approval before any funds move.`,
+        verifiableEvidenceProof: row.action_payload_json,
+      });
+      consulDb.updateExecution(row.id, { approval_id: action.actionId });
+      row.approval_id = action.actionId;
+    }
     res.status(201).json({ execution: row });
   } catch (err: any) { res.status(400).json({ error: err.message }); }
 });
@@ -1118,6 +1136,14 @@ app.get('/api/v1/intel/digest', (req: Request, res: Response) => {
     const orgId = orgIdFrom(req);
     if (!orgMemberOrService(req, res, orgId)) return;
     res.json({ digest: ventureIntel.ventureDigest(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/intel/metrics', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ metrics: ventureIntel.ventureMetrics(orgId) });
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 

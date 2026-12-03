@@ -322,6 +322,54 @@ export function ensureDefaultPlaybooks(orgId: string) {
   return consulDb.listVenturePlaybooks(orgId);
 }
 
+
+// ---------- Benchmarks: compounding-value metrics ----------
+
+export function ventureMetrics(orgId: string) {
+  const hyps = consulDb.listHypotheses(orgId);
+  const experiments = consulDb.listExperiments(orgId);
+  const evidence = consulDb.listEvidence(orgId);
+  const executions = consulDb.listExecutions(orgId);
+  const gates = consulDb.listDecisionGates(orgId);
+  const graph = getGraph(orgId);
+
+  const by = <T>(xs: T[], f: (x: T) => string) => xs.reduce<Record<string, number>>((m, x) => { const k = f(x); m[k] = (m[k] || 0) + 1; return m; }, {});
+
+  const expDone = experiments.filter(e => e.status === 'COMPLETED').length;
+  const execDone = executions.filter(e => e.status === 'EXECUTED').length;
+  const execDecided = executions.filter(e => ['EXECUTED', 'REJECTED', 'FAILED'].includes(e.status)).length;
+  const gatesDecided = gates.filter(g => g.status !== 'PROPOSED').length;
+
+  return {
+    knowledge: { entities: graph.stats.entities, edges: graph.stats.edges },
+    hypotheses: {
+      total: hyps.length,
+      byStatus: by(hyps, h => h.status),
+      validatedRate: hyps.length ? hyps.filter(h => h.status === 'VALIDATED').length / hyps.length : 0,
+    },
+    experiments: {
+      total: experiments.length,
+      byStatus: by(experiments, e => e.status),
+      completionRate: experiments.length ? expDone / experiments.length : 0,
+    },
+    evidence: {
+      total: evidence.length,
+      byStance: by(evidence, e => e.stance),
+      avgConfidence: evidence.length
+        ? evidence.reduce((s, e) => s + (CONFIDENCE_W[e.confidence] ?? 0.5), 0) / evidence.length
+        : 0,
+      sourceUrls: new Set(evidence.map(e => e.source_url).filter(Boolean)).size,
+    },
+    executions: {
+      total: executions.length,
+      byStatus: by(executions, e => e.status),
+      approvalRate: execDecided ? execDone / execDecided : 0,
+    },
+    gates: { total: gates.length, byStatus: by(gates, g => g.status), decided: gatesDecided },
+  };
+}
+
+// ---------- Founder intelligence digest (for agent prompts + briefing) ----------
 // ---------- Founder intelligence digest (for agent prompts + briefing) ---
 
 export function ventureDigest(orgId: string): string {
