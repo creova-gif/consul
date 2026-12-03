@@ -1209,6 +1209,14 @@ app.get('/api/v1/intel/digest', (req: Request, res: Response) => {
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
+app.post('/api/v1/intel/sync', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ sync: ventureIntel.syncInternalModules(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 app.get('/api/v1/intel/metrics', (req: Request, res: Response) => {
   try {
     const orgId = orgIdFrom(req);

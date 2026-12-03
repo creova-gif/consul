@@ -91,3 +91,26 @@ test('playbooks + digest', () => {
   assert.ok(digest.includes('VENTURE STATE'));
   assert.ok(digest.includes('knowledge nodes'));
 });
+
+test('module sync: goals/risks/research mirror into KG idempotently', () => {
+  consulDb.createGoal('g1', 'org1', 'Reach $10k MRR', null, 'Q3', null);
+  consulDb.createRisk('rk1', 'org1', 'Runway risk', { likelihood: 'HIGH', impact: 'HIGH' });
+  consulDb.createResearchItem('ri1', 'org1', 'DevOps market sizing', { kind: 'market', findings: 'TAM $4B' });
+  consulDb.createDocument('doc1', 'org1', 'Pricing memo', 'doc', '# Pricing', null);
+
+  const r1 = vi.syncInternalModules('org1');
+  assert.ok(r1.created >= 3);
+  const ents = consulDb.listKgEntities('org1');
+  assert.ok(ents.some(e => e.ref_type === 'goal' && e.ref_id === 'g1' && e.kind === 'goal'));
+  assert.ok(ents.some(e => e.ref_type === 'risk' && e.kind === 'risk'));
+  assert.ok(ents.some(e => e.ref_type === 'research' && e.kind === 'market'));
+
+  // idempotent — second sync updates nothing new
+  const r2 = vi.syncInternalModules('org1');
+  assert.equal(r2.created, 0);
+
+  // prune: delete the document -> its entity disappears on next sync
+  consulDb.deleteDocument('doc1');
+  vi.syncInternalModules('org1');
+  assert.ok(!consulDb.listKgEntities('org1').some(e => e.ref_id === 'doc1'));
+});

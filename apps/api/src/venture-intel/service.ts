@@ -12,7 +12,7 @@ import { consulDb, KgEntityRow, KgEdgeRow, HypothesisRow, ExperimentRow, Evidenc
  *  - execution ledger: recommendation → approval → action → measured result
  */
 
-export const KG_KINDS = ['customer', 'market', 'competitor', 'hypothesis', 'finance', 'decision', 'metric', 'product', 'person', 'document', 'experiment', 'playbook'] as const;
+export const KG_KINDS = ['customer', 'market', 'competitor', 'hypothesis', 'finance', 'decision', 'metric', 'product', 'person', 'document', 'experiment', 'playbook', 'goal', 'risk', 'meeting'] as const;
 export const KG_EDGE_KINDS = ['competes_with', 'serves', 'depends_on', 'evidences', 'contradicts', 'informs', 'owns', 'measures', 'tests', 'produces'] as const;
 export const HYPOTHESIS_KINDS = ['market', 'value', 'growth', 'engine', 'pricing', 'channel'] as const;
 export const HYPOTHESIS_STATUSES = ['OPEN', 'TESTING', 'VALIDATED', 'INVALIDATED', 'PARKED'] as const;
@@ -323,6 +323,82 @@ export function ensureDefaultPlaybooks(orgId: string) {
 }
 
 
+
+// ---------- Internal module sync: mirror venture modules into the graph ----------
+
+interface SyncItem { refType: string; refId: string; kind: string; name: string; payload: unknown; confidence?: string }
+
+export function syncInternalModules(orgId: string) {
+  const items: SyncItem[] = [];
+
+  for (const g of consulDb.listGoals(orgId)) {
+    items.push({ refType: 'goal', refId: g.id, kind: 'goal', name: g.title,
+      payload: { description: g.description, horizon: g.horizon, status: g.status, ownerId: g.ownerId } });
+  }
+  for (const r of consulDb.listRisks(orgId)) {
+    items.push({ refType: 'risk', refId: r.id, kind: 'risk', name: r.title,
+      payload: { description: r.description, category: r.category, likelihood: r.likelihood, impact: r.impact, status: r.status, mitigation: r.mitigation },
+      confidence: r.likelihood === 'HIGH' || r.impact === 'HIGH' ? 'HIGH' : 'MEDIUM' });
+  }
+  for (const m of consulDb.listMeetings(orgId)) {
+    items.push({ refType: 'meeting', refId: m.id, kind: 'meeting', name: m.title,
+      payload: { scheduledAt: m.scheduledAt, attendees: m.attendees, agenda: m.agenda, status: m.status } });
+  }
+  for (const d of consulDb.listDocuments(orgId)) {
+    items.push({ refType: 'document', refId: d.id, kind: 'document', name: d.title,
+      payload: { docKind: d.kind, version: d.version, excerpt: String(d.body || '').slice(0, 400) } });
+  }
+  for (const r of consulDb.listResearchItems(orgId)) {
+    items.push({ refType: 'research', refId: r.id, kind: 'market', name: r.topic,
+      payload: { kind: r.kind, findings: r.findings, sourceUrl: r.sourceUrl, status: r.status },
+      confidence: r.confidence || undefined });
+  }
+  for (const f of consulDb.listFinancialPlans(orgId)) {
+    items.push({ refType: 'financial_plan', refId: f.id, kind: 'finance', name: f.name,
+      payload: { assumptions: safeJson(f.assumptionsJson), projection: safeJson(f.projectionJson) } });
+  }
+  for (const d of consulDb.listDeals(orgId)) {
+    items.push({ refType: 'deal', refId: d.id, kind: 'finance', name: `${d.investorName} — ${d.stage}`,
+      payload: { investorName: d.investorName, stage: d.stage, round: d.round, checkSizeUsd: d.checkSizeUsd, notes: d.notes } });
+  }
+
+  // Idempotent upsert keyed on (ref_type, ref_id); stale system-synced
+  // entities whose source row vanished are pruned so the graph stays true.
+  const existing = consulDb.listKgEntities(orgId);
+  const byRef = new Map(existing.filter(e => e.ref_type && e.ref_id).map(e => [`${e.ref_type}:${e.ref_id}`, e]));
+  const seen = new Set<string>();
+  let created = 0, updated = 0;
+  const moduleRefTypes = new Set(['goal', 'risk', 'meeting', 'document', 'research', 'financial_plan', 'deal']);
+
+  for (const it of items) {
+    const key = `${it.refType}:${it.refId}`;
+    seen.add(key);
+    const cur = byRef.get(key);
+    if (cur) {
+      const payloadChanged = cur.payload_json !== JSON.stringify(it.payload);
+      if (cur.name !== it.name || payloadChanged) {
+        updateEntity(cur.id, { name: it.name, payload: it.payload, confidence: it.confidence, source: 'system' });
+        updated++;
+      }
+    } else {
+      createEntity(orgId, { kind: it.kind, name: it.name, payload: it.payload,
+        source: 'system', confidence: it.confidence, refType: it.refType, refId: it.refId });
+      created++;
+    }
+  }
+
+  let pruned = 0;
+  for (const e of existing) {
+    if (e.source === 'system' && e.ref_type && moduleRefTypes.has(e.ref_type)
+        && !seen.has(`${e.ref_type}:${e.ref_id}`)) {
+      consulDb.deleteKgEntity(e.id);
+      pruned++;
+    }
+  }
+  return { created, updated, pruned, total: items.length };
+}
+
+// ---------- Benchmarks: compounding-value metrics ----------
 // ---------- Benchmarks: compounding-value metrics ----------
 
 export function ventureMetrics(orgId: string) {
@@ -373,6 +449,7 @@ export function ventureMetrics(orgId: string) {
 // ---------- Founder intelligence digest (for agent prompts + briefing) ---
 
 export function ventureDigest(orgId: string): string {
+  syncInternalModules(orgId); // keep the graph truthful before agents read it
   const board = hypothesisBoard(orgId);
   const graph = getGraph(orgId);
   const executions = consulDb.listExecutions(orgId);
