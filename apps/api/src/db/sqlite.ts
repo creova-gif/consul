@@ -118,6 +118,49 @@ export interface VentureEntityRow {
   updated_at: string;
 }
 
+export interface KgEntityRow {
+  id: string; org_id: string; kind: string; name: string;
+  payload_json: string; source: string; confidence: string | null;
+  ref_type: string | null; ref_id: string | null;
+  created_at: string; updated_at: string;
+}
+export interface KgEdgeRow {
+  id: string; org_id: string; from_id: string; to_id: string; kind: string;
+  payload_json: string; source: string; created_at: string;
+}
+export interface HypothesisRow {
+  id: string; org_id: string; statement: string; kind: string; status: string;
+  priority: string | null; owner_id: string | null; kg_entity_id: string | null;
+  payload_json: string; created_at: string; updated_at: string;
+}
+export interface ExperimentRow {
+  id: string; org_id: string; hypothesis_id: string; title: string;
+  method: string | null; success_criteria: string | null; status: string;
+  cost_estimate_usd: number | null; result_json: string | null;
+  created_by: string | null; created_at: string; updated_at: string;
+}
+export interface EvidenceRow {
+  id: string; org_id: string; experiment_id: string | null; hypothesis_id: string | null;
+  observation: string; source_url: string | null; stance: string; confidence: string;
+  payload_json: string; created_by: string | null; created_at: string;
+}
+export interface DecisionGateRow {
+  id: string; org_id: string; hypothesis_id: string; gate: string;
+  reasoning: string | null; evidence_tally_json: string | null; status: string;
+  decided_by: string | null; created_at: string; updated_at: string;
+}
+export interface ExecutionRow {
+  id: string; org_id: string; kind: string; recommendation: string;
+  action_payload_json: string; approval_id: string | null; hypothesis_id: string | null;
+  status: string; result_json: string | null; created_by: string | null;
+  created_at: string; updated_at: string;
+}
+export interface VenturePlaybookRow {
+  id: string; org_id: string; name: string; industry: string | null;
+  description: string | null; skill_id: string | null; status: string;
+  created_at: string; updated_at: string;
+}
+
 export class ConsulDatabase {
   private dbPath: string;
   private db: any = null;
@@ -158,6 +201,14 @@ export class ConsulDatabase {
     documentVersions: { id: string; documentId: string; version: number; body: string; editedBy: string | null; createdAt: string }[];
     researchItems: { id: string; orgId: string; topic: string; kind: string; query: string | null; findings: string | null; sourceUrl: string | null; confidence: string; status: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
     financialPlans: { id: string; orgId: string; name: string; assumptionsJson: string; projectionJson: string; createdBy: string | null; createdAt: string; updatedAt: string }[];
+    kgEntities: KgEntityRow[];
+    kgEdges: KgEdgeRow[];
+    hypotheses: HypothesisRow[];
+    experiments: ExperimentRow[];
+    evidence: EvidenceRow[];
+    decisionGates: DecisionGateRow[];
+    executions: ExecutionRow[];
+    venturePlaybooks: VenturePlaybookRow[];
   } = {
     decisions: [],
     proposals: [],
@@ -194,6 +245,14 @@ export class ConsulDatabase {
     documentVersions: [],
     researchItems: [],
     financialPlans: [],
+    kgEntities: [],
+    kgEdges: [],
+    hypotheses: [],
+    experiments: [],
+    evidence: [],
+    decisionGates: [],
+    executions: [],
+    venturePlaybooks: [],
   };
 
   constructor() {
@@ -719,6 +778,135 @@ export class ConsulDatabase {
         );
 
         CREATE INDEX IF NOT EXISTS idx_session_events ON session_events(session_id, id);
+
+        CREATE TABLE IF NOT EXISTS kg_entities (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          kind TEXT NOT NULL,
+          name TEXT NOT NULL,
+          payload_json TEXT NOT NULL DEFAULT '{}',
+          source TEXT NOT NULL DEFAULT 'user',
+          confidence TEXT,
+          ref_type TEXT,
+          ref_id TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_kg_entities_org_kind ON kg_entities(org_id, kind);
+        CREATE INDEX IF NOT EXISTS idx_kg_entities_ref ON kg_entities(org_id, ref_type, ref_id);
+
+        CREATE TABLE IF NOT EXISTS kg_edges (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          from_id TEXT NOT NULL,
+          to_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          payload_json TEXT NOT NULL DEFAULT '{}',
+          source TEXT NOT NULL DEFAULT 'user',
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_kg_edges_from ON kg_edges(org_id, from_id);
+        CREATE INDEX IF NOT EXISTS idx_kg_edges_to ON kg_edges(org_id, to_id);
+
+        CREATE TABLE IF NOT EXISTS hypotheses (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          statement TEXT NOT NULL,
+          kind TEXT NOT NULL DEFAULT 'market',
+          status TEXT NOT NULL DEFAULT 'OPEN',
+          priority TEXT,
+          owner_id TEXT,
+          kg_entity_id TEXT,
+          payload_json TEXT NOT NULL DEFAULT '{}',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_hypotheses_org ON hypotheses(org_id, status);
+
+        CREATE TABLE IF NOT EXISTS experiments (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          hypothesis_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          method TEXT,
+          success_criteria TEXT,
+          status TEXT NOT NULL DEFAULT 'PLANNED',
+          cost_estimate_usd REAL,
+          result_json TEXT,
+          created_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_experiments_hyp ON experiments(hypothesis_id);
+        CREATE INDEX IF NOT EXISTS idx_experiments_org ON experiments(org_id, status);
+
+        CREATE TABLE IF NOT EXISTS evidence (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          experiment_id TEXT,
+          hypothesis_id TEXT,
+          observation TEXT NOT NULL,
+          source_url TEXT,
+          stance TEXT NOT NULL DEFAULT 'supports',
+          confidence TEXT NOT NULL DEFAULT 'MEDIUM',
+          payload_json TEXT NOT NULL DEFAULT '{}',
+          created_by TEXT,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_evidence_hyp ON evidence(hypothesis_id);
+        CREATE INDEX IF NOT EXISTS idx_evidence_org ON evidence(org_id, created_at);
+
+        CREATE TABLE IF NOT EXISTS decision_gates (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          hypothesis_id TEXT NOT NULL,
+          gate TEXT NOT NULL,
+          reasoning TEXT,
+          evidence_tally_json TEXT,
+          status TEXT NOT NULL DEFAULT 'PROPOSED',
+          decided_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_gates_hyp ON decision_gates(hypothesis_id);
+        CREATE INDEX IF NOT EXISTS idx_gates_org ON decision_gates(org_id, status);
+
+        CREATE TABLE IF NOT EXISTS executions (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          kind TEXT NOT NULL,
+          recommendation TEXT NOT NULL,
+          action_payload_json TEXT NOT NULL DEFAULT '{}',
+          approval_id TEXT,
+          hypothesis_id TEXT,
+          status TEXT NOT NULL DEFAULT 'PENDING_APPROVAL',
+          result_json TEXT,
+          created_by TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_executions_org ON executions(org_id, status);
+
+        CREATE TABLE IF NOT EXISTS venture_playbooks (
+          id TEXT PRIMARY KEY,
+          org_id TEXT NOT NULL DEFAULT 'local',
+          name TEXT NOT NULL,
+          industry TEXT,
+          description TEXT,
+          skill_id TEXT,
+          status TEXT NOT NULL DEFAULT 'AVAILABLE',
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_playbooks_org ON venture_playbooks(org_id, industry);
       `);
 
       // Expand-contract: older databases predate the encrypted_key column.
@@ -2549,6 +2737,322 @@ export class ConsulDatabase {
       }
     }
     return out;
+  }
+
+  // --- Compounding Venture Intelligence: knowledge graph ---
+
+  createKgEntity(row: KgEntityRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO kg_entities (id, org_id, kind, name, payload_json, source, confidence, ref_type, ref_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.kind, row.name, row.payload_json, row.source, row.confidence, row.ref_type, row.ref_id, row.created_at, row.updated_at);
+    } else {
+      this.memoryFallbackStore.kgEntities.push(row);
+    }
+  }
+
+  getKgEntity(id: string): KgEntityRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM kg_entities WHERE id = ?').get(id) as KgEntityRow | undefined;
+    }
+    return this.memoryFallbackStore.kgEntities.find(e => e.id === id);
+  }
+
+  listKgEntities(orgId: string, kind?: string): KgEntityRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const sql = kind
+        ? 'SELECT * FROM kg_entities WHERE org_id = ? AND kind = ? ORDER BY updated_at DESC'
+        : 'SELECT * FROM kg_entities WHERE org_id = ? ORDER BY updated_at DESC';
+      return (kind ? this.db.prepare(sql).all(orgId, kind) : this.db.prepare(sql).all(orgId)) as KgEntityRow[];
+    }
+    return this.memoryFallbackStore.kgEntities.filter(e => e.org_id === orgId && (!kind || e.kind === kind))
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  }
+
+  updateKgEntity(id: string, patch: Partial<KgEntityRow>) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['kind', 'name', 'payload_json', 'source', 'confidence', 'ref_type', 'ref_id'];
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of allowed) {
+        if ((patch as any)[k] !== undefined) { sets.push(`${k} = ?`); vals.push((patch as any)[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE kg_entities SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const e = this.memoryFallbackStore.kgEntities.find(x => x.id === id);
+      if (e) Object.assign(e, patch, { updated_at: now });
+    }
+  }
+
+  deleteKgEntity(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM kg_edges WHERE org_id = (SELECT org_id FROM kg_entities WHERE id = ?) AND (from_id = ? OR to_id = ?)').run(id, id, id);
+      this.db.prepare('DELETE FROM kg_entities WHERE id = ?').run(id);
+    } else {
+      const e = this.memoryFallbackStore.kgEntities.find(x => x.id === id);
+      if (e) {
+        this.memoryFallbackStore.kgEdges = this.memoryFallbackStore.kgEdges.filter(x => !(x.org_id === e.org_id && (x.from_id === id || x.to_id === id)));
+        const i = this.memoryFallbackStore.kgEntities.indexOf(e);
+        this.memoryFallbackStore.kgEntities.splice(i, 1);
+      }
+    }
+  }
+
+  createKgEdge(row: KgEdgeRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO kg_edges (id, org_id, from_id, to_id, kind, payload_json, source, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.from_id, row.to_id, row.kind, row.payload_json, row.source, row.created_at);
+    } else {
+      this.memoryFallbackStore.kgEdges.push(row);
+    }
+  }
+
+  listKgEdges(orgId: string, entityId?: string): KgEdgeRow[] {
+    if (this.isNativeSqlite && this.db) {
+      if (entityId) {
+        return this.db.prepare('SELECT * FROM kg_edges WHERE org_id = ? AND (from_id = ? OR to_id = ?) ORDER BY created_at').all(orgId, entityId, entityId) as KgEdgeRow[];
+      }
+      return this.db.prepare('SELECT * FROM kg_edges WHERE org_id = ? ORDER BY created_at').all(orgId) as KgEdgeRow[];
+    }
+    return this.memoryFallbackStore.kgEdges.filter(e => e.org_id === orgId && (!entityId || e.from_id === entityId || e.to_id === entityId));
+  }
+
+  deleteKgEdge(id: string) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare('DELETE FROM kg_edges WHERE id = ?').run(id);
+    } else {
+      const i = this.memoryFallbackStore.kgEdges.findIndex(e => e.id === id);
+      if (i >= 0) this.memoryFallbackStore.kgEdges.splice(i, 1);
+    }
+  }
+
+  // --- Hypotheses ---
+
+  createHypothesis(row: HypothesisRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO hypotheses (id, org_id, statement, kind, status, priority, owner_id, kg_entity_id, payload_json, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.statement, row.kind, row.status, row.priority, row.owner_id, row.kg_entity_id, row.payload_json, row.created_at, row.updated_at);
+    } else {
+      this.memoryFallbackStore.hypotheses.push(row);
+    }
+  }
+
+  getHypothesis(id: string): HypothesisRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM hypotheses WHERE id = ?').get(id) as HypothesisRow | undefined;
+    }
+    return this.memoryFallbackStore.hypotheses.find(h => h.id === id);
+  }
+
+  listHypotheses(orgId: string, status?: string): HypothesisRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const sql = status
+        ? 'SELECT * FROM hypotheses WHERE org_id = ? AND status = ? ORDER BY updated_at DESC'
+        : 'SELECT * FROM hypotheses WHERE org_id = ? ORDER BY updated_at DESC';
+      return (status ? this.db.prepare(sql).all(orgId, status) : this.db.prepare(sql).all(orgId)) as HypothesisRow[];
+    }
+    return this.memoryFallbackStore.hypotheses.filter(h => h.org_id === orgId && (!status || h.status === status))
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  }
+
+  updateHypothesis(id: string, patch: Partial<HypothesisRow>) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['statement', 'kind', 'status', 'priority', 'owner_id', 'kg_entity_id', 'payload_json'];
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of allowed) {
+        if ((patch as any)[k] !== undefined) { sets.push(`${k} = ?`); vals.push((patch as any)[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE hypotheses SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const h = this.memoryFallbackStore.hypotheses.find(x => x.id === id);
+      if (h) Object.assign(h, patch, { updated_at: now });
+    }
+  }
+
+  // --- Experiments ---
+
+  createExperiment(row: ExperimentRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO experiments (id, org_id, hypothesis_id, title, method, success_criteria, status, cost_estimate_usd, result_json, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.hypothesis_id, row.title, row.method, row.success_criteria, row.status, row.cost_estimate_usd, row.result_json, row.created_by, row.created_at, row.updated_at);
+    } else {
+      this.memoryFallbackStore.experiments.push(row);
+    }
+  }
+
+  getExperiment(id: string): ExperimentRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM experiments WHERE id = ?').get(id) as ExperimentRow | undefined;
+    }
+    return this.memoryFallbackStore.experiments.find(e => e.id === id);
+  }
+
+  listExperiments(orgId: string, hypothesisId?: string): ExperimentRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const sql = hypothesisId
+        ? 'SELECT * FROM experiments WHERE org_id = ? AND hypothesis_id = ? ORDER BY created_at DESC'
+        : 'SELECT * FROM experiments WHERE org_id = ? ORDER BY created_at DESC';
+      return (hypothesisId ? this.db.prepare(sql).all(orgId, hypothesisId) : this.db.prepare(sql).all(orgId)) as ExperimentRow[];
+    }
+    return this.memoryFallbackStore.experiments.filter(e => e.org_id === orgId && (!hypothesisId || e.hypothesis_id === hypothesisId))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  updateExperiment(id: string, patch: Partial<ExperimentRow>) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['title', 'method', 'success_criteria', 'status', 'cost_estimate_usd', 'result_json'];
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of allowed) {
+        if ((patch as any)[k] !== undefined) { sets.push(`${k} = ?`); vals.push((patch as any)[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE experiments SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const e = this.memoryFallbackStore.experiments.find(x => x.id === id);
+      if (e) Object.assign(e, patch, { updated_at: now });
+    }
+  }
+
+  // --- Evidence ---
+
+  createEvidence(row: EvidenceRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO evidence (id, org_id, experiment_id, hypothesis_id, observation, source_url, stance, confidence, payload_json, created_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.experiment_id, row.hypothesis_id, row.observation, row.source_url, row.stance, row.confidence, row.payload_json, row.created_by, row.created_at);
+    } else {
+      this.memoryFallbackStore.evidence.push(row);
+    }
+  }
+
+  listEvidence(orgId: string, hypothesisId?: string): EvidenceRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const sql = hypothesisId
+        ? 'SELECT * FROM evidence WHERE org_id = ? AND hypothesis_id = ? ORDER BY created_at DESC'
+        : 'SELECT * FROM evidence WHERE org_id = ? ORDER BY created_at DESC';
+      return (hypothesisId ? this.db.prepare(sql).all(orgId, hypothesisId) : this.db.prepare(sql).all(orgId)) as EvidenceRow[];
+    }
+    return this.memoryFallbackStore.evidence.filter(e => e.org_id === orgId && (!hypothesisId || e.hypothesis_id === hypothesisId))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  // --- Decision gates ---
+
+  createDecisionGate(row: DecisionGateRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO decision_gates (id, org_id, hypothesis_id, gate, reasoning, evidence_tally_json, status, decided_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.hypothesis_id, row.gate, row.reasoning, row.evidence_tally_json, row.status, row.decided_by, row.created_at, row.updated_at);
+    } else {
+      this.memoryFallbackStore.decisionGates.push(row);
+    }
+  }
+
+  listDecisionGates(orgId: string, hypothesisId?: string): DecisionGateRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const sql = hypothesisId
+        ? 'SELECT * FROM decision_gates WHERE org_id = ? AND hypothesis_id = ? ORDER BY created_at DESC'
+        : 'SELECT * FROM decision_gates WHERE org_id = ? ORDER BY created_at DESC';
+      return (hypothesisId ? this.db.prepare(sql).all(orgId, hypothesisId) : this.db.prepare(sql).all(orgId)) as DecisionGateRow[];
+    }
+    return this.memoryFallbackStore.decisionGates.filter(g => g.org_id === orgId && (!hypothesisId || g.hypothesis_id === hypothesisId))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  updateDecisionGate(id: string, patch: Partial<DecisionGateRow>) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['gate', 'reasoning', 'evidence_tally_json', 'status', 'decided_by'];
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of allowed) {
+        if ((patch as any)[k] !== undefined) { sets.push(`${k} = ?`); vals.push((patch as any)[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE decision_gates SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const g = this.memoryFallbackStore.decisionGates.find(x => x.id === id);
+      if (g) Object.assign(g, patch, { updated_at: now });
+    }
+  }
+
+  // --- Executions (verified action ledger) ---
+
+  createExecution(row: ExecutionRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO executions (id, org_id, kind, recommendation, action_payload_json, approval_id, hypothesis_id, status, result_json, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.kind, row.recommendation, row.action_payload_json, row.approval_id, row.hypothesis_id, row.status, row.result_json, row.created_by, row.created_at, row.updated_at);
+    } else {
+      this.memoryFallbackStore.executions.push(row);
+    }
+  }
+
+  getExecution(id: string): ExecutionRow | undefined {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM executions WHERE id = ?').get(id) as ExecutionRow | undefined;
+    }
+    return this.memoryFallbackStore.executions.find(e => e.id === id);
+  }
+
+  listExecutions(orgId: string, status?: string): ExecutionRow[] {
+    if (this.isNativeSqlite && this.db) {
+      const sql = status
+        ? 'SELECT * FROM executions WHERE org_id = ? AND status = ? ORDER BY created_at DESC'
+        : 'SELECT * FROM executions WHERE org_id = ? ORDER BY created_at DESC';
+      return (status ? this.db.prepare(sql).all(orgId, status) : this.db.prepare(sql).all(orgId)) as ExecutionRow[];
+    }
+    return this.memoryFallbackStore.executions.filter(e => e.org_id === orgId && (!status || e.status === status))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  updateExecution(id: string, patch: Partial<ExecutionRow>) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['kind', 'recommendation', 'action_payload_json', 'approval_id', 'hypothesis_id', 'status', 'result_json'];
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of allowed) {
+        if ((patch as any)[k] !== undefined) { sets.push(`${k} = ?`); vals.push((patch as any)[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE executions SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const e = this.memoryFallbackStore.executions.find(x => x.id === id);
+      if (e) Object.assign(e, patch, { updated_at: now });
+    }
+  }
+
+  // --- Venture playbooks ---
+
+  createVenturePlaybook(row: VenturePlaybookRow) {
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`INSERT INTO venture_playbooks (id, org_id, name, industry, description, skill_id, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(row.id, row.org_id, row.name, row.industry, row.description, row.skill_id, row.status, row.created_at, row.updated_at);
+    } else {
+      this.memoryFallbackStore.venturePlaybooks.push(row);
+    }
+  }
+
+  listVenturePlaybooks(orgId: string): VenturePlaybookRow[] {
+    if (this.isNativeSqlite && this.db) {
+      return this.db.prepare('SELECT * FROM venture_playbooks WHERE org_id = ? ORDER BY industry, name').all(orgId) as VenturePlaybookRow[];
+    }
+    return this.memoryFallbackStore.venturePlaybooks.filter(p => p.org_id === orgId);
+  }
+
+  updateVenturePlaybook(id: string, patch: Partial<VenturePlaybookRow>) {
+    const now = new Date().toISOString();
+    if (this.isNativeSqlite && this.db) {
+      const allowed = ['name', 'industry', 'description', 'skill_id', 'status'];
+      const sets: string[] = ['updated_at = ?']; const vals: any[] = [now];
+      for (const k of allowed) {
+        if ((patch as any)[k] !== undefined) { sets.push(`${k} = ?`); vals.push((patch as any)[k]); }
+      }
+      vals.push(id);
+      this.db.prepare(`UPDATE venture_playbooks SET ${sets.join(', ')} WHERE id = ?`).run(...vals);
+    } else {
+      const p = this.memoryFallbackStore.venturePlaybooks.find(x => x.id === id);
+      if (p) Object.assign(p, patch, { updated_at: now });
+    }
   }
 }
 

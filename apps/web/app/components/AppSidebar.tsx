@@ -29,7 +29,8 @@ import {
   Database,
   Scale,
   MessagesSquare,
-  Building2
+  Building2,
+  FlaskConical
 } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 import Countersign from './brand/Countersign';
@@ -70,6 +71,7 @@ export default function AppSidebar() {
       items: [
         { name: 'Dashboard', path: '/', icon: LayoutDashboard },
         { name: 'Executive Suite', path: '/dashboard/cofounder', icon: UserCheck, tag: 'AI' },
+        { name: 'Venture Intel', path: '/dashboard/intel', icon: FlaskConical, tag: 'MOAT' },
         { name: 'Validation & PMF', path: '/dashboard/validation', icon: Target },
         { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: ShieldAlert },
         { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },

@@ -785,6 +785,342 @@ app.delete('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) =>
   res.status(204).end();
 });
 
+// --- Compounding Venture Intelligence: knowledge graph + hypothesis engine ---
+import * as ventureIntel from './venture-intel/service.js';
+
+const KG_KINDS = new Set<string>(ventureIntel.KG_KINDS);
+const KG_EDGE_KINDS = new Set<string>(ventureIntel.KG_EDGE_KINDS);
+const HYP_KINDS = new Set<string>(ventureIntel.HYPOTHESIS_KINDS);
+const HYP_STATUSES = new Set<string>(ventureIntel.HYPOTHESIS_STATUSES);
+const EXP_STATUSES = new Set<string>(ventureIntel.EXPERIMENT_STATUSES);
+const EXEC_KINDS = new Set<string>(ventureIntel.EXECUTION_KINDS);
+
+function orgIdFrom(req: Request, body?: any): string {
+  return String(body?.orgId || req.query.orgId || 'local');
+}
+
+app.get('/api/v1/kg', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json(ventureIntel.getGraph(orgId));
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/kg/entities', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const row = ventureIntel.createEntity(orgId, {
+      kind: String(req.body?.kind || ''), name: String(req.body?.name || ''),
+      payload: req.body?.payload, source: p.kind === 'service' ? 'agent' : 'user',
+      confidence: req.body?.confidence, refType: req.body?.refType, refId: req.body?.refId,
+    });
+    res.status(201).json({ entity: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/kg/entities/:id', (req: Request, res: Response) => {
+  try {
+    const entity = consulDb.getKgEntity(req.params.id);
+    if (!entity) return res.status(404).json({ error: 'Entity not found' });
+    if (!orgMemberOrService(req, res, entity.org_id)) return;
+    const row = ventureIntel.updateEntity(entity.id, {
+      name: req.body?.name, payload: req.body?.payload,
+      confidence: req.body?.confidence, source: req.body?.source,
+    });
+    res.json({ entity: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/kg/entities/:id', (req: Request, res: Response) => {
+  try {
+    const entity = consulDb.getKgEntity(req.params.id);
+    if (!entity) return res.status(404).json({ error: 'Entity not found' });
+    if (!orgMemberOrService(req, res, entity.org_id)) return;
+    consulDb.deleteKgEntity(entity.id);
+    res.status(204).end();
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/kg/edges', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const row = ventureIntel.createEdge(orgId, {
+      fromId: String(req.body?.fromId || ''), toId: String(req.body?.toId || ''),
+      kind: String(req.body?.kind || ''), payload: req.body?.payload,
+      source: p.kind === 'service' ? 'agent' : 'user',
+    });
+    res.status(201).json({ edge: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/kg/edges/:id', (req: Request, res: Response) => {
+  try {
+    const edges = consulDb.listKgEdges(orgIdFrom(req));
+    const edge = edges.find(e => e.id === req.params.id);
+    if (!edge) return res.status(404).json({ error: 'Edge not found' });
+    if (!orgMemberOrService(req, res, edge.org_id)) return;
+    consulDb.deleteKgEdge(edge.id);
+    res.status(204).end();
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+// --- Hypotheses ---
+
+app.post('/api/v1/hypotheses', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const kind = req.body?.kind ? String(req.body.kind).toLowerCase() : 'market';
+    if (!HYP_KINDS.has(kind)) return res.status(400).json({ error: `kind must be one of ${[...HYP_KINDS].join(', ')}` });
+    const row = ventureIntel.createHypothesis(orgId, {
+      statement: String(req.body?.statement || ''), kind,
+      priority: req.body?.priority ? String(req.body.priority).toUpperCase() : undefined,
+      ownerId: p.kind === 'user' ? p.userId : undefined,
+      kgEntityId: req.body?.kgEntityId, payload: req.body?.payload,
+    });
+    res.status(201).json({ hypothesis: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.get('/api/v1/hypotheses', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const status = req.query.status ? String(req.query.status).toUpperCase() : undefined;
+    if (status && !HYP_STATUSES.has(status)) return res.status(400).json({ error: `status must be one of ${[...HYP_STATUSES].join(', ')}` });
+    res.json({ hypotheses: consulDb.listHypotheses(orgId, status) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/hypotheses/board', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ board: ventureIntel.hypothesisBoard(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/hypotheses/:id', (req: Request, res: Response) => {
+  try {
+    const hyp = consulDb.getHypothesis(req.params.id);
+    if (!hyp) return res.status(404).json({ error: 'Hypothesis not found' });
+    if (!orgMemberOrService(req, res, hyp.org_id)) return;
+    res.json({
+      hypothesis: hyp,
+      experiments: consulDb.listExperiments(hyp.org_id, hyp.id),
+      evidence: consulDb.listEvidence(hyp.org_id, hyp.id),
+      gates: consulDb.listDecisionGates(hyp.org_id, hyp.id),
+      evaluation: ventureIntel.evaluateHypothesis(hyp.org_id, hyp.id),
+    });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/hypotheses/:id', (req: Request, res: Response) => {
+  try {
+    const hyp = consulDb.getHypothesis(req.params.id);
+    if (!hyp) return res.status(404).json({ error: 'Hypothesis not found' });
+    if (!orgMemberOrService(req, res, hyp.org_id)) return;
+    const patch: any = {};
+    for (const k of ['statement', 'kind', 'priority', 'owner_id', 'kg_entity_id', 'payload_json'] as const) {
+      if (req.body?.[k] !== undefined) patch[k] = req.body[k];
+    }
+    // camelCase aliases the UI sends
+    if (req.body?.ownerId !== undefined) patch.owner_id = req.body.ownerId;
+    if (req.body?.kgEntityId !== undefined) patch.kg_entity_id = req.body.kgEntityId;
+    if (req.body?.payload !== undefined) patch.payload_json = JSON.stringify(req.body.payload);
+    if (req.body?.status !== undefined) {
+      const s = String(req.body.status).toUpperCase();
+      if (!HYP_STATUSES.has(s)) return res.status(400).json({ error: `status must be one of ${[...HYP_STATUSES].join(', ')}` });
+      patch.status = s;
+    }
+    if (req.body?.kind !== undefined) {
+      const k = String(req.body.kind).toLowerCase();
+      if (!HYP_KINDS.has(k)) return res.status(400).json({ error: `kind must be one of ${[...HYP_KINDS].join(', ')}` });
+      patch.kind = k;
+    }
+    consulDb.updateHypothesis(hyp.id, patch);
+    res.json({ hypothesis: consulDb.getHypothesis(hyp.id) });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.post('/api/v1/hypotheses/:id/experiments', (req: Request, res: Response) => {
+  try {
+    const hyp = consulDb.getHypothesis(req.params.id);
+    if (!hyp) return res.status(404).json({ error: 'Hypothesis not found' });
+    const p = orgMemberOrService(req, res, hyp.org_id);
+    if (!p) return;
+    const row = ventureIntel.createExperiment(hyp.org_id, {
+      hypothesisId: hyp.id, title: String(req.body?.title || ''),
+      method: req.body?.method, successCriteria: req.body?.successCriteria,
+      costEstimateUsd: req.body?.costEstimateUsd != null ? Number(req.body.costEstimateUsd) : undefined,
+      createdBy: p.kind === 'user' ? p.userId : undefined,
+    });
+    if (hyp.status === 'OPEN') consulDb.updateHypothesis(hyp.id, { status: 'TESTING' });
+    res.status(201).json({ experiment: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.post('/api/v1/hypotheses/:id/evidence', (req: Request, res: Response) => {
+  try {
+    const hyp = consulDb.getHypothesis(req.params.id);
+    if (!hyp) return res.status(404).json({ error: 'Hypothesis not found' });
+    const p = orgMemberOrService(req, res, hyp.org_id);
+    if (!p) return;
+    const row = ventureIntel.createEvidence(hyp.org_id, {
+      hypothesisId: hyp.id, experimentId: req.body?.experimentId,
+      observation: String(req.body?.observation || ''), sourceUrl: req.body?.sourceUrl,
+      stance: req.body?.stance, confidence: req.body?.confidence,
+      payload: req.body?.payload, createdBy: p.kind === 'user' ? p.userId : undefined,
+    });
+    if (hyp.status === 'OPEN') consulDb.updateHypothesis(hyp.id, { status: 'TESTING' });
+    res.status(201).json({ evidence: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.post('/api/v1/hypotheses/:id/evaluate', (req: Request, res: Response) => {
+  try {
+    const hyp = consulDb.getHypothesis(req.params.id);
+    if (!hyp) return res.status(404).json({ error: 'Hypothesis not found' });
+    if (!orgMemberOrService(req, res, hyp.org_id)) return;
+    const result = ventureIntel.proposeGate(hyp.org_id, hyp.id);
+    res.json(result);
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.post('/api/v1/gates/:id/decide', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const decision = String(req.body?.decision || '').toUpperCase();
+    if (decision !== 'APPROVED' && decision !== 'REJECTED') return res.status(400).json({ error: 'decision must be APPROVED or REJECTED' });
+    const p = orgMemberOrService(req, res, orgId);
+    const gate = ventureIntel.decideGateForOrg(orgId, req.params.id, decision, p?.kind === 'user' ? p.userId : undefined);
+    res.json({ gate });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+// --- Experiments ---
+
+app.patch('/api/v1/experiments/:id', (req: Request, res: Response) => {
+  try {
+    const exp = consulDb.getExperiment(req.params.id);
+    if (!exp) return res.status(404).json({ error: 'Experiment not found' });
+    if (!orgMemberOrService(req, res, exp.org_id)) return;
+    const patch: any = {};
+    for (const k of ['title', 'method', 'success_criteria', 'cost_estimate_usd', 'result_json'] as const) {
+      if (req.body?.[k] !== undefined) patch[k] = req.body[k];
+    }
+    if (req.body?.successCriteria !== undefined) patch.success_criteria = req.body.successCriteria;
+    if (req.body?.costEstimateUsd !== undefined) patch.cost_estimate_usd = req.body.costEstimateUsd;
+    if (req.body?.result !== undefined) patch.result_json = JSON.stringify(req.body.result);
+    if (req.body?.status !== undefined) {
+      const s = String(req.body.status).toUpperCase();
+      if (!EXP_STATUSES.has(s)) return res.status(400).json({ error: `status must be one of ${[...EXP_STATUSES].join(', ')}` });
+      patch.status = s;
+    }
+    consulDb.updateExperiment(exp.id, patch);
+    res.json({ experiment: consulDb.getExperiment(exp.id) });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+// --- Executions (verified action ledger) ---
+
+app.post('/api/v1/executions', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const row = ventureIntel.proposeExecution(orgId, {
+      kind: String(req.body?.kind || ''), recommendation: String(req.body?.recommendation || ''),
+      actionPayload: req.body?.actionPayload, hypothesisId: req.body?.hypothesisId,
+      createdBy: p.kind === 'user' ? p.userId : undefined,
+    });
+    res.status(201).json({ execution: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.get('/api/v1/executions', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const status = req.query.status ? String(req.query.status).toUpperCase() : undefined;
+    res.json({ executions: consulDb.listExecutions(orgId, status) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/executions/:id/result', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const status = String(req.body?.status || '').toUpperCase();
+    if (!['EXECUTED', 'FAILED', 'REJECTED'].includes(status)) return res.status(400).json({ error: 'status must be EXECUTED, FAILED or REJECTED' });
+    const row = ventureIntel.recordExecutionResult(req.params.id, orgId, {
+      status: status as 'EXECUTED' | 'FAILED' | 'REJECTED',
+      resultPayload: req.body?.result, approvalId: req.body?.approvalId,
+    });
+    res.json({ execution: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+// --- Playbooks ---
+
+app.get('/api/v1/playbooks', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ playbooks: ventureIntel.ensureDefaultPlaybooks(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/playbooks', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    const p = orgMemberOrService(req, res, orgId);
+    if (!p) return;
+    const ts = new Date().toISOString();
+    const row = {
+      id: `pb_${crypto.randomBytes(8).toString('hex')}`, org_id: orgId,
+      name: String(req.body?.name || ''), industry: req.body?.industry ? String(req.body.industry) : null,
+      description: req.body?.description ? String(req.body.description) : null,
+      skill_id: req.body?.skillId ? String(req.body.skillId) : null,
+      status: 'AVAILABLE', created_at: ts, updated_at: ts,
+    };
+    if (!row.name) return res.status(400).json({ error: 'name is required' });
+    consulDb.createVenturePlaybook(row);
+    res.status(201).json({ playbook: row });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+app.patch('/api/v1/playbooks/:id', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const patch: any = {};
+    for (const k of ['name', 'industry', 'description', 'status'] as const) {
+      if (req.body?.[k] !== undefined) patch[k] = req.body[k];
+    }
+    if (req.body?.skillId !== undefined) patch.skill_id = req.body.skillId;
+    consulDb.updateVenturePlaybook(req.params.id, patch);
+    res.json({ playbooks: consulDb.listVenturePlaybooks(orgId) });
+  } catch (err: any) { res.status(400).json({ error: err.message }); }
+});
+
+// --- Venture intelligence digest (agent prompts + briefing) ---
+
+app.get('/api/v1/intel/digest', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ digest: ventureIntel.ventureDigest(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
 // --- Sourced decision records (Phase 5 decision loop) ---
 app.post('/api/v1/decisions', async (req: Request, res: Response) => {
   const { question, provider, mode } = req.body || {};

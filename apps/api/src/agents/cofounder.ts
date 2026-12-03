@@ -3,6 +3,7 @@ import path from 'node:path';
 import { aiProviderService } from '../ai/provider.js';
 import { AIProviderType } from '../ai/types.js';
 import { consulDb } from '../db/sqlite.js';
+import { ventureDigest } from '../venture-intel/service.js';
 
 export type CofounderPersona = 'TECHNICAL_CTO' | 'COMMERCIAL_GTM' | 'PRODUCT_COO' | 'ADVERSARIAL_CHALLENGER';
 
@@ -21,6 +22,7 @@ export interface ProposalEvaluationRequest {
   proposalTitle: string;
   proposalDescription: string;
   companyContext: CompanyContext;
+  orgId?: string;
 }
 
 export interface ProposalEvaluationResult {
@@ -47,6 +49,7 @@ export interface StandupSyncRequest {
   yesterdayShipped: string[];
   todayFocus: string[];
   activeBlockers: string[];
+  orgId?: string;
 }
 
 export interface StandupSyncResult {
@@ -109,8 +112,8 @@ North Star: ${request.companyContext.northStarMetric} (${request.companyContext.
 FOUNDER PROPOSAL:
 Title: ${request.proposalTitle}
 Details: ${request.proposalDescription}
-
-Evaluate this proposal with adversarial red-teaming rigor.
+${request.orgId ? `\n${ventureDigest(request.orgId)}\n` : ''}
+Evaluate this proposal with adversarial red-teaming rigor — check it against the venture state above: flag any recommendation that contradicts validated hypotheses or ignores pending evidence.
 `;
 
     const response = await aiProviderService.complete(
@@ -169,7 +172,7 @@ Current Runway: ${request.companyContext.runwayMonths} months | North Star: ${re
 Yesterday: ${request.yesterdayShipped.join('; ')}
 Today's Plan: ${request.todayFocus.join('; ')}
 Blockers: ${request.activeBlockers.join('; ')}
-
+${request.orgId ? `\n${ventureDigest(request.orgId)}\n` : ''}
 Analyze priority drift, verify whether today's plan directly moves the North Star metric, and give unvarnished feedback.
 `;
 
