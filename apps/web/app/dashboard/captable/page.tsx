@@ -210,7 +210,7 @@ export default function CapTablePage() {
               {simulateSeriesA && (
                 <div className="space-y-3 bg-consul-void p-3.5 rounded-xl border border-consul-hairline">
                   <div>
-                    <div className="flex justify-between text-[11px] text-consul-secondary mb-1">
+                    <div className="flex justify-between text-[12px] text-consul-secondary mb-1">
                       <span>Series A Pre-Money</span>
                       <span className="font-mono text-consul-ink font-bold">${(seriesAPreMoney / 1_000_000).toFixed(0)}M</span>
                     </div>
@@ -226,7 +226,7 @@ export default function CapTablePage() {
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-[11px] text-consul-secondary mb-1">
+                    <div className="flex justify-between text-[12px] text-consul-secondary mb-1">
                       <span>Series A Raise</span>
                       <span className="font-mono text-consul-ink font-bold">${(seriesARaise / 1_000_000).toFixed(1)}M</span>
                     </div>
@@ -251,23 +251,23 @@ export default function CapTablePage() {
           {/* Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline text-center">
-              <div className="text-[10px] text-consul-secondary uppercase font-semibold">Post-SAFE Founders</div>
+              <div className="text-[12px] text-consul-secondary uppercase font-semibold">Post-SAFE Founders</div>
               <div className="text-2xl font-black text-consul-ink mt-1">{founderPoolPostSafe}%</div>
-              <div className="text-[10px] text-consul-muted mt-0.5">Healthy &gt; 70%</div>
+              <div className="text-[12px] text-consul-muted mt-0.5">Healthy &gt; 70%</div>
             </div>
 
             <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline text-center">
-              <div className="text-[10px] text-consul-secondary uppercase font-semibold">SAFE Investors</div>
+              <div className="text-[12px] text-consul-secondary uppercase font-semibold">SAFE Investors</div>
               <div className="text-2xl font-black text-consul-ink mt-1">{safeOwnershipPct}%</div>
-              <div className="text-[10px] text-consul-muted mt-0.5">${(safeRaise / 1000).toFixed(0)}k at ${(valCap / 1_000_000).toFixed(1)}M Cap</div>
+              <div className="text-[12px] text-consul-muted mt-0.5">${(safeRaise / 1000).toFixed(0)}k at ${(valCap / 1_000_000).toFixed(1)}M Cap</div>
             </div>
 
             <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline text-center col-span-2 sm:col-span-1">
-              <div className="text-[10px] text-consul-secondary uppercase font-semibold">Series A Founders</div>
+              <div className="text-[12px] text-consul-secondary uppercase font-semibold">Series A Founders</div>
               <div className="text-2xl font-black text-consul-ink mt-1">
                 {simulateSeriesA ? `${totalFoundersSeriesA}%` : 'N/A'}
               </div>
-              <div className="text-[10px] text-consul-muted mt-0.5">Retains Voting Control</div>
+              <div className="text-[12px] text-consul-muted mt-0.5">Retains Voting Control</div>
             </div>
           </div>
 
@@ -344,10 +344,10 @@ export default function CapTablePage() {
             <div className="text-xs font-semibold text-consul-secondary flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Protective Governance & Investor Rights
             </div>
-            <p className="text-[11px] text-consul-secondary leading-relaxed">
+            <p className="text-[12px] text-consul-secondary leading-relaxed">
               • <strong className="text-consul-ink">MFN Clause:</strong> FutureWork Africa Fund holds Most Favored Nation rights; their effective valuation cap automatically ratchets down to the lowest cap issued in this round.
             </p>
-            <p className="text-[11px] text-consul-secondary leading-relaxed">
+            <p className="text-[12px] text-consul-secondary leading-relaxed">
               • <strong className="text-consul-ink">Pro-Rata Rights:</strong> Major investors holding &gt; 5% have contractual rights to participate in Series A to maintain their ownership percentage.
             </p>
           </div>

@@ -45,7 +45,7 @@ export default function LoginPage() {
       }
       const data = await res.json();
       setSessionToken(data.token);
-      router.push('/');
+      router.push('/dashboard');
     } catch {
       setError('Consul API unreachable — is the API running on :8080?');
     } finally {
@@ -85,7 +85,7 @@ export default function LoginPage() {
             <input
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full rounded-lg bg-consul-void border border-consul-hairline px-3 py-2 text-sm"
+              className="w-full rounded-lg bg-consul-panel border border-consul-hairline px-3 py-2 text-sm placeholder:text-consul-muted"
               placeholder="Founder name"
             />
           </div>
@@ -96,7 +96,7 @@ export default function LoginPage() {
             value={email}
             onChange={e => setEmail(e.target.value)}
             type="email"
-            className="w-full rounded-lg bg-consul-void border border-consul-hairline px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-consul-panel border border-consul-hairline px-3 py-2 text-sm placeholder:text-consul-muted"
             placeholder="you@company.com"
           />
         </div>
@@ -106,7 +106,7 @@ export default function LoginPage() {
             value={password}
             onChange={e => setPassword(e.target.value)}
             type="password"
-            className="w-full rounded-lg bg-consul-void border border-consul-hairline px-3 py-2 text-sm"
+            className="w-full rounded-lg bg-consul-panel border border-consul-hairline px-3 py-2 text-sm placeholder:text-consul-muted"
             placeholder="••••••••"
           />
         </div>
@@ -128,7 +128,7 @@ export default function LoginPage() {
         </Button>
 
         {mode === 'bootstrap' && (
-          <p className="text-[11px] text-consul-muted">
+          <p className="text-[12px] text-consul-muted">
             Bootstrap only works while the instance has zero users — it creates the first ADMIN.
             Afterwards, admins register additional users via the API.
           </p>

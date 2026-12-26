@@ -69,7 +69,7 @@ export default function AppSidebar() {
     {
       group: 'Platform',
       items: [
-        { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+        { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
         { name: 'Executive Suite', path: '/dashboard/cofounder', icon: UserCheck, tag: 'AI' },
         { name: 'Venture Intel', path: '/dashboard/intel', icon: FlaskConical, tag: 'MOAT' },
         { name: 'Validation & PMF', path: '/dashboard/validation', icon: Target },
@@ -106,13 +106,13 @@ export default function AppSidebar() {
         {/* Top: Logo & Workspace Switcher (Sample 4 Matching) */}
         <div>
           <div className="p-4 border-b border-consul-hairline">
-            <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
+            <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1">
               <Countersign size={26} />
               <div className="flex flex-col">
                 <span className="font-display font-extrabold text-base text-consul-ink">
                   Consul
                 </span>
-                <span className="text-[10px] text-consul-muted font-mono -mt-0.5">Sovereign Founder OS</span>
+                <span className="text-[12px] text-consul-muted font-mono -mt-0.5">Sovereign Founder OS</span>
               </div>
             </Link>
 
@@ -122,7 +122,7 @@ export default function AppSidebar() {
                 <span className="w-2.5 h-2.5 rounded-full bg-consul-secondary" />
                 <div className="text-left">
                   <div className="text-xs font-bold text-consul-ink">Acme Studio</div>
-                  <div className="text-[10px] font-mono text-consul-secondary">Founder Mode</div>
+                  <div className="text-[12px] font-mono text-consul-secondary">Founder Mode</div>
                 </div>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-consul-muted" />
@@ -133,7 +133,7 @@ export default function AppSidebar() {
           <div className="px-3 py-4 space-y-6 overflow-y-auto max-h-[calc(100vh-280px)]">
             {navigationGroups.map((group) => (
               <div key={group.group} className="space-y-1">
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-consul-muted font-mono">
+                <div className="px-3 text-[12px] font-bold uppercase tracking-wider text-consul-muted font-mono">
                   {group.group}
                 </div>
                 <div className="space-y-0.5 pt-1">
@@ -155,7 +155,7 @@ export default function AppSidebar() {
                           <span>{item.name}</span>
                         </div>
                         {item.tag && (
-                          <span className="px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[9px] font-mono">
+                          <span className="px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] font-mono">
                             {item.tag}
                           </span>
                         )}
@@ -172,25 +172,25 @@ export default function AppSidebar() {
         <div className="p-3 border-t border-consul-hairline space-y-3 bg-consul-void">
           {/* Sovereign Local-First Card */}
           <div className="p-3 rounded-xl bg-consul-panel/80 border border-consul-hairline space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-bold text-consul-secondary">
+            <div className="flex items-center justify-between text-[12px] font-bold text-consul-secondary">
               <span className="flex items-center gap-1.5 text-consul-secondary">
                 <Sparkles className="w-3.5 h-3.5" /> What's New
               </span>
-              <span className="text-[9px] text-consul-muted font-mono">v1.2</span>
+              <span className="text-[12px] text-consul-muted font-mono">v1.2</span>
             </div>
-            <p className="text-[10px] text-consul-muted leading-tight">
+            <p className="text-[12px] text-consul-muted leading-snug">
               Paper identity kit applied — matte panels, hairline rules.
             </p>
           </div>
 
-          <div className="px-2 font-mono text-[9px] text-consul-muted leading-relaxed">
+          <div className="px-2 font-mono text-[12px] text-consul-muted leading-relaxed">
             <div>AUTH: {(authMode ?? 'solo').toUpperCase()}</div>
             <div>IDENTITY: {(principal?.kind ?? 'anonymous').toUpperCase()}</div>
           </div>
           {/* User Profile Pill — only rendered for an authenticated principal */}
           {(!principal || principal.kind === 'anonymous') && (
             <div className="p-2 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between">
-              <div className="text-[10px] text-consul-muted font-mono px-1">No active session</div>
+              <div className="text-[12px] text-consul-muted font-mono px-1">No active session</div>
               <button
                 onClick={() => setIsSettingsOpen(true)}
                 className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
@@ -215,7 +215,7 @@ export default function AppSidebar() {
                   <div className="text-xs font-bold text-consul-ink">
                     {principal.name ?? (principal.kind === 'service' ? 'API Service' : principal.email)}
                   </div>
-                  <div className="text-[10px] text-consul-muted font-mono">
+                  <div className="text-[12px] text-consul-muted font-mono">
                     {principal.role ?? principal.kind}
                   </div>
                 </div>

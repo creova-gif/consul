@@ -22,21 +22,21 @@ function Tag({ state }: { state: 'attested' | 'pending' | 'settled' | 'rejected'
     simulated: 'border-dashed border-consul-paper-muted text-consul-paper-muted',
   } as const;
   return (
-    <span className={`inline-flex items-center font-mono text-[11px] px-2 py-1 border ${styles[state]}`}>
+    <span className={`inline-flex items-center font-mono text-[12px] px-2 py-1 border ${styles[state]}`}>
       [ {state.toUpperCase()} ]
     </span>
   );
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <div className="font-mono text-[11px] tracking-[0.12em] text-consul-paper-muted">{children}</div>;
+  return <div className="font-mono text-[12px] tracking-[0.04em] text-consul-paper-muted">{children}</div>;
 }
 
 export default function BrandkitPage() {
   return (
     <div className="bg-consul-paper-ground text-consul-paper-ink border border-consul-paper-hairline">
       <div className="border-b border-consul-paper-hairline">
-        <div className="flex items-center justify-between px-5 py-3 font-mono text-[11px] tracking-[0.04em] text-consul-paper-muted">
+        <div className="flex items-center justify-between px-5 py-3 font-mono text-[12px] tracking-[0.04em] text-consul-paper-muted">
           <div className="flex items-center gap-3">
             {mark}
             <span className="font-display text-[13px] font-bold tracking-[0.02em] text-consul-paper-ink">Consul</span>
@@ -108,7 +108,7 @@ export default function BrandkitPage() {
             </svg>
             <div className="mt-5 flex flex-wrap gap-2">
               <Tag state="settled" />
-              <span className="font-mono text-[11px] px-2 py-1 border border-consul-paper-pending text-consul-paper-pending-text">[ 2 PENDING ]</span>
+              <span className="font-mono text-[12px] px-2 py-1 border border-consul-paper-pending text-consul-paper-pending-text">[ 2 PENDING ]</span>
             </div>
             <div className="mt-4 font-mono text-[12px] leading-5 text-consul-paper-muted">
               RUN 84F2 · HASH 9D1C…E7A<br />FOUNDER + AGENT COUNTERSIGN
@@ -127,7 +127,7 @@ export default function BrandkitPage() {
           ].map(([value, label], i) => (
             <div key={label} className={`px-5 py-5 ${i < 3 ? 'md:border-r border-consul-paper-hairline' : ''}`}>
               <div className="font-display text-2xl font-bold">{value}</div>
-              <div className="mt-1 font-mono text-[11px] text-consul-paper-muted">{label}</div>
+              <div className="mt-1 font-mono text-[12px] text-consul-paper-muted">{label}</div>
             </div>
           ))}
         </div>
@@ -144,9 +144,9 @@ export default function BrandkitPage() {
           ].map(item => (
             <div key={item.name} className="border border-consul-paper-hairline bg-consul-paper-surface p-4">
               <div className="h-14 border border-consul-paper-hairline" style={{ backgroundColor: item.value }} />
-              <div className={`mt-4 font-mono text-[11px] tracking-[0.08em] ${item.text}`}>{item.name}</div>
+              <div className={`mt-4 font-mono text-[12px] tracking-[0.04em] ${item.text}`}>{item.name}</div>
               <p className="mt-2 text-[13px] leading-5 text-consul-paper-muted">{item.desc}</p>
-              <div className={`mt-4 inline-flex font-mono text-[11px] px-2 py-1 border ${item.border} ${item.text}`}>[ {item.name} ]</div>
+              <div className={`mt-4 inline-flex font-mono text-[12px] px-2 py-1 border ${item.border} ${item.text}`}>[ {item.name} ]</div>
             </div>
           ))}
         </div>
@@ -166,7 +166,7 @@ export default function BrandkitPage() {
               ].map(([hex, token]) => (
                 <div key={token} className="w-[132px] border border-consul-paper-hairline">
                   <div className="h-16" style={{ backgroundColor: hex }} />
-                  <div className="px-2 py-2 font-mono text-[10px] leading-4 text-consul-paper-muted">{hex}<br />{token}</div>
+                  <div className="px-2 py-2 font-mono text-[12px] leading-4 text-consul-paper-muted">{hex}<br />{token}</div>
                 </div>
               ))}
             </div>
@@ -217,11 +217,11 @@ export default function BrandkitPage() {
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="font-mono text-[10px] text-consul-paper-muted">RUN ID</span>
+                <span className="font-mono text-[12px] text-consul-paper-muted">RUN ID</span>
                 <input readOnly value="run_84f2" className="mt-1 w-full border border-consul-paper-hairline bg-consul-paper-ground px-3 py-2.5 font-mono text-[12px] text-consul-paper-ink outline-none" />
               </label>
               <label className="block">
-                <span className="font-mono text-[10px] text-consul-paper-muted">HASH</span>
+                <span className="font-mono text-[12px] text-consul-paper-muted">HASH</span>
                 <input readOnly value="9d1c…e7a" className="mt-1 w-full border border-consul-paper-hairline bg-consul-paper-ground px-3 py-2.5 font-mono text-[12px] text-consul-paper-ink outline-none" />
               </label>
             </div>
@@ -229,10 +229,10 @@ export default function BrandkitPage() {
           <div className="border border-consul-paper-hairline bg-consul-paper-sunk p-5">
             <SectionLabel>LEDGER ROW</SectionLabel>
             <div className="mt-4 flex items-center gap-3 border border-consul-paper-hairline bg-consul-paper-surface px-3 py-3">
-              <div className="flex h-7 w-7 items-center justify-center border border-consul-paper-ink font-mono text-[10px] text-consul-paper-ink">PF</div>
+              <div className="flex h-7 w-7 items-center justify-center border border-consul-paper-ink font-mono text-[12px] text-consul-paper-ink">PF</div>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-semibold">Pricing experiment · annual toggle</div>
-                <div className="font-mono text-[10px] text-consul-paper-muted">run_19ab · hash 44bd…02f</div>
+                <div className="font-mono text-[12px] text-consul-paper-muted">run_19ab · hash 44bd…02f</div>
               </div>
               <Tag state="pending" />
             </div>
@@ -240,7 +240,7 @@ export default function BrandkitPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <div className="text-[13px] font-semibold">Settlement · AWS invoice reconciliation</div>
-                  <div className="font-mono text-[10px] text-consul-paper-muted">run_f210 · hash b72e…9aa · dual-signed</div>
+                  <div className="font-mono text-[12px] text-consul-paper-muted">run_f210 · hash b72e…9aa · dual-signed</div>
                 </div>
                 <Tag state="settled" />
               </div>
@@ -253,33 +253,33 @@ export default function BrandkitPage() {
         <SectionLabel>TEMPLATES — documents, cards, notifications</SectionLabel>
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <div className="border border-consul-paper-hairline bg-consul-paper-ground p-5">
-            <div className="font-mono text-[11px] tracking-[0.12em] text-consul-paper-muted">SETTLEMENT CERTIFICATE</div>
+            <div className="font-mono text-[12px] tracking-[0.04em] text-consul-paper-muted">SETTLEMENT CERTIFICATE</div>
             <div className="mt-4 font-display text-2xl font-bold">Settlement certificate</div>
             <p className="mt-3 text-[13px] leading-5 text-consul-paper-muted">Documents that leave the machine keep the paper register. State is carried by one semantic rule and a mono hash.</p>
-            <div className="mt-6 flex items-center justify-between border-t border-consul-paper-hairline pt-3 font-mono text-[10px] text-consul-paper-muted">
+            <div className="mt-6 flex items-center justify-between border-t border-consul-paper-hairline pt-3 font-mono text-[12px] text-consul-paper-muted">
               <span>CS-001 · REV B</span>
               <span className="text-consul-paper-settled-text">[ SETTLED ]</span>
               <span>HASH 9D1C…E7A</span>
             </div>
           </div>
           <div className="border border-consul-paper-hairline bg-consul-paper-surface p-5 text-consul-paper-ink">
-            <div className="font-mono text-[11px] tracking-[0.12em] text-consul-paper-muted">OPEN GRAPH CARD</div>
+            <div className="font-mono text-[12px] tracking-[0.04em] text-consul-paper-muted">OPEN GRAPH CARD</div>
             <div className="mt-4 font-display text-3xl font-bold">Consul</div>
             <p className="mt-3 text-[13px] leading-5 text-consul-paper-muted">A company of one, with proof. Inspectable agents. Dual-signed settlements.</p>
             <div className="mt-6 flex gap-2">
-              <span className="font-mono text-[10px] px-2 py-1 border border-consul-paper-attested text-consul-paper-attested-text">[ ATTESTED ]</span>
-              <span className="font-mono text-[10px] px-2 py-1 border border-consul-paper-settled text-consul-paper-settled-text">[ SETTLED ]</span>
+              <span className="font-mono text-[12px] px-2 py-1 border border-consul-paper-attested text-consul-paper-attested-text">[ ATTESTED ]</span>
+              <span className="font-mono text-[12px] px-2 py-1 border border-consul-paper-settled text-consul-paper-settled-text">[ SETTLED ]</span>
             </div>
           </div>
           <div className="border border-consul-paper-hairline bg-consul-paper-surface p-5">
-            <div className="font-mono text-[11px] tracking-[0.12em] text-consul-paper-muted">EMAIL / SLACK</div>
+            <div className="font-mono text-[12px] tracking-[0.04em] text-consul-paper-muted">EMAIL / SLACK</div>
             <p className="mt-4 text-[13px] leading-6 text-consul-paper-ink">
-              Settlement <span className="font-mono text-[11px] text-consul-paper-settled-text">[ SETTLED ]</span> — AWS invoice reconciliation closed at hash b72e…9aa.
+              Settlement <span className="font-mono text-[12px] text-consul-paper-settled-text">[ SETTLED ]</span> — AWS invoice reconciliation closed at hash b72e…9aa.
             </p>
-            <p className="mt-3 font-mono text-[10px] leading-4 text-consul-paper-muted">Founder + Finance countersigned. No promotional language.</p>
+            <p className="mt-3 font-mono text-[12px] leading-4 text-consul-paper-muted">Founder + Finance countersigned. No promotional language.</p>
             <div className="mt-6 flex gap-2">
-              <button className="font-mono text-[10px] px-3 py-2 border border-consul-paper-ink text-consul-paper-ink">[ OPEN LEDGER ]</button>
-              <button className="font-mono text-[10px] px-3 py-2 border border-consul-paper-hairline text-consul-paper-muted">[ VERIFY HASH ]</button>
+              <button className="font-mono text-[12px] px-3 py-2 border border-consul-paper-ink text-consul-paper-ink">[ OPEN LEDGER ]</button>
+              <button className="font-mono text-[12px] px-3 py-2 border border-consul-paper-hairline text-consul-paper-muted">[ VERIFY HASH ]</button>
             </div>
           </div>
         </div>
@@ -289,18 +289,18 @@ export default function BrandkitPage() {
         <SectionLabel>SURFACE MAP — where the brand lives</SectionLabel>
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           <div className="border border-consul-paper-hairline bg-consul-paper-surface">
-            <div className="border-b border-consul-paper-hairline px-4 py-3 font-mono text-[10px] tracking-[0.1em] text-consul-paper-muted">WEBSITE · 1440×720</div>
+            <div className="border-b border-consul-paper-hairline px-4 py-3 font-mono text-[12px] tracking-[0.1em] text-consul-paper-muted">WEBSITE · 1440×720</div>
             <div className="p-5">
               <div className="font-display text-2xl font-bold leading-tight">A company of one, with proof.</div>
               <p className="mt-3 text-[12px] leading-5 text-consul-paper-muted">Inspectable workforce, cited recommendations, dual-signed settlements.</p>
               <div className="mt-5 flex gap-2">
-                <span className="font-mono text-[10px] px-3 py-2 bg-consul-paper-ink text-consul-paper-ground">[ RUN THE LEDGER ]</span>
-                <span className="font-mono text-[10px] px-3 py-2 border border-consul-paper-hairline">[ INSPECT ]</span>
+                <span className="font-mono text-[12px] px-3 py-2 bg-consul-paper-ink text-consul-paper-ground">[ RUN THE LEDGER ]</span>
+                <span className="font-mono text-[12px] px-3 py-2 border border-consul-paper-hairline">[ INSPECT ]</span>
               </div>
             </div>
           </div>
           <div className="border border-consul-paper-hairline bg-consul-paper-surface">
-            <div className="border-b border-consul-paper-hairline px-4 py-3 font-mono text-[10px] tracking-[0.1em] text-consul-paper-muted">PRODUCT · QUEUE</div>
+            <div className="border-b border-consul-paper-hairline px-4 py-3 font-mono text-[12px] tracking-[0.1em] text-consul-paper-muted">PRODUCT · QUEUE</div>
             <div className="p-5">
               <div className="flex items-center justify-between">
                 <div className="font-display text-lg font-bold">Attestation queue</div>
@@ -314,20 +314,20 @@ export default function BrandkitPage() {
             </div>
           </div>
           <div className="border border-consul-paper-hairline bg-consul-paper-surface">
-            <div className="border-b border-consul-paper-hairline px-4 py-3 font-mono text-[10px] tracking-[0.1em] text-consul-paper-muted">MOBILE · APPROVAL</div>
+            <div className="border-b border-consul-paper-hairline px-4 py-3 font-mono text-[12px] tracking-[0.1em] text-consul-paper-muted">MOBILE · APPROVAL</div>
             <div className="p-5">
               <div className="font-display text-lg font-bold">Pricing experiment</div>
-              <p className="mt-2 font-mono text-[10px] leading-4 text-consul-paper-muted">run_19ab · hash 44bd…02f<br />requires founder countersign</p>
+              <p className="mt-2 font-mono text-[12px] leading-4 text-consul-paper-muted">run_19ab · hash 44bd…02f<br />requires founder countersign</p>
               <div className="mt-5 grid grid-cols-2 gap-2">
-                <span className="border border-consul-paper-rejected py-2 text-center font-mono text-[10px] text-consul-paper-rejected-text">[ DENY ]</span>
-                <span className="border border-consul-paper-attested py-2 text-center font-mono text-[10px] text-consul-paper-attested-text">[ ATTEST ]</span>
+                <span className="border border-consul-paper-rejected py-2 text-center font-mono text-[12px] text-consul-paper-rejected-text">[ DENY ]</span>
+                <span className="border border-consul-paper-attested py-2 text-center font-mono text-[12px] text-consul-paper-attested-text">[ ATTEST ]</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-consul-paper-hairline px-5 py-6 md:px-8 lg:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 font-mono text-[11px] tracking-[0.04em] text-consul-paper-muted">
+      <footer className="border-t border-consul-paper-hairline px-5 py-6 md:px-8 lg:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 font-mono text-[12px] tracking-[0.04em] text-consul-paper-muted">
         <div>CONSUL · PAPER REGISTER · REV B</div>
         <div>NO GRADIENTS · NO PILLS · NO UNSIGNED CLAIMS</div>
         <div>[ DEMO DATA ]</div>

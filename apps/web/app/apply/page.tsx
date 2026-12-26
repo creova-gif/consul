@@ -96,7 +96,7 @@ export default function ApplyPage() {
           <form onSubmit={handleSubmit} className="p-6 rounded-2xl bg-consul-panel/80 border border-consul-hairline space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-consul-hairline">
               <span className="text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">Application Intake</span>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-consul-muted">[SIMULATED] deterministic scoring</span>
+              <span className="text-[12px] font-mono uppercase tracking-wider text-consul-muted">[SIMULATED] deterministic scoring</span>
             </div>
 
             <div>
@@ -228,10 +228,10 @@ export default function ApplyPage() {
 
           {!result && !loading && !error && (
             <div className="p-6 rounded-2xl bg-consul-panel/40 border border-consul-hairline text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl text-consul-agent mx-auto flex items-center justify-center border border-consul-agent/40 bg-consul-agent/10">
-                <Sparkles className="w-6 h-6" />
+              <div className="flex items-center justify-center gap-2">
+                <Sparkles className="w-5 h-5 text-consul-agent" />
+                <h2 className="font-semibold text-consul-ink">Real-Time Rubric Scoring</h2>
               </div>
-              <h3 className="font-semibold text-consul-ink">Real-Time Rubric Scoring</h3>
               <p className="text-xs text-consul-secondary leading-relaxed">
                 When submitted, the Scorer Agent processes the venture across 5 dimensions: Problem Grounding (20), Solution Feasibility (25), Team Capability (25), Traction (20), and SDG 8 Alignment (10).
               </p>
@@ -242,12 +242,12 @@ export default function ApplyPage() {
             <div className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4 shadow-xl">
               <div className="flex items-center justify-between pb-3 border-b border-consul-hairline">
                 <div>
-                  <h3 className="font-bold text-consul-ink text-lg">{result.startupName}</h3>
+                  <h2 className="font-bold text-consul-ink text-lg">{result.startupName}</h2>
                   <div className="text-xs text-consul-secondary">Evaluated by: {result.evaluatedBy?.provider} ({result.evaluatedBy?.model})</div>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-black text-consul-ink">{result.overallScore}<span className="text-xs text-consul-muted font-normal">/100</span></div>
- <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded-full border font-semibold">
+ <span className="cds-tag cds-tag--settled text-[12px] px-2 py-0.5 rounded-full border font-semibold">
                     {result.recommendation}
                   </span>
                 </div>

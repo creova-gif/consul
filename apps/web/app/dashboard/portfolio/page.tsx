@@ -85,7 +85,7 @@ export default function PortfolioPage() {
           <span className="px-3 py-1 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline text-xs font-semibold">
             Batch 2026-A (Active)
           </span>
-          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted">[DEMO DATA]</span>
+          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted">[DEMO DATA]</span>
         </div>
       </div>
 
@@ -97,7 +97,7 @@ export default function PortfolioPage() {
             <DollarSign className="w-4 h-4 text-consul-secondary" />
           </div>
           <div className="text-2xl font-black text-consul-ink">${totalMrr.toLocaleString()}</div>
-          <div className="text-[11px] text-consul-secondary font-medium">+18.4% MoM avg</div>
+          <div className="text-[12px] text-consul-secondary font-medium">+18.4% MoM avg</div>
         </div>
 
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
@@ -106,7 +106,7 @@ export default function PortfolioPage() {
             <Briefcase className="w-4 h-4 text-consul-secondary" />
           </div>
           <div className="text-2xl font-black text-consul-ink">+{totalJobs}</div>
-          <div className="text-[11px] text-consul-secondary font-medium">Verified living-wage</div>
+          <div className="text-[12px] text-consul-secondary font-medium">Verified living-wage</div>
         </div>
 
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
@@ -115,7 +115,7 @@ export default function PortfolioPage() {
             <Zap className="w-4 h-4 text-consul-pending-text" />
           </div>
           <div className="text-2xl font-black text-consul-ink">{avgRunway} <span className="text-xs font-normal text-consul-muted">months</span></div>
-          <div className="text-[11px] text-consul-pending-text font-medium">1 startup &lt; 90 days</div>
+          <div className="text-[12px] text-consul-pending-text font-medium">1 startup &lt; 90 days</div>
         </div>
 
         <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
@@ -124,7 +124,7 @@ export default function PortfolioPage() {
             <CheckCircle2 className="w-4 h-4 text-consul-secondary" />
           </div>
           <div className="text-2xl font-black text-consul-ink">${totalGrants.toLocaleString()}</div>
-          <div className="text-[11px] text-consul-secondary font-medium">Mobile Money B2C</div>
+          <div className="text-[12px] text-consul-secondary font-medium">Mobile Money B2C</div>
         </div>
       </div>
 

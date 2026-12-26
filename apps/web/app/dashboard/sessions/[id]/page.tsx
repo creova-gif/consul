@@ -167,7 +167,7 @@ export default function SessionDetailPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> All sessions
       </Link>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
       {!session && !error && <Loader2 className="w-5 h-5 animate-spin text-consul-secondary" />}
 
       {session && (
@@ -175,14 +175,14 @@ export default function SessionDetailPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-xl font-bold text-consul-ink font-display">{session.title}</h1>
-              <div className="text-[11px] font-mono text-consul-secondary mt-1">
+              <div className="text-[12px] font-mono text-consul-secondary mt-1">
                 {session.id} · {session.status} · {myRole ? `you: ${myRole}` : 'observer'}
               </div>
             </div>
             <div className="flex items-center gap-2">
               {['ACTIVE', 'PAUSED', 'COMPLETED'].map(st => (
                 <button key={st} onClick={() => void setStatus(st)}
-                  className={`cds-tag text-[10px] font-mono px-2 py-1 rounded border ${session.status === st ? 'cds-tag--attested' : 'cds-tag--neutral'} hover:border-consul-attested`}>
+                  className={`cds-tag text-[12px] font-mono px-2 py-1 rounded border ${session.status === st ? 'cds-tag--attested' : 'cds-tag--neutral'} hover:border-consul-attested`}>
                   {st}
                 </button>
               ))}
@@ -191,18 +191,18 @@ export default function SessionDetailPage() {
 
           {/* Roster — presence + role tags */}
           <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3">
-            <span className="text-[10px] font-mono text-consul-muted uppercase tracking-wider">Roster</span>
+            <span className="text-[12px] font-mono text-consul-muted uppercase tracking-wider">Roster</span>
             {members.map(m => (
-              <span key={m.userId} className="inline-flex items-center gap-1.5 text-[11px] font-mono">
+              <span key={m.userId} className="inline-flex items-center gap-1.5 text-[12px] font-mono">
                 <span className={`w-1.5 h-1.5 rounded-full ${m.online ? 'bg-consul-settled' : 'bg-consul-muted'}`} />
                 <span className="text-consul-ink">{m.userId}</span>
-                <span className={`cds-tag ${m.role === 'OWNER' ? 'cds-tag--attested' : m.role === 'APPROVER' ? 'cds-tag--pending' : 'cds-tag--neutral'} text-[9px] px-1.5 py-0.5 rounded border`}>{m.role}</span>
+                <span className={`cds-tag ${m.role === 'OWNER' ? 'cds-tag--attested' : m.role === 'APPROVER' ? 'cds-tag--pending' : 'cds-tag--neutral'} text-[12px] px-1.5 py-0.5 rounded border`}>{m.role}</span>
               </span>
             ))}
             {isOwner && members.length > 1 && (
               <span className="ml-auto inline-flex items-center gap-2">
                 <select value={handoffTo} onChange={e => setHandoffTo(e.target.value)}
-                  className="bg-consul-void border border-consul-hairline rounded-lg px-2 py-1 text-[11px] font-mono text-consul-ink">
+                  className="bg-consul-void border border-consul-hairline rounded-lg px-2 py-1 text-[12px] font-mono text-consul-ink">
                   <option value="">handoff to…</option>
                   {members.filter(m => m.userId !== session.ownerId).map(m => (
                     <option key={m.userId} value={m.userId}>{m.userId} ({m.role})</option>
@@ -222,14 +222,14 @@ export default function SessionDetailPage() {
             )}
             {events.map(ev => (
               <div key={ev.id} className="flex items-start gap-3">
-                <span className={`cds-tag ${KIND_HUE[ev.kind] || 'cds-tag--neutral'} text-[9px] font-mono px-1.5 py-0.5 rounded border shrink-0 mt-0.5`}>
+                <span className={`cds-tag ${KIND_HUE[ev.kind] || 'cds-tag--neutral'} text-[12px] font-mono px-1.5 py-0.5 rounded border shrink-0 mt-0.5`}>
                   {ev.kind.toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-[13px] text-consul-ink">
                     {ev.body?.text || ev.body?.status || JSON.stringify(ev.body)}
                   </div>
-                  <div className="text-[10px] font-mono text-consul-muted mt-0.5">
+                  <div className="text-[12px] font-mono text-consul-muted mt-0.5">
                     {ev.actorId || 'system'} · {new Date(ev.createdAt).toLocaleTimeString()}
                   </div>
                 </div>
@@ -253,7 +253,7 @@ export default function SessionDetailPage() {
               </Button>
             </div>
           ) : (
-            <p className="text-[11px] font-mono text-consul-muted">Read-only — your role can observe but not comment.</p>
+            <p className="text-[12px] font-mono text-consul-muted">Read-only — your role can observe but not comment.</p>
           )}
         </>
       )}

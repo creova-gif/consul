@@ -83,8 +83,8 @@ export default function PipelinePage() {
         {STAGES.map(stage => (
           <div key={stage} className="rounded-lg border border-consul-hairline bg-consul-panel p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className={`cds-tag ${STAGE_TAG[stage]} text-[10px] px-2 py-0.5 rounded-full font-mono font-bold`}>{stage.replace('_', ' ')}</span>
-              <span className="font-mono text-[10px] text-consul-secondary">{byStage(stage).length}</span>
+              <span className={`cds-tag ${STAGE_TAG[stage]} text-[12px] px-2 py-0.5 rounded-full font-mono font-bold`}>{stage.replace('_', ' ')}</span>
+              <span className="font-mono text-[12px] text-consul-secondary">{byStage(stage).length}</span>
             </div>
             {byStage(stage).map(d => (
               <div key={d.id} className="rounded border border-consul-hairline p-2 space-y-1.5 bg-consul-ink/5">
@@ -95,18 +95,18 @@ export default function PipelinePage() {
                   </button>
                 </div>
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-[10px] text-consul-secondary">
+                  <span className="font-mono text-[12px] text-consul-secondary">
                     {d.round || '—'}{d.checkSizeUsd ? ` · $${(d.checkSizeUsd / 1000).toFixed(0)}k` : ''}
                   </span>
                   <select value={d.stage} onChange={e => move(d, e.target.value)}
-                    className="text-[10px] font-mono rounded border border-consul-hairline bg-transparent text-consul-secondary">
+                    className="text-[12px] font-mono rounded border border-consul-hairline bg-transparent text-consul-secondary">
                     {STAGES.map(s => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
                   </select>
                 </div>
-                {d.notes && <p className="text-[10px] text-consul-secondary leading-snug">{d.notes}</p>}
+                {d.notes && <p className="text-[12px] text-consul-secondary leading-snug">{d.notes}</p>}
               </div>
             ))}
-            {byStage(stage).length === 0 && <p className="text-[10px] text-consul-secondary/50 font-mono py-2 text-center">—</p>}
+            {byStage(stage).length === 0 && <p className="text-[12px] text-consul-secondary/50 font-mono py-2 text-center">—</p>}
           </div>
         ))}
       </div>

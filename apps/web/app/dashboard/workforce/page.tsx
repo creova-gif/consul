@@ -257,7 +257,7 @@ export default function WorkforceStudioPage() {
           <h2 className="text-sm font-bold text-consul-ink flex items-center gap-2">
             <Terminal className="w-4 h-4 text-consul-agent" /> Autonomous Resolver (Your Automated Chief of Staff)
           </h2>
-          <span className="text-[10px] font-mono text-consul-secondary bg-consul-void px-2 py-0.5 rounded border border-consul-hairline">
+          <span className="text-[12px] font-mono text-consul-secondary bg-consul-void px-2 py-0.5 rounded border border-consul-hairline">
             Orchestration DAG Engine
           </span>
         </div>
@@ -276,7 +276,7 @@ export default function WorkforceStudioPage() {
         </div>
 
         <div className="flex items-center justify-between pt-1">
-          <div className="text-[11px] text-consul-muted">
+          <div className="text-[12px] text-consul-muted">
             Delegates across: <span className="text-consul-secondary">Customer Discovery · CFO Treasury · Regulatory · GTM · Pitch Deck</span>
           </div>
 
@@ -322,7 +322,7 @@ export default function WorkforceStudioPage() {
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider">Run Event Stream</h3>
             {liveRunStatus && (
-              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+              <span className={`text-[12px] font-mono px-2 py-0.5 rounded border ${
                 liveRunStatus === 'DONE'
  ? 'text-consul-settled-text border-consul-settled/40 bg-consul-settled/10'
                   : liveRunStatus === 'FAILED' || liveRunStatus === 'CANCELLED'
@@ -333,7 +333,7 @@ export default function WorkforceStudioPage() {
               </span>
             )}
           </div>
-          <div className="space-y-1 max-h-56 overflow-y-auto font-mono text-[11px]">
+          <div className="space-y-1 max-h-56 overflow-y-auto font-mono text-[12px]">
             {runEvents.map((ev, i) => (
               <div key={i} className="flex items-center gap-2 text-consul-secondary">
                 <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
@@ -372,13 +372,13 @@ export default function WorkforceStudioPage() {
             {/* Sovereign Leverage Metrics */}
             <div className="flex items-center gap-3">
               <div className="bg-consul-void px-3 py-2 rounded-xl border border-consul-hairline text-center">
-                <div className="text-[10px] text-consul-secondary">Headcount Saved</div>
+                <div className="text-[12px] text-consul-secondary">Headcount Saved</div>
                 <div className="text-lg font-black text-consul-agent">
                   {resolvedResult.sovereignWorkforceSummary.estimatedHumanHeadcountEquivalent} FTEs
                 </div>
               </div>
               <div className="bg-consul-void px-3 py-2 rounded-xl border border-consul-hairline text-center">
-                <div className="text-[10px] text-consul-secondary">Monthly Burn Saved</div>
+                <div className="text-[12px] text-consul-secondary">Monthly Burn Saved</div>
                 <div className="text-lg font-black text-consul-settled-text">
                   ${resolvedResult.sovereignWorkforceSummary.burnSavingsMonthlyUSD.toLocaleString()}
                 </div>
@@ -398,8 +398,8 @@ export default function WorkforceStudioPage() {
               <div className="space-y-1.5">
                 {runTasks.map((task: any) => (
                   <div key={task.taskId} className="flex items-center justify-between bg-consul-void px-3 py-2 rounded-lg border border-consul-hairline">
-                    <span className="text-[11px] text-consul-secondary truncate">{task.name}</span>
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                    <span className="text-[12px] text-consul-secondary truncate">{task.name}</span>
+                    <span className={`text-[12px] font-mono px-2 py-0.5 rounded border ${
                       task.status === 'DONE'
  ? 'text-consul-settled-text border-consul-settled/40 bg-consul-settled/10'
                         : task.status === 'FAILED'
@@ -422,20 +422,20 @@ export default function WorkforceStudioPage() {
               {resolvedResult.taskDecompositionPlan.map((task: any, idx: number) => (
                 <div key={idx} className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-panel text-consul-agent border border-consul-agent/40">
+                    <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-consul-panel text-consul-agent border border-consul-agent/40">
                       {task.assignedRole}
                     </span>
- <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2 py-0.5 rounded-full border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-bold px-2 py-0.5 rounded-full border ">
                       {task.status}
                     </span>
                   </div>
 
                   <div className="text-xs font-bold text-consul-ink">{task.skillName}</div>
-                  <p className="text-[11px] text-consul-secondary italic">"{task.executionObjective}"</p>
+                  <p className="text-[12px] text-consul-secondary italic">"{task.executionObjective}"</p>
 
                   <div className="space-y-1 pt-1 border-t border-consul-hairline">
                     {task.keyInsightsOrOutput.map((insight: string, iIdx: number) => (
-                      <div key={iIdx} className="text-[11px] text-consul-secondary flex items-start gap-1.5">
+                      <div key={iIdx} className="text-[12px] text-consul-secondary flex items-start gap-1.5">
                         <span className="text-consul-agent mt-0.5">•</span>
                         <span>{insight}</span>
                       </div>
@@ -488,20 +488,20 @@ export default function WorkforceStudioPage() {
             >
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-void text-consul-secondary border border-consul-hairline">
+                  <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-consul-void text-consul-secondary border border-consul-hairline">
                     {skill.category}
                   </span>
-                  <span className="text-[10px] font-mono text-consul-agent">{skill.markdownPath}</span>
+                  <span className="text-[12px] font-mono text-consul-agent">{skill.markdownPath}</span>
                 </div>
                 <div className="flex items-center gap-2.5 mb-1.5">
                   <Sigil name={skill.role} size={28} active={activeSkillId === skill.id} />
                   <div className="text-xs font-bold text-consul-ink">{skill.role}</div>
                 </div>
-                <div className="text-[11px] text-consul-agent font-medium mb-1.5">{skill.name}</div>
-                <p className="text-[11px] text-consul-secondary leading-relaxed">{skill.description}</p>
+                <div className="text-[12px] text-consul-agent font-medium mb-1.5">{skill.name}</div>
+                <p className="text-[12px] text-consul-secondary leading-relaxed">{skill.description}</p>
               </div>
 
-              <div className="pt-3 mt-3 border-t border-consul-hairline text-[10px] text-consul-muted flex items-center justify-between">
+              <div className="pt-3 mt-3 border-t border-consul-hairline text-[12px] text-consul-muted flex items-center justify-between">
                 <span>Rule: {skill.operatingPrinciple.slice(0, 32)}...</span>
                 <span className="text-consul-agent font-bold flex items-center gap-0.5">
                   Inspect <ArrowRight className="w-3 h-3" />
@@ -539,10 +539,10 @@ export default function WorkforceStudioPage() {
             </div>
           </div>
           {saveError && (
-            <div className="text-[11px] font-mono text-consul-rejected-text">{saveError} — skill was not saved.</div>
+            <div className="text-[12px] font-mono text-consul-rejected-text">{saveError} — skill was not saved.</div>
           )}
           {skillsError && (
-            <div className="text-[11px] font-mono text-consul-secondary">Skills API unavailable: {skillsError}</div>
+            <div className="text-[12px] font-mono text-consul-secondary">Skills API unavailable: {skillsError}</div>
           )}
 
           <div>
@@ -555,7 +555,7 @@ export default function WorkforceStudioPage() {
             />
           </div>
 
-          <div className="text-[11px] text-consul-muted flex items-center justify-between">
+          <div className="text-[12px] text-consul-muted flex items-center justify-between">
             <span>Sovereign Storage: Plain-text Markdown stored locally in your repository.</span>
             <span className="text-consul-settled-text font-medium">Zero vendor lock-in</span>
           </div>

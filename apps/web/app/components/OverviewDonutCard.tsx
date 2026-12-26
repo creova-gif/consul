@@ -40,8 +40,8 @@ export default function OverviewDonutCard({
     <div className="consul-card rounded-2xl p-5 flex flex-col justify-between">
       {/* Header */}
       <div className="flex items-center justify-between text-xs text-consul-secondary pb-2">
-        <span className="font-bold text-consul-ink font-mono uppercase tracking-wider text-[11px]">{title}</span>
-        <button className="flex items-center gap-1 text-[11px] text-consul-secondary hover:text-consul-ink transition">
+        <span className="font-bold text-consul-ink font-mono uppercase tracking-wider text-[12px]">{title}</span>
+        <button className="flex items-center gap-1 text-[12px] text-consul-secondary hover:text-consul-ink transition">
           <span>Monthly</span>
           <ChevronDown className="w-3 h-3 text-consul-muted" />
         </button>
@@ -88,7 +88,7 @@ export default function OverviewDonutCard({
           {/* Center Text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-xl font-black font-mono text-consul-ink">{totalPercent}</span>
-            <span className="text-[9px] uppercase tracking-wider text-consul-muted font-mono">Total</span>
+            <span className="text-[12px] uppercase tracking-wider text-consul-muted font-mono">Total</span>
           </div>
         </div>
 
@@ -98,11 +98,11 @@ export default function OverviewDonutCard({
             <div key={idx} className="flex items-center justify-between py-0.5 border-b border-consul-hairline">
               <div className="flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${item.dotBg}`} />
-                <span className="text-consul-secondary font-medium text-[11px]">{item.label}</span>
+                <span className="text-consul-secondary font-medium text-[12px]">{item.label}</span>
               </div>
-              <div className="flex items-center gap-2 font-mono text-[11px]">
+              <div className="flex items-center gap-2 font-mono text-[12px]">
                 <span className="text-consul-ink font-bold">{item.percentage}%</span>
-                <span className="text-consul-secondary text-[10px] bg-consul-panel px-1 py-0.2 rounded border border-consul-hairline">
+                <span className="text-consul-secondary text-[12px] bg-consul-panel px-1 py-0.2 rounded border border-consul-hairline">
                   {item.delta}
                 </span>
               </div>

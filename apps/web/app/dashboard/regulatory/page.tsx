@@ -139,12 +139,12 @@ export default function RegulatoryPage() {
         {/* Input Parameters Column */}
         <div className="lg:col-span-5 space-y-4">
           <div className="p-5 rounded-2xl bg-consul-panel border border-consul-hairline space-y-3.5 shadow-xl">
-            <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted block pb-1 border-b border-consul-hairline">
+            <span className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted block pb-1 border-b border-consul-hairline">
               Venture Compliance Profile
             </span>
 
             <div>
-              <label className="block text-[11px] font-medium text-consul-secondary mb-1">Startup Name</label>
+              <label className="block text-[12px] font-medium text-consul-secondary mb-1">Startup Name</label>
               <input
                 type="text"
                 value={startupName}
@@ -154,7 +154,7 @@ export default function RegulatoryPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-consul-secondary mb-1">Industry Sector</label>
+              <label className="block text-[12px] font-medium text-consul-secondary mb-1">Industry Sector</label>
               <input
                 type="text"
                 value={sector}
@@ -165,7 +165,7 @@ export default function RegulatoryPage() {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-medium text-consul-secondary mb-1">Headquarters</label>
+                <label className="block text-[12px] font-medium text-consul-secondary mb-1">Headquarters</label>
                 <input
                   type="text"
                   value={hqCountry}
@@ -174,18 +174,18 @@ export default function RegulatoryPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-consul-secondary mb-1">Primary Jurisdiction</label>
+                <label className="block text-[12px] font-medium text-consul-secondary mb-1">Primary Jurisdiction</label>
                 <input
                   type="text"
                   disabled
                   value={region}
-                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-[10px] text-consul-secondary font-mono"
+                  className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-[12px] text-consul-secondary font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-consul-secondary mb-1">Target Expansion Corridors</label>
+              <label className="block text-[12px] font-medium text-consul-secondary mb-1">Target Expansion Corridors</label>
               <input
                 type="text"
                 value={expansionMarkets}
@@ -259,13 +259,13 @@ export default function RegulatoryPage() {
             <div className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-5 shadow-xl">
               <div className="flex items-start justify-between pb-3 border-b border-consul-hairline">
                 <div>
-                  <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted">{result.operatingRegion}</span>
+                  <span className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted">{result.operatingRegion}</span>
                   <h3 className="text-lg font-bold text-consul-ink mt-0.5">{result.startupName} Compliance Assessment</h3>
                   <p className="text-xs text-consul-secondary">Category: {result.regulatoryCategory}</p>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-black text-consul-ink">{result.complianceReadinessScore}<span className="text-xs text-consul-muted font-normal">/100</span></div>
-                  <span className="text-[10px] font-semibold text-consul-secondary">Readiness Score</span>
+                  <span className="text-[12px] font-semibold text-consul-secondary">Readiness Score</span>
                 </div>
               </div>
 
@@ -283,8 +283,8 @@ export default function RegulatoryPage() {
                     {result.dataLocalizationMandate?.requiresLocalDataResidency ? 'Local Residency Required' : 'Global Cloud Run Compliant'}
                   </span>
                 </div>
-                <div className="text-consul-secondary text-[11px]">{result.dataLocalizationMandate?.applicableLaw}</div>
-                <p className="text-consul-secondary text-[11px] bg-consul-panel/60 p-2 rounded border border-consul-hairline">
+                <div className="text-consul-secondary text-[12px]">{result.dataLocalizationMandate?.applicableLaw}</div>
+                <p className="text-consul-secondary text-[12px] bg-consul-panel/60 p-2 rounded border border-consul-hairline">
                   <strong>Cloud Run Recommendation:</strong> {result.dataLocalizationMandate?.cloudRunArchitectureRecommendation}
                 </p>
               </div>
@@ -298,9 +298,9 @@ export default function RegulatoryPage() {
                       <div key={i} className="p-3 rounded-xl bg-consul-void border border-consul-hairline text-xs space-y-1">
                         <div className="flex items-center justify-between font-bold text-consul-ink">
                           <span>{sbox.sandboxName} ({sbox.jurisdiction})</span>
-                          <span className="text-[10px] text-consul-settled-text font-semibold">{sbox.eligibilityStatus}</span>
+                          <span className="text-[12px] text-consul-settled-text font-semibold">{sbox.eligibilityStatus}</span>
                         </div>
-                        <p className="text-consul-secondary text-[11px]">{sbox.rationale}</p>
+                        <p className="text-consul-secondary text-[12px]">{sbox.rationale}</p>
                       </div>
                     ))}
                   </div>
@@ -316,10 +316,10 @@ export default function RegulatoryPage() {
                       <div key={i} className="p-3 rounded-xl bg-consul-void border border-consul-hairline text-xs space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-consul-ink">{req.requirementTitle}</span>
-                          <span className="text-[10px] font-bold text-consul-pending-text">{req.urgency.replace(/_/g, ' ')}</span>
+                          <span className="text-[12px] font-bold text-consul-pending-text">{req.urgency.replace(/_/g, ' ')}</span>
                         </div>
-                        <div className="text-[11px] text-consul-secondary">{req.regulatoryBody} · Est. Cost: ${req.estimatedCostUSD} · Timeline: {req.estimatedTimelineMonths} mo</div>
-                        <p className="text-[11px] text-consul-secondary">{req.practicalGuidance}</p>
+                        <div className="text-[12px] text-consul-secondary">{req.regulatoryBody} · Est. Cost: ${req.estimatedCostUSD} · Timeline: {req.estimatedTimelineMonths} mo</div>
+                        <p className="text-[12px] text-consul-secondary">{req.practicalGuidance}</p>
                       </div>
                     ))}
                   </div>
@@ -333,7 +333,7 @@ export default function RegulatoryPage() {
                   <ul className="space-y-1.5 text-xs text-consul-secondary">
                     {result.crossBorderExpansionRoadmap.map((step: string, i: number) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="w-4 h-4 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline text-[10px] flex items-center justify-center shrink-0 font-bold">
+                        <span className="w-4 h-4 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] flex items-center justify-center shrink-0 font-bold">
                           {i + 1}
                         </span>
                         <span>{step}</span>
@@ -348,14 +348,14 @@ export default function RegulatoryPage() {
           {/* Assessment history — persisted to the venture store */}
           {history.length > 0 && (
             <div className="mt-4 space-y-2">
-              <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted">Audit History</span>
+              <span className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted">Audit History</span>
               {history.slice(0, 6).map(h => (
                 <div key={h.entityId} className="flex items-center justify-between p-3 rounded-xl bg-consul-panel/60 border border-consul-hairline text-xs">
                   <div>
                     <span className="font-bold text-consul-ink">{h.startupName}</span>
                     <span className="text-consul-muted ml-2">{h.operatingRegion?.replace(/_/g, ' ')}</span>
                   </div>
-                  <div className="flex items-center gap-3 font-mono text-[11px]">
+                  <div className="flex items-center gap-3 font-mono text-[12px]">
                     <span className="text-consul-ink font-bold">{h.complianceReadinessScore}/100</span>
                     <span className="text-consul-muted">{h.assessedAt ? new Date(h.assessedAt).toLocaleDateString() : ''}</span>
                   </div>

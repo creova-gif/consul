@@ -128,7 +128,7 @@ export default function DocumentsPage() {
           className={`${inputCls} resize-y font-mono text-xs`} />
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
@@ -144,9 +144,9 @@ export default function DocumentsPage() {
               className={`w-full text-left px-4 py-3 rounded-xl border transition ${selected?.id === d.id ? 'bg-consul-raised border-consul-attested/40' : 'bg-consul-panel/60 border-consul-hairline hover:bg-consul-raised/40'}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-consul-ink truncate">{d.title}</span>
-                <span className={`cds-tag ${kindHue(d.kind)} text-[10px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{d.kind}]</span>
+                <span className={`cds-tag ${kindHue(d.kind)} text-[12px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{d.kind}]</span>
               </div>
-              <div className="text-[11px] font-mono text-consul-secondary mt-1">
+              <div className="text-[12px] font-mono text-consul-secondary mt-1">
                 v{d.version} · updated {new Date(d.updatedAt).toLocaleDateString()}
               </div>
             </button>
@@ -163,7 +163,7 @@ export default function DocumentsPage() {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-consul-ink truncate">{selected.title}</h3>
-                  <div className="text-[11px] font-mono text-consul-secondary">v{selected.version}</div>
+                  <div className="text-[12px] font-mono text-consul-secondary">v{selected.version}</div>
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <Button variant="ghost" size="sm" onClick={() => setShowHistory(!showHistory)}>
@@ -179,8 +179,8 @@ export default function DocumentsPage() {
                   {versions.map(v => (
                     <button key={v.version} onClick={() => void viewVersion(v.version)}
                       className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-consul-raised/40 transition">
-                      <span className="font-mono text-[11px] text-consul-ink">v{v.version}</span>
-                      <span className="font-mono text-[10px] text-consul-secondary">
+                      <span className="font-mono text-[12px] text-consul-ink">v{v.version}</span>
+                      <span className="font-mono text-[12px] text-consul-secondary">
                         {new Date(v.createdAt).toLocaleString()}{v.editedBy ? ` · ${v.editedBy}` : ''}
                       </span>
                     </button>

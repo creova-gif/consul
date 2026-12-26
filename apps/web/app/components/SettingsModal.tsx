@@ -178,7 +178,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 <Shield className="w-4 h-4 text-consul-settled-text shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-bold text-consul-ink">Zero-SaaS Leak Guarantee</div>
-                  <p className="text-[11px] text-consul-secondary leading-relaxed">
+                  <p className="text-[12px] text-consul-secondary leading-relaxed">
                     By default, Consul runs 100% offline via local deterministic simulation. You can optionally plug in your own API keys. Keys are stored locally and never sent to third-party tracking services.
                   </p>
                 </div>
@@ -190,12 +190,12 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Anthropic Claude 3.5 Sonnet
                     {keyStatus.anthropic?.configured && (
- <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
+ <span className="cds-tag cds-tag--settled text-[12px] px-2 py-0.5 rounded border ">
                         Configured: {keyStatus.anthropic.masked}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-mono text-consul-muted">$3.00 / 1M tokens</span>
+                  <span className="text-[12px] font-mono text-consul-muted">$3.00 / 1M tokens</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -237,12 +237,12 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     OpenAI GPT-4o / o1
                     {keyStatus.openai?.configured && (
- <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
+ <span className="cds-tag cds-tag--settled text-[12px] px-2 py-0.5 rounded border ">
                         Configured: {keyStatus.openai.masked}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-mono text-consul-muted">$5.00 / 1M tokens</span>
+                  <span className="text-[12px] font-mono text-consul-muted">$5.00 / 1M tokens</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -284,12 +284,12 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Google Gemini 1.5 Pro / Flash
                     {keyStatus.gemini?.configured && (
- <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
+ <span className="cds-tag cds-tag--settled text-[12px] px-2 py-0.5 rounded border ">
                         Configured: {keyStatus.gemini.masked}
                       </span>
                     )}
                   </span>
-                  <span className="text-[11px] font-mono text-consul-muted">$1.25 / 1M tokens</span>
+                  <span className="text-[12px] font-mono text-consul-muted">$1.25 / 1M tokens</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -331,7 +331,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span className="font-bold text-consul-ink flex items-center gap-1.5">
                     Local Ollama (100% Air-Gapped / DeepSeek-R1)
                   </span>
- <span className="cds-tag cds-tag--settled text-[10px] px-2 py-0.5 rounded border ">
+ <span className="cds-tag cds-tag--settled text-[12px] px-2 py-0.5 rounded border ">
                     $0.00 (Self-Hosted)
                   </span>
                 </div>
@@ -362,14 +362,14 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <div className="text-2xl font-black text-consul-ink">
                     {telemetry.totalTokens?.toLocaleString()}
                   </div>
-                  <div className="text-[10px] text-consul-muted">Tracked in local SQLite</div>
+                  <div className="text-[12px] text-consul-muted">Tracked in local SQLite</div>
                 </div>
                 <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-1">
                   <div className="text-consul-secondary">Estimated Daily Compute Cost</div>
                   <div className="text-2xl font-black text-consul-settled-text">
                     ${telemetry.todayEstimatedSpendUSD?.toFixed(2)}
                   </div>
-                  <div className="text-[10px] text-consul-muted">85%+ cheaper than human headcount</div>
+                  <div className="text-[12px] text-consul-muted">85%+ cheaper than human headcount</div>
                 </div>
               </div>
 
@@ -378,7 +378,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <span>Cumulative Burn Saved This Month</span>
                   <span className="text-consul-settled-text font-mono font-bold">+$36,000 / mo</span>
                 </div>
-                <p className="text-consul-secondary text-[11px] leading-relaxed">
+                <p className="text-consul-secondary text-[12px] leading-relaxed">
                   Calculated against standard outsourced legal retainer ($3k/mo), fractional CFO modeling ($5k/mo), outsourced customer research agency ($8k/mo), and junior developer burn ($20k/mo).
                 </p>
               </div>
@@ -398,7 +398,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     <span className={daysRemaining83b <= 5 ? 'text-consul-rejected-text' : 'text-consul-pending-text'}>
                       IRS Section 83(b) Election Statutory Deadline
                     </span>
-                    <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded font-mono text-[12px] font-bold ${
                       daysRemaining83b === 0
  ? 'border border-consul-rejected '
                         : daysRemaining83b <= 5
@@ -408,20 +408,20 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       {daysRemaining83b === 0 ? 'DEADLINE EXPIRED' : `${daysRemaining83b} DAYS REMAINING`}
                     </span>
                   </div>
-                  <p className="text-[11px] leading-relaxed">
+                  <p className="text-[12px] leading-relaxed">
                     You have exactly 30 days from your stock issuance date to mail Section 83(b) elections to the IRS via Certified Mail with Return Receipt. Missing this 30-day window is irreversible and can trigger massive ordinary income tax upon future venture rounds.
                   </p>
                   <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center gap-3">
                     <div className="flex items-center gap-2">
-                      <label className="text-[10px] text-consul-secondary font-mono">Stock Issuance Date:</label>
+                      <label className="text-[12px] text-consul-secondary font-mono">Stock Issuance Date:</label>
                       <input
                         type="date"
                         value={stockIssuanceDate}
                         onChange={e => setStockIssuanceDate(e.target.value)}
-                        className="bg-consul-panel border border-consul-hairline rounded px-2 py-1 text-[11px] text-consul-ink font-mono focus:outline-none focus:border-consul-attested"
+                        className="bg-consul-panel border border-consul-hairline rounded px-2 py-1 text-[12px] text-consul-ink font-mono focus:outline-none focus:border-consul-attested"
                       />
                     </div>
-                    <span className="text-[10px] text-consul-secondary font-mono">
+                    <span className="text-[12px] text-consul-secondary font-mono">
                       Strict statutory limit: 30 days
                     </span>
                   </div>
@@ -430,7 +430,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
               <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
                 <div className="font-bold text-consul-ink">Delaware Franchise Tax Safety Checker</div>
-                <p className="text-consul-secondary text-[11px] leading-relaxed">
+                <p className="text-consul-secondary text-[12px] leading-relaxed">
                   Delaware uses the "Authorized Shares Method" by default, generating bills over $100,000 for early startups with 10M shares. Consul automatically recalculates your filing under the <strong>Assumed Par Value Capital Method</strong>, reducing liability to the minimum $400 statutory fee.
                 </p>
               </div>
@@ -439,7 +439,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-[11px] text-consul-muted font-mono">
+        <div className="px-6 py-3 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-[12px] text-consul-muted font-mono">
           <span>Consul Local-First Architecture · SQLite WAL Active</span>
           <button
             onClick={onClose}

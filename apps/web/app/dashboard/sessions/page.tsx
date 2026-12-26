@@ -94,7 +94,7 @@ export default function SessionsPage() {
       </div>
 
       {error && (
-        <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>
+        <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>
       )}
 
       {loading ? (
@@ -110,11 +110,11 @@ export default function SessionsPage() {
             <Link key={s.id} href={`/dashboard/sessions/${s.id}`} className="flex items-center justify-between px-5 py-4 hover:bg-consul-raised/40 transition">
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-consul-ink truncate">{s.title}</div>
-                <div className="text-[11px] font-mono text-consul-secondary mt-0.5">
+                <div className="text-[12px] font-mono text-consul-secondary mt-0.5">
                   {s.id} · owner {s.ownerId} · updated {new Date(s.updatedAt).toLocaleString()}
                 </div>
               </div>
-              <span className={`cds-tag ${statusHue(s.status)} text-[10px] font-mono px-2 py-0.5 rounded border`}>{s.status}</span>
+              <span className={`cds-tag ${statusHue(s.status)} text-[12px] font-mono px-2 py-0.5 rounded border`}>{s.status}</span>
             </Link>
           ))}
         </div>

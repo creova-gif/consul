@@ -44,7 +44,7 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
           <span className="font-mono text-sm text-consul-agent">
             {item.author.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
           </span>
-          <span className="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-consul-void text-[9px] font-mono text-consul-secondary border border-consul-hairline">
+          <span className="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-consul-void text-[12px] font-mono text-consul-secondary border border-consul-hairline">
             {item.duration}
           </span>
         </div>
@@ -52,7 +52,7 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
         {/* Title & Metadata */}
         <div className="space-y-1.5 flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-consul-secondary bg-consul-panel px-2 py-0.5 rounded border border-consul-hairline">
+            <span className="text-[12px] font-mono uppercase tracking-wider text-consul-secondary bg-consul-panel px-2 py-0.5 rounded border border-consul-hairline">
               {item.category}
             </span>
             <span className="text-consul-muted text-xs">•</span>
@@ -76,12 +76,12 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${item.author.isOnline ? 'bg-consul-agent' : 'bg-consul-raised'}`} />
               </span>
               <span className="text-consul-secondary font-medium text-xs">{item.author.name}</span>
-              <span className="text-consul-muted text-[11px]">({item.author.role})</span>
+              <span className="text-consul-muted text-[12px]">({item.author.role})</span>
             </div>
 
             <span className="text-consul-muted hidden sm:inline">|</span>
 
-            <div className="flex items-center gap-3 text-[11px] font-mono text-consul-muted">
+            <div className="flex items-center gap-3 text-[12px] font-mono text-consul-muted">
               <span>{item.metrics.label1}</span>
               <span>•</span>
               <span>{item.metrics.label2}</span>

@@ -40,3 +40,6 @@ data/
 !.gstack/
 .gstack/*
 !.gstack/pregate.json
+
+# Impeccable local overrides
+.impeccable/config.local.json

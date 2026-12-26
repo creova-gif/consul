@@ -172,7 +172,7 @@ export default function CommandPalette() {
         >
           <Search className="w-3.5 h-3.5 text-consul-secondary" />
           <span>Command Menu...</span>
-          <kbd className="px-1.5 py-0.5 rounded bg-consul-panel border border-consul-hairline text-[10px] font-mono text-consul-secondary">
+          <kbd className="px-1.5 py-0.5 rounded bg-consul-panel border border-consul-hairline text-[12px] font-mono text-consul-secondary">
             ⌘K
           </kbd>
         </button>
@@ -219,7 +219,7 @@ export default function CommandPalette() {
                 placeholder="Type a command or jump to screen (e.g. cofounder, runway, safe, mpesa)..."
                 className="w-full bg-transparent text-consul-ink placeholder-consul-muted focus:outline-none text-sm font-medium"
               />
-              <kbd className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary text-[11px] font-mono">
+              <kbd className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary text-[12px] font-mono">
                 ESC
               </kbd>
             </div>
@@ -229,7 +229,7 @@ export default function CommandPalette() {
               {/* Quick Actions Group */}
               {filteredActions.length > 0 && (
                 <div className="pb-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3" /> Quick AI Actions
                   </div>
                   {filteredActions.map((action, idx) => {
@@ -253,7 +253,7 @@ export default function CommandPalette() {
                           </span>
                           <div>
                             <div className="font-semibold text-xs text-consul-ink">{action.title}</div>
-                            <div className="text-[11px] text-consul-secondary">{action.detail}</div>
+                            <div className="text-[12px] text-consul-secondary">{action.detail}</div>
                           </div>
                         </div>
                         <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-consul-ink translate-x-0.5 transition' : 'text-consul-muted'}`} />
@@ -266,7 +266,7 @@ export default function CommandPalette() {
               {/* Navigation Items Group */}
               {filteredNav.length > 0 && (
                 <div className="pt-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
+                  <div className="px-3 py-1.5 text-[12px] font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
                     <Terminal className="w-3 h-3" /> Navigation & Workspaces
                   </div>
                   {filteredNav.map((item, idx) => {
@@ -292,11 +292,11 @@ export default function CommandPalette() {
                           <div>
                             <div className="font-semibold text-xs text-consul-ink flex items-center gap-2">
                               {item.name}
-                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline">
+                              <span className="text-[12px] font-mono px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline">
                                 {item.tag}
                               </span>
                             </div>
-                            <div className="text-[11px] text-consul-secondary">{item.category}</div>
+                            <div className="text-[12px] text-consul-secondary">{item.category}</div>
                           </div>
                         </div>
                         <span className="text-xs font-mono text-consul-muted">{item.path}</span>
@@ -314,7 +314,7 @@ export default function CommandPalette() {
             </div>
 
             {/* Footer Hints */}
-            <div className="px-4 py-2 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-[11px] text-consul-muted font-mono">
+            <div className="px-4 py-2 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-[12px] text-consul-muted font-mono">
               <div className="flex items-center gap-3">
                 <span>↑↓ Navigate</span>
                 <span>↵ Open</span>

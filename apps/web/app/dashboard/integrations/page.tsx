@@ -331,7 +331,7 @@ export default function IntegrationsDashboardPage() {
                   </p>
                 </div>
 
-                <div className="space-y-1.5 pt-2 border-t border-consul-hairline text-[11px] text-consul-secondary">
+                <div className="space-y-1.5 pt-2 border-t border-consul-hairline text-[12px] text-consul-secondary">
                   <div className="flex items-center justify-between">
                     <span>Protocol:</span>
                     <span className="font-mono text-consul-secondary">{item.authMethod}</span>

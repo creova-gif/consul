@@ -109,8 +109,8 @@ export default function OrgsPage() {
         </p>
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
-      {notice && <div className="cds-tag cds-tag--settled text-[11px] border rounded-lg px-3 py-2">{notice}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
+      {notice && <div className="cds-tag cds-tag--settled text-[12px] border rounded-lg px-3 py-2">{notice}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Create + accept */}
@@ -149,9 +149,9 @@ export default function OrgsPage() {
                 className={`w-full text-left px-4 py-3 flex items-center justify-between hover:bg-consul-raised/40 transition ${selected === o.id ? 'bg-consul-raised/30' : ''}`}>
                 <div>
                   <div className="text-sm font-semibold text-consul-ink">{o.name}</div>
-                  <div className="text-[10px] font-mono text-consul-secondary">{o.id}{o.slug ? ` · ${o.slug}` : ''}</div>
+                  <div className="text-[12px] font-mono text-consul-secondary">{o.id}{o.slug ? ` · ${o.slug}` : ''}</div>
                 </div>
-                {o.role && <span className={`cds-tag ${ROLE_HUE[o.role] || 'cds-tag--neutral'} text-[10px] font-mono px-2 py-0.5 rounded border`}>{o.role}</span>}
+                {o.role && <span className={`cds-tag ${ROLE_HUE[o.role] || 'cds-tag--neutral'} text-[12px] font-mono px-2 py-0.5 rounded border`}>{o.role}</span>}
               </button>
             ))}
           </div>
@@ -164,10 +164,10 @@ export default function OrgsPage() {
                   {members.map(m => (
                     <div key={m.userId} className="flex items-center justify-between text-[12px] font-mono">
                       <span className="text-consul-ink">{m.userId}</span>
-                      <span className={`cds-tag ${ROLE_HUE[m.role] || 'cds-tag--neutral'} text-[9px] px-1.5 py-0.5 rounded border`}>{m.role}</span>
+                      <span className={`cds-tag ${ROLE_HUE[m.role] || 'cds-tag--neutral'} text-[12px] px-1.5 py-0.5 rounded border`}>{m.role}</span>
                     </div>
                   ))}
-                  {members.length === 0 && <div className="text-[11px] text-consul-muted">No members visible.</div>}
+                  {members.length === 0 && <div className="text-[12px] text-consul-muted">No members visible.</div>}
                 </div>
               </div>
 
@@ -185,12 +185,12 @@ export default function OrgsPage() {
                   </Button>
                 </div>
                 {lastInvite && (
-                  <div className="text-[10px] font-mono text-consul-secondary bg-consul-void rounded-lg px-2 py-1.5 break-all">
+                  <div className="text-[12px] font-mono text-consul-secondary bg-consul-void rounded-lg px-2 py-1.5 break-all">
                     <Mail className="w-3 h-3 inline mr-1" />{lastInvite}
                   </div>
                 )}
                 {invites.filter(i => !i.acceptedAt).length > 0 && (
-                  <div className="text-[10px] font-mono text-consul-muted">
+                  <div className="text-[12px] font-mono text-consul-muted">
                     Pending: {invites.filter(i => !i.acceptedAt).map(i => i.email).join(', ')}
                   </div>
                 )}

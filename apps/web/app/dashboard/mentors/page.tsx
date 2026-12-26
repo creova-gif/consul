@@ -68,7 +68,7 @@ export default function MentorsPage() {
     <div className="space-y-6">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Users className="w-6 h-6 text-consul-agent" /> Mentor Matcher & Pairing Matrix <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
+          <Users className="w-6 h-6 text-consul-agent" /> Mentor Matcher & Pairing Matrix <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Semantic pairing of accepted founders with industry domain leaders and pre-populated 1-on-1 meeting agendas.
@@ -92,7 +92,7 @@ export default function MentorsPage() {
               </div>
 
               <div className="p-3 rounded-xl bg-consul-void border border-consul-hairline space-y-1">
-                <div className="text-[10px] font-mono uppercase font-bold tracking-wider text-consul-muted">Paired Startup</div>
+                <div className="text-[12px] font-mono uppercase font-bold tracking-wider text-consul-muted">Paired Startup</div>
                 <div className="text-sm font-bold text-consul-ink">{pair.startupName}</div>
                 <div className="text-xs text-consul-secondary">{pair.domain}</div>
               </div>

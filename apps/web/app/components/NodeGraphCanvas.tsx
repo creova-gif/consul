@@ -107,7 +107,7 @@ export default function NodeGraphCanvas() {
   };
 
   return (
-    <div className="relative w-full rounded-3xl border border-consul-hairline bg-consul-void overflow-hidden">
+    <div className="relative w-full overflow-hidden">
       {/* Top Canvas Header Bar */}
       <div className="px-6 py-4 border-b border-consul-hairline bg-consul-void flex flex-wrap items-center justify-between gap-4 z-20 relative">
         <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export default function NodeGraphCanvas() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-consul-ink">Workforce Execution DAG</h2>
-              <span className="px-2 py-0.5 rounded-sm border border-dashed border-consul-muted text-consul-muted font-mono text-[10px]">
+              <span className="px-2 py-0.5 rounded-sm border border-dashed border-consul-muted text-consul-muted font-mono text-[12px]">
                 [SIMULATED] deterministic preview
               </span>
             </div>
@@ -147,9 +147,12 @@ export default function NodeGraphCanvas() {
         </div>
       </div>
 
-      {/* Main Interactive Canvas Area (Samples 2 & 3 Inspired) */}
+      {/* Main Interactive Canvas Area (Samples 2 & 3 Inspired).
+          Nodes are positioned in px out to ~874px — scroll horizontally on
+          narrow viewports instead of clipping them. */}
+      <div className="overflow-x-auto">
       <div
-        className="w-full h-[480px] bg-dot-grid relative overflow-hidden"
+        className="w-full min-w-[900px] h-[480px] bg-dot-grid relative overflow-hidden"
         style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'top left' }}
       >
         {/* DAG edges — static hairline dash; indigo flow only on the in-flight edge
@@ -188,7 +191,7 @@ export default function NodeGraphCanvas() {
                   ? 'border-consul-agent/80 ring-1 ring-consul-agent/50'
                   : isDone
                   ? 'border-consul-settled/50'
-                  : 'border-consul-hairline opacity-70'
+                  : 'border-consul-hairline'
               }`}
               style={{ left: `${node.x}px`, top: `${node.y}px` }}
             >
@@ -199,7 +202,7 @@ export default function NodeGraphCanvas() {
               {/* Node Header */}
               <div className="flex items-center justify-between pb-2 border-b border-consul-hairline text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-6 h-6 rounded-md border border-consul-agent/60 bg-consul-agent/10 flex items-center justify-center text-consul-agent font-mono text-[10px]">
+                  <span className="w-6 h-6 rounded-md border border-consul-agent/60 bg-consul-agent/10 flex items-center justify-center text-consul-agent font-mono text-[12px]">
                     {sigil(node.role)}
                   </span>
                   <span className="font-semibold text-consul-ink">{node.role}</span>
@@ -222,19 +225,19 @@ export default function NodeGraphCanvas() {
                 <div className="text-xs font-bold text-consul-ink leading-snug">
                   {node.title}
                 </div>
-                <div className="text-[10px] text-consul-secondary font-mono mt-1">
+                <div className="text-[12px] text-consul-secondary font-mono mt-1">
                   {node.assignedAgent}
                 </div>
               </div>
 
               {/* Metric & Tags — simulated values stay neutral; attested is reserved */}
-              <div className="pt-2 border-t border-consul-hairline flex items-center justify-between text-[10px]">
+              <div className="pt-2 border-t border-consul-hairline flex items-center justify-between text-[12px]">
                 <span className="font-mono text-consul-secondary font-bold bg-consul-panel px-1.5 py-0.5 rounded border border-consul-hairline">
                   {node.metric}
                 </span>
                 <div className="flex gap-1">
                   {node.tags.map((t, i) => (
-                    <span key={i} className="text-consul-muted bg-consul-panel px-1.5 py-0.5 rounded text-[9px]">
+                    <span key={i} className="text-consul-muted bg-consul-panel px-1.5 py-0.5 rounded text-[12px]">
                       {t}
                     </span>
                   ))}
@@ -251,7 +254,7 @@ export default function NodeGraphCanvas() {
               <ShieldCheck className="w-3.5 h-3.5 text-consul-secondary" />
               Compliance Audit
             </span>
-            <span className="font-mono text-consul-muted text-[9px]">[SIMULATED]</span>
+            <span className="font-mono text-consul-muted text-[12px]">[SIMULATED]</span>
           </div>
 
           {/* Wireframe mesh — neutral ramp, decorative only */}
@@ -264,10 +267,11 @@ export default function NodeGraphCanvas() {
             </svg>
           </div>
 
-          <div className="text-[10px] text-consul-muted leading-tight">
+          <div className="text-[12px] text-consul-muted leading-snug">
             Covenant-coverage visualization — deterministic sample
           </div>
         </div>
+      </div>
       </div>
 
       {/* Floating Glass Pill Toolbar (Exact match from Samples 2 & 3) */}
@@ -287,12 +291,12 @@ export default function NodeGraphCanvas() {
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="font-mono text-[11px] text-consul-muted ml-1">
+          <span className="font-mono text-[12px] text-consul-muted ml-1">
             {Math.round(zoomLevel * 100)}%
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px]">
+        <div className="flex items-center gap-3 text-[12px]">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2" />
             <span>4 roles — deterministic preview</span>

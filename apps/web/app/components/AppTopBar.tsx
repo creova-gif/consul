@@ -31,7 +31,7 @@ export default function AppTopBar() {
           <span className="cds-tag cds-tag--simulated">SIMULATED</span>
 
           {/* SDG Verified Chip */}
-          <span className="hidden lg:flex px-2.5 py-1 rounded-full bg-consul-raised/60 text-consul-secondary border border-consul-hairline items-center gap-1.5 font-mono text-[11px]">
+          <span className="hidden lg:flex px-2.5 py-1 rounded-full bg-consul-raised/60 text-consul-secondary border border-consul-hairline items-center gap-1.5 font-mono text-[12px]">
             <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Living Wage
           </span>
 

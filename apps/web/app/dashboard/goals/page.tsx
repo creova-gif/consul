@@ -125,7 +125,7 @@ export default function GoalsPage() {
       </div>
 
       {error && (
-        <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>
+        <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>
       )}
 
       {!goals ? (
@@ -143,8 +143,8 @@ export default function GoalsPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-semibold text-consul-ink">{g.title}</h3>
-                    <span className={`cds-tag ${goalHue(g.status)} text-[10px] font-mono px-2 py-0.5 rounded border`}>[{g.status}]</span>
-                    {g.horizon && <span className="font-mono text-[11px] text-consul-secondary">{g.horizon}</span>}
+                    <span className={`cds-tag ${goalHue(g.status)} text-[12px] font-mono px-2 py-0.5 rounded border`}>[{g.status}]</span>
+                    {g.horizon && <span className="font-mono text-[12px] text-consul-secondary">{g.horizon}</span>}
                   </div>
                   {g.description && <p className="mt-1 text-xs text-consul-secondary">{g.description}</p>}
                 </div>
@@ -152,7 +152,7 @@ export default function GoalsPage() {
                   <div className="w-20 h-1.5 bg-consul-void rounded-full overflow-hidden">
                     <div className="h-full bg-consul-attested transition-all" style={{ width: `${g.progress}%` }} />
                   </div>
-                  <span className="font-mono text-[11px] text-consul-secondary">{g.progress}%</span>
+                  <span className="font-mono text-[12px] text-consul-secondary">{g.progress}%</span>
                   {g.status === 'ACTIVE' && (
                     <Button variant="ghost" size="sm" onClick={() => void achieve(g)}>Achieve</Button>
                   )}
@@ -162,9 +162,9 @@ export default function GoalsPage() {
                 {g.milestones.map(ms => (
                   <button key={ms.id} onClick={() => void cycleMilestone(ms)}
                     className="w-full flex items-center gap-2 text-left px-2 py-1.5 rounded-lg hover:bg-consul-raised/40 transition-colors">
-                    <span className={`cds-tag ${msHue(ms.status)} text-[10px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{ms.status}]</span>
+                    <span className={`cds-tag ${msHue(ms.status)} text-[12px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{ms.status}]</span>
                     <span className={`text-sm ${ms.status === 'DONE' ? 'line-through text-consul-muted' : 'text-consul-ink'}`}>{ms.title}</span>
-                    {ms.dueDate && <span className="ml-auto font-mono text-[11px] text-consul-muted">{ms.dueDate}</span>}
+                    {ms.dueDate && <span className="ml-auto font-mono text-[12px] text-consul-muted">{ms.dueDate}</span>}
                   </button>
                 ))}
                 <Button variant="ghost" size="sm" onClick={() => void addMilestone(g.id)} className="mt-1">+ Milestone</Button>

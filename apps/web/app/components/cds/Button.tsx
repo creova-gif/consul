@@ -19,7 +19,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes = {
-  sm: 'px-2.5 py-1.5 text-[11px] rounded-lg gap-1.5',
+  sm: 'px-2.5 py-1.5 text-[12px] rounded-lg gap-1.5',
   md: 'px-4 py-2 text-xs rounded-xl gap-2',
   lg: 'px-5 py-3 text-sm rounded-xl gap-2',
 };

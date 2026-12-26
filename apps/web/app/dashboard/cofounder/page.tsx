@@ -167,7 +167,7 @@ export default function CofounderDashboardPage() {
               <Target className="w-3 h-3" /> 12 Paid Placements/mo
             </div>
           </div>
-          <span className="ml-auto px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted">SAMPLE</span>
+          <span className="ml-auto px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted">SAMPLE</span>
         </div>
       </div>
 
@@ -377,7 +377,7 @@ export default function CofounderDashboardPage() {
               </Button>
 
               {apiError && (
- <p className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">
+ <p className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -537,7 +537,7 @@ export default function CofounderDashboardPage() {
               </Button>
 
               {apiError && (
- <p className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">
+ <p className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -697,7 +697,7 @@ export default function CofounderDashboardPage() {
           </div>
 
           {decisionsError && (
-            <div className="text-[11px] font-mono text-consul-secondary">Decision log unavailable: {decisionsError}</div>
+            <div className="text-[12px] font-mono text-consul-secondary">Decision log unavailable: {decisionsError}</div>
           )}
           <div className="space-y-4">
             {decisionLog.map((adr) => (
@@ -721,15 +721,15 @@ export default function CofounderDashboardPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Context & Pain Point</div>
+                    <div className="font-bold text-consul-secondary font-mono uppercase tracking-wider text-[12px]">Context & Pain Point</div>
                     <div className="text-consul-secondary leading-relaxed">{adr.context}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Decision Taken</div>
+                    <div className="font-bold text-consul-secondary font-mono uppercase tracking-wider text-[12px]">Decision Taken</div>
                     <div className="text-consul-ink leading-relaxed">{adr.decision}</div>
                   </div>
                   <div className="bg-consul-raised/40 p-3 rounded-lg border border-consul-hairline space-y-1">
-                    <div className="font-bold text-consul-pending-text font-mono uppercase tracking-wider text-[10px]">Consequences & Trade-Offs</div>
+                    <div className="font-bold text-consul-pending-text font-mono uppercase tracking-wider text-[12px]">Consequences & Trade-Offs</div>
                     <div className="text-consul-secondary leading-relaxed">{adr.consequences}</div>
                   </div>
                 </div>

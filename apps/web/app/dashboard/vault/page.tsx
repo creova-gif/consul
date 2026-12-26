@@ -365,7 +365,7 @@ export default function VaultPage() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-consul-hairline">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-void text-consul-secondary border border-consul-hairline">
+                    <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-consul-void text-consul-secondary border border-consul-hairline">
                       {action.actionId}
                     </span>
  <span className="cds-tag cds-tag--neutral">
@@ -407,7 +407,7 @@ export default function VaultPage() {
 
               {/* Signatures List */}
               <div className="bg-consul-void p-3.5 rounded-xl border border-consul-hairline space-y-2 mb-4">
-                <div className="text-[10px] font-bold font-mono uppercase text-consul-secondary tracking-wider">
+                <div className="text-[12px] font-bold font-mono uppercase text-consul-secondary tracking-wider">
                   Cryptographic Signature Ledger
                 </div>
 
@@ -425,7 +425,7 @@ export default function VaultPage() {
                       )}
                       <span className="text-consul-secondary font-bold">{sig.signerName} ({sig.signerRole})</span>
                       {sig.signatureScheme && (
-                        <span className={`text-[9px] px-1.5 py-0.5 rounded border ${
+                        <span className={`text-[12px] px-1.5 py-0.5 rounded border ${
                           sig.signatureScheme === 'WEBAUTHN'
                             ? 'text-consul-attested-text border-consul-attested/40'
                             : 'text-consul-muted border-consul-hairline'
@@ -434,7 +434,7 @@ export default function VaultPage() {
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-consul-muted">{sig.signatureHash.slice(0, 16)}...</span>
+                    <span className="text-[12px] text-consul-muted">{sig.signatureHash.slice(0, 16)}...</span>
                   </div>
                 ))}
               </div>
@@ -501,17 +501,17 @@ export default function VaultPage() {
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <div className="text-consul-ink font-semibold truncate">{entry.startupName}</div>
-                    <div className="text-[10px] font-mono text-consul-muted truncate">
+                    <div className="text-[12px] font-mono text-consul-muted truncate">
                       {entry.actionId} · {entry.actionType.replace(/_/g, ' ')}
                       {entry.settlementAdapter ? ` · adapter: ${entry.settlementAdapter}` : ''}
                     </div>
                     {entry.settlementError && (
-                      <div className="text-[10px] font-mono text-consul-rejected-text truncate">
+                      <div className="text-[12px] font-mono text-consul-rejected-text truncate">
                         adapter failed: {entry.settlementError}
                       </div>
                     )}
                     {entry.executionState === 'EXECUTING' && entry.settlementRef && (
-                      <div className="text-[10px] font-mono text-consul-pending-text mt-1">
+                      <div className="text-[12px] font-mono text-consul-pending-text mt-1">
                         issued: {entry.settlementRef} — awaiting receipt
                         {entry.settlementIssuedProof?.match(/https:\/\/\S+/) && (
                           <a
@@ -602,7 +602,7 @@ export default function VaultPage() {
                 </div>
                 {entry.executionState === 'EXECUTING' && confirmingId === entry.actionId && (
                   <div className="bg-consul-void rounded-xl border border-consul-hairline p-3.5 space-y-2.5">
-                    <div className="text-[10px] font-bold font-mono uppercase text-consul-secondary tracking-wider">
+                    <div className="text-[12px] font-bold font-mono uppercase text-consul-secondary tracking-wider">
                       Operator Settlement Attestation
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -626,7 +626,7 @@ export default function VaultPage() {
                       />
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-consul-muted">
+                      <span className="text-[12px] text-consul-muted">
                         CONFIRMED is recorded only on operator attestation — never assumed by the vault.
                       </span>
                       <Button variant="primary" size="md"

@@ -100,7 +100,7 @@ export default function RisksPage() {
         </Button>
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
 
       {!risks ? (
         <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
@@ -117,11 +117,11 @@ export default function RisksPage() {
               <span className="font-mono text-xs text-consul-muted w-8 shrink-0">{r.score}</span>
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-semibold text-consul-ink truncate">{r.title}</div>
-                <div className="text-[11px] font-mono text-consul-secondary mt-0.5">
+                <div className="text-[12px] font-mono text-consul-secondary mt-0.5">
                   L:{r.likelihood} × I:{r.impact}{r.category ? ` · ${r.category}` : ''}
                 </div>
               </div>
-              <span className={`cds-tag ${statusHue(r.status)} text-[10px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{r.status}]</span>
+              <span className={`cds-tag ${statusHue(r.status)} text-[12px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{r.status}]</span>
             </button>
           ))}
         </div>

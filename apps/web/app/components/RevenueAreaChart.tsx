@@ -88,7 +88,7 @@ export default function RevenueAreaChart() {
               transform: 'translateX(-50%)',
             }}
           >
-            <div className="text-[10px] text-consul-secondary font-mono">{activePoint.date}</div>
+            <div className="text-[12px] text-consul-secondary font-mono">{activePoint.date}</div>
             <div className="flex items-center gap-2 mt-0.5 font-mono">
               <span className="text-consul-ink font-bold">MRR: ${activePoint.value}K</span>
               <span className="text-consul-muted">|</span>
@@ -153,7 +153,7 @@ export default function RevenueAreaChart() {
         </svg>
 
         {/* Timeline Bottom Axis Labels */}
-        <div className="flex items-center justify-between px-6 pt-1 text-[11px] text-consul-muted font-mono">
+        <div className="flex items-center justify-between px-6 pt-1 text-[12px] text-consul-muted font-mono">
           {DEFAULT_SERIES.map((d, i) => (
             <button
               key={i}

@@ -172,9 +172,9 @@ export default function DecisionsPage() {
                     <p className="text-xs text-consul-muted mt-0.5">{rec.id} · {rec.date}</p>
                   </div>
                   {sources.length > 0 && (
-                    <span className="text-[10px] font-mono text-consul-muted">{sources.length} sources</span>
+                    <span className="text-[12px] font-mono text-consul-muted">{sources.length} sources</span>
                   )}
-                  <span className={`text-[10px] font-bold font-mono uppercase tracking-wider px-2.5 py-1 rounded-lg border ${statusStyle(rec.status)}`}>
+                  <span className={`text-[12px] font-bold font-mono uppercase tracking-wider px-2.5 py-1 rounded-lg border ${statusStyle(rec.status)}`}>
                     {rec.status}
                   </span>
                 </button>
@@ -183,33 +183,33 @@ export default function DecisionsPage() {
                   <div className="border-t border-consul-hairline px-5 py-4 space-y-4">
                     {rec.question && (
                       <div>
-                        <p className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Question</p>
+                        <p className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Question</p>
                         <p className="text-sm text-consul-secondary">{rec.question}</p>
                       </div>
                     )}
                     <div>
-                      <p className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Context</p>
+                      <p className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Context</p>
                       <p className="text-sm text-consul-secondary whitespace-pre-line">{rec.context}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Decision</p>
+                      <p className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Decision</p>
                       <p className="text-sm text-consul-ink whitespace-pre-line">{rec.decision}</p>
                     </div>
                     {rec.consequences && (
                       <div>
-                        <p className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Consequences</p>
+                        <p className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-1">Consequences</p>
                         <p className="text-sm text-consul-secondary whitespace-pre-line">{rec.consequences}</p>
                       </div>
                     )}
                     {sources.length > 0 && (
                       <div>
-                        <p className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-2">Cited sources</p>
+                        <p className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted mb-2">Cited sources</p>
                         <div className="grid gap-1.5 sm:grid-cols-2">
                           {sources.map((s, i) => (
                             <div key={`${s.ref}-${i}`} className="flex items-center gap-2 bg-consul-void border border-consul-hairline rounded-lg px-3 py-1.5">
                               {sourceIcon(s.type)}
                               <span className="text-xs text-consul-secondary truncate" title={s.ref}>{s.title}</span>
-                              <span className="text-[9px] font-mono text-consul-muted ml-auto shrink-0">{s.type}</span>
+                              <span className="text-[12px] font-mono text-consul-muted ml-auto shrink-0">{s.type}</span>
                             </div>
                           ))}
                         </div>

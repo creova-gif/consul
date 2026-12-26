@@ -28,7 +28,7 @@ function Section({ icon: Icon, title, href, children }: { icon: any; title: stri
         <h2 className="text-xs font-bold uppercase tracking-wider text-consul-secondary flex items-center gap-2">
           <Icon className="w-3.5 h-3.5" /> {title}
         </h2>
-        {href && <Link href={href} className="text-[10px] font-mono text-consul-agent hover:underline">OPEN →</Link>}
+        {href && <Link href={href} className="text-[12px] font-mono text-consul-agent hover:underline">OPEN →</Link>}
       </header>
       <div className="p-4">{children}</div>
     </section>
@@ -67,7 +67,7 @@ export default function FounderHome() {
         ].map(s => (
           <Link key={s.label} href={s.href}
             className="rounded-lg border border-consul-hairline bg-consul-panel p-4 hover:border-consul-agent/50 transition-colors">
-            <div className="font-mono text-[10px] text-consul-secondary">{s.label}</div>
+            <div className="font-mono text-[12px] text-consul-secondary">{s.label}</div>
             <div className={`text-2xl font-black mt-1 ${s.warn ? 'text-consul-pending-text' : 'text-consul-ink'}`}>{s.value}</div>
           </Link>
         ))}
@@ -121,7 +121,7 @@ export default function FounderHome() {
             <span className="text-consul-secondary">Open <span className="font-mono text-consul-agent font-bold">{b.deals.open}</span></span>
             <span className="text-consul-secondary">Closed <span className="font-mono text-consul-settled-text font-bold">{b.deals.closed}</span></span>
           </div>
-          {b.deals.total === 0 && <p className="text-[10px] text-consul-secondary mt-2">No deals tracked yet.</p>}
+          {b.deals.total === 0 && <p className="text-[12px] text-consul-secondary mt-2">No deals tracked yet.</p>}
         </Section>
       </div>
 
@@ -132,7 +132,7 @@ export default function FounderHome() {
             {b.recentRuns.map(r => (
               <div key={r.runId} className="flex items-center justify-between text-xs">
                 <span className="font-mono text-consul-ink">{r.kind}</span>
-                <span className={`cds-tag ${RUN_TAG[r.status] || 'cds-tag--neutral'} text-[9px] px-1.5 py-0.5 rounded-full font-mono`}>{r.status}</span>
+                <span className={`cds-tag ${RUN_TAG[r.status] || 'cds-tag--neutral'} text-[12px] px-1.5 py-0.5 rounded-full font-mono`}>{r.status}</span>
               </div>
             ))}
           </div>
@@ -147,11 +147,11 @@ export default function FounderHome() {
             ].map(u => (
               <div key={u.k}>
                 <div className="font-mono text-lg font-bold text-consul-ink">{(b.usage[u.k] ?? 0).toLocaleString(undefined, { maximumFractionDigits: u.k === 'ai_cost_usd' ? 4 : 0 })}</div>
-                <div className="font-mono text-[9px] text-consul-secondary">{u.label}</div>
+                <div className="font-mono text-[12px] text-consul-secondary">{u.label}</div>
               </div>
             ))}
           </div>
-          <Link href="/dashboard/billing" className="inline-flex items-center gap-1 text-[10px] font-mono text-consul-agent hover:underline mt-3">
+          <Link href="/dashboard/billing" className="inline-flex items-center gap-1 text-[12px] font-mono text-consul-agent hover:underline mt-3">
             Billing & metering <ArrowRight className="w-3 h-3" />
           </Link>
         </Section>

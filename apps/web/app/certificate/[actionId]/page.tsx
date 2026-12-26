@@ -47,7 +47,7 @@ function fmtDate(iso?: string) {
 function Row({ label, value, mono = true }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div className="flex justify-between gap-6 border-b border-[#1B1A17]/10 py-2.5 last:border-0">
-      <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/50 shrink-0 pt-0.5">{label}</span>
+      <span className="text-[12px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/50 shrink-0 pt-0.5">{label}</span>
       <span className={`text-[12px] text-[#1B1A17] text-right ${mono ? 'font-mono' : ''}`}>{value}</span>
     </div>
   );
@@ -96,13 +96,13 @@ export default function SettlementCertificatePage() {
             <Countersign size={34} tone="day" />
             <div>
               <div className="text-lg font-semibold leading-none">Consul</div>
-              <div className="text-[9px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 mt-1">
+              <div className="text-[12px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 mt-1">
                 Sovereign Founder OS
               </div>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[9px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50">Document</div>
+            <div className="text-[12px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50">Document</div>
             <div className="text-xs font-mono mt-1">SETTLEMENT CERTIFICATE</div>
           </div>
         </div>
@@ -111,10 +111,10 @@ export default function SettlementCertificatePage() {
         <div className="px-10 pt-8 pb-4 flex items-end justify-between">
           <div>
             <h1 className="text-2xl font-semibold">Certificate of Settlement</h1>
-            <p className="mt-2 text-[11px] font-mono text-[#1B1A17]/60">{action.actionId}</p>
+            <p className="mt-2 text-[12px] font-mono text-[#1B1A17]/60">{action.actionId}</p>
           </div>
           <span
-            className={`border px-2.5 py-1 text-[10px] font-mono uppercase tracking-[0.2em] ${
+            className={`border px-2.5 py-1 text-[12px] font-mono uppercase tracking-[0.2em] ${
               settled
                 ? 'border-consul-day-settled text-consul-day-settled'
                 : action.status === 'APPROVED'
@@ -142,21 +142,21 @@ export default function SettlementCertificatePage() {
 
         {/* Signatures */}
         <div className="px-10 pt-6 pb-2">
-          <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 pb-2 border-b border-[#1B1A17]/20">
+          <div className="text-[12px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 pb-2 border-b border-[#1B1A17]/20">
             Signatures — {action.signatures.length} of {action.requiredSignaturesCount} required
           </div>
           {action.signatures.map((sig) => (
             <div key={`${sig.signerRole}-${sig.signedAt}`} className="border-b border-[#1B1A17]/10 py-3">
               <div className="flex justify-between items-baseline">
                 <span className="text-[12px] font-medium">{sig.signerName}</span>
-                <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#1B1A17]/50">
+                <span className="text-[12px] font-mono uppercase tracking-[0.15em] text-[#1B1A17]/50">
                   {sig.signerRole.replace(/_/g, ' ')}
                 </span>
               </div>
-              <div className="mt-1 text-[10px] font-mono text-[#1B1A17]/55 break-all">
+              <div className="mt-1 text-[12px] font-mono text-[#1B1A17]/55 break-all">
                 {sig.signatureScheme || 'hash'}:{sig.signatureHash}
               </div>
-              <div className="text-[10px] font-mono text-[#1B1A17]/40">{fmtDate(sig.signedAt)}</div>
+              <div className="text-[12px] font-mono text-[#1B1A17]/40">{fmtDate(sig.signedAt)}</div>
             </div>
           ))}
         </div>
@@ -164,7 +164,7 @@ export default function SettlementCertificatePage() {
         {/* Settlement attestation */}
         {(action.executionTransactionHash || action.settlementAttestation) && (
           <div className="px-10 pt-6 pb-2">
-            <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 pb-2 border-b border-[#1B1A17]/20">
+            <div className="text-[12px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 pb-2 border-b border-[#1B1A17]/20">
               Settlement attestation
             </div>
             {action.executionTransactionHash && (
@@ -176,8 +176,8 @@ export default function SettlementCertificatePage() {
                 <Row label="Attested by" value={action.settlementAttestation.attestedBy} />
                 <Row label="Confirmed" value={fmtDate(action.settlementAttestation.confirmedAt)} />
                 <div className="py-2.5">
-                  <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/50 mb-1">Proof</div>
-                  <div className="text-[10px] font-mono text-[#1B1A17]/60 break-all">
+                  <div className="text-[12px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/50 mb-1">Proof</div>
+                  <div className="text-[12px] font-mono text-[#1B1A17]/60 break-all">
                     {action.settlementAttestation.proof}
                   </div>
                 </div>
@@ -188,12 +188,12 @@ export default function SettlementCertificatePage() {
 
         {/* Evidence + footer */}
         <div className="px-10 pt-6 pb-8">
-          <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 pb-2 border-b border-[#1B1A17]/20">
+          <div className="text-[12px] font-mono uppercase tracking-[0.22em] text-[#1B1A17]/50 pb-2 border-b border-[#1B1A17]/20">
             Evidence
           </div>
-          <p className="pt-3 text-[11px] leading-relaxed text-[#1B1A17]/70">{action.agentEvaluationSummary}</p>
-          <p className="pt-2 text-[10px] font-mono text-[#1B1A17]/50 break-all">{action.verifiableEvidenceProof}</p>
-          <div className="mt-8 pt-4 border-t border-[#1B1A17]/20 flex justify-between text-[9px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/40">
+          <p className="pt-3 text-[12px] leading-relaxed text-[#1B1A17]/70">{action.agentEvaluationSummary}</p>
+          <p className="pt-2 text-[12px] font-mono text-[#1B1A17]/50 break-all">{action.verifiableEvidenceProof}</p>
+          <div className="mt-8 pt-4 border-t border-[#1B1A17]/20 flex justify-between text-[12px] font-mono uppercase tracking-[0.18em] text-[#1B1A17]/40">
             <span>Generated by Consul — day register</span>
             <span>Proof over persuasion</span>
           </div>

@@ -58,11 +58,11 @@ export default function MetricSparklineTile({
           {icon}
         </div>
         <div>
-          <div className="text-[11px] font-medium text-consul-secondary">{label}</div>
+          <div className="text-[12px] font-medium text-consul-secondary">{label}</div>
           <div className={`text-base font-extrabold font-mono ${themeStyles.text}`}>
             {value}
           </div>
-          <div className="text-[9px] text-consul-muted font-mono">{subtitle}</div>
+          <div className="text-[12px] text-consul-muted font-mono">{subtitle}</div>
         </div>
       </div>
 

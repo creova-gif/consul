@@ -209,7 +209,7 @@ export default function ValidationPage() {
             >
               <div>
                 <div className="text-xs font-bold leading-tight mb-1">{v.name}</div>
-                <div className="text-[10px] text-consul-secondary">Baseline Failure: {v.failureRate}%</div>
+                <div className="text-[12px] text-consul-secondary">Baseline Failure: {v.failureRate}%</div>
               </div>
             </button>
           ))}
@@ -267,12 +267,12 @@ export default function ValidationPage() {
             <div className="pt-2 border-t border-consul-hairline">
               <div className="text-xs font-semibold text-consul-secondary mb-2 flex items-center justify-between">
                 <span>Customer Discovery Interview Snippet</span>
-                <span className="text-[10px] text-consul-muted font-normal">Apply The Mom Test</span>
+                <span className="text-[12px] text-consul-muted font-normal">Apply The Mom Test</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div>
-                  <label className="block text-[10px] text-consul-muted mb-1">Interviewee Role</label>
+                  <label className="block text-[12px] text-consul-muted mb-1">Interviewee Role</label>
                   <input
                     type="text"
                     value={interviewRole}
@@ -281,7 +281,7 @@ export default function ValidationPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-consul-muted mb-1">Organization Type</label>
+                  <label className="block text-[12px] text-consul-muted mb-1">Organization Type</label>
                   <input
                     type="text"
                     value={interviewOrg}
@@ -293,8 +293,8 @@ export default function ValidationPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] text-consul-muted">Raw Interview Notes / Exact Quotes</label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[10px]">
+                  <label className="block text-[12px] text-consul-muted">Raw Interview Notes / Exact Quotes</label>
+                  <label className="flex items-center gap-1.5 cursor-pointer text-[12px]">
                     <input
                       type="checkbox"
                       checked={autoRedactPii}
@@ -315,12 +315,12 @@ export default function ValidationPage() {
                   className="w-full bg-consul-void border border-consul-hairline rounded-lg p-2.5 text-xs text-consul-ink focus:outline-none focus:border-consul-agent font-mono"
                 />
                 {autoRedactPii && piiAnalysis.redactedCount > 0 && (
- <div className="cds-tag cds-tag--settled mt-1.5 p-2 rounded-lg border flex items-center justify-between text-[11px] ">
+ <div className="cds-tag cds-tag--settled mt-1.5 p-2 rounded-lg border flex items-center justify-between text-[12px] ">
                     <span className="flex items-center gap-1.5 font-mono">
                       <ShieldCheck className="w-3.5 h-3.5 text-consul-settled-text shrink-0" />
                       {piiAnalysis.redactedCount} sensitive item(s) sanitized (phones/cards/emails redacted before AI dispatch)
                     </span>
- <span className="cds-tag cds-tag--settled text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded font-mono">
+ <span className="cds-tag cds-tag--settled text-[12px] uppercase tracking-wider px-1.5 py-0.5 rounded font-mono">
                       Local-First Safe
                     </span>
                   </div>
@@ -366,7 +366,7 @@ export default function ValidationPage() {
                     <CheckCircle2 className="w-4 h-4 text-consul-secondary shrink-0" />
                     Offline Deterministic Evaluator Active (Local-First Core)
                   </span>
-                  <span className="text-[10px] bg-consul-raised px-2 py-0.5 rounded font-mono text-consul-secondary">
+                  <span className="text-[12px] bg-consul-raised px-2 py-0.5 rounded font-mono text-consul-secondary">
                     Client Validated
                   </span>
                 </div>
@@ -397,19 +397,19 @@ export default function ValidationPage() {
               {/* Sub-Metrics */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
-                  <div className="text-[10px] text-consul-secondary flex items-center gap-1 mb-1">
+                  <div className="text-[12px] text-consul-secondary flex items-center gap-1 mb-1">
                     <Activity className="w-3 h-3 text-consul-secondary" /> Hair-on-Fire Urgency Index
                   </div>
                   <div className="text-lg font-bold text-consul-ink">{result.urgencyIndex}%</div>
-                  <div className="text-[10px] text-consul-muted mt-0.5">Top-3 operational priority for buyer</div>
+                  <div className="text-[12px] text-consul-muted mt-0.5">Top-3 operational priority for buyer</div>
                 </div>
 
                 <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
-                  <div className="text-[10px] text-consul-secondary flex items-center gap-1 mb-1">
+                  <div className="text-[12px] text-consul-secondary flex items-center gap-1 mb-1">
                     <DollarSign className="w-3 h-3 text-consul-settled-text" /> Willingness to Pay & Authority
                   </div>
                   <div className="text-lg font-bold text-consul-ink">{result.willingnessToPayScore}%</div>
-                  <div className="text-[10px] text-consul-muted mt-0.5">Discretionary signing authority validated</div>
+                  <div className="text-[12px] text-consul-muted mt-0.5">Discretionary signing authority validated</div>
                 </div>
               </div>
 
@@ -422,7 +422,7 @@ export default function ValidationPage() {
                   {result.behavioralEvidence?.map((ev: any, idx: number) => (
                     <div key={idx} className="bg-consul-void p-3 rounded-xl border border-consul-hairline text-xs">
                       <div className="font-medium text-consul-ink mb-1">"{ev.quoteEvidence}"</div>
-                      <div className="text-[10px] text-consul-secondary space-y-0.5">
+                      <div className="text-[12px] text-consul-secondary space-y-0.5">
                         {ev.existingWorkaroundsObserved?.map((w: string, wIdx: number) => (
                           <div key={wIdx} className="flex items-center gap-1 text-consul-settled-text">
                             <span>•</span> {w}
@@ -461,13 +461,13 @@ export default function ValidationPage() {
                 </div>
 
                 <div className="pt-2 border-t border-consul-agent/40 mt-2">
-                  <div className="text-[10px] font-semibold text-consul-secondary font-mono uppercase tracking-wider">
+                  <div className="text-[12px] font-semibold text-consul-secondary font-mono uppercase tracking-wider">
                     Recommended Falsification Experiment ({result.recommendedNextExperiment?.executionTimeDays} Days)
                   </div>
                   <div className="text-xs font-medium text-consul-ink mt-0.5">
                     {result.recommendedNextExperiment?.experimentName}
                   </div>
-                  <div className="text-[11px] text-consul-secondary mt-0.5">
+                  <div className="text-[12px] text-consul-secondary mt-0.5">
                     Fail test if: {result.recommendedNextExperiment?.falsificationCriteria}
                   </div>
                 </div>

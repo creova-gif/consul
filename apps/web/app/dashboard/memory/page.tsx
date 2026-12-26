@@ -110,7 +110,7 @@ export default function MemoryExplorerPage() {
         {hits.map(hit => (
           <div key={hit.memoryId} className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${KIND_COLORS[hit.kind] || 'bg-consul-panel text-consul-secondary border-consul-hairline'}`}>
+              <span className={`text-[12px] font-mono px-2 py-0.5 rounded border ${KIND_COLORS[hit.kind] || 'bg-consul-panel text-consul-secondary border-consul-hairline'}`}>
                 {hit.kind}
               </span>
               <button onClick={() => forget(hit.memoryId)} className="text-consul-muted hover:text-consul-rejected-text transition" title="Forget this memory">
@@ -118,7 +118,7 @@ export default function MemoryExplorerPage() {
               </button>
             </div>
             <p className="text-[13px] text-consul-ink leading-relaxed break-words">{hit.content}</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-consul-muted font-mono pt-1 border-t border-consul-hairline">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-consul-muted font-mono pt-1 border-t border-consul-hairline">
               <span className="flex items-center gap-1"><Fingerprint className="w-3 h-3" />{hit.provenance.source}:{hit.provenance.sourceId}</span>
               {hit.provenance.runId && <span>run: {hit.provenance.runId}</span>}
               {hit.provenance.actor && <span>actor: {hit.provenance.actor}</span>}

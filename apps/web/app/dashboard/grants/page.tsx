@@ -106,7 +106,7 @@ export default function GrantsPage() {
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
             <DollarSign className="w-6 h-6 text-consul-secondary" /> Milestone Verification & Mobile Money Grants
-            <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
+            <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated milestone verification via Agent 5 with instant Mobile Money stipends (M-Pesa / MTN MoMo).
@@ -133,9 +133,9 @@ export default function GrantsPage() {
           <div key={claim.id} className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-consul-hairline">
               <div>
-                <span className="text-[10px] font-bold text-consul-muted font-mono uppercase tracking-wider">{claim.startupName}</span>
+                <span className="text-[12px] font-bold text-consul-muted font-mono uppercase tracking-wider">{claim.startupName}</span>
                 {claim.simulated && (
-                  <span className="ml-2 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted font-normal align-middle">[DEMO DATA]</span>
+                  <span className="ml-2 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted font-normal align-middle">[DEMO DATA]</span>
                 )}
                 <h3 className="text-base font-bold text-consul-ink">{claim.milestoneTitle}</h3>
               </div>
@@ -155,13 +155,13 @@ export default function GrantsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="space-y-1">
-                <span className="font-semibold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Requirement</span>
+                <span className="font-semibold text-consul-secondary font-mono uppercase tracking-wider text-[12px]">Requirement</span>
                 <p className="text-consul-secondary bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {claim.targetDescription}
                 </p>
               </div>
               <div className="space-y-1">
-                <span className="font-semibold text-consul-secondary font-mono uppercase tracking-wider text-[10px]">Submitted Evidence & Proof</span>
+                <span className="font-semibold text-consul-secondary font-mono uppercase tracking-wider text-[12px]">Submitted Evidence & Proof</span>
                 <p className="text-consul-secondary bg-consul-void p-3 rounded-lg border border-consul-hairline">
                   {claim.proofDetails}
                 </p>
@@ -208,7 +208,7 @@ export default function GrantsPage() {
             </div>
 
             {claim.auditNotes && (
-              <div className="text-[11px] text-consul-secondary bg-consul-void p-2.5 rounded-lg border border-consul-hairline flex items-start gap-2">
+              <div className="text-[12px] text-consul-secondary bg-consul-void p-2.5 rounded-lg border border-consul-hairline flex items-start gap-2">
                 <FileCheck className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
                 <span><strong>AI Audit Trail:</strong> {claim.auditNotes}</span>
               </div>

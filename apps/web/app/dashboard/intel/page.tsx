@@ -165,11 +165,11 @@ export default function IntelPage() {
         </Button>
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
 
       {/* New hypothesis composer */}
       <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-4 space-y-3">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-consul-muted">New hypothesis</div>
+        <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted">New hypothesis</div>
         <div className="flex items-center gap-3 flex-wrap">
           <input value={stmt} onChange={e => setStmt(e.target.value)} onKeyDown={e => e.key === 'Enter' && void createHypothesis()}
             placeholder="e.g. SMBs will pay $99/mo for automated covenant monitoring"
@@ -187,15 +187,15 @@ export default function IntelPage() {
       {/* Pending executions */}
       {pendingExec.length > 0 && (
         <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-4 space-y-2">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
+          <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
             <Send className="w-3 h-3" /> Awaiting approval — {pendingExec.length}
           </div>
           {pendingExec.map(ex => (
             <div key={ex.id} className="flex items-center gap-3 px-3 py-2.5 bg-consul-void/60 border border-consul-hairline rounded-xl">
-              <span className={`cds-tag ${execHue(ex.status)} text-[10px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{ex.kind}]</span>
+              <span className={`cds-tag ${execHue(ex.status)} text-[12px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{ex.kind}]</span>
               <div className="min-w-0 flex-1">
                 <div className="text-sm text-consul-ink truncate">{ex.recommendation}</div>
-                <div className="text-[10px] font-mono text-consul-muted">{new Date(ex.created_at).toLocaleDateString()}</div>
+                <div className="text-[12px] font-mono text-consul-muted">{new Date(ex.created_at).toLocaleDateString()}</div>
               </div>
               <Button variant="primary" size="sm" onClick={() => void resolveExecution(ex, 'EXECUTED')}>Executed</Button>
               <Button variant="ghost" size="sm" onClick={() => void resolveExecution(ex, 'REJECTED')}>Reject</Button>
@@ -220,34 +220,34 @@ export default function IntelPage() {
             return (
               <div key={s} className="bg-consul-panel/40 border border-consul-hairline rounded-2xl p-3 space-y-2">
                 <div className="flex items-center justify-between px-1">
-                  <span className={`cds-tag ${statusHue(s)} text-[10px] font-mono px-2 py-0.5 rounded border`}>[{s}]</span>
-                  <span className="text-[10px] font-mono text-consul-muted">{items.length}</span>
+                  <span className={`cds-tag ${statusHue(s)} text-[12px] font-mono px-2 py-0.5 rounded border`}>[{s}]</span>
+                  <span className="text-[12px] font-mono text-consul-muted">{items.length}</span>
                 </div>
                 {items.map(h => (
                   <div key={h.id} className="bg-consul-void/60 border border-consul-hairline rounded-xl p-3 space-y-2">
                     <div className="text-[13px] font-semibold text-consul-ink leading-snug">{h.statement}</div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[9px] font-mono text-consul-muted uppercase">{h.kind}</span>
-                      {h.priority && <span className="text-[9px] font-mono text-consul-attested">{h.priority}</span>}
+                      <span className="text-[12px] font-mono text-consul-muted uppercase">{h.kind}</span>
+                      {h.priority && <span className="text-[12px] font-mono text-consul-attested">{h.priority}</span>}
                       {h.evaluation && (
                         <>
-                          <span className={`cds-tag ${gateHue(h.evaluation.recommendedGate)} text-[9px] font-mono px-1.5 py-0.5 rounded border`}>
+                          <span className={`cds-tag ${gateHue(h.evaluation.recommendedGate)} text-[12px] font-mono px-1.5 py-0.5 rounded border`}>
                             {h.evaluation.recommendedGate}
                           </span>
-                          <span className="text-[9px] font-mono text-consul-secondary">
+                          <span className="text-[12px] font-mono text-consul-secondary">
                             {(h.evaluation.certainty * 100).toFixed(0)}% sure · {h.evaluation.evidenceCount} ev
                           </span>
                         </>
                       )}
                     </div>
                     {h.evaluation?.unsupported && (
-                      <div className="text-[10px] text-consul-attested font-mono">⚠ unsupported assumption — no evidence</div>
+                      <div className="text-[12px] text-consul-attested font-mono">⚠ unsupported assumption — no evidence</div>
                     )}
                     <div className="flex items-center gap-1.5 pt-1 border-t border-consul-hairline/60">
-                      <button onClick={() => void addExperiment(h)} className="text-[10px] font-mono text-consul-secondary hover:text-consul-ink">+ experiment</button>
-                      <button onClick={() => void addEvidence(h, 'supports')} className="text-[10px] font-mono text-consul-secondary hover:text-emerald-600">+ supports</button>
-                      <button onClick={() => void addEvidence(h, 'refutes')} className="text-[10px] font-mono text-consul-secondary hover:text-red-500">+ refutes</button>
-                      <button onClick={() => void evaluate(h)} className="text-[10px] font-mono text-consul-attested hover:underline ml-auto">evaluate →</button>
+                      <button onClick={() => void addExperiment(h)} className="text-[12px] font-mono text-consul-secondary hover:text-consul-ink">+ experiment</button>
+                      <button onClick={() => void addEvidence(h, 'supports')} className="text-[12px] font-mono text-consul-secondary hover:text-emerald-600">+ supports</button>
+                      <button onClick={() => void addEvidence(h, 'refutes')} className="text-[12px] font-mono text-consul-secondary hover:text-red-500">+ refutes</button>
+                      <button onClick={() => void evaluate(h)} className="text-[12px] font-mono text-consul-attested hover:underline ml-auto">evaluate →</button>
                     </div>
                   </div>
                 ))}
@@ -261,7 +261,7 @@ export default function IntelPage() {
       {showGraph && (
         <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-consul-muted">Knowledge graph — {entities.length} nodes, {edges.length} edges</div>
+            <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted">Knowledge graph — {entities.length} nodes, {edges.length} edges</div>
             <input value={entityName} onChange={e => setEntityName(e.target.value)} onKeyDown={e => e.key === 'Enter' && void createEntity()}
               placeholder="New entity — customer, competitor, metric…"
               className={`flex-1 min-w-48 ${inputCls}`} />
@@ -281,14 +281,14 @@ export default function IntelPage() {
           </div>
           <div className="flex flex-wrap gap-1.5">
             {entities.map(en => (
-              <span key={en.id} className="cds-tag cds-tag--pending text-[10px] font-mono px-2 py-1 rounded border">
+              <span key={en.id} className="cds-tag cds-tag--pending text-[12px] font-mono px-2 py-1 rounded border">
                 {en.kind}:{en.name}{en.confidence ? ` ·${en.confidence}` : ''}
               </span>
             ))}
             {entities.length === 0 && <span className="text-xs text-consul-muted">Empty — every customer, competitor, metric and decision compounds here.</span>}
           </div>
           {edges.length > 0 && (
-            <div className="text-[10px] font-mono text-consul-secondary space-y-0.5">
+            <div className="text-[12px] font-mono text-consul-secondary space-y-0.5">
               {edges.slice(0, 12).map(ed => {
                 const f = entities.find(x => x.id === ed.from_id);
                 const t = entities.find(x => x.id === ed.to_id);
@@ -302,7 +302,7 @@ export default function IntelPage() {
       {/* Playbooks */}
       {playbooks.length > 0 && (
         <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-4">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-consul-muted mb-2">Playbooks</div>
+          <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted mb-2">Playbooks</div>
           <div className="flex flex-wrap gap-1.5">
             {playbooks.map(pb => (
               <button key={pb.id} disabled={runningPb !== null || pb.status !== 'AVAILABLE'}
@@ -321,7 +321,7 @@ export default function IntelPage() {
                     await load();
                   } finally { setRunningPb(null); }
                 }}
-                className="cds-tag cds-tag--agent text-[10px] font-mono px-2 py-1 rounded border hover:border-consul-attested disabled:opacity-50">
+                className="cds-tag cds-tag--agent text-[12px] font-mono px-2 py-1 rounded border hover:border-consul-attested disabled:opacity-50">
                 {runningPb === pb.id ? 'running…' : pb.name}{pb.industry ? ` · ${pb.industry}` : ''}
               </button>
             ))}

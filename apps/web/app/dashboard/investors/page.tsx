@@ -88,7 +88,7 @@ export default function InvestorsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-consul-ink text-base">{deal.startupName}</h3>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-consul-void text-consul-secondary border border-consul-hairline">
+                    <span className="text-[12px] px-2 py-0.5 rounded-full bg-consul-void text-consul-secondary border border-consul-hairline">
                       {deal.sector}
                     </span>
                   </div>
@@ -96,29 +96,29 @@ export default function InvestorsPage() {
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-xl font-black text-consul-ink">${(deal.askUSD / 1000).toFixed(0)}k</div>
-                  <div className="text-[10px] uppercase font-bold text-consul-muted">Target Raise</div>
+                  <div className="text-[12px] uppercase font-bold text-consul-muted">Target Raise</div>
                 </div>
               </div>
 
               {/* Traction Pills */}
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div className="p-2 rounded-lg bg-consul-void border border-consul-hairline">
-                  <span className="text-[10px] text-consul-muted block">Current MRR</span>
+                  <span className="text-[12px] text-consul-muted block">Current MRR</span>
                   <span className="font-bold text-consul-ink">${deal.mrrUSD.toLocaleString()}</span>
                 </div>
                 <div className="p-2 rounded-lg bg-consul-void border border-consul-hairline">
-                  <span className="text-[10px] text-consul-muted block">MoM Growth</span>
+                  <span className="text-[12px] text-consul-muted block">MoM Growth</span>
                   <span className="font-bold text-consul-settled-text">+{deal.momGrowthPct}%</span>
                 </div>
                 <div className="p-2 rounded-lg bg-consul-void border border-consul-hairline">
-                  <span className="text-[10px] text-consul-muted block">SDG 8 Jobs</span>
+                  <span className="text-[12px] text-consul-muted block">SDG 8 Jobs</span>
                   <span className="font-bold text-consul-ink">+{deal.sdg8Jobs}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1 border-t border-consul-hairline text-consul-secondary">
                 <span>Top Match: <strong className="text-consul-agent">{deal.matchedFunds[0]?.name}</strong> ({deal.matchedFunds[0]?.matchPct}%)</span>
-                <span className="text-consul-muted text-[11px]">Click to view capsule →</span>
+                <span className="text-consul-muted text-[12px]">Click to view capsule →</span>
               </div>
             </div>
           ))}
@@ -135,7 +135,7 @@ export default function InvestorsPage() {
           <div className="p-6 rounded-2xl bg-consul-panel border border-consul-hairline space-y-5 sticky top-24 shadow-xl">
             <div className="flex items-start justify-between pb-3 border-b border-consul-hairline">
               <div>
-                <span className="text-[10px] font-bold font-mono uppercase tracking-wider text-consul-agent">Deal Capsule Preview</span>
+                <span className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-agent">Deal Capsule Preview</span>
                 <h3 className="text-xl font-black text-consul-ink mt-0.5">{selectedDeal.startupName}</h3>
               </div>
               <span className="text-xs px-2.5 py-1 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline font-bold flex items-center gap-1">
@@ -164,7 +164,7 @@ export default function InvestorsPage() {
                       <span>{fund.name}</span>
                       <span className="text-consul-ink">{fund.matchPct}% match</span>
                     </div>
-                    <div className="text-consul-secondary text-[11px]">{fund.thesisNote}</div>
+                    <div className="text-consul-secondary text-[12px]">{fund.thesisNote}</div>
                   </div>
                 ))}
               </div>
@@ -175,7 +175,7 @@ export default function InvestorsPage() {
                 <span className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider">Warm Intro Blurb</span>
                 <button
                   onClick={() => handleCopyBlurb(selectedDeal)}
-                  className="text-[11px] text-consul-agent hover:text-consul-ink flex items-center gap-1"
+                  className="text-[12px] text-consul-agent hover:text-consul-ink flex items-center gap-1"
                 >
                   {copiedId === selectedDeal.id ? <Check className="w-3 h-3 text-consul-secondary" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedId === selectedDeal.id ? 'Copied' : 'Copy Blurb'}</span>

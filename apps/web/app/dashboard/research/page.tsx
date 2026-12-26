@@ -135,14 +135,14 @@ export default function ResearchPage() {
         <div className="flex gap-2">
           {['', ...KINDS].map(k => (
             <button key={k || 'all'} onClick={() => setKindFilter(k)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition ${kindFilter === k ? 'bg-consul-attested/15 border-consul-attested/50 text-consul-ink' : 'border-consul-hairline text-consul-secondary hover:text-consul-ink'}`}>
+              className={`px-2.5 py-1 rounded-lg text-[12px] font-mono border transition ${kindFilter === k ? 'bg-consul-attested/15 border-consul-attested/50 text-consul-ink' : 'border-consul-hairline text-consul-secondary hover:text-consul-ink'}`}>
               {k || 'all'}
             </button>
           ))}
         </div>
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
@@ -158,12 +158,12 @@ export default function ResearchPage() {
               className={`w-full text-left px-4 py-3 rounded-xl border transition ${selected?.id === i.id ? 'bg-consul-raised border-consul-attested/40' : 'bg-consul-panel/60 border-consul-hairline hover:bg-consul-raised/40'}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-consul-ink truncate">{i.topic}</span>
-                <span className={`cds-tag ${statusHue(i.status)} text-[10px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{i.status}]</span>
+                <span className={`cds-tag ${statusHue(i.status)} text-[12px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{i.status}]</span>
               </div>
               <div className="flex items-center gap-2 mt-1">
-                <span className={`cds-tag ${kindHue(i.kind)} text-[10px] font-mono px-2 py-0.5 rounded border`}>[{i.kind}]</span>
-                <span className={`cds-tag ${confHue(i.confidence)} text-[10px] font-mono px-2 py-0.5 rounded border`}>conf:{i.confidence}</span>
-                <span className="text-[10px] font-mono text-consul-muted ml-auto">{new Date(i.updatedAt).toLocaleDateString()}</span>
+                <span className={`cds-tag ${kindHue(i.kind)} text-[12px] font-mono px-2 py-0.5 rounded border`}>[{i.kind}]</span>
+                <span className={`cds-tag ${confHue(i.confidence)} text-[12px] font-mono px-2 py-0.5 rounded border`}>conf:{i.confidence}</span>
+                <span className="text-[12px] font-mono text-consul-muted ml-auto">{new Date(i.updatedAt).toLocaleDateString()}</span>
               </div>
             </button>
           ))}
@@ -186,21 +186,21 @@ export default function ResearchPage() {
                   ))}
                 </div>
               </div>
-              {selected.query && <div className="text-[11px] font-mono text-consul-secondary">method: {selected.query}</div>}
+              {selected.query && <div className="text-[12px] font-mono text-consul-secondary">method: {selected.query}</div>}
               <div>
-                <label className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">Findings</label>
+                <label className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">Findings</label>
                 <textarea value={findings} onChange={e => setFindings(e.target.value)} rows={8}
                   placeholder="What did you learn? Cite numbers, quotes, dates…"
                   className={`${inputCls} resize-y mt-1`} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">Source URL</label>
+                  <label className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">Source URL</label>
                   <input value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder="https://…"
                     className={`${inputCls} mt-1 font-mono text-xs`} />
                 </div>
                 <div>
-                  <label className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">Confidence</label>
+                  <label className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">Confidence</label>
                   <select value={confidence} onChange={e => setConfidence(e.target.value)} className={`${inputCls} mt-1`}>
                     {['LOW', 'MEDIUM', 'HIGH'].map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -208,7 +208,7 @@ export default function ResearchPage() {
               </div>
               {selected.sourceUrl && (
                 <a href={selected.sourceUrl} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-mono text-consul-attested-text hover:underline">
+                  className="inline-flex items-center gap-1.5 text-[12px] font-mono text-consul-attested-text hover:underline">
                   <ExternalLink className="w-3 h-3" /> {selected.sourceUrl}
                 </a>
               )}

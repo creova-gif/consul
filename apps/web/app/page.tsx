@@ -243,7 +243,7 @@ export default function ConsulHomePage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Illustrative marketing metrics — disclosed as demo data, never telemetry */}
         <div className="lg:col-span-12 flex justify-end">
-          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[9px] font-mono text-consul-muted">[DEMO DATA]</span>
+          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted">[DEMO DATA]</span>
         </div>
         {/* Donut Progress Ring (5 cols) */}
         <div className="lg:col-span-5">
@@ -289,7 +289,7 @@ export default function ConsulHomePage() {
                 <div className="text-base font-extrabold text-consul-ink mt-0.5">
                   1,250 Orchestrated Tasks / Week
                 </div>
-                <div className="text-[11px] text-consul-secondary flex items-center gap-3 mt-1">
+                <div className="text-[12px] text-consul-secondary flex items-center gap-3 mt-1">
                   <span>● 2 Discovery Calls</span>
                   <span>● 83(b) Postmarked</span>
                   <span>● AfCFTA Sandbox Active</span>
@@ -328,7 +328,7 @@ export default function ConsulHomePage() {
 
         {/* Preset Archetype Chips */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] uppercase font-mono text-consul-secondary">Select Archetype:</span>
+          <span className="text-[12px] uppercase font-mono text-consul-secondary">Select Archetype:</span>
           {ARCHETYPES.map((arch) => (
             <button
               key={arch.id}
@@ -377,38 +377,38 @@ export default function ConsulHomePage() {
         {/* Live Resolver Output Matrix */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           {/* Metric 1 */}
-          <div className="bg-consul-void border border-consul-hairline rounded-xl p-4 space-y-1">
+          <div className="border-t-2 border-consul-hairline pt-3 space-y-1">
             <div className="text-xs text-consul-secondary">
               {activeMode === 'FOUNDER' ? 'Equivalent Team Leverage' : 'Cohort Health Index'}
             </div>
             <div className="text-2xl font-black text-consul-ink">
               {activeMode === 'FOUNDER' ? `${currentArchetypeData.headcount} FTEs` : '88 / 100'}
             </div>
-            <div className="text-[11px] text-consul-muted">
+            <div className="text-[12px] text-consul-muted">
               {activeMode === 'FOUNDER' ? 'Signed execution across 4 executive domains' : '42 Batch Startups audited & verified'}
             </div>
           </div>
 
           {/* Metric 2 */}
-          <div className="bg-consul-void border border-consul-hairline rounded-xl p-4 space-y-1">
+          <div className="border-t-2 border-consul-hairline pt-3 space-y-1">
             <div className="text-xs text-consul-secondary">
               {activeMode === 'FOUNDER' ? 'Estimated Burn Reduction' : 'Covenant Release Gate'}
             </div>
             <div className="text-2xl font-black text-consul-ink">
               {activeMode === 'FOUNDER' ? `$${currentArchetypeData.burnSavings.toLocaleString()}/mo` : '100% Dual-Sig'}
             </div>
-            <div className="text-[11px] text-consul-muted">
+            <div className="text-[12px] text-consul-muted">
               {activeMode === 'FOUNDER' ? 'Replaces outsourced legal, CFO & research burn' : 'Cryptographic HMAC dual-signature active'}
             </div>
           </div>
 
           {/* Metric 3 */}
-          <div className="bg-consul-void border border-consul-hairline rounded-xl p-4 space-y-1">
+          <div className="border-t-2 border-consul-hairline pt-3 space-y-1">
             <div className="text-xs text-consul-secondary">Audit & Validation Speed</div>
             <div className="text-2xl font-black text-consul-ink">
               52ms
             </div>
-            <div className="text-[11px] text-consul-muted">Sub-second local deterministic evaluation</div>
+            <div className="text-[12px] text-consul-muted">Sub-second local deterministic evaluation</div>
           </div>
         </div>
 
@@ -418,7 +418,7 @@ export default function ConsulHomePage() {
             <div className="text-xs font-bold font-mono uppercase tracking-wider text-consul-secondary">
               Orchestrated Execution DAG (Workforce Made of Markdown)
             </div>
-            <div className="flex items-center gap-1.5 bg-consul-void p-1 rounded-lg border border-consul-hairline text-[11px] font-mono">
+            <div className="flex items-center gap-1.5 bg-consul-void p-1 rounded-lg border border-consul-hairline text-[12px] font-mono">
               <button
                 onClick={() => setDagViewMode('CANVAS')}
                 className={`px-2.5 py-1 rounded transition ${
@@ -447,15 +447,15 @@ export default function ConsulHomePage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {currentArchetypeData.dagSteps.slice(0, simStepCount).map((step: any, idx: number) => (
-                <div key={idx} className="bg-consul-void border border-consul-hairline rounded-xl p-3.5 space-y-1.5 text-xs animate-in fade-in duration-200">
+                <div key={idx} className="bg-consul-void/60 border border-consul-hairline rounded-xl p-3.5 space-y-1.5 text-xs animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-consul-agent">{step.role}</span>
-                    <span className="font-mono text-[10px] text-consul-muted bg-consul-panel px-2 py-0.5 rounded border border-consul-hairline">
+                    <span className="font-mono text-[12px] text-consul-muted bg-consul-panel px-2 py-0.5 rounded border border-consul-hairline">
                       {step.skill}
                     </span>
                   </div>
                   <div className="text-consul-secondary font-medium">{step.deliverable}</div>
-                  <div className="text-[10px] text-consul-muted flex items-center gap-1 font-semibold">
+                  <div className="text-[12px] text-consul-muted flex items-center gap-1 font-semibold">
                     <Check className="w-3 h-3" /> Directives loaded from git repository
                   </div>
                 </div>
@@ -469,15 +469,13 @@ export default function ConsulHomePage() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Pillar 1 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-raised border border-consul-agent/30 flex items-center justify-center text-consul-agent">
-            <UserCheck className="w-6 h-6" />
-          </div>
-          <div>
+          <div className="flex items-center gap-3">
+            <UserCheck className="w-5 h-5 text-consul-agent shrink-0" />
             <h3 className="text-lg font-bold text-consul-ink">Agentic Co-Founder Office</h3>
-            <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
-              No sycophancy. 4 dynamic personas (Adversarial Red-Team, Technical CTO, GTM Lead, Product COO) that stress-test proposals, enforce 48-hour falsification tests, and run daily standups.
-            </p>
           </div>
+          <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
+            No sycophancy. 4 dynamic personas (Adversarial Red-Team, Technical CTO, GTM Lead, Product COO) that stress-test proposals, enforce 48-hour falsification tests, and run daily standups.
+          </p>
           <Link
             href="/dashboard/cofounder"
             className="text-xs font-bold text-consul-secondary hover:text-consul-ink flex items-center gap-1 transition"
@@ -489,15 +487,13 @@ export default function ConsulHomePage() {
 
         {/* Pillar 2 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-raised border border-consul-agent/30 flex items-center justify-center text-consul-agent">
-            <BrainCircuit className="w-6 h-6" />
-          </div>
-          <div>
+          <div className="flex items-center gap-3">
+            <BrainCircuit className="w-5 h-5 text-consul-agent shrink-0" />
             <h3 className="text-lg font-bold text-consul-ink">Workforce Made of Markdown</h3>
-            <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
-              6 institutional roles stored as versioned Markdown files in git. Inspect, edit, and audit the operating principles behind your customer discovery, financial modeling, and legal flips.
-            </p>
           </div>
+          <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
+            6 institutional roles stored as versioned Markdown files in git. Inspect, edit, and audit the operating principles behind your customer discovery, financial modeling, and legal flips.
+          </p>
           <Link
             href="/dashboard/workforce"
             className="text-xs font-bold text-consul-secondary hover:text-consul-ink flex items-center gap-1 transition"
@@ -509,15 +505,13 @@ export default function ConsulHomePage() {
 
         {/* Pillar 3 */}
         <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
-          <div className="w-12 h-12 rounded-xl bg-consul-raised border border-consul-hairline flex items-center justify-center text-consul-secondary">
-            <ShieldAlert className="w-6 h-6" />
-          </div>
-          <div>
+          <div className="flex items-center gap-3">
+            <ShieldAlert className="w-5 h-5 text-consul-secondary shrink-0" />
             <h3 className="text-lg font-bold text-consul-ink">Venture Covenants & Vault</h3>
-            <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
-              Cryptographic dual-signature HMAC consensus gates, post-money SAFE cap table modelers, Bessemer burn multiples, and automated 25% FX currency shock devaluation stress-tests.
-            </p>
           </div>
+          <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
+            Cryptographic dual-signature HMAC consensus gates, post-money SAFE cap table modelers, Bessemer burn multiples, and automated 25% FX currency shock devaluation stress-tests.
+          </p>
           <Link
             href="/dashboard/vault"
             className="text-xs font-bold text-consul-ink hover:text-consul-secondary flex items-center gap-1 transition"

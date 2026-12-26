@@ -6,7 +6,6 @@ export default function WelcomePage() {
   return (
     <div className="min-h-screen bg-consul-void text-consul-ink">
       <div className="max-w-3xl mx-auto px-6 py-24">
-        <div className="font-mono text-xs text-consul-attested uppercase tracking-widest mb-6">[CONSUL]</div>
         <h1 className="text-5xl font-bold leading-tight">
           A company of one.<br />
           <span className="text-consul-muted">Run like a team of fifteen.</span>

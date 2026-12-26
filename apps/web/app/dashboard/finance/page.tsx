@@ -72,9 +72,9 @@ export default function FinancePage() {
 
   const numField = (label: string, key: keyof Assumptions, hint?: string) => (
     <label className="block">
-      <span className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">{label}</span>
+      <span className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">{label}</span>
       <input type="number" value={a[key]} onChange={setNum(key)} className={`${inputCls} mt-1`} />
-      {hint && <span className="text-[10px] font-mono text-consul-muted">{hint}</span>}
+      {hint && <span className="text-[12px] font-mono text-consul-muted">{hint}</span>}
     </label>
   );
 
@@ -91,7 +91,7 @@ export default function FinancePage() {
         <h3 className="text-sm font-semibold text-consul-ink mb-4">New scenario</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           <label className="block col-span-2 md:col-span-1">
-            <span className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">Plan name</span>
+            <span className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">Plan name</span>
             <input value={name} onChange={e => setName(e.target.value)} placeholder="Base case / Stretch / Fundraise"
               className={`${inputCls} mt-1`} />
           </label>
@@ -110,7 +110,7 @@ export default function FinancePage() {
         </div>
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         <div className="space-y-2">
@@ -130,7 +130,7 @@ export default function FinancePage() {
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="text-[11px] font-mono text-consul-secondary mt-1">
+              <div className="text-[12px] font-mono text-consul-secondary mt-1">
                 rev ${fmt(p.assumptions.startingRevenue)}/mo · +{p.assumptions.monthlyGrowthPct}%/mo · {p.projection.length}mo
               </div>
             </button>
@@ -146,14 +146,14 @@ export default function FinancePage() {
             <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-consul-hairline">
                 <h3 className="text-sm font-semibold text-consul-ink">{selected.name}</h3>
-                <div className="text-[11px] font-mono text-consul-secondary mt-1">
+                <div className="text-[12px] font-mono text-consul-secondary mt-1">
                   {JSON.stringify(selected.assumptions)}
                 </div>
               </div>
               <div className="overflow-x-auto max-h-[32rem] overflow-y-auto">
                 <table className="w-full text-xs">
                   <thead className="sticky top-0 bg-consul-panel">
-                    <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-consul-secondary border-b border-consul-hairline">
+                    <tr className="text-left font-mono text-[12px] uppercase tracking-wider text-consul-secondary border-b border-consul-hairline">
                       <th className="px-4 py-2">Mo</th>
                       <th className="px-4 py-2 text-right">Revenue</th>
                       <th className="px-4 py-2 text-right">Gross profit</th>

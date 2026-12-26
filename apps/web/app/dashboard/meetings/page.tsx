@@ -125,7 +125,7 @@ export default function MeetingsPage() {
           className={`${inputCls} resize-y`} />
       </div>
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
@@ -141,9 +141,9 @@ export default function MeetingsPage() {
               className={`w-full text-left px-4 py-3 rounded-xl border transition ${selected?.id === m.id ? 'bg-consul-raised border-consul-attested/40' : 'bg-consul-panel/60 border-consul-hairline hover:bg-consul-raised/40'}`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-consul-ink truncate">{m.title}</span>
-                <span className={`cds-tag ${statusHue(m.status)} text-[10px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{m.status}]</span>
+                <span className={`cds-tag ${statusHue(m.status)} text-[12px] font-mono px-2 py-0.5 rounded border shrink-0`}>[{m.status}]</span>
               </div>
-              <div className="text-[11px] font-mono text-consul-secondary mt-1">
+              <div className="text-[12px] font-mono text-consul-secondary mt-1">
                 {m.scheduledAt ? new Date(m.scheduledAt).toLocaleString() : 'unscheduled'}
                 {m.attendees ? ` · ${m.attendees}` : ''}
               </div>
@@ -169,13 +169,13 @@ export default function MeetingsPage() {
                 </div>
               </div>
               <div>
-                <label className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">Agenda — prep</label>
+                <label className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">Agenda — prep</label>
                 <textarea value={agenda} onChange={e => setAgenda(e.target.value)} rows={4}
                   placeholder="What needs deciding? Who owns what follow-up?"
                   className={`${inputCls} resize-y mt-1`} />
               </div>
               <div>
-                <label className="text-[11px] font-mono text-consul-secondary uppercase tracking-wider">Notes — follow-up</label>
+                <label className="text-[12px] font-mono text-consul-secondary uppercase tracking-wider">Notes — follow-up</label>
                 <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={5}
                   placeholder="Decisions made, action items, owners…"
                   className={`${inputCls} resize-y mt-1`} />

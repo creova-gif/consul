@@ -68,7 +68,7 @@ export default function AiInsightsCard({
           <div>
             <div className="flex items-center justify-between text-xs text-consul-secondary">
               <span>{headlineMetricTitle}</span>
-              <button className="text-consul-secondary hover:text-consul-ink flex items-center gap-0.5 text-[11px]">
+              <button className="text-consul-secondary hover:text-consul-ink flex items-center gap-0.5 text-[12px]">
                 Audit <ArrowUpRight className="w-3 h-3" />
               </button>
             </div>
@@ -90,7 +90,7 @@ export default function AiInsightsCard({
             </div>
 
             {/* Segment Legend */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-consul-secondary">
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-[12px] text-consul-secondary">
               {segments.map((seg, idx) => (
                 <div key={idx} className="flex items-center gap-1.5">
                   <span className={`w-2 h-2 rounded-full ${seg.dotColor}`} />

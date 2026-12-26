@@ -72,11 +72,11 @@ export default function CovenantsPage() {
         <div className="consul-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
             <span>Customer Repeat Retention</span>
-            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
+            <span className="cds-tag text-[12px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">38.4%</span>
- <span className="cds-tag cds-tag--settled text-[11px] font-mono font-bold px-1.5 py-0.2 rounded border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-mono font-bold px-1.5 py-0.2 rounded border ">
               ● +2.7% vs prior 30d
             </span>
           </div>
@@ -85,11 +85,11 @@ export default function CovenantsPage() {
         <div className="consul-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
             <span>Verified Active Contracts</span>
-            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
+            <span className="cds-tag text-[12px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">1,842</span>
- <span className="cds-tag cds-tag--settled text-[11px] font-mono font-bold px-1.5 py-0.2 rounded border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-mono font-bold px-1.5 py-0.2 rounded border ">
               ● +4.1% vs prior 30d
             </span>
           </div>
@@ -98,11 +98,11 @@ export default function CovenantsPage() {
         <div className="consul-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
             <span>Average Contract Value (ACV)</span>
-            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
+            <span className="cds-tag text-[12px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted">[DEMO DATA]</span>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-black font-mono text-consul-ink">$154.60</span>
-            <span className="text-[11px] font-mono text-consul-secondary font-bold bg-consul-panel px-1.5 py-0.2 rounded border border-consul-hairline">
+            <span className="text-[12px] font-mono text-consul-secondary font-bold bg-consul-panel px-1.5 py-0.2 rounded border border-consul-hairline">
               ● +1.3% vs prior 30d
             </span>
           </div>
@@ -153,45 +153,45 @@ export default function CovenantsPage() {
       {/* Capital Efficiency Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[12px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Burn Multiple</span>
             <span className="text-consul-secondary font-bold">TOP TIER</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">1.33x</div>
-          <p className="text-[11px] text-consul-secondary mt-1">
+          <p className="text-[12px] text-consul-secondary mt-1">
             Bessemer standard: Generates $1 ARR for every $1.33 net cash burned.
           </p>
         </div>
 
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[12px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>SaaS Magic Number</span>
             <span className="text-consul-secondary font-bold">HEALTHY</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">1.15</div>
-          <p className="text-[11px] text-consul-secondary mt-1">
+          <p className="text-[12px] text-consul-secondary mt-1">
             Sales efficiency: Every $1 in S&M generates $1.15 in annualized revenue.
           </p>
         </div>
 
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[12px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Quick Ratio</span>
             <span className="text-consul-secondary font-bold">EXCELLENT</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">4.2x</div>
-          <p className="text-[11px] text-consul-secondary mt-1">
+          <p className="text-[12px] text-consul-secondary mt-1">
             Expansion & new ARR outpaces churn and contraction by 4.2 to 1.
           </p>
         </div>
 
         <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline">
-          <div className="text-[10px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
+          <div className="text-[12px] text-consul-secondary font-mono uppercase tracking-wider font-semibold flex items-center justify-between">
             <span>Cash Conversion</span>
             <span className="text-consul-secondary font-bold">STRONG PMF</span>
           </div>
           <div className="text-2xl font-black text-consul-ink mt-1">0.75x</div>
-          <p className="text-[11px] text-consul-secondary mt-1">
+          <p className="text-[12px] text-consul-secondary mt-1">
             Reciprocal efficiency score indicating high capital discipline.
           </p>
         </div>
@@ -242,10 +242,10 @@ export default function CovenantsPage() {
               <CheckCircle2 className="w-5 h-5 text-consul-settled-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-consul-ink">Capital Efficiency Burn Multiple &lt;= 2.0x</div>
-                <div className="text-[11px] text-consul-secondary">Current multiple is 1.33x — audited via Stripe and QuickBooks API.</div>
+                <div className="text-[12px] text-consul-secondary">Current multiple is 1.33x — audited via Stripe and QuickBooks API.</div>
               </div>
             </div>
- <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2.5 py-1 rounded-full border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-bold px-2.5 py-1 rounded-full border ">
               VERIFIED
             </span>
           </div>
@@ -255,10 +255,10 @@ export default function CovenantsPage() {
               <CheckCircle2 className="w-5 h-5 text-consul-settled-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-consul-ink">Minimum Cash Buffer &gt;= 3.0 Months Runway</div>
-                <div className="text-[11px] text-consul-secondary">Bank telemetry reports 6.0 months active runway ($24,000 cash).</div>
+                <div className="text-[12px] text-consul-secondary">Bank telemetry reports 6.0 months active runway ($24,000 cash).</div>
               </div>
             </div>
- <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2.5 py-1 rounded-full border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-bold px-2.5 py-1 rounded-full border ">
               VERIFIED
             </span>
           </div>
@@ -268,10 +268,10 @@ export default function CovenantsPage() {
               <CheckCircle2 className="w-5 h-5 text-consul-settled-text shrink-0" />
               <div>
                 <div className="text-xs font-bold text-consul-ink">Monthly Investor Updates Submitted On Time</div>
-                <div className="text-[11px] text-consul-secondary">P&L, runway, and SDG 8 metrics filed on the 1st of every month.</div>
+                <div className="text-[12px] text-consul-secondary">P&L, runway, and SDG 8 metrics filed on the 1st of every month.</div>
               </div>
             </div>
- <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2.5 py-1 rounded-full border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-bold px-2.5 py-1 rounded-full border ">
               VERIFIED
             </span>
           </div>
@@ -281,7 +281,7 @@ export default function CovenantsPage() {
         <div className="pt-2 flex items-center justify-between">
           <div className="text-xs text-consul-secondary">
             Authorization: <span className="text-consul-settled-text font-bold">100% Conditions Met</span> · Mobile Money Escrow Rails Active
-            <span className="cds-tag text-[10px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted ml-2">[DEMO DATA]</span>
+            <span className="cds-tag text-[12px] font-mono px-1.5 py-0.5 rounded border border-consul-hairline text-consul-muted ml-2">[DEMO DATA]</span>
           </div>
 
           <button
@@ -324,18 +324,18 @@ export default function CovenantsPage() {
           {covenants.map(cov => (
             <div key={cov.id} className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-consul-panel text-consul-secondary border border-consul-hairline">
+                <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-consul-panel text-consul-secondary border border-consul-hairline">
                   {cov.type}
                 </span>
- <span className="cds-tag cds-tag--settled text-[10px] font-bold px-2 py-0.5 rounded-full border ">
+ <span className="cds-tag cds-tag--settled text-[12px] font-bold px-2 py-0.5 rounded-full border ">
                   {cov.status}
                 </span>
               </div>
               <div className="text-xs font-bold text-consul-ink">{cov.name}</div>
-              <div className="text-[11px] text-consul-secondary">
+              <div className="text-[12px] text-consul-secondary">
                 <span className="text-consul-muted">Requirement: </span>{cov.threshold}
               </div>
-              <div className="text-[11px] text-consul-settled-text">
+              <div className="text-[12px] text-consul-settled-text">
                 <span className="text-consul-muted">Telemetry: </span>{cov.current}
               </div>
             </div>

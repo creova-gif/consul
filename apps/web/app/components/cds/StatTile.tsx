@@ -17,9 +17,9 @@ export default function StatTile({
   const hue = state && state !== 'neutral' && state !== 'simulated' ? `text-consul-${state}` : 'text-consul-secondary';
   return (
     <div className="bg-consul-panel border border-consul-hairline p-4 rounded-xl">
-      <div className={`text-[10px] font-mono font-semibold uppercase tracking-widest ${hue}`}>{label}</div>
+      <div className={`text-[12px] font-mono font-semibold uppercase tracking-widest ${hue}`}>{label}</div>
       <div className="text-2xl font-mono font-bold text-consul-ink mt-1">{value}</div>
-      {provenance && <div className="text-[10px] font-mono text-consul-muted mt-1">{provenance}</div>}
+      {provenance && <div className="text-[12px] font-mono text-consul-muted mt-1">{provenance}</div>}
     </div>
   );
 }

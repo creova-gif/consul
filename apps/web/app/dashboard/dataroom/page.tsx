@@ -168,7 +168,7 @@ export default function DataRoomPage() {
         {/* Top Control Bar */}
         <div className="bg-consul-void px-5 py-3 border-b border-consul-hairline flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-consul-raised text-consul-secondary border border-consul-hairline font-bold text-[10px]">
+            <span className="px-2 py-0.5 rounded-md bg-consul-raised text-consul-secondary border border-consul-hairline font-bold text-[12px]">
               SLIDE {currentSlide.slideNumber} / 10
             </span>
             <span className="text-consul-secondary font-medium">{currentSlide.tag}</span>
@@ -221,13 +221,13 @@ export default function DataRoomPage() {
 
               {/* Graphic Highlight Card */}
               <div className="md:col-span-4 bg-consul-panel/80 p-6 rounded-2xl border border-consul-hairline text-center flex flex-col justify-center shadow-inner">
-                <div className="text-[10px] font-mono uppercase font-bold text-consul-secondary tracking-wider mb-1">
+                <div className="text-[12px] font-mono uppercase font-bold text-consul-secondary tracking-wider mb-1">
                   Key Investment Metric
                 </div>
                 <div className="text-xl sm:text-2xl font-black text-consul-ink">
                   {currentSlide.keyMetricOrHighlight}
                 </div>
-                <div className="text-[11px] text-consul-muted mt-2">
+                <div className="text-[12px] text-consul-muted mt-2">
                   Verified via FounderOS Telemetry
                 </div>
               </div>
@@ -261,7 +261,7 @@ export default function DataRoomPage() {
             <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
               <FileCheck2 className="w-4 h-4 text-consul-secondary" /> Automated Due Diligence Room
             </h3>
-            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+            <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-bold border ${
               diligence.length > 0 && readyCount === diligence.length
                 ? 'bg-consul-settled/15 text-consul-settled-text border-consul-settled/40'
  : 'bg-consul-pending/15 text-consul-pending-text border-consul-pending/40'
@@ -271,7 +271,7 @@ export default function DataRoomPage() {
           </div>
 
           {mutError && (
- <div className="cds-tag cds-tag--rejected rounded-xl border px-3 py-2 text-[11px] font-mono">
+ <div className="cds-tag cds-tag--rejected rounded-xl border px-3 py-2 text-[12px] font-mono">
               {mutError}
             </div>
           )}
@@ -284,19 +284,19 @@ export default function DataRoomPage() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-consul-panel text-consul-secondary border border-consul-hairline">
+                    <span className="text-[12px] font-mono px-1.5 py-0.5 rounded bg-consul-panel text-consul-secondary border border-consul-hairline">
                       {item.category}
                     </span>
                     <span className="text-xs font-bold text-consul-ink">{item.title}</span>
                   </div>
-                  <p className="text-[11px] text-consul-secondary leading-relaxed">{item.detail}</p>
+                  <p className="text-[12px] text-consul-secondary leading-relaxed">{item.detail}</p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     onClick={() => toggleStatus(item)}
                     title="Toggle readiness — persists to the venture store"
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                    className={`px-2 py-0.5 rounded-full text-[12px] font-bold border transition ${
                       item.status === 'READY'
  ? ' hover:'
  : ' hover:'
@@ -315,7 +315,7 @@ export default function DataRoomPage() {
               </div>
             ))}
             {diligence.length === 0 && !loadError && (
-              <div className="text-[11px] text-consul-muted font-mono px-1">
+              <div className="text-[12px] text-consul-muted font-mono px-1">
                 No diligence items — add the first requirement below.
               </div>
             )}
@@ -327,19 +327,19 @@ export default function DataRoomPage() {
               onChange={e => setNewItem(n => ({ ...n, category: e.target.value }))}
               placeholder="CATEGORY"
               aria-label="New item category"
-              className="bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-[11px] font-mono text-consul-secondary placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline"
+              className="bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-[12px] font-mono text-consul-secondary placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline"
             />
             <input
               value={newItem.title}
               onChange={e => setNewItem(n => ({ ...n, title: e.target.value }))}
               placeholder="Requirement title"
               aria-label="New item title"
-              className="bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-[11px] text-consul-secondary placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline"
+              className="bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-[12px] text-consul-secondary placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline"
             />
             <button
               onClick={addItem}
               disabled={saving || !newItem.title.trim()}
-              className="px-2.5 py-1.5 rounded-lg bg-consul-raised text-consul-ink border border-consul-hairline text-[11px] font-bold hover:bg-consul-raised transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-lg bg-consul-raised text-consul-ink border border-consul-hairline text-[12px] font-bold hover:bg-consul-raised transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               Add
@@ -349,7 +349,7 @@ export default function DataRoomPage() {
               onChange={e => setNewItem(n => ({ ...n, detail: e.target.value }))}
               placeholder="Detail / evidence expected (optional)"
               aria-label="New item detail"
-              className="sm:col-span-3 bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-[11px] text-consul-secondary placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline"
+              className="sm:col-span-3 bg-consul-void border border-consul-hairline rounded-lg px-2 py-1.5 text-[12px] text-consul-secondary placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline"
             />
           </div>
         </div>
@@ -394,11 +394,11 @@ export default function DataRoomPage() {
 
           <div className="pt-4 border-t border-consul-hairline grid grid-cols-2 gap-3 text-center">
             <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
-              <div className="text-[10px] text-consul-secondary">Post-Raise Runway</div>
+              <div className="text-[12px] text-consul-secondary">Post-Raise Runway</div>
               <div className="text-lg font-black text-consul-ink mt-0.5">18 Months</div>
             </div>
             <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
-              <div className="text-[10px] text-consul-secondary">Breakeven Target</div>
+              <div className="text-[12px] text-consul-secondary">Breakeven Target</div>
               <div className="text-lg font-black text-consul-ink mt-0.5">Month 14</div>
             </div>
           </div>

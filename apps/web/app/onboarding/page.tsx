@@ -60,7 +60,7 @@ export default function OnboardingPage() {
         {status && (
           <div className="text-right">
             <div className="font-mono text-2xl text-consul-ink">{status.progress}%</div>
-            <div className="text-[10px] font-mono text-consul-secondary uppercase">complete</div>
+            <div className="text-[12px] font-mono text-consul-secondary uppercase">complete</div>
           </div>
         )}
       </div>
@@ -71,8 +71,8 @@ export default function OnboardingPage() {
         </div>
       )}
 
-      {error && <div className="cds-tag cds-tag--rejected text-[11px] border rounded-lg px-3 py-2">{error}</div>}
-      {seeded && <div className="cds-tag cds-tag--settled text-[11px] border rounded-lg px-3 py-2">[SAMPLE] Company seeded — all items tagged [SAMPLE] for easy cleanup.</div>}
+      {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
+      {seeded && <div className="cds-tag cds-tag--settled text-[12px] border rounded-lg px-3 py-2">[SAMPLE] Company seeded — all items tagged [SAMPLE] for easy cleanup.</div>}
 
       <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
@@ -92,13 +92,13 @@ export default function OnboardingPage() {
                   : <Circle className="w-4 h-4 text-consul-muted shrink-0" />}
                 <span className={`text-sm flex-1 ${c.done ? 'text-consul-secondary line-through' : 'text-consul-ink'}`}>{c.label}</span>
                 {!c.done && link && (
-                  <Link href={link.href} className="text-[11px] font-mono text-consul-attested-text hover:underline">{link.label} →</Link>
+                  <Link href={link.href} className="text-[12px] font-mono text-consul-attested-text hover:underline">{link.label} →</Link>
                 )}
               </div>
             );
           })}
         </div>
-        <p className="text-[10px] font-mono text-consul-muted mt-4">
+        <p className="text-[12px] font-mono text-consul-muted mt-4">
           Sample seed creates a tagged [SAMPLE] B2B SaaS company — goals, risks, docs, research, financial plan — so every module has content on first login.
         </p>
       </div>

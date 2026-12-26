@@ -257,6 +257,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Avoid orphaned single words on the last line of paragraphs */
+p {
+  text-wrap: pretty;
+}
+
 /* Display role — Paper board 03: Space Grotesk 700, -0.02em tracking, never italic */
 h1, .font-display {
   font-family: var(--font-cds-display);
@@ -276,6 +281,13 @@ h1, .font-display {
 .consul-card-hover:hover {
   border-color: var(--consul-muted);
   transform: translateY(-1px);
+}
+
+/* Placeholder contrast — #6B6459 on paper clears WCAG 4.5:1 */
+input::placeholder,
+textarea::placeholder {
+  color: var(--consul-muted);
+  opacity: 1;
 }
 
 /* Interactive Canvas Dot-Grid Background */
@@ -338,7 +350,7 @@ h1, .font-display {
   align-items: center;
   gap: 0.25rem;
   font-family: var(--font-cds-data);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
