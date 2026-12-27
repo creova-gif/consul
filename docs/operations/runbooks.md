@@ -80,3 +80,20 @@ Local webhook dev: `stripe listen --forward-to localhost:8080/api/v1/webhooks/st
 ## 6. User data rights (B36 shipped)
 
 `GET /api/v1/account/export` returns the user's data as JSON; `DELETE /api/v1/account` deletes the account (refuses while the user is the last OWNER of any org).
+
+## 7. Always-on local deployment (consul.creova.one)
+
+Production build served from the founder's Mac via launchd + Cloudflare Tunnel (2026-12-27):
+
+| Service | launchd label | Command | Port |
+|---|---|---|---|
+| API | `com.consul.api` | `node apps/api/dist/index.js` (cwd `apps/api`, env from `apps/api/.env`) | 8080 |
+| Web | `com.consul.web` | `node .next/standalone/apps/web/server.js` (cwd `apps/web`) | 3000 |
+| Tunnel | `com.consul.tunnel` | `cloudflared tunnel --config ~/.cloudflared/consul.yml run consul` | — |
+
+- Public URLs: `https://consul.creova.one` (web), `https://consul-api.creova.one` (API). DNS CNAMEs on `creova.one` route to tunnel `7433b0f7-59f5-470d-865f-5c551b53ad22`.
+- Web build requires `NEXT_PUBLIC_API_URL=https://consul-api.creova.one` at **build time** (inlined into client bundles); after `next build`, copy `.next/static` + `public` into `.next/standalone/apps/web/` and add `{"type":"commonjs"}` package.json there (mirrors `apps/web/Dockerfile`).
+- API runs `NODE_ENV=production` → `CONSUL_API_KEY` mandatory; sessions satisfy `requireApiKey`, anonymous gets 401.
+- Logs: `~/Library/Logs/consul/{api,web,tunnel}.{log,err.log}`.
+- Manage: `launchctl kickstart -k gui/$(id -u)/com.consul.<svc>`; unload: `launchctl bootout gui/$(id -u)/com.consul.<svc>`.
+- Caveats: requires the Mac awake + logged in; SQLite lives in `data/consul.db` (gitignored, single file — back it up off-box). Stripe webhooks still need either `stripe listen --forward-to localhost:8080/...` or a dashboard endpoint at `https://consul-api.creova.one/api/v1/webhooks/stripe`.
