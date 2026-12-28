@@ -3,35 +3,18 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  Rocket,
   BrainCircuit,
   UserCheck,
   ShieldAlert,
-  PieChart,
   Layers,
   ArrowRight,
   Sparkles,
-  Flame,
-  CheckCircle2,
   Terminal,
-  Code2,
-  Clock,
-  DollarSign,
-  Search,
-  ExternalLink,
-  ChevronRight,
-  TrendingDown,
-  Zap,
-  Scale,
-  BarChart3,
   RefreshCw,
   GitCommit,
-  Check,
-  Key
+  Check
 } from 'lucide-react';
 import NodeGraphCanvas from './components/NodeGraphCanvas';
-import OverviewDonutCard from './components/OverviewDonutCard';
-import MetricSparklineTile from './components/MetricSparklineTile';
 import Button from './components/cds/Button';
 
 export default function ConsulHomePage() {
@@ -114,37 +97,17 @@ export default function ConsulHomePage() {
 
   return (
     <div className="space-y-16 py-4">
-      {/* Top Banner: Garry Tan "Own Your Intelligence" Thesis */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-consul-panel border border-consul-hairline text-xs">
-        <div className="flex items-center gap-2 text-consul-secondary">
-          <Sparkles className="w-4 h-4 text-consul-secondary shrink-0" />
-          <span>
-            <strong>Garry Tan's YC Keynote Thesis:</strong> &ldquo;Own Your Intelligence&rdquo; — A Workforce Made of Markdown in Git.
-          </span>
-        </div>
-        <Link
-          href="/dashboard/workforce"
-          className="text-consul-secondary hover:text-consul-ink font-semibold flex items-center gap-1 transition"
-        >
-          <span>Inspect Markdown Roles</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      {/* Hero Section */}
+      {/* Hero Section — Paper kit board 07: eyebrow / display / proof / action CTAs */}
       <section className="space-y-6 max-w-4xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-consul-panel border border-consul-hairline text-consul-secondary text-xs font-mono font-medium">
-          <span className="w-2 h-2 rounded-full bg-consul-secondary" />
-          <span>v1.0.0 Sovereign Operating System · Offline Deterministic Core</span>
+        <div className="text-[11px] font-mono tracking-[0.14em] uppercase text-consul-attested">
+          Self-hosted · SQLite · Your keys
         </div>
 
-        <h1 className="text-4xl sm:text-6xl font-black text-consul-ink leading-[1.1]">
+        <h1 className="text-5xl sm:text-[56px] font-display font-bold text-consul-ink leading-[1.02] tracking-[-0.02em]">
           {activeMode === 'FOUNDER' ? (
             <>
-              Run a 15-Person Startup <br className="hidden sm:inline" />
-              <span className="text-consul-secondary">
-                As a Company of One.
-              </span>
+              Own your <br className="hidden sm:inline" />
+              intelligence.
             </>
           ) : (
             <>
@@ -158,11 +121,54 @@ export default function ConsulHomePage() {
 
         <p className="text-consul-secondary text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
           {activeMode === 'FOUNDER'
-            ? 'Consul pairs solo founders with an Agentic Co-Founder and a Workforce Made of Markdown in git. Zero rented SaaS silos. Built-in runway shock defense, Delaware flips, and milestone escrow.'
+            ? 'A sovereign operating system for solo founders. A markdown workforce, a dual-signature vault, and a decision ledger that cites its own evidence — running on your machine, not someone\u2019s roadmap.'
             : 'Automate accelerator batch operations: 100-point rubric application scoring, continuous cash runway alerts, FX devaluation stress-tests, and cryptographic dual-signature milestone disbursal.'}
         </p>
 
-        {/* Mode Switcher */}
+        {/* Primary Action Buttons — action, not promise (kit board 07) */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {activeMode === 'FOUNDER' ? (
+            <>
+              <Button variant="primary" size="lg"
+                href="/dashboard/cofounder"
+                
+              >
+                Run the ledger
+              </Button>
+              <a
+                href="https://github.com/creova-gif/consul"
+                target="_blank"
+                rel="noreferrer"
+                className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
+              >
+                Read the source
+              </a>
+            </>
+          ) : (
+            <>
+              <Button variant="primary" size="lg"
+                href="/dashboard/applications"
+                
+              >
+                Admissions & Scoring
+              </Button>
+              <Link
+                href="/dashboard/portfolio"
+                className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
+              >
+                Cohort Runway Analytics
+              </Link>
+              <Link
+                href="/dashboard/vault"
+                className="px-5 py-3 rounded-xl bg-consul-panel/60 hover:bg-consul-raised/80 border border-consul-hairline text-consul-secondary hover:text-consul-ink text-sm font-semibold transition flex items-center gap-1.5"
+              >
+                Dual-Sig Vault
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Audience switch — founder vs cohort operator */}
         <div className="inline-flex p-1 rounded-xl bg-consul-panel border border-consul-hairline text-xs font-semibold">
           <button
             onClick={() => setActiveMode('FOUNDER')}
@@ -186,128 +192,29 @@ export default function ConsulHomePage() {
           </button>
         </div>
 
-        {/* Primary Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          {activeMode === 'FOUNDER' ? (
-            <>
-              <Button variant="primary" size="lg"
-                href="/dashboard/cofounder"
-                
-              >
-                <UserCheck className="w-4 h-4" /> Enter Co-Founder Office
-              </Button>
-              <Link
-                href="/dashboard/workforce"
-                className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
-              >
-                <BrainCircuit className="w-4 h-4 text-consul-secondary" /> Inspect Markdown Workforce
-              </Link>
-              <Link
-                href="/dashboard/integrations"
-                className="px-5 py-3 rounded-xl bg-consul-panel/60 hover:bg-consul-raised/80 border border-consul-hairline text-consul-secondary hover:text-consul-ink text-sm font-semibold transition flex items-center gap-1.5"
-              >
-                <Layers className="w-4 h-4" /> Rails Hub
-              </Link>
-            </>
-          ) : (
-            <>
-              <Button variant="primary" size="lg"
-                href="/dashboard/applications"
-                
-              >
-                <Layers className="w-4 h-4" /> Admissions & Scoring
-              </Button>
-              <Link
-                href="/dashboard/portfolio"
-                className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
-              >
-                <BrainCircuit className="w-4 h-4 text-consul-secondary" /> Cohort Runway Analytics
-              </Link>
-              <Link
-                href="/dashboard/vault"
-                className="px-5 py-3 rounded-xl bg-consul-panel/60 hover:bg-consul-raised/80 border border-consul-hairline text-consul-secondary hover:text-consul-ink text-sm font-semibold transition flex items-center gap-1.5"
-              >
-                <Key className="w-4 h-4" /> Dual-Sig Vault
-              </Link>
-            </>
-          )}
-        </div>
-
         {/* Keyboard shortcut hint */}
         <div className="text-xs text-consul-muted font-mono">
           Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">⌘K</kbd> anywhere to open the Universal Command Palette
         </div>
       </section>
 
-      {/* Sovereign Executive Intelligence Row (Matching Al Raihan & Efferd Samples 1 & 4) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Illustrative marketing metrics — disclosed as demo data, never telemetry */}
-        <div className="lg:col-span-12 flex justify-end">
-          <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted">[DEMO DATA]</span>
+      {/* Proof strip — kit board 07: mono figures, Instrument labels, mechanism not metrics */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-5xl mx-auto">
+        <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4 flex flex-col gap-1">
+          <span className="font-mono text-sm text-consul-ink">2 OF 2</span>
+          <span className="text-xs text-consul-secondary">signatures to settle a consequential action</span>
         </div>
-        {/* Donut Progress Ring (5 cols) */}
-        <div className="lg:col-span-5">
-          <OverviewDonutCard
-            title="Sovereign Capital & Retention"
-            totalPercent="+27.4%"
-            totalLabel="Capital Efficiency"
-            breakdown={[
-              { label: 'ARR Expansion', percentage: 48, delta: '+12.5%', color: 'var(--consul-ink)', dotBg: 'bg-consul-ink' },
-              { label: 'Founder Equity', percentage: 32, delta: '+3.4%', color: 'var(--consul-muted)', dotBg: 'bg-consul-muted' },
-              { label: 'Unused Runway', percentage: 20, delta: '+6.2%', color: 'var(--consul-hairline)', dotBg: 'bg-consul-hairline' },
-            ]}
-          />
+        <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4 flex flex-col gap-1">
+          <span className="font-mono text-sm text-consul-ink">0</span>
+          <span className="text-xs text-consul-secondary">plaintext provider keys stored — AES-256-GCM at rest</span>
         </div>
-
-        {/* 2x Metric Sparkline Tiles & Today's Cadence Card (7 cols) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <MetricSparklineTile
-            icon={<BarChart3 className="w-5 h-5" />}
-            label="Net Monthly Burn Reduction"
-            value="-$48,000 / mo"
-            subtitle="Inspectable Markdown Workforce"
-            theme="emerald"
-          />
-          <MetricSparklineTile
-            icon={<Scale className="w-5 h-5" />}
-            label="Cap Table Dilution Shield"
-            value="100% Uncapped SAFE"
-            subtitle="Zero MFN / Subordination risk"
-            theme="gold"
-          />
-
-          {/* Today's Cadence Squircle Card (Sample 1 Purple Card) */}
-          <div className="sm:col-span-2 consul-card rounded-2xl p-5 border border-consul-agent/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-consul-panel border border-consul-hairline flex items-center justify-center text-consul-ink shrink-0">
-                <Zap className="w-5 h-5 text-consul-agent" />
-              </div>
-              <div>
-                <div className="text-xs uppercase font-mono font-bold text-consul-agent tracking-wider">
-                  Today's Execution Cadence
-                </div>
-                <div className="text-base font-extrabold text-consul-ink mt-0.5">
-                  1,250 Orchestrated Tasks / Week
-                </div>
-                <div className="text-[12px] text-consul-secondary flex items-center gap-3 mt-1">
-                  <span>● 2 Discovery Calls</span>
-                  <span>● 83(b) Postmarked</span>
-                  <span>● AfCFTA Sandbox Active</span>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/dashboard/cofounder"
-              className="text-consul-agent font-semibold text-xs shrink-0"
-            >
-              Open Office →
-            </Link>
-          </div>
+        <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4 flex flex-col gap-1">
+          <span className="font-mono text-sm text-consul-ink">5</span>
+          <span className="text-xs text-consul-secondary">model providers via bring-your-own-key — no platform meter</span>
         </div>
       </section>
 
-      {/* Interactive Terminal Sandbox: Evil Martians High-Density Pattern */}
+      {/* Interactive Terminal Sandbox — labeled simulation, real DAG resolver path */}
       <section className="bg-consul-panel/90 border border-consul-hairline rounded-2xl p-6 shadow-2xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-consul-hairline pb-4">
           <div className="flex items-center gap-2">
@@ -412,7 +319,7 @@ export default function ConsulHomePage() {
           </div>
         </div>
 
-        {/* Generated DAG Task List & Visual Canvas (Samples 2 & 3) */}
+        {/* Generated DAG Task List & Visual Canvas */}
         <div className="space-y-3 pt-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="text-xs font-bold font-mono uppercase tracking-wider text-consul-secondary">
@@ -427,7 +334,7 @@ export default function ConsulHomePage() {
                     : 'text-consul-secondary hover:text-consul-ink'
                 }`}
               >
-                ● Interactive Canvas (Samples 2 & 3)
+                Interactive Canvas
               </button>
               <button
                 onClick={() => setDagViewMode('CARDS')}
@@ -522,24 +429,24 @@ export default function ConsulHomePage() {
         </div>
       </section>
 
-      {/* Production Rails Section */}
+      {/* Open integrations — only rails that actually exist today */}
       <section className="bg-consul-panel border border-consul-hairline rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-consul-secondary text-xs font-bold font-mono uppercase tracking-wider">
-            <Layers className="w-4 h-4" /> Real-World Banking & Messenger Rails
+            <Layers className="w-4 h-4" /> Open integrations
           </div>
           <h3 className="text-xl font-bold text-consul-ink">
-            Pre-Wired for Mercury, Safaricom M-Pesa, Linear, and Telegram
+            Stripe billing sync, WhatsApp webhook, and BYOK model providers
           </h3>
           <p className="text-xs text-consul-secondary max-w-xl">
-            Zero mock dependencies required. Connect real banking APIs, disburse living wage milestone stipends directly to mobile phones, and receive morning audio standups on Telegram.
+            Consul is open source. Connectors live in <code className="font-mono">apps/api/src/integrations/</code> — community contributions welcome.
           </p>
         </div>
         <Button variant="primary" size="lg"
           href="/dashboard/integrations"
           
         >
-          <span>Explore 11 Pre-Wired Rails</span>
+          <span>View integrations</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Button>
       </section>
