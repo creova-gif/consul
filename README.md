@@ -1,5 +1,7 @@
 # Consul 🏛️
 
+> **License:** MIT — fully open source. Bring your own LLM keys; Consul never requires a paid plan to run.
+
 > **The Sovereign Operating System, Workforce Made of Markdown, and Agentic Co-Founder for Companies of One and Venture Cohorts.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

@@ -1,4 +1,4 @@
-export type AIProviderType = 'nvidia' | 'gemini' | 'claude' | 'simulation';
+export type AIProviderType = 'nvidia' | 'gemini' | 'claude' | 'openai' | 'ollama' | 'simulation';
 
 export interface AIMessage {
   role: 'system' | 'user' | 'assistant';

@@ -49,6 +49,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     return Math.max(0, 30 - daysSince);
   }, [stockIssuanceDate]);
 
+  const [activeProvider, setActiveProvider] = useState<string>('simulation');
   const [keyStatus, setKeyStatus] = useState<Record<string, { configured: boolean; masked?: string }>>({
     anthropic: { configured: false },
     openai: { configured: false },
@@ -71,6 +72,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         .then(res => res.json())
         .then(data => {
           if (data.status) setKeyStatus(data.status);
+          if (data.activeProvider) setActiveProvider(data.activeProvider);
         })
         .catch(() => {});
 
@@ -179,7 +181,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 <div className="space-y-1">
                   <div className="font-bold text-consul-ink">Zero-SaaS Leak Guarantee</div>
                   <p className="text-[12px] text-consul-secondary leading-relaxed">
-                    By default, Consul runs 100% offline via local deterministic simulation. You can optionally plug in your own API keys. Keys are stored locally and never sent to third-party tracking services.
+                    Consul runs on your own LLM keys — bring an Anthropic, OpenAI, Gemini, NVIDIA NIM, or local Ollama key and every agent uses it. Keys are encrypted at rest and scoped to your workspace; with no key configured, Consul falls back to offline simulation. Active provider:{' '}
+                    <span className="font-mono text-consul-ink">{activeProvider}</span>
                   </p>
                 </div>
               </div>

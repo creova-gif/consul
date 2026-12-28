@@ -5,10 +5,11 @@ import { providerEgressFetch } from '../runtime/egress.js';
 export class AIProviderService {
   private defaultProvider: AIProviderType;
   private runtimeKeys: Record<string, string> = {};
+  private orgRuntimeKeys: Record<string, string> = {};
 
   constructor() {
     const configured = (process.env.AI_PROVIDER || 'simulation').toLowerCase() as AIProviderType;
-    this.defaultProvider = ['nvidia', 'gemini', 'claude', 'simulation'].includes(configured)
+    this.defaultProvider = ['nvidia', 'gemini', 'claude', 'openai', 'ollama', 'simulation'].includes(configured)
       ? configured
       : 'simulation';
     this.loadPersistedKeys();
@@ -20,24 +21,90 @@ export class AIProviderService {
       const key = consulDb.getByokKey(provider);
       if (key) this.runtimeKeys[provider] = key;
     }
+    for (const k of consulDb.listOrgByokKeys()) {
+      this.orgRuntimeKeys[`${k.orgId}:${k.provider}`] = k.apiKey;
+    }
   }
 
-  setRuntimeKey(provider: string, apiKey: string) {
-    this.runtimeKeys[provider.toLowerCase()] = apiKey;
-    consulDb.setByokKey(provider.toLowerCase(), apiKey);
-    consulDb.appendAuditEvent('byok.set', { provider: provider.toLowerCase() });
-  }
-
-  removeRuntimeKey(provider: string) {
+  setRuntimeKey(provider: string, apiKey: string, orgId?: string) {
     const p = provider.toLowerCase();
-    delete this.runtimeKeys[p];
-    const removed = consulDb.removeByokKey(p);
-    consulDb.appendAuditEvent('byok.remove', { provider: p, removed });
+    if (orgId) {
+      this.orgRuntimeKeys[`${orgId}:${p}`] = apiKey;
+      consulDb.setOrgByokKey(orgId, p, apiKey);
+    } else {
+      this.runtimeKeys[p] = apiKey;
+      consulDb.setByokKey(p, apiKey);
+    }
+    consulDb.appendAuditEvent('byok.set', { provider: p, orgId: orgId ?? null });
+  }
+
+  removeRuntimeKey(provider: string, orgId?: string) {
+    const p = provider.toLowerCase();
+    let removed: boolean;
+    if (orgId) {
+      delete this.orgRuntimeKeys[`${orgId}:${p}`];
+      removed = consulDb.removeOrgByokKey(orgId, p);
+    } else {
+      delete this.runtimeKeys[p];
+      removed = consulDb.removeByokKey(p);
+    }
+    consulDb.appendAuditEvent('byok.remove', { provider: p, orgId: orgId ?? null, removed });
     return removed;
   }
 
-  getByokStatus() {
-    return consulDb.getByokStatus();
+  getByokStatus(orgId?: string) {
+    return orgId ? consulDb.getOrgByokStatus(orgId) : consulDb.getByokStatus();
+  }
+
+  /** Which provider would actually serve completions for this org right now. */
+  activeProviderFor(orgId: string): AIProviderType {
+    return this.resolveProvider(this.defaultProvider, orgId);
+  }
+
+  /** Org key → global/instance key → env var, per provider (claude/anthropic aliased). */
+  private keyFor(orgId: string, provider: string): string | undefined {
+    const aliases = provider === 'claude' ? ['claude', 'anthropic'] : [provider];
+    for (const p of aliases) {
+      const org = this.orgRuntimeKeys[`${orgId}:${p}`];
+      if (org) return org;
+    }
+    for (const p of aliases) {
+      const global = this.runtimeKeys[p];
+      if (global) return global;
+    }
+    return undefined;
+  }
+
+  private envKeyFor(provider: string): string | undefined {
+    switch (provider) {
+      case 'nvidia': return process.env.NVIDIA_API_KEY;
+      case 'gemini': return process.env.GEMINI_API_KEY;
+      case 'claude': case 'anthropic': return process.env.ANTHROPIC_API_KEY;
+      case 'openai': return process.env.OPENAI_API_KEY;
+      case 'ollama': return process.env.OLLAMA_API_KEY;
+      default: return undefined;
+    }
+  }
+
+  private providerUsable(provider: AIProviderType, orgId: string): boolean {
+    if (provider === 'ollama') {
+      // Ollama is keyless — "configured" means a base URL was supplied or the default is assumed reachable.
+      return !!(this.keyFor(orgId, 'ollama') || process.env.OLLAMA_BASE_URL || process.env.OLLAMA_API_KEY);
+    }
+    return !!(this.keyFor(orgId, provider) || this.envKeyFor(provider));
+  }
+
+  /**
+   * Effective provider for a completion: an explicitly requested provider wins
+   * when usable; otherwise the first configured BYOK/env provider is picked so
+   * per-org keys actually activate agents; 'simulation' remains the floor.
+   */
+  private resolveProvider(requested: AIProviderType | undefined, orgId: string): AIProviderType {
+    if (requested && requested !== 'simulation' && this.providerUsable(requested, orgId)) return requested;
+    for (const p of ['claude', 'openai', 'gemini', 'nvidia', 'ollama'] as AIProviderType[]) {
+      if (this.providerUsable(p, orgId)) return p;
+    }
+    return 'simulation';
   }
 
   getTokenTelemetry() {
@@ -45,9 +112,9 @@ export class AIProviderService {
   }
 
   async complete(messages: AIMessage[], options: AICompletionOptions = {}): Promise<AICompletionResult> {
+    const orgId = options.orgId || 'local';
     // Per-agent budget + token clamp (B30)
     if (options.agentKey) {
-      const orgId = options.orgId || 'local';
       const cfg = consulDb.getAgentConfig(options.agentKey, orgId);
       // Permission matrix (B40): permissions.llm === false denies all model calls.
       if (cfg?.permissions && cfg.permissions.llm === false) {
@@ -63,22 +130,31 @@ export class AIProviderService {
         options = { ...options, maxTokens: Math.min(options.maxTokens ?? cfg.maxTokensPerRun, cfg.maxTokensPerRun) };
       }
     }
-    const provider = options.provider || this.defaultProvider;
+    const requestedProvider = options.provider || this.defaultProvider;
+    const provider = this.resolveProvider(requestedProvider, orgId);
+    // Model names are provider-specific — drop a pinned model when we rerouted to a different provider.
+    const callOptions = provider !== requestedProvider ? { ...options, model: undefined } : options;
     let result: AICompletionResult;
 
     switch (provider) {
       case 'nvidia':
-        result = await this.callNvidiaNIM(messages, options);
+        result = await this.callNvidiaNIM(messages, callOptions);
         break;
       case 'gemini':
-        result = await this.callGemini(messages, options);
+        result = await this.callGemini(messages, callOptions);
         break;
       case 'claude':
-        result = await this.callClaude(messages, options);
+        result = await this.callClaude(messages, callOptions);
+        break;
+      case 'openai':
+        result = await this.callOpenAI(messages, callOptions);
+        break;
+      case 'ollama':
+        result = await this.callOllama(messages, callOptions);
         break;
       case 'simulation':
       default:
-        result = await this.callSimulation(messages, options);
+        result = await this.callSimulation(messages, callOptions);
         break;
     }
 
@@ -88,6 +164,7 @@ export class AIProviderService {
     if (result.provider === 'claude') costPerToken = 0.000003;
     else if (result.provider === 'gemini') costPerToken = 0.000001;
     else if (result.provider === 'nvidia') costPerToken = 0.000002;
+    else if (result.provider === 'openai') costPerToken = 0.000002;
     const costUSD = tokens * costPerToken;
 
     consulDb.logTokenSpend({
@@ -103,7 +180,7 @@ export class AIProviderService {
   }
 
   private async callNvidiaNIM(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = this.runtimeKeys['nvidia'] || process.env.NVIDIA_API_KEY;
+    const apiKey = this.keyFor(options.orgId || 'local', 'nvidia') || process.env.NVIDIA_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] NVIDIA_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });
@@ -142,7 +219,7 @@ export class AIProviderService {
   }
 
   private async callGemini(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = this.runtimeKeys['gemini'] || process.env.GEMINI_API_KEY;
+    const apiKey = this.keyFor(options.orgId || 'local', 'gemini') || process.env.GEMINI_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] GEMINI_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });
@@ -188,7 +265,7 @@ export class AIProviderService {
   }
 
   private async callClaude(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = this.runtimeKeys['claude'] || this.runtimeKeys['anthropic'] || process.env.ANTHROPIC_API_KEY;
+    const apiKey = this.keyFor(options.orgId || 'local', 'claude') || process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] ANTHROPIC_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });
@@ -228,6 +305,82 @@ export class AIProviderService {
       provider: 'claude',
       model,
       tokensUsed: (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0),
+    };
+  }
+
+  private async callOpenAI(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
+    const orgId = options.orgId || 'local';
+    const apiKey = this.keyFor(orgId, 'openai') || process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      console.warn('[AIProvider] OPENAI_API_KEY not set. Falling back to simulation mode.');
+      return this.callSimulation(messages, { ...options, provider: 'simulation' });
+    }
+
+    const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
+    const model = options.model || process.env.OPENAI_MODEL || 'gpt-4o-mini';
+
+    const response = await providerEgressFetch()(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages: messages.map(m => ({ role: m.role, content: m.content })),
+        temperature: options.temperature ?? 0.2,
+        max_tokens: options.maxTokens ?? 2048,
+        response_format: options.responseFormat === 'json' ? { type: 'json_object' } : undefined,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`OpenAI API error (${response.status}): ${errorText}`);
+    }
+
+    const data: any = await response.json();
+    return {
+      text: data.choices?.[0]?.message?.content || '',
+      provider: 'openai',
+      model,
+      tokensUsed: data.usage?.total_tokens,
+    };
+  }
+
+  private async callOllama(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
+    const orgId = options.orgId || 'local';
+    const stored = this.keyFor(orgId, 'ollama');
+    // The "key" field for Ollama stores a base URL (e.g. http://localhost:11434).
+    const baseUrl = (stored && stored.startsWith('http') ? stored : process.env.OLLAMA_BASE_URL || 'http://localhost:11434').replace(/\/$/, '');
+    const model = options.model || process.env.OLLAMA_MODEL || 'llama3.1';
+
+    const response = await providerEgressFetch()(`${baseUrl}/v1/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(process.env.OLLAMA_API_KEY ? { Authorization: `Bearer ${process.env.OLLAMA_API_KEY}` } : {}),
+      },
+      body: JSON.stringify({
+        model,
+        messages: messages.map(m => ({ role: m.role, content: m.content })),
+        temperature: options.temperature ?? 0.2,
+        max_tokens: options.maxTokens ?? 2048,
+        stream: false,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Ollama API error (${response.status}): ${errorText}`);
+    }
+
+    const data: any = await response.json();
+    return {
+      text: data.choices?.[0]?.message?.content || '',
+      provider: 'ollama',
+      model,
+      tokensUsed: data.usage?.total_tokens ?? (((data.prompt_eval_count ?? 0) + (data.eval_count ?? 0)) || undefined),
     };
   }
 

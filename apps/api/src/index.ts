@@ -1512,9 +1512,33 @@ app.get('/api/v1/webhooks/events', (_req: Request, res: Response) => {
 });
 
 // BYOK (Bring Your Own Key) & Token Spend Observability
-app.get('/api/v1/orchestrator/byok', (_req: Request, res: Response) => {
+// Keys are org-scoped: a user manages keys for their own org; service principals may target any org.
+function byokOrgScope(req: Request, res: Response, body?: any): string | null {
+  const p = res.locals.principal as Principal | undefined;
+  if (!p || p.kind === 'anonymous') {
+    res.status(401).json({ error: 'Authentication required' });
+    return null;
+  }
+  const requested = body?.orgId ?? req.query.orgId;
+  if (p.kind === 'service') return String(requested || 'local');
+  const own = p.orgId || 'local';
+  const orgId = String(requested || own);
+  if (orgId !== own && !orgRoleOf(p, orgId)) {
+    res.status(403).json({ error: 'Not a member of this org' });
+    return null;
+  }
+  return orgId;
+}
+
+app.get('/api/v1/orchestrator/byok', (req: Request, res: Response) => {
   try {
-    res.json({ status: aiProviderService.getByokStatus() });
+    const orgId = byokOrgScope(req, res);
+    if (!orgId) return;
+    res.json({
+      status: aiProviderService.getByokStatus(orgId),
+      activeProvider: aiProviderService.activeProviderFor(orgId),
+      orgId,
+    });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1522,12 +1546,14 @@ app.get('/api/v1/orchestrator/byok', (_req: Request, res: Response) => {
 
 app.post('/api/v1/orchestrator/byok', (req: Request, res: Response) => {
   try {
+    const orgId = byokOrgScope(req, res, req.body);
+    if (!orgId) return;
     const { provider, apiKey } = req.body;
     if (!provider || !apiKey) {
       return res.status(400).json({ error: 'Missing provider or apiKey' });
     }
-    aiProviderService.setRuntimeKey(provider, apiKey);
-    res.json({ success: true, provider, status: aiProviderService.getByokStatus()[provider] });
+    aiProviderService.setRuntimeKey(provider, apiKey, orgId);
+    res.json({ success: true, provider, orgId, status: aiProviderService.getByokStatus(orgId)[provider] });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
@@ -1535,8 +1561,10 @@ app.post('/api/v1/orchestrator/byok', (req: Request, res: Response) => {
 
 app.delete('/api/v1/orchestrator/byok/:provider', (req: Request, res: Response) => {
   try {
-    const removed = aiProviderService.removeRuntimeKey(req.params.provider);
-    return res.json({ success: removed, provider: req.params.provider });
+    const orgId = byokOrgScope(req, res);
+    if (!orgId) return;
+    const removed = aiProviderService.removeRuntimeKey(req.params.provider, orgId);
+    return res.json({ success: removed, provider: req.params.provider, orgId });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

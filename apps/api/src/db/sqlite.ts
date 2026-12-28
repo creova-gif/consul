@@ -180,6 +180,7 @@ export class ConsulDatabase {
     benchmarkOptIns: Record<string, number>;
     benchmarkContributions: { org_id: string; period: string; metrics_json: string; created_at: string }[];
     byok: Record<string, { provider: string; masked: string; encrypted?: string; isActive: boolean }>;
+    orgByok: Record<string, { orgId: string; provider: string; masked: string; encrypted?: string; isActive: boolean }>;
     vault: Record<string, VaultActionRow>;
     runs: Map<string, RunRow>;
     runTasks: Map<string, RunTaskRow>;
@@ -227,6 +228,7 @@ export class ConsulDatabase {
     benchmarkOptIns: {} as Record<string, number>,
     benchmarkContributions: [] as { org_id: string; period: string; metrics_json: string; created_at: string }[],
     byok: {},
+    orgByok: {},
     vault: {},
     runs: new Map(),
     runTasks: new Map(),
@@ -353,6 +355,16 @@ export class ConsulDatabase {
           encrypted_key TEXT,
           is_active INTEGER NOT NULL,
           updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS org_byok_keys (
+          org_id TEXT NOT NULL,
+          provider TEXT NOT NULL,
+          masked_key TEXT NOT NULL,
+          encrypted_key TEXT,
+          is_active INTEGER NOT NULL,
+          updated_at TEXT NOT NULL,
+          PRIMARY KEY (org_id, provider)
         );
 
         CREATE TABLE IF NOT EXISTS vault_actions (
@@ -1728,6 +1740,95 @@ export class ConsulDatabase {
       }
     });
 
+    return status;
+  }
+
+  // --- Org-scoped BYOK (per-workspace LLM keys; byok_keys remains the instance/global store) ---
+
+  setOrgByokKey(orgId: string, provider: string, apiKey: string) {
+    const masked = apiKey.length > 8 ? `${apiKey.slice(0, 4)}••••••••${apiKey.slice(-4)}` : '••••••••';
+    const encrypted = encryptSecret(apiKey);
+    if (this.isNativeSqlite && this.db) {
+      this.db.prepare(`
+        INSERT OR REPLACE INTO org_byok_keys (org_id, provider, masked_key, encrypted_key, is_active, updated_at)
+        VALUES (?, ?, ?, ?, 1, ?)
+      `).run(orgId, provider, masked, encrypted, new Date().toISOString());
+    } else {
+      this.memoryFallbackStore.orgByok[`${orgId}:${provider}`] = { orgId, provider, masked, encrypted, isActive: true };
+    }
+  }
+
+  /** Org-scoped row only — does NOT fall back to the global store. */
+  getOrgByokKey(orgId: string, provider: string): string | null {
+    let encrypted: string | undefined;
+    if (this.isNativeSqlite && this.db) {
+      const row = this.db.prepare('SELECT encrypted_key FROM org_byok_keys WHERE org_id = ? AND provider = ? AND is_active = 1').get(orgId, provider) as any;
+      encrypted = row?.encrypted_key;
+    } else {
+      encrypted = this.memoryFallbackStore.orgByok[`${orgId}:${provider}`]?.encrypted;
+    }
+    if (!encrypted) return null;
+    try {
+      return decryptSecret(encrypted);
+    } catch {
+      return null;
+    }
+  }
+
+  removeOrgByokKey(orgId: string, provider: string): boolean {
+    if (this.isNativeSqlite && this.db) {
+      const res = this.db.prepare('DELETE FROM org_byok_keys WHERE org_id = ? AND provider = ?').run(orgId, provider);
+      return Number(res.changes) > 0;
+    }
+    const k = `${orgId}:${provider}`;
+    const existed = !!this.memoryFallbackStore.orgByok[k];
+    delete this.memoryFallbackStore.orgByok[k];
+    return existed;
+  }
+
+  /** All active org-scoped keys, decrypted — used to warm the provider runtime cache at boot. */
+  listOrgByokKeys(): { orgId: string; provider: string; apiKey: string }[] {
+    const out: { orgId: string; provider: string; apiKey: string }[] = [];
+    const collect = (orgId: string, provider: string, encrypted?: string) => {
+      if (!encrypted) return;
+      try {
+        const apiKey = decryptSecret(encrypted);
+        if (apiKey) out.push({ orgId, provider, apiKey });
+      } catch { /* tampered row — skip */ }
+    };
+    if (this.isNativeSqlite && this.db) {
+      const rows = this.db.prepare('SELECT org_id, provider, encrypted_key FROM org_byok_keys WHERE is_active = 1').all() as any[];
+      for (const r of rows) collect(r.org_id, r.provider, r.encrypted_key);
+    } else {
+      for (const item of Object.values(this.memoryFallbackStore.orgByok)) {
+        if (item.isActive) collect(item.orgId, item.provider, item.encrypted);
+      }
+    }
+    return out;
+  }
+
+  /** Merged view for one org: org-scoped key wins over the global/instance key. */
+  getOrgByokStatus(orgId: string): Record<string, { configured: boolean; masked?: string; source?: 'org' | 'global' | 'none' }> {
+    const providers = ['anthropic', 'openai', 'gemini', 'nvidia', 'ollama'];
+    const status: Record<string, { configured: boolean; masked?: string; source?: 'org' | 'global' | 'none' }> = {};
+    const globalStatus = this.getByokStatus();
+
+    providers.forEach(p => {
+      let orgRow: { masked_key?: string; encrypted_key?: string } | undefined;
+      if (this.isNativeSqlite && this.db) {
+        orgRow = this.db.prepare('SELECT masked_key, encrypted_key FROM org_byok_keys WHERE org_id = ? AND provider = ? AND is_active = 1').get(orgId, p) as any;
+      } else {
+        const item = this.memoryFallbackStore.orgByok[`${orgId}:${p}`];
+        orgRow = item ? { masked_key: item.masked, encrypted_key: item.encrypted } : undefined;
+      }
+      if (orgRow?.encrypted_key) {
+        status[p] = { configured: true, masked: orgRow.masked_key, source: 'org' };
+      } else if (globalStatus[p]?.configured) {
+        status[p] = { ...globalStatus[p], source: 'global' };
+      } else {
+        status[p] = { configured: false, source: 'none' };
+      }
+    });
     return status;
   }
 
