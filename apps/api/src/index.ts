@@ -66,7 +66,7 @@ if (!process.env.CONSUL_API_KEY) {
 app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'healthy',
-    service: 'founderos-orchestrator',
+    service: 'consul-orchestrator',
     timestamp: new Date().toISOString(),
     uptimeSeconds: process.uptime(),
     activeAIProvider: process.env.AI_PROVIDER || 'simulation',

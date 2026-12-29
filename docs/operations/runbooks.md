@@ -50,6 +50,8 @@ Env checklist for any non-localhost deploy:
 - `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` + `STRIPE_PRICE_SOLO/TEAM/STUDIO` — subscription billing (checkout, portal, `customer.subscription.*` sync). Unset → checkout/portal return honest 503.
 - `RESEND_API_KEY` + `MAIL_FROM` — invite emails; unset → invites still work via shareable token (`acceptPath`). `MAIL_FROM` must be a verified Resend domain to reach non-owner addresses (`onboarding@resend.dev` only delivers to the Resend account owner).
 - `CONSUL_WEB_URL` — public web origin used in emailed invite links and Stripe checkout return URLs (defaults to first `CONSUL_CORS_ORIGIN` entry).
+- `AI_PROVIDER` + provider keys — selects the default completion provider; unset → `simulation`. BYOK keys can also be set per-org at runtime via `POST /api/v1/orchestrator/byok` (encrypted at rest with `CONSUL_MASTER_KEY`).
+- `AI_PROVIDER=ollama` + `OLLAMA_BASE_URL` + `OLLAMA_MODEL` — self-hosted inference, no key required (defaults to `http://localhost:11434`). The Ollama host is automatically added to the model egress allowlist; `OLLAMA_THINK=true` re-enables reasoning on thinking models (disabled by default — agent loops want direct completions). The provider uses Ollama's native `/api/chat` because `/v1/chat/completions` ignores `think:false`.
 
 ### Stripe catalog (CREOVA acct_1UcXZDJkbOdgWtEb)
 

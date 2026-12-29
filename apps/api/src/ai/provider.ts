@@ -355,7 +355,7 @@ export class AIProviderService {
     const baseUrl = (stored && stored.startsWith('http') ? stored : process.env.OLLAMA_BASE_URL || 'http://localhost:11434').replace(/\/$/, '');
     const model = options.model || process.env.OLLAMA_MODEL || 'llama3.1';
 
-    const response = await providerEgressFetch()(`${baseUrl}/v1/chat/completions`, {
+    const response = await providerEgressFetch()(`${baseUrl}/api/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -364,9 +364,15 @@ export class AIProviderService {
       body: JSON.stringify({
         model,
         messages: messages.map(m => ({ role: m.role, content: m.content })),
-        temperature: options.temperature ?? 0.2,
-        max_tokens: options.maxTokens ?? 2048,
+        // Thinking models burn the whole token budget on reasoning before
+        // answering; agent loops want direct completions. Opt back in with
+        // OLLAMA_THINK=true. (Native /api/chat honors this; /v1 does not.)
+        think: process.env.OLLAMA_THINK === 'true',
         stream: false,
+        options: {
+          temperature: options.temperature ?? 0.2,
+          num_predict: options.maxTokens ?? 2048,
+        },
       }),
     });
 
@@ -377,10 +383,10 @@ export class AIProviderService {
 
     const data: any = await response.json();
     return {
-      text: data.choices?.[0]?.message?.content || '',
+      text: data.message?.content || '',
       provider: 'ollama',
       model,
-      tokensUsed: data.usage?.total_tokens ?? (((data.prompt_eval_count ?? 0) + (data.eval_count ?? 0)) || undefined),
+      tokensUsed: (data.prompt_eval_count ?? 0) + (data.eval_count ?? 0) || undefined,
     };
   }
 

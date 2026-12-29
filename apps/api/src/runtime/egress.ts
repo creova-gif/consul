@@ -69,5 +69,12 @@ export function providerEgressFetch(): typeof fetch {
       /* malformed base URL — the provider call will fail honestly downstream */
     }
   }
+  // Ollama defaults to localhost:11434; a remote instance is declared via
+  // OLLAMA_BASE_URL (same pattern as NVIDIA_BASE_URL above).
+  try {
+    allowed.push(new URL(process.env.OLLAMA_BASE_URL || 'http://localhost:11434').hostname);
+  } catch {
+    /* malformed base URL — the provider call will fail honestly downstream */
+  }
   return createScopedFetch(allowed);
 }
