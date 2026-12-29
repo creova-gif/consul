@@ -286,8 +286,10 @@ export default function CofounderDashboardPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-consul-hairline gap-6 text-sm font-medium">
+      <div role="tablist" className="flex border-b border-consul-hairline gap-6 text-sm font-medium">
         <button
+          role="tab"
+          aria-selected={activeTab === 'RED_TEAM'}
           onClick={() => setActiveTab('RED_TEAM')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'RED_TEAM'
@@ -298,6 +300,8 @@ export default function CofounderDashboardPage() {
           <ShieldAlert className="w-4 h-4" /> Adversarial Red-Team Console
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'STANDUP'}
           onClick={() => setActiveTab('STANDUP')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'STANDUP'
@@ -308,6 +312,8 @@ export default function CofounderDashboardPage() {
           <Clock className="w-4 h-4" /> Asynchronous Standup & Heartbeat
         </button>
         <button
+          role="tab"
+          aria-selected={activeTab === 'DECISION_LOG'}
           onClick={() => setActiveTab('DECISION_LOG')}
           className={`pb-3 transition flex items-center gap-2 ${
             activeTab === 'DECISION_LOG'
@@ -377,7 +383,7 @@ export default function CofounderDashboardPage() {
               </Button>
 
               {apiError && (
- <p className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">
+                <p className="text-[12px] font-mono text-consul-rejected-text border border-consul-rejected/40 rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -404,14 +410,12 @@ export default function CofounderDashboardPage() {
                     </h3>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
-                      evalResult.verdict === 'GREENLIGHT'
- ? 'border-consul-settled bg-consul-settled/10 text-consul-settled-text'
-                        : evalResult.verdict === 'CONDITIONAL_APPROVAL'
- ? 'border-consul-pending bg-consul-pending/10 text-consul-pending-text'
- : 'border-consul-rejected bg-consul-rejected/10 text-consul-rejected-text'
+                    <span className={`cds-tag ${
+                      evalResult.verdict === 'GREENLIGHT' ? 'cds-tag--settled'
+                        : evalResult.verdict === 'CONDITIONAL_APPROVAL' ? 'cds-tag--pending'
+                        : 'cds-tag--rejected'
                     }`}>
-                      Verdict: {evalResult.verdict.replace('_', ' ')}
+                      VERDICT · {evalResult.verdict.replace(/_/g, ' ')}
                     </span>
                   </div>
                 </div>
@@ -427,7 +431,7 @@ export default function CofounderDashboardPage() {
                   <div className="bg-consul-raised/40 border border-consul-hairline rounded-lg p-3">
                     <div className="text-xs text-consul-secondary">Feasibility & Runway Risk</div>
                     <div className="text-2xl font-black text-consul-pending-text mt-1">
-                      {evalResult.feasibilityRiskScore}<span className="text-sm font-normal text-consul-secondary">/100 (Low)</span>
+                      {evalResult.feasibilityRiskScore}<span className="text-sm font-normal text-consul-secondary">/100</span>
                     </div>
                   </div>
                 </div>
@@ -537,7 +541,7 @@ export default function CofounderDashboardPage() {
               </Button>
 
               {apiError && (
- <p className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">
+                <p className="text-[12px] font-mono text-consul-rejected-text border border-consul-rejected/40 rounded-lg px-3 py-2">
                   {apiError}
                 </p>
               )}
@@ -697,7 +701,7 @@ export default function CofounderDashboardPage() {
           </div>
 
           {decisionsError && (
-            <div className="text-[12px] font-mono text-consul-secondary">Decision log unavailable: {decisionsError}</div>
+            <div className="text-xs font-mono text-consul-secondary">Decision log unavailable: {decisionsError}</div>
           )}
           <div className="space-y-4">
             {decisionLog.map((adr) => (

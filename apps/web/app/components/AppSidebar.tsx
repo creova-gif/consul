@@ -46,6 +46,7 @@ export default function AppSidebar() {
   const [authMode, setAuthMode] = useState<'accounts' | 'solo' | null>(null);
   const [orgName, setOrgName] = useState<string | null>(null);
   const [aiProvider, setAiProvider] = useState<string | null>(null);
+  const [apiOffline, setApiOffline] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -69,11 +70,11 @@ export default function AppSidebar() {
       .catch(() => {});
     apiFetch('/health')
       .then(async (res) => {
-        if (!res.ok || !alive) return;
+        if (!res.ok) { if (alive) setApiOffline(true); return; }
         const data = await res.json();
         if (alive && data.activeAIProvider) setAiProvider(String(data.activeAIProvider).toUpperCase());
       })
-      .catch(() => {});
+      .catch(() => { if (alive) setApiOffline(true); });
     return () => { alive = false; };
   }, []);
 
@@ -83,20 +84,30 @@ export default function AppSidebar() {
       items: [
         { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
         { name: 'Executive Suite', path: '/dashboard/cofounder', icon: UserCheck, tag: 'AI' },
+        { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },
+        { name: 'Sessions', path: '/dashboard/sessions', icon: MessagesSquare, tag: 'LIVE' },
+        { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
+      ],
+    },
+    {
+      group: 'Venture Ops',
+      items: [
         { name: 'Venture Intel', path: '/dashboard/intel', icon: FlaskConical, tag: 'MOAT' },
         { name: 'Validation & PMF', path: '/dashboard/validation', icon: Target },
         { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: ShieldAlert },
-        { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },
         { name: 'Connected Rails', path: '/dashboard/integrations', icon: Layers },
-        { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
         { name: 'Decision Records', path: '/dashboard/decisions', icon: Scale, tag: 'ADR' },
-        { name: 'Sessions', path: '/dashboard/sessions', icon: MessagesSquare, tag: 'LIVE' },
-        { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
         { name: 'Goals', path: '/dashboard/goals', icon: CheckCircle2, tag: 'OKR' },
         { name: 'Risks', path: '/dashboard/risks', icon: ShieldAlert, tag: 'REG' },
+      ],
+    },
+    {
+      group: 'Records & Finance',
+      items: [
         { name: 'Meetings', path: '/dashboard/meetings', icon: CalendarDays },
         { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
         { name: 'Research', path: '/dashboard/research', icon: Telescope },
+        { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
         { name: 'Finance', path: '/dashboard/finance', icon: TrendingUp },
         { name: 'Pipeline', path: '/dashboard/pipeline', icon: TrendingUp, tag: 'FUND' },
         { name: 'Billing', path: '/dashboard/billing', icon: CreditCard },
@@ -156,7 +167,9 @@ export default function AppSidebar() {
                 </div>
                 <div className="space-y-0.5 pt-1">
                   {group.items.map((item) => {
-                    const isActive = pathname === item.path;
+                    const isActive = item.path === '/dashboard'
+                      ? pathname === '/dashboard'
+                      : pathname === item.path || pathname.startsWith(`${item.path}/`);
                     const Icon = item.icon;
                     return (
                       <Link
@@ -194,14 +207,18 @@ export default function AppSidebar() {
               <span className="flex items-center gap-1.5 text-consul-secondary">
                 <Sparkles className="w-3.5 h-3.5" /> Runtime
               </span>
-              {aiProvider && (
+              {apiOffline ? (
+                <span className="cds-tag cds-tag--neutral">API OFFLINE</span>
+              ) : aiProvider && (
                 <span className={`text-[12px] font-mono ${aiProvider === 'SIMULATION' ? 'text-consul-pending-text' : 'text-consul-settled-text'}`}>
                   {aiProvider}
                 </span>
               )}
             </div>
             <p className="text-[12px] text-consul-muted leading-snug">
-              {aiProvider === 'SIMULATION'
+              {apiOffline
+                ? 'Consul API is not responding — status unknown.'
+                : aiProvider === 'SIMULATION'
                 ? 'Agents are simulating — add a BYOK key in Settings to go live.'
                 : aiProvider
                   ? `Agents resolve through ${aiProvider}.`

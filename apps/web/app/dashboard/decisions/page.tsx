@@ -24,16 +24,17 @@ interface DecisionRecord {
   sources_json?: string | null;
 }
 
-const statusStyle = (status: string) => {
+// Kit board 08: decision states are bracketed mono tags; red only means REJECTED.
+const statusTag = (status: string) => {
   switch (status) {
     case 'ACCEPTED':
-      return 'bg-consul-settled/15 text-consul-settled-text border-consul-settled/40';
+      return 'cds-tag--attested';
     case 'PROPOSED':
-      return 'bg-consul-pending/15 text-consul-pending-text border-consul-pending/40';
-    case 'SUPERSEDED':
-      return 'bg-consul-raised/15 text-consul-secondary border-consul-hairline';
+      return 'cds-tag--pending';
+    case 'REJECTED':
+      return 'cds-tag--rejected';
     default:
-      return 'bg-consul-raised/15 text-consul-secondary border-consul-hairline';
+      return 'cds-tag--neutral';
   }
 };
 
@@ -57,21 +58,24 @@ export default function DecisionsPage() {
   const [askError, setAskError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
 
+  const load = async () => {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const res = await apiFetch('/api/v1/decisions');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setRecords(data.decisions || []);
+    } catch {
+      setFetchError('Decision records unavailable — Consul API did not respond.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    let alive = true;
-    apiFetch('/api/v1/decisions')
-      .then(async res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (alive) setRecords(data.decisions || []);
-      })
-      .catch(() => {
-        if (alive) setFetchError('Decision records unavailable — Consul API did not respond.');
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => { alive = false; };
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ask = async () => {
@@ -147,7 +151,12 @@ export default function DecisionsPage() {
           <Loader2 className="w-4 h-4 animate-spin" /> Loading decision records…
         </div>
       ) : fetchError ? (
- <div className="cds-tag cds-tag--rejected border rounded-xl p-4 text-sm " role="alert">{fetchError}</div>
+        <div className="border border-consul-hairline bg-consul-panel/60 rounded-xl px-4 py-3 flex items-center justify-between gap-3" role="alert">
+          <span className="text-xs text-consul-secondary flex items-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-consul-pending-text" /> {fetchError}
+          </span>
+          <Button variant="ghost" size="sm" onClick={load}>Retry</Button>
+        </div>
       ) : records.length === 0 ? (
         <div className="bg-consul-panel/60 border border-consul-hairline rounded-xl p-8 text-center text-consul-muted text-sm">
           No decision records yet. Ask a question above to produce the first sourced record.
@@ -164,6 +173,7 @@ export default function DecisionsPage() {
               <div key={rec.id} className="bg-consul-panel/60 border border-consul-hairline rounded-2xl overflow-hidden">
                 <button
                   onClick={() => setExpanded(open ? null : rec.id)}
+                  aria-expanded={open}
                   className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-consul-raised/40 transition"
                 >
                   {open ? <ChevronDown className="w-4 h-4 text-consul-muted shrink-0" /> : <ChevronRight className="w-4 h-4 text-consul-muted shrink-0" />}
@@ -174,7 +184,7 @@ export default function DecisionsPage() {
                   {sources.length > 0 && (
                     <span className="text-[12px] font-mono text-consul-muted">{sources.length} sources</span>
                   )}
-                  <span className={`text-[12px] font-bold font-mono uppercase tracking-wider px-2.5 py-1 rounded-lg border ${statusStyle(rec.status)}`}>
+                  <span className={`cds-tag ${statusTag(rec.status)}`}>
                     {rec.status}
                   </span>
                 </button>

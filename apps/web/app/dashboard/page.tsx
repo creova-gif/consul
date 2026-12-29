@@ -39,14 +39,22 @@ export default function FounderHome() {
   const [b, setB] = useState<Briefing | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  useEffect(() => {
+  const load = () => {
+    setErr(null);
     apiFetch('/api/v1/briefing?orgId=local')
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`briefing ${r.status}`)))
       .then(setB)
       .catch(e => setErr(e.message));
-  }, []);
+  };
 
-  if (err) return <div className="p-8 text-sm text-consul-rejected-text font-mono">[ERR] {err}</div>;
+  useEffect(load, []);
+
+  if (err) return (
+    <div className="p-8 text-sm text-consul-secondary font-mono flex items-center gap-3">
+      <span>[ERR] {err}</span>
+      <button onClick={load} className="cds-tag cds-tag--neutral hover:border-consul-muted transition">RETRY</button>
+    </div>
+  );
   if (!b) return <div className="p-8 text-consul-secondary flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> Loading briefing…</div>;
 
   const dateStr = new Date(b.generatedAt).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -130,9 +138,16 @@ export default function FounderHome() {
           {b.recentRuns.length === 0 && <p className="text-xs text-consul-secondary">No runs yet. <Link href="/dashboard/workforce" className="text-consul-agent">Deploy agents →</Link></p>}
           <div className="space-y-1.5">
             {b.recentRuns.map(r => (
-              <div key={r.runId} className="flex items-center justify-between text-xs">
-                <span className="font-mono text-consul-ink">{r.kind}</span>
-                <span className={`cds-tag ${RUN_TAG[r.status] || 'cds-tag--neutral'} text-[12px] px-1.5 py-0.5 rounded-full font-mono`}>{r.status}</span>
+              <div key={r.runId} className="flex items-center justify-between text-xs gap-2">
+                <span className="font-mono text-consul-ink truncate" title={r.runId}>
+                  {r.kind} · <span className="text-consul-muted">{r.runId.slice(0, 10)}</span>
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono text-[12px] text-consul-muted">
+                    {new Date(r.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  <span className={`cds-tag ${RUN_TAG[r.status] || 'cds-tag--neutral'}`}>{r.status}</span>
+                </span>
               </div>
             ))}
           </div>

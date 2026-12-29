@@ -7,13 +7,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   Lock,
-  Unlock,
-  AlertTriangle,
-  FileCheck2,
-  DollarSign,
-  ArrowRight,
   Clock,
-  Sparkles,
   UserCheck,
   Hash,
   Fingerprint,
@@ -40,6 +34,7 @@ interface PendingAction {
   }[];
   requiredSignaturesCount: number;
   status: 'PENDING_APPROVAL' | 'PARTIALLY_SIGNED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+  createdAt?: string;
   authorizedAt?: string;
   executionState?: 'AWAITING_EXECUTION' | 'EXECUTING' | 'CONFIRMED';
   executionTransactionHash?: string;
@@ -58,8 +53,9 @@ interface PendingAction {
 const vaultStatusTag = (status: PendingAction['status']) => {
   switch (status) {
     case 'REJECTED':
-    case 'EXPIRED':
       return { cls: 'cds-tag--rejected', label: status };
+    case 'EXPIRED':
+      return { cls: 'cds-tag--neutral', label: status };
     case 'APPROVED':
       return { cls: 'cds-tag--attested', label: 'APPROVED' };
     case 'PARTIALLY_SIGNED':
@@ -79,6 +75,9 @@ export default function VaultPage() {
   const [ledgerBusy, setLedgerBusy] = useState<string | null>(null);
   const [ledgerError, setLedgerError] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [signConfirmId, setSignConfirmId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
   const [attestForm, setAttestForm] = useState({ externalRef: '', proof: '', attestedBy: '' });
   const [adapters, setAdapters] = useState<{ name: string; programmable: boolean }[]>([]);
   const [hardwareKeys, setHardwareKeys] = useState<{ credentialId: string; signerRole: string; signerName: string }[]>([]);
@@ -263,15 +262,13 @@ export default function VaultPage() {
   };
 
   const handleReject = async (actionId: string) => {
-    const reason = window.prompt('Reason for rejection (recorded on the action)', 'Rejected by reviewer');
-    if (reason === null) return; // cancelled — no state change
     setLedgerBusy(actionId);
     setLedgerError(null);
     try {
       const res = await apiFetch(`/api/v1/orchestrator/vault/${actionId}/reject`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: reason.trim() || 'Rejected by reviewer' }),
+        body: JSON.stringify({ reason: rejectReason.trim() || 'Rejected by reviewer' }),
       });
       const data = await res.json();
       if (!res.ok || data.error) {
@@ -279,6 +276,8 @@ export default function VaultPage() {
         return;
       }
       await loadPending();
+      setRejectingId(null);
+      setRejectReason('');
     } catch {
       setLedgerError(`Reject failed — Consul API at ${apiUrl} did not respond.`);
     } finally {
@@ -347,8 +346,9 @@ export default function VaultPage() {
         </h2>
 
         {fetchError && (
- <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected-text rounded-xl px-4 py-3">
-            {fetchError}
+ <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected-text rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <span>{fetchError}</span>
+            <Button variant="ghost" size="sm" onClick={loadPending}>Retry</Button>
           </div>
         )}
         {signError && (
@@ -457,6 +457,50 @@ export default function VaultPage() {
                 ))}
               </div>
 
+              {/* Sign confirmation — restates what the signature releases */}
+              {signConfirmId === action.actionId && !action.signatures.some(s => s.signerName === signerName) && (
+                <div className="mb-4 rounded-xl border border-consul-attested/50 bg-consul-attested/5 p-4 space-y-3">
+                  <div className="text-[12px] font-bold font-mono uppercase tracking-wider text-consul-attested-text">
+                    Confirm Signature — This Counts Toward Capital Release
+                  </div>
+                  <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-xs">
+                    <div>
+                      <dt className="text-consul-secondary">Startup</dt>
+                      <dd className="font-mono text-consul-ink">{action.startupName}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-consul-secondary">Beneficiary</dt>
+                      <dd className="font-mono text-consul-ink truncate" title={action.beneficiaryDetails}>{action.beneficiaryDetails}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-consul-secondary">Amount</dt>
+                      <dd className="font-mono text-consul-ink">${(action.amountUSD ?? 0).toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-consul-secondary">Signatures</dt>
+                      <dd className="font-mono text-consul-ink">{action.signatures.length + 1} OF {action.requiredSignaturesCount} AFTER THIS</dd>
+                    </div>
+                    <div className="col-span-2 sm:col-span-4">
+                      <dt className="text-consul-secondary">Signing as</dt>
+                      <dd className="font-mono text-consul-ink">{signerName} · {signerCred?.signerRole || derivedSignerRole}{signerHasHardwareKey ? ' · hardware key' : ''}</dd>
+                    </div>
+                  </dl>
+                  <div className="flex items-center gap-2 pt-1">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => { setSignConfirmId(null); handleSign(action.actionId); }}
+                      disabled={signingId === action.actionId}
+                    >
+                      {signingId === action.actionId ? 'Signing…' : 'Confirm & Sign'}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setSignConfirmId(null)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {/* Action Buttons */}
               <div className="flex items-center justify-between pt-2">
                 {action.executionTransactionHash ? (
@@ -476,25 +520,52 @@ export default function VaultPage() {
                 {action.status !== 'APPROVED' && (
                   <div className="flex items-center gap-2">
                     {(action.status === 'PENDING_APPROVAL' || action.status === 'PARTIALLY_SIGNED') && (
+                      rejectingId === action.actionId ? (
+                        <span className="flex items-center gap-1.5">
+                          <input
+                            value={rejectReason}
+                            onChange={e => setRejectReason(e.target.value)}
+                            placeholder="Reason (recorded permanently)"
+                            aria-label="Rejection reason"
+                            className="bg-consul-void border border-consul-rejected/40 rounded-lg px-2.5 py-1.5 text-xs text-consul-ink w-56 focus:outline-none focus:border-consul-rejected"
+                          />
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            onClick={() => handleReject(action.actionId)}
+                            disabled={ledgerBusy === action.actionId}
+                          >
+                            {ledgerBusy === action.actionId ? 'Rejecting…' : 'Confirm Reject'}
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => { setRejectingId(null); setRejectReason(''); }}>
+                            Cancel
+                          </Button>
+                        </span>
+                      ) : (
+                        <Button
+                          variant="danger"
+                          size="md"
+                          onClick={() => { setRejectingId(action.actionId); setRejectReason(''); }}
+                          disabled={ledgerBusy === action.actionId || !canSign}
+                          title="Reject this action request — recorded permanently in the audit ledger"
+                        >
+                          Reject
+                        </Button>
+                      )
+                    )}
+                    {signerName && action.signatures.some(s => s.signerName === signerName) ? (
+                      <span className="cds-tag cds-tag--settled">SIGNED</span>
+                    ) : (
                       <Button
-                        variant="danger"
+                        variant="primary"
                         size="md"
-                        onClick={() => handleReject(action.actionId)}
-                        disabled={ledgerBusy === action.actionId || !canSign}
-                        title="Reject this action request — recorded permanently in the audit ledger"
+                        onClick={() => setSignConfirmId(action.actionId)}
+                        disabled={signingId === action.actionId || !canSign}
                       >
-                        Reject
+                        {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
+                        {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : 'Sign'}
                       </Button>
                     )}
-                    <Button
-                      variant="primary"
-                      size="md"
-                      onClick={() => handleSign(action.actionId)}
-                      disabled={signingId === action.actionId || !canSign || (!!signerName && action.signatures.some(s => s.signerName === signerName))}
-                    >
-                      {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
-                      {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : 'Sign'}
-                    </Button>
                   </div>
                 )}
               </div>
@@ -523,6 +594,7 @@ export default function VaultPage() {
                     <div className="text-[12px] font-mono text-consul-muted truncate">
                       {entry.actionId} · {entry.actionType.replace(/_/g, ' ')}
                       {entry.settlementAdapter ? ` · adapter: ${entry.settlementAdapter}` : ''}
+                      {(entry.authorizedAt || entry.createdAt) && ` · ${new Date((entry.authorizedAt ?? entry.createdAt)!).toISOString().slice(0, 16).replace('T', ' ')}Z`}
                     </div>
                     {entry.settlementError && (
                       <div className="text-[12px] font-mono text-consul-rejected-text truncate">
@@ -574,42 +646,42 @@ export default function VaultPage() {
                     </span>
                     {entry.executionState === 'AWAITING_EXECUTION' && (
                       <>
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           onClick={() => handleExecute(entry.actionId)}
                           disabled={ledgerBusy === entry.actionId}
-                          className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition disabled:opacity-40"
                         >
                           {ledgerBusy === entry.actionId ? 'Executing…' : 'Mark Executed'}
-                        </button>
+                        </Button>
                         {adapters
                           .filter(a => a.programmable)
                           .map(a => (
-                            <button
+                            <Button
                               key={a.name}
+                              variant={a.name === 'sandbox' ? 'ghost' : 'secondary'}
+                              size="sm"
                               onClick={() => handleExecute(entry.actionId, a.name)}
                               disabled={ledgerBusy === entry.actionId}
-                              className={`px-2.5 py-1 rounded-lg font-semibold transition disabled:opacity-40 ${
-                                a.name === 'sandbox'
-                                  ? 'border border-dashed border-consul-pending/50 text-consul-pending-text'
-                                  : 'bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline'
-                              }`}
+                              className={a.name === 'sandbox' ? 'border border-dashed border-consul-pending/50 text-consul-pending-text' : ''}
                             >
                               Settle via {a.name}
-                            </button>
+                            </Button>
                           ))}
                       </>
                     )}
                     {entry.executionState === 'EXECUTING' && (
-                      <button
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => {
                           const opening = confirmingId !== entry.actionId;
                           setConfirmingId(opening ? entry.actionId : null);
                           if (opening) setAttestForm(f => ({ ...f, attestedBy: f.attestedBy || signerName || '' }));
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-ink border border-consul-hairline font-semibold transition"
                       >
                         {confirmingId === entry.actionId ? 'Cancel' : 'Attest Settlement'}
-                      </button>
+                      </Button>
                     )}
                     <Link
                       href={`/certificate/${entry.actionId}`}
@@ -625,24 +697,31 @@ export default function VaultPage() {
                       Operator Settlement Attestation
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <input
-                        value={attestForm.externalRef}
-                        onChange={e => setAttestForm(f => ({ ...f, externalRef: e.target.value }))}
-                        placeholder="External ref / tx hash"
-                        className="bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink font-mono focus:outline-none focus:border-consul-settled"
-                      />
-                      <input
-                        value={attestForm.proof}
-                        onChange={e => setAttestForm(f => ({ ...f, proof: e.target.value }))}
-                        placeholder="Settlement proof (bank ref, receipt hash…)"
-                        className="bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink font-mono focus:outline-none focus:border-consul-settled"
-                      />
-                      <input
-                        value={attestForm.attestedBy}
-                        onChange={e => setAttestForm(f => ({ ...f, attestedBy: e.target.value }))}
-                        placeholder="Attested by"
-                        className="bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink focus:outline-none focus:border-consul-settled"
-                      />
+                      <label className="block">
+                        <span className="block text-[12px] font-mono uppercase tracking-wider text-consul-secondary mb-1">External ref / tx hash</span>
+                        <input
+                          value={attestForm.externalRef}
+                          onChange={e => setAttestForm(f => ({ ...f, externalRef: e.target.value }))}
+                          className="w-full bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink font-mono focus:outline-none focus:border-consul-settled"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="block text-[12px] font-mono uppercase tracking-wider text-consul-secondary mb-1">Settlement proof</span>
+                        <input
+                          value={attestForm.proof}
+                          onChange={e => setAttestForm(f => ({ ...f, proof: e.target.value }))}
+                          placeholder="bank ref, receipt hash…"
+                          className="w-full bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink font-mono focus:outline-none focus:border-consul-settled"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="block text-[12px] font-mono uppercase tracking-wider text-consul-secondary mb-1">Attested by</span>
+                        <input
+                          value={attestForm.attestedBy}
+                          onChange={e => setAttestForm(f => ({ ...f, attestedBy: e.target.value }))}
+                          className="w-full bg-consul-panel border border-consul-hairline rounded-lg px-2.5 py-1.5 text-xs text-consul-ink focus:outline-none focus:border-consul-settled"
+                        />
+                      </label>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] text-consul-muted">
