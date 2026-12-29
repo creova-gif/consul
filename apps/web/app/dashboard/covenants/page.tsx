@@ -43,7 +43,7 @@ export default function CovenantsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Top Greeting & Action Header (Matching Efferd Sample 4) */}
+      {/* Top greeting & action header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ export default function CovenantsPage() {
         </div>
       </div>
 
-      {/* Top 3 Metric Micro-Ribbon (Matching Sample 4) */}
+      {/* Top metric micro-ribbon */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="consul-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-consul-secondary font-medium">
@@ -109,7 +109,7 @@ export default function CovenantsPage() {
         </div>
       </div>
 
-      {/* Core Analytics Row: Revenue Area Chart (8 cols) + Radial Speedometer (4 cols) (Sample 4) */}
+      {/* Core analytics row: revenue chart + runwayspeedometer */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8">
           <RevenueAreaChart />
@@ -126,7 +126,7 @@ export default function CovenantsPage() {
         </div>
       </div>
 
-      {/* Second Row: AI Insights Card (7 cols) + Equalizer Bar Chart (5 cols) (Sample 4) */}
+      {/* Second row: AI insights + equalizer chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7">
           <AiInsightsCard

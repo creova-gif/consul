@@ -76,7 +76,7 @@ export default function RadialSpeedometer({
           })}
         </svg>
 
-        {/* Center Readout (Matching Efferd Sample 4) */}
+        {/* Center readout */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center mt-3">
           <div className="w-8 h-8 rounded-full bg-consul-panel/90 border border-consul-hairline flex items-center justify-center mb-1 shadow-inner">
             <span className="w-2 h-2 rounded-full bg-consul-secondary" />

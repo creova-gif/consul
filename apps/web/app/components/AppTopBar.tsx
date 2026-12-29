@@ -21,7 +21,7 @@ export default function AppTopBar() {
   return (
     <>
       <header className="h-16 border-b border-consul-hairline bg-consul-void sticky top-0 z-30 px-6 flex items-center justify-between">
-        {/* Left: Search Bar & Command Palette trigger (Samples 1 & 4) */}
+        {/* Left: search bar & command palette trigger */}
         <div className="flex items-center gap-3 flex-1 max-w-md">
           <CommandPalette />
         </div>
@@ -35,7 +35,7 @@ export default function AppTopBar() {
             <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Living Wage
           </span>
 
-          {/* Heartbeat notification indicator (Sample 1) */}
+          {/* Heartbeat notification indicator */}
           <button
             onClick={() => setIsSettingsOpen(true)}
             className="p-2 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink transition relative"

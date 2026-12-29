@@ -51,7 +51,7 @@ export default function RevenueAreaChart() {
 
   return (
     <div className="consul-card rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
-      {/* Top Header Metrics (Sample 4 Matching) */}
+      {/* Top header metrics */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
         <div>
           <div className="flex items-center gap-2">
@@ -79,7 +79,7 @@ export default function RevenueAreaChart() {
 
       {/* Area Chart Container */}
       <div className="relative w-full my-2">
-        {/* Floating Tooltip Pill (Sample 4) */}
+        {/* Floating tooltip pill */}
         {activePoint && (
           <div
             className="absolute z-20 -top-2 bg-consul-void border border-consul-hairline rounded-xl px-3 py-1.5 shadow-xl text-xs pointer-events-none transition-all duration-200"

@@ -147,7 +147,7 @@ export default function NodeGraphCanvas() {
         </div>
       </div>
 
-      {/* Main Interactive Canvas Area (Samples 2 & 3 Inspired).
+      {/* Main interactive canvas area.
           Nodes are positioned in px out to ~874px — scroll horizontally on
           narrow viewports instead of clipping them. */}
       <div className="overflow-x-auto">
@@ -274,7 +274,7 @@ export default function NodeGraphCanvas() {
       </div>
       </div>
 
-      {/* Floating Glass Pill Toolbar (Exact match from Samples 2 & 3) */}
+      {/* Floating toolbar */}
       <div className="px-6 py-3 border-t border-consul-hairline bg-consul-void flex items-center justify-between text-xs text-consul-secondary">
         <div className="flex items-center gap-2">
           <button

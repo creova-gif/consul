@@ -351,7 +351,7 @@ export default function WorkforceStudioPage() {
         </div>
       )}
 
-      {/* Interactive Node Graph Canvas (Samples 2 & 3 Matching) */}
+      {/* Interactive node graph canvas */}
       <div className="space-y-3">
         <NodeGraphCanvas />
       </div>

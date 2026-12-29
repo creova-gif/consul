@@ -17,15 +17,10 @@ import {
   Layers,
   PieChart,
   Lock,
-  Cpu,
   ChevronDown,
   Sparkles,
   Settings,
-  HelpCircle,
-  ExternalLink,
   CheckCircle2,
-  Sliders,
-  DollarSign,
   Database,
   Scale,
   MessagesSquare,
@@ -49,6 +44,8 @@ export default function AppSidebar() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [principal, setPrincipal] = useState<SidebarPrincipal>(null);
   const [authMode, setAuthMode] = useState<'accounts' | 'solo' | null>(null);
+  const [orgName, setOrgName] = useState<string | null>(null);
+  const [aiProvider, setAiProvider] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -60,6 +57,21 @@ export default function AppSidebar() {
           setPrincipal(data.principal ?? null);
           setAuthMode(data.authMode ?? null);
         }
+      })
+      .catch(() => {});
+    apiFetch('/api/v1/orgs')
+      .then(async (res) => {
+        if (!res.ok || !alive) return;
+        const data = await res.json();
+        const first = (data.orgs || [])[0];
+        if (alive && first?.name) setOrgName(first.name);
+      })
+      .catch(() => {});
+    apiFetch('/health')
+      .then(async (res) => {
+        if (!res.ok || !alive) return;
+        const data = await res.json();
+        if (alive && data.activeAIProvider) setAiProvider(String(data.activeAIProvider).toUpperCase());
       })
       .catch(() => {});
     return () => { alive = false; };
@@ -103,7 +115,7 @@ export default function AppSidebar() {
   return (
     <>
       <aside className="w-64 bg-consul-ground border-r border-consul-hairline flex flex-col justify-between shrink-0 h-screen sticky top-0 z-40 select-none">
-        {/* Top: Logo & Workspace Switcher (Sample 4 Matching) */}
+        {/* Top: Logo & workspace link */}
         <div>
           <div className="p-4 border-b border-consul-hairline">
             <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1">
@@ -116,20 +128,26 @@ export default function AppSidebar() {
               </div>
             </Link>
 
-            {/* Workspace Selector Button (Efferd Style) */}
-            <div className="mt-3 bg-consul-void/80 border border-consul-hairline rounded-xl p-2.5 flex items-center justify-between hover:border-consul-muted cursor-pointer transition">
+            <Link
+              href="/dashboard/orgs"
+              className="mt-3 bg-consul-void/80 border border-consul-hairline rounded-xl p-2.5 flex items-center justify-between hover:border-consul-muted transition"
+            >
               <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-consul-secondary" />
+                <span className="w-2.5 h-2.5 rounded-full bg-consul-attested" />
                 <div className="text-left">
-                  <div className="text-xs font-bold text-consul-ink">Acme Studio</div>
-                  <div className="text-[12px] font-mono text-consul-secondary">Founder Mode</div>
+                  <div className="text-xs font-bold text-consul-ink truncate max-w-[180px]">
+                    {orgName ?? 'Organizations'}
+                  </div>
+                  <div className="text-[12px] font-mono text-consul-secondary">
+                    {authMode === 'accounts' ? 'Signed in' : 'Solo mode'}
+                  </div>
                 </div>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-consul-muted" />
-            </div>
+            </Link>
           </div>
 
-          {/* Navigation Links (Sample 4 Format) */}
+          {/* Navigation Links */}
           <div className="px-3 py-4 space-y-6 overflow-y-auto max-h-[calc(100vh-280px)]">
             {navigationGroups.map((group) => (
               <div key={group.group} className="space-y-1">
@@ -155,7 +173,7 @@ export default function AppSidebar() {
                           <span>{item.name}</span>
                         </div>
                         {item.tag && (
-                          <span className="px-1.5 py-0.2 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] font-mono">
+                          <span className="px-1.5 py-0.5 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] font-mono">
                             {item.tag}
                           </span>
                         )}
@@ -168,18 +186,26 @@ export default function AppSidebar() {
           </div>
         </div>
 
-        {/* Bottom Area: Update Card & User Profile (Sample 4) */}
+        {/* Bottom area: runtime status & user profile */}
         <div className="p-3 border-t border-consul-hairline space-y-3 bg-consul-void">
-          {/* Sovereign Local-First Card */}
+          {/* Live runtime status — real provider resolution, not marketing copy */}
           <div className="p-3 rounded-xl bg-consul-panel/80 border border-consul-hairline space-y-1">
             <div className="flex items-center justify-between text-[12px] font-bold text-consul-secondary">
               <span className="flex items-center gap-1.5 text-consul-secondary">
-                <Sparkles className="w-3.5 h-3.5" /> What's New
+                <Sparkles className="w-3.5 h-3.5" /> Runtime
               </span>
-              <span className="text-[12px] text-consul-muted font-mono">v1.2</span>
+              {aiProvider && (
+                <span className={`text-[12px] font-mono ${aiProvider === 'SIMULATION' ? 'text-consul-pending-text' : 'text-consul-settled-text'}`}>
+                  {aiProvider}
+                </span>
+              )}
             </div>
             <p className="text-[12px] text-consul-muted leading-snug">
-              Paper identity kit applied — matte panels, hairline rules.
+              {aiProvider === 'SIMULATION'
+                ? 'Agents are simulating — add a BYOK key in Settings to go live.'
+                : aiProvider
+                  ? `Agents resolve through ${aiProvider}.`
+                  : 'Checking provider status…'}
             </p>
           </div>
 

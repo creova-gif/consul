@@ -34,7 +34,7 @@ export default function EqualizerBarChart({
         </div>
       </div>
 
-      {/* Segmented Equalizer Bars (Sample 4 Matching) */}
+      {/* Segmented equalizer bars */}
       <div className="my-5">
         <div className="flex items-end justify-between gap-1 h-16 px-1">
           {Array.from({ length: barCount }).map((_, idx) => {

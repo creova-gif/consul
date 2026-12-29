@@ -34,7 +34,7 @@ export default function IndexedFeedCard({ item }: IndexedFeedCardProps) {
     <div className="group consul-card consul-card-hover rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
       {/* Left side: Index Number + Content */}
       <div className="flex items-start sm:items-center gap-5 flex-1">
-        {/* Subtle Large Index Number (Matching Sample 1) */}
+        {/* Subtle large index number */}
         <span className="font-mono text-2xl sm:text-3xl font-extrabold text-consul-muted group-hover:text-consul-secondary transition-colors duration-200 select-none">
           {item.index}
         </span>

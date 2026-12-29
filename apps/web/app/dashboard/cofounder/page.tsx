@@ -608,13 +608,13 @@ export default function CofounderDashboardPage() {
             )}
           </div>
 
-          {/* Priority Queue (Sample 1 Indexed Feed Format) */}
+          {/* Priority queue */}
           <div className="lg:col-span-12 space-y-3 pt-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-consul-agent" />
-                  Active Founder Priority Triage (Sample 1 Indexed Flow)
+                  Active founder priority triage
                 </h3>
                 <p className="text-xs text-consul-secondary">
                   Ranked by opportunity cost and impact on weekly retention metric
