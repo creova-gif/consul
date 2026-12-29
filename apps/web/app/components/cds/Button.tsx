@@ -28,6 +28,8 @@ export interface CdsButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEle
   variant?: Variant;
   size?: keyof typeof sizes;
   href?: string;
+  target?: string;
+  rel?: string;
 }
 
 export default function Button({

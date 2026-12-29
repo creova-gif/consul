@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Countersign from './brand/Countersign';
+import CommandPalette from './CommandPalette';
 
 const NAV_LINKS = [
   { href: '/', label: 'Platform' },
@@ -42,6 +43,23 @@ export default function MarketingChrome({ children }: { children: React.ReactNod
             ))}
           </nav>
 
+          {/* Mobile: compact text links — the full nav is hidden below sm */}
+          <nav className="sm:hidden flex items-center gap-1" aria-label="Marketing mobile">
+            {NAV_LINKS.filter(l => l.href !== '/').map(l => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`px-2.5 py-2 rounded-lg text-sm font-medium transition ${
+                  pathname === l.href
+                    ? 'text-consul-ink bg-consul-panel'
+                    : 'text-consul-secondary hover:text-consul-ink'
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+
           <div className="flex items-center gap-2">
             <Link
               href="/login"
@@ -64,16 +82,29 @@ export default function MarketingChrome({ children }: { children: React.ReactNod
       <footer className="border-t border-consul-hairline py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-consul-muted">
           <span>Consul · Sovereign Operating System for Solo Founders &amp; Venture Cohorts</span>
-          <a
-            href="https://github.com/creova-gif/consul"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono hover:text-consul-ink transition"
-          >
-            MIT open source ↗
-          </a>
+          <nav className="flex items-center gap-4 font-mono" aria-label="Footer">
+            <Link href="/brandkit" className="hover:text-consul-ink transition">Brand kit</Link>
+            <a
+              href="https://github.com/creova-gif/consul"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-consul-ink transition"
+            >
+              Source ↗
+            </a>
+            <a
+              href="https://github.com/creova-gif/consul/blob/master/SECURITY.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-consul-ink transition"
+            >
+              Security ↗
+            </a>
+          </nav>
         </div>
       </footer>
+
+      <CommandPalette />
     </div>
   );
 }

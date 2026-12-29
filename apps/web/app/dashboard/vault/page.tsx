@@ -54,6 +54,21 @@ interface PendingAction {
   };
 }
 
+// Kit board 08: states are bracketed mono tags; red only means REJECTED.
+const vaultStatusTag = (status: PendingAction['status']) => {
+  switch (status) {
+    case 'REJECTED':
+    case 'EXPIRED':
+      return { cls: 'cds-tag--rejected', label: status };
+    case 'APPROVED':
+      return { cls: 'cds-tag--attested', label: 'APPROVED' };
+    case 'PARTIALLY_SIGNED':
+      return { cls: 'cds-tag--pending', label: 'PARTIAL' };
+    default:
+      return { cls: 'cds-tag--pending', label: 'PENDING' };
+  }
+};
+
 export default function VaultPage() {
   const [actions, setActions] = useState<PendingAction[]>([]);
   const [audit, setAudit] = useState<PendingAction[]>([]);
@@ -356,7 +371,7 @@ export default function VaultPage() {
           {actions.map(action => (
             <div
               key={action.actionId}
-              className={`p-6 rounded-2xl border transition shadow-xl ${
+              className={`p-6 rounded-2xl border transition ${
                 action.status === 'APPROVED'
                   ? 'border-consul-settled/40 bg-consul-settled/10'
                   : 'border-consul-hairline bg-consul-panel/70'
@@ -367,6 +382,9 @@ export default function VaultPage() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[12px] font-mono px-2 py-0.5 rounded bg-consul-void text-consul-secondary border border-consul-hairline">
                       {action.actionId}
+                    </span>
+                    <span className={`cds-tag ${vaultStatusTag(action.status).cls}`}>
+                      {vaultStatusTag(action.status).label}
                     </span>
  <span className="cds-tag cds-tag--neutral">
                       {action.securityTier}
@@ -380,7 +398,7 @@ export default function VaultPage() {
 
                 <div className="text-right">
                   <div className="text-xs text-consul-secondary">Authorized Capital</div>
-                  <div className="text-xl font-black text-consul-ink">${(action.amountUSD ?? 0).toLocaleString()}</div>
+                  <div className="text-xl font-black font-mono text-consul-ink">${(action.amountUSD ?? 0).toLocaleString()}</div>
                   <span
                     className={`inline-block mt-1 ${
                       action.status === 'APPROVED'
@@ -468,14 +486,15 @@ export default function VaultPage() {
                         Reject
                       </Button>
                     )}
-                    <button
+                    <Button
+                      variant="primary"
+                      size="md"
                       onClick={() => handleSign(action.actionId)}
                       disabled={signingId === action.actionId || !canSign || (!!signerName && action.signatures.some(s => s.signerName === signerName))}
-                      className="px-4 py-2 bg-consul-panel hover:bg-consul-raised text-consul-ink font-bold text-xs rounded-xl shadow-lg transition flex items-center gap-2 disabled:opacity-40"
                     >
                       {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
                       {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : 'Sign'}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>

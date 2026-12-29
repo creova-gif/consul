@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   BrainCircuit,
@@ -17,17 +17,7 @@ import {
 import NodeGraphCanvas from './components/NodeGraphCanvas';
 import Button from './components/cds/Button';
 
-export default function ConsulHomePage() {
-  const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
-  const [selectedArchetype, setSelectedArchetype] = useState('B2B');
-  const [interactiveGoal, setInteractiveGoal] = useState(
-    'Scale to 100 enterprise B2B pilots while maintaining Burn Multiple < 1.3x and hedging 25% FX shock'
-  );
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [simStepCount, setSimStepCount] = useState(4);
-  const [dagViewMode, setDagViewMode] = useState<'CANVAS' | 'CARDS'>('CANVAS');
-
-  const ARCHETYPES = [
+const ARCHETYPES = [
     {
       id: 'B2B',
       label: 'B2B Enterprise SaaS',
@@ -69,13 +59,33 @@ export default function ConsulHomePage() {
     },
   ];
 
+export default function ConsulHomePage() {
+  const [activeMode, setActiveMode] = useState<'FOUNDER' | 'ACCELERATOR'>('FOUNDER');
+  const [selectedArchetype, setSelectedArchetype] = useState('B2B');
+  const [interactiveGoal, setInteractiveGoal] = useState(ARCHETYPES[0].goal);
+  const [goalDirty, setGoalDirty] = useState(false);
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [simStepCount, setSimStepCount] = useState(4);
+  const [dagViewMode, setDagViewMode] = useState<'CANVAS' | 'CARDS'>('CANVAS');
+  const [dagRunSignal, setDagRunSignal] = useState(0);
+
+  // Audience choice persists across navigation (kit: mode is a first-class control).
+  useEffect(() => {
+    const stored = window.localStorage.getItem('consul-audience');
+    if (stored === 'FOUNDER' || stored === 'ACCELERATOR') setActiveMode(stored);
+  }, []);
+  useEffect(() => {
+    window.localStorage.setItem('consul-audience', activeMode);
+  }, [activeMode]);
+
   const currentArchetypeData = ARCHETYPES.find(a => a.id === selectedArchetype) || ARCHETYPES[0];
 
   const handleSelectArchetype = (archetypeId: string) => {
     setSelectedArchetype(archetypeId);
     const arch = ARCHETYPES.find(a => a.id === archetypeId);
     if (arch) {
-      setInteractiveGoal(arch.goal);
+      // Presets seed the goal only while the field is untouched — never destroy user input.
+      if (!goalDirty) setInteractiveGoal(arch.goal);
       triggerStaggeredDag();
     }
   };
@@ -93,6 +103,7 @@ export default function ConsulHomePage() {
 
   const handleSimulate = () => {
     triggerStaggeredDag();
+    setDagRunSignal((s) => s + 1);
   };
 
   return (
@@ -122,56 +133,19 @@ export default function ConsulHomePage() {
         <p className="text-consul-secondary text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
           {activeMode === 'FOUNDER'
             ? 'A sovereign operating system for solo founders. A markdown workforce, a dual-signature vault, and a decision ledger that cites its own evidence — running on your machine, not someone\u2019s roadmap.'
-            : 'Automate accelerator batch operations: 100-point rubric application scoring, continuous cash runway alerts, FX devaluation stress-tests, and cryptographic dual-signature milestone disbursal.'}
+            : 'Automate accelerator batch operations: 100-point rubric application scoring, continuous cash runway alerts, FX devaluation stress-tests, and cryptographic dual-signature milestone disbursement.'}
         </p>
 
-        {/* Primary Action Buttons — action, not promise (kit board 07) */}
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          {activeMode === 'FOUNDER' ? (
-            <>
-              <Button variant="primary" size="lg"
-                href="/dashboard/cofounder"
-                
-              >
-                Run the ledger
-              </Button>
-              <a
-                href="https://github.com/creova-gif/consul"
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
-              >
-                Read the source
-              </a>
-            </>
-          ) : (
-            <>
-              <Button variant="primary" size="lg"
-                href="/dashboard/applications"
-                
-              >
-                Admissions & Scoring
-              </Button>
-              <Link
-                href="/dashboard/portfolio"
-                className="px-6 py-3 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-bold text-consul-ink text-sm transition flex items-center gap-2"
-              >
-                Cohort Runway Analytics
-              </Link>
-              <Link
-                href="/dashboard/vault"
-                className="px-5 py-3 rounded-xl bg-consul-panel/60 hover:bg-consul-raised/80 border border-consul-hairline text-consul-secondary hover:text-consul-ink text-sm font-semibold transition flex items-center gap-1.5"
-              >
-                Dual-Sig Vault
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* Audience switch — founder vs cohort operator */}
-        <div className="inline-flex p-1 rounded-xl bg-consul-panel border border-consul-hairline text-xs font-semibold">
+        {/* Audience switch — founder vs cohort operator. Sits above the CTAs
+            because it changes what those CTAs mean. */}
+        <div
+          role="group"
+          aria-label="Audience"
+          className="inline-flex p-1 rounded-xl bg-consul-panel border border-consul-hairline text-xs font-semibold"
+        >
           <button
             onClick={() => setActiveMode('FOUNDER')}
+            aria-pressed={activeMode === 'FOUNDER'}
             className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
               activeMode === 'FOUNDER'
                 ? 'bg-consul-raised text-consul-ink shadow-md'
@@ -182,6 +156,7 @@ export default function ConsulHomePage() {
           </button>
           <button
             onClick={() => setActiveMode('ACCELERATOR')}
+            aria-pressed={activeMode === 'ACCELERATOR'}
             className={`px-4 py-2 rounded-lg transition flex items-center gap-2 ${
               activeMode === 'ACCELERATOR'
                 ? 'bg-consul-raised text-consul-ink shadow-md'
@@ -192,9 +167,45 @@ export default function ConsulHomePage() {
           </button>
         </div>
 
-        {/* Keyboard shortcut hint */}
+        {/* Primary Action Buttons — action, not promise (kit board 07) */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {activeMode === 'FOUNDER' ? (
+            <>
+              <Button variant="primary" size="lg"
+                href="/dashboard/cofounder"
+
+              >
+                Run the ledger
+              </Button>
+              <Button variant="secondary" size="lg"
+                href="https://github.com/creova-gif/consul"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Read the source
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="primary" size="lg"
+                href="/dashboard/applications"
+
+              >
+                Admissions & Scoring
+              </Button>
+              <Button variant="secondary" size="lg" href="/dashboard/portfolio">
+                Cohort Runway Analytics
+              </Button>
+              <Button variant="secondary" size="lg" href="/dashboard/vault">
+                Dual-Sig Vault
+              </Button>
+            </>
+          )}
+        </div>
+
+        {/* Keyboard shortcut hint — CommandPalette is mounted in MarketingChrome */}
         <div className="text-xs text-consul-muted font-mono">
-          Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">⌘K</kbd> anywhere to open the Universal Command Palette
+          Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary">⌘K</kbd> anywhere to open the command palette
         </div>
       </section>
 
@@ -227,9 +238,7 @@ export default function ConsulHomePage() {
             <span className="flex items-center gap-1">
               <GitCommit className="w-3.5 h-3.5 text-consul-agent" /> git:apps/api/src/skills
             </span>
-            <span className="px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-consul-secondary font-semibold">
-              [SIMULATED] Sandbox
-            </span>
+            <span className="cds-tag cds-tag--simulated">SIMULATED · sandbox</span>
           </div>
         </div>
 
@@ -253,14 +262,18 @@ export default function ConsulHomePage() {
 
         {/* Interactive Goal Form */}
         <div className="space-y-3">
-          <label className="block text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary">
+          <label
+            htmlFor="consul-goal-input"
+            className="block text-xs font-semibold font-mono uppercase tracking-wider text-consul-secondary"
+          >
             Target Strategic Objective
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
             <input
+              id="consul-goal-input"
               type="text"
               value={interactiveGoal}
-              onChange={(e) => setInteractiveGoal(e.target.value)}
+              onChange={(e) => { setInteractiveGoal(e.target.value); setGoalDirty(true); }}
               className="flex-1 bg-consul-void border border-consul-hairline focus:border-consul-attested rounded-xl px-4 py-3 text-sm text-consul-ink focus:outline-none font-mono"
             />
             <Button variant="primary" size="lg"
@@ -285,10 +298,13 @@ export default function ConsulHomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           {/* Metric 1 */}
           <div className="border-t-2 border-consul-hairline pt-3 space-y-1">
-            <div className="text-xs text-consul-secondary">
-              {activeMode === 'FOUNDER' ? 'Equivalent Team Leverage' : 'Cohort Health Index'}
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs text-consul-secondary">
+                {activeMode === 'FOUNDER' ? 'Equivalent Team Leverage' : 'Cohort Health Index'}
+              </div>
+              <span className="cds-tag cds-tag--simulated">SIMULATED</span>
             </div>
-            <div className="text-2xl font-black text-consul-ink">
+            <div className="text-2xl font-black font-mono text-consul-ink">
               {activeMode === 'FOUNDER' ? `${currentArchetypeData.headcount} FTEs` : '88 / 100'}
             </div>
             <div className="text-[12px] text-consul-muted">
@@ -298,10 +314,13 @@ export default function ConsulHomePage() {
 
           {/* Metric 2 */}
           <div className="border-t-2 border-consul-hairline pt-3 space-y-1">
-            <div className="text-xs text-consul-secondary">
-              {activeMode === 'FOUNDER' ? 'Estimated Burn Reduction' : 'Covenant Release Gate'}
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs text-consul-secondary">
+                {activeMode === 'FOUNDER' ? 'Estimated Burn Reduction' : 'Covenant Release Gate'}
+              </div>
+              <span className="cds-tag cds-tag--simulated">SIMULATED</span>
             </div>
-            <div className="text-2xl font-black text-consul-ink">
+            <div className="text-2xl font-black font-mono text-consul-ink">
               {activeMode === 'FOUNDER' ? `$${currentArchetypeData.burnSavings.toLocaleString()}/mo` : '100% Dual-Sig'}
             </div>
             <div className="text-[12px] text-consul-muted">
@@ -311,8 +330,11 @@ export default function ConsulHomePage() {
 
           {/* Metric 3 */}
           <div className="border-t-2 border-consul-hairline pt-3 space-y-1">
-            <div className="text-xs text-consul-secondary">Audit & Validation Speed</div>
-            <div className="text-2xl font-black text-consul-ink">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs text-consul-secondary">Audit & Validation Speed</div>
+              <span className="cds-tag cds-tag--simulated">SIMULATED</span>
+            </div>
+            <div className="text-2xl font-black font-mono text-consul-ink">
               52ms
             </div>
             <div className="text-[12px] text-consul-muted">Sub-second local deterministic evaluation</div>
@@ -350,10 +372,14 @@ export default function ConsulHomePage() {
           </div>
 
           {dagViewMode === 'CANVAS' ? (
-            <NodeGraphCanvas />
+            <NodeGraphCanvas
+              steps={currentArchetypeData.dagSteps}
+              goal={interactiveGoal}
+              runSignal={dagRunSignal}
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {currentArchetypeData.dagSteps.slice(0, simStepCount).map((step: any, idx: number) => (
+              {currentArchetypeData.dagSteps.slice(0, simStepCount).map((step, idx: number) => (
                 <div key={idx} className="bg-consul-void/60 border border-consul-hairline rounded-xl p-3.5 space-y-1.5 text-xs animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-consul-agent">{step.role}</span>
@@ -375,7 +401,7 @@ export default function ConsulHomePage() {
       {/* 3 Pillars Showcase */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Pillar 1 */}
-        <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
+        <div className="bg-consul-panel border border-consul-hairline hover:border-consul-muted rounded-2xl p-6 space-y-4 transition">
           <div className="flex items-center gap-3">
             <UserCheck className="w-5 h-5 text-consul-agent shrink-0" />
             <h3 className="text-lg font-bold text-consul-ink">Agentic Co-Founder Office</h3>
@@ -393,7 +419,7 @@ export default function ConsulHomePage() {
         </div>
 
         {/* Pillar 2 */}
-        <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
+        <div className="bg-consul-panel border border-consul-hairline hover:border-consul-muted rounded-2xl p-6 space-y-4 transition">
           <div className="flex items-center gap-3">
             <BrainCircuit className="w-5 h-5 text-consul-agent shrink-0" />
             <h3 className="text-lg font-bold text-consul-ink">Workforce Made of Markdown</h3>
@@ -411,13 +437,13 @@ export default function ConsulHomePage() {
         </div>
 
         {/* Pillar 3 */}
-        <div className="bg-consul-panel border border-consul-hairline hover:border-consul-hairline rounded-2xl p-6 space-y-4 transition">
+        <div className="bg-consul-panel border border-consul-hairline hover:border-consul-muted rounded-2xl p-6 space-y-4 transition">
           <div className="flex items-center gap-3">
             <ShieldAlert className="w-5 h-5 text-consul-secondary shrink-0" />
             <h3 className="text-lg font-bold text-consul-ink">Venture Covenants & Vault</h3>
           </div>
           <p className="text-xs text-consul-secondary mt-1 leading-relaxed">
-            Cryptographic dual-signature HMAC consensus gates, post-money SAFE cap table modelers, Bessemer burn multiples, and automated 25% FX currency shock devaluation stress-tests.
+            Cryptographic dual-signature HMAC consensus gates, post-money SAFE cap table modelers (the standard YC investment contract), Bessemer burn multiples, and automated 25% FX currency shock devaluation stress-tests.
           </p>
           <Link
             href="/dashboard/vault"

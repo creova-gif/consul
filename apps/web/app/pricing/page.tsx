@@ -20,12 +20,16 @@ const FEATURE_LABELS: Record<string, string> = {
 export default function PricingPage() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'}/api/v1/billing/plans`)
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then(d => setPlans(d.plans || []))
-      .catch(() => setPlans([]))
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, []);
 
@@ -44,6 +48,19 @@ export default function PricingPage() {
 
         {loading ? (
           <div className="text-center text-consul-secondary font-mono text-sm">[LOADING PLANS]</div>
+        ) : error ? (
+          <div className="max-w-md mx-auto text-center border border-consul-hairline bg-consul-panel/60 rounded-2xl p-8 space-y-3">
+            <span className="cds-tag cds-tag--simulated">UNAVAILABLE</span>
+            <p className="text-sm text-consul-secondary">
+              Plan catalog is unreachable right now. Consul is self-hosted — run it locally and
+              billing is between you and your provider keys.
+            </p>
+            <Link href="/apply" className="text-xs font-mono text-consul-attested-text hover:underline">
+              Apply for a cohort seat →
+            </Link>
+          </div>
+        ) : plans.length === 0 ? (
+          <div className="text-center text-consul-secondary font-mono text-sm">[NO PLANS PUBLISHED]</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {plans.map(p => (
@@ -59,11 +76,14 @@ export default function PricingPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/login" className="mt-6">
-                  <Button variant={p.code === 'team' ? 'primary' : 'secondary'} size="md" className="w-full">
-                    Start with {p.name} <ArrowRight className="w-3.5 h-3.5" />
-                  </Button>
-                </Link>
+                <Button
+                  variant={p.code === 'team' ? 'primary' : 'secondary'}
+                  size="md"
+                  href="/login"
+                  className="w-full mt-6"
+                >
+                  Start with {p.name} <ArrowRight className="w-3.5 h-3.5" />
+                </Button>
               </div>
             ))}
           </div>
