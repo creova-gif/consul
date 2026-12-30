@@ -2,19 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  KeyRound,
-  ShieldCheck,
-  CheckCircle2,
-  Lock,
-  Clock,
-  UserCheck,
-  Hash,
-  Fingerprint,
-} from 'lucide-react';
+
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface PendingAction {
   actionId: string;
@@ -291,7 +283,7 @@ export default function VaultPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <KeyRound className="w-6 h-6 text-consul-secondary" /> Cryptographic Approval Vault
+            <ConsulIcon name="key-round" className="w-6 h-6 text-consul-secondary" /> Cryptographic Approval Vault
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Human-in-the-Loop (HITL) multi-signature consensus for high-consequence payouts, grants, and cap table changes.
@@ -300,7 +292,7 @@ export default function VaultPage() {
 
         <div className="flex items-center gap-2">
  <span className="cds-tag cds-tag--attested flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5" /> Dual-Signature Policy Active
+            <ConsulIcon name="lock" className="w-3.5 h-3.5" /> Dual-Signature Policy Active
           </span>
         </div>
       </div>
@@ -308,7 +300,7 @@ export default function VaultPage() {
       {/* Signing Identity — derived from the session principal, never picked */}
       <div className="bg-consul-panel/60 p-4 rounded-xl border border-consul-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2">
-          <UserCheck className="w-4 h-4 text-consul-secondary" />
+          <ConsulIcon name="user-check" className="w-4 h-4 text-consul-secondary" />
           <span className="text-consul-secondary font-semibold">Active Signer Identity:</span>
           {principal?.kind === 'user' || principal?.kind === 'service' ? (
             <span className="font-mono text-consul-ink bg-consul-void px-2.5 py-1 rounded-lg border border-consul-hairline">
@@ -324,7 +316,7 @@ export default function VaultPage() {
         <div className="flex items-center gap-2">
           {signerHasHardwareKey ? (
             <span className="flex items-center gap-1.5 text-consul-attested-text font-semibold" title="Hardware credential registered — signatures require a WebAuthn ceremony">
-              <Fingerprint className="w-3.5 h-3.5" /> Hardware Key
+              <ConsulIcon name="fingerprint" className="w-3.5 h-3.5" /> Hardware Key
             </span>
           ) : (
             <button
@@ -333,7 +325,7 @@ export default function VaultPage() {
               className="flex items-center gap-1.5 bg-consul-void border border-consul-hairline rounded-lg px-2.5 py-1.5 text-consul-secondary hover:text-consul-ink hover:border-consul-muted transition-colors disabled:opacity-40"
               title="Bind a passkey / hardware credential to your account identity"
             >
-              <Fingerprint className="w-3.5 h-3.5" /> Register Key
+              <ConsulIcon name="fingerprint" className="w-3.5 h-3.5" /> Register Key
             </button>
           )}
         </div>
@@ -342,7 +334,7 @@ export default function VaultPage() {
       {/* Pending Actions Queue */}
       <div className="space-y-4">
         <h2 className="text-sm font-bold text-consul-ink font-mono uppercase tracking-wider flex items-center gap-2">
-          <Clock className="w-4 h-4 text-consul-secondary" /> Pending Consequential Action Requests
+          <ConsulIcon name="clock" className="w-4 h-4 text-consul-secondary" /> Pending Consequential Action Requests
         </h2>
 
         {fetchError && (
@@ -437,9 +429,9 @@ export default function VaultPage() {
                   <div key={idx} className="flex items-center justify-between text-xs font-mono">
                     <div className="flex items-center gap-2">
                       {sig.signatureScheme === 'WEBAUTHN' ? (
-                        <Fingerprint className="w-3.5 h-3.5 text-consul-attested-text" />
+                        <ConsulIcon name="fingerprint" className="w-3.5 h-3.5 text-consul-attested-text" />
                       ) : (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled-text" />
+                        <ConsulIcon name="check-circle" className="w-3.5 h-3.5 text-consul-settled-text" />
                       )}
                       <span className="text-consul-secondary font-bold">{sig.signerName} ({sig.signerRole})</span>
                       {sig.signatureScheme && (
@@ -505,11 +497,11 @@ export default function VaultPage() {
               <div className="flex items-center justify-between pt-2">
                 {action.executionTransactionHash ? (
                   <div className="text-xs text-consul-settled-text font-mono flex items-center gap-1.5">
-                    <Hash className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
+                    <ConsulIcon name="hash" className="w-3.5 h-3.5" /> Settled Tx: {action.executionTransactionHash.slice(0, 24)}...
                   </div>
                 ) : action.status === 'APPROVED' ? (
                   <div className="text-xs text-consul-pending-text flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" /> Authorized — awaiting external execution adapter.
+                    <ConsulIcon name="clock" className="w-3.5 h-3.5" /> Authorized — awaiting external execution adapter.
                   </div>
                 ) : (
                   <div className="text-xs text-consul-muted">
@@ -562,7 +554,7 @@ export default function VaultPage() {
                         onClick={() => setSignConfirmId(action.actionId)}
                         disabled={signingId === action.actionId || !canSign}
                       >
-                        {signerHasHardwareKey ? <Fingerprint className="w-3.5 h-3.5" /> : <KeyRound className="w-3.5 h-3.5" />}
+                        {signerHasHardwareKey ? <ConsulIcon name="fingerprint" className="w-3.5 h-3.5" /> : <ConsulIcon name="key-round" className="w-3.5 h-3.5" />}
                         {signingId === action.actionId ? 'Signing…' : signerHasHardwareKey ? 'Sign with Hardware Key' : 'Sign'}
                       </Button>
                     )}
@@ -578,7 +570,7 @@ export default function VaultPage() {
       {audit.length > 0 && (
         <div className="space-y-4">
           <h2 className="text-sm font-bold text-consul-ink font-mono uppercase tracking-wider flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Settlement Ledger
+            <ConsulIcon name="shield-check" className="w-4 h-4 text-consul-secondary" /> Settlement Ledger
           </h2>
           {ledgerError && (
  <div className="text-[12px] border border-consul-rejected/50 text-consul-rejected-text rounded-xl px-4 py-3">
@@ -732,7 +724,7 @@ export default function VaultPage() {
                         disabled={ledgerBusy === entry.actionId || !attestForm.externalRef.trim() || !attestForm.proof.trim() || !attestForm.attestedBy.trim()}
  
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> {ledgerBusy === entry.actionId ? 'Confirming…' : 'Confirm Settlement'}
+                        <ConsulIcon name="check-circle" className="w-3.5 h-3.5" /> {ledgerBusy === entry.actionId ? 'Confirming…' : 'Confirm Settlement'}
                       </Button>
                     </div>
                   </div>

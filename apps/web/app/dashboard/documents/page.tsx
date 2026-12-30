@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FileText, Plus, Loader2, History, Trash2 } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface DocMeta { id: string; title: string; kind: string; version: number; updatedAt: string }
 interface Doc extends DocMeta { body: string; orgId: string; createdAt: string }
@@ -123,7 +124,7 @@ export default function DocumentsPage() {
             {KINDS.map(k => <option key={k} value={k}>{k}</option>)}
           </select>
           <Button variant="primary" size="sm" onClick={() => void create()} disabled={creating || !title.trim()}>
-            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+            {creating ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
             Create
           </Button>
         </div>
@@ -137,10 +138,10 @@ export default function DocumentsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
           {!docs ? (
-            <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+            <div className="text-sm text-consul-secondary flex items-center gap-2"><ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading…</div>
           ) : docs.length === 0 ? (
             <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-10 text-center">
-              <FileText className="w-8 h-8 text-consul-muted mx-auto mb-3" />
+              <ConsulIcon name="file-text" className="w-8 h-8 text-consul-muted mx-auto mb-3" />
               <p className="text-sm text-consul-secondary">No documents yet — this is your company knowledge base.</p>
             </div>
           ) : docs.map(d => (
@@ -171,7 +172,7 @@ export default function DocumentsPage() {
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <Button variant="ghost" size="sm" onClick={() => setShowHistory(!showHistory)}>
-                    <History className="w-3.5 h-3.5" /> History
+                    <ConsulIcon name="history" className="w-3.5 h-3.5" /> History
                   </Button>
                   {confirmDelete ? (
                     <Button variant="danger" size="sm" onClick={() => void remove()}>
@@ -179,7 +180,7 @@ export default function DocumentsPage() {
                     </Button>
                   ) : (
                     <Button variant="danger" size="sm" onClick={() => void remove()} aria-label="Delete document">
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <ConsulIcon name="trash2" className="w-3.5 h-3.5" />
                     </Button>
                   )}
                 </div>
@@ -200,7 +201,7 @@ export default function DocumentsPage() {
               <textarea value={body} onChange={e => setBody(e.target.value)} rows={16}
                 className={`${inputCls} resize-y font-mono text-xs leading-relaxed`} />
               <Button variant="primary" size="sm" onClick={() => void save()} disabled={saving}>
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                {saving ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : null}
                 Save (creates v{selected.version + 1})
               </Button>
             </div>

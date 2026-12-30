@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { ShieldCheck, FileCheck2, Landmark } from 'lucide-react';
+import ConsulIcon from '../../components/cds/Icon';
+
 
 interface Covenant {
   id: string;
@@ -36,7 +37,7 @@ export default function CovenantsPage() {
     <div className="space-y-6">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Landmark className="w-6 h-6 text-consul-agent" /> Venture Covenants
+          <ConsulIcon name="landmark" className="w-6 h-6 text-consul-agent" /> Venture Covenants
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Covenant terms and live telemetry for your venture record. Covenants are written through the
@@ -52,7 +53,7 @@ export default function CovenantsPage() {
 
       {loaded && !loadError && covenants.length === 0 && (
         <div className="bg-consul-panel/60 border border-consul-hairline border-dashed rounded-2xl p-10 text-center space-y-2">
-          <ShieldCheck className="w-8 h-8 text-consul-muted mx-auto" />
+          <ConsulIcon name="shield-check" className="w-8 h-8 text-consul-muted mx-auto" />
           <p className="text-sm font-semibold text-consul-ink">No covenants on record</p>
           <p className="text-xs text-consul-secondary max-w-md mx-auto">
             Covenants appear here when they are written to the venture store — via
@@ -98,7 +99,7 @@ export default function CovenantsPage() {
 
       {covenants.length > 0 && (
         <div className="flex items-center gap-2 text-[12px] font-mono text-consul-muted">
-          <FileCheck2 className="w-3.5 h-3.5" />
+          <ConsulIcon name="file-check2" className="w-3.5 h-3.5" />
           {covenants.filter(c => c.simulated).length} of {covenants.length} rows are sample seeds —
           delete them or load your own via the venture API.
         </div>

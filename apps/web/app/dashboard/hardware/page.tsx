@@ -1,21 +1,22 @@
 'use client';
 
-import { Cpu, Radio } from 'lucide-react';
 
-export default function HardwarePage() {
+
+
+import ConsulIcon from '../../components/cds/Icon';export default function HardwarePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Cpu className="w-6 h-6 text-consul-pending-text" /> Hardware IoT &amp; Telemetry
+            <ConsulIcon name="cpu" className="w-6 h-6 text-consul-pending-text" /> Hardware IoT &amp; Telemetry
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Device telemetry and digital-twin monitoring for physical venture assets.
           </p>
         </div>
         <span className="cds-tag cds-tag--pending text-xs px-2.5 py-1 rounded-full border font-semibold">
-          <Radio className="w-3.5 h-3.5" /> No devices registered
+          <ConsulIcon name="radio" className="w-3.5 h-3.5" /> No devices registered
         </span>
       </div>
 

@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { TrendingUp, AlertTriangle, CheckCircle2, Loader2, Plus, Send, Trash2, ShieldAlert, Zap } from 'lucide-react';
+
 import Button from '../../components/cds/Button';
 import { apiFetch } from '../../utils/api';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface CohortMetricRow {
   startupId: string;
@@ -116,7 +117,7 @@ export default function PortfolioPage() {
       <div className="pb-4 border-b border-consul-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-consul-secondary" /> Cohort Analyzer
+            <ConsulIcon name="trending-up" className="w-6 h-6 text-consul-secondary" /> Cohort Analyzer
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Run the Portfolio Analyst Agent on your cohort's real metrics — runway, burn, SDG 8
@@ -135,7 +136,7 @@ export default function PortfolioPage() {
               className="mt-1 w-full bg-consul-void border border-consul-hairline rounded-lg px-3 py-2 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-hairline" />
           </div>
           <Button variant="primary" size="sm" onClick={() => setRows(rs => [...rs, { ...EMPTY_ROW, startupId: `s${rs.length + 1}` }])}>
-            <Plus className="w-3.5 h-3.5" /> Add startup
+            <ConsulIcon name="plus" className="w-3.5 h-3.5" /> Add startup
           </Button>
         </div>
 
@@ -174,7 +175,7 @@ export default function PortfolioPage() {
                   <td className="py-1.5 px-2">
                     <button onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))} disabled={rows.length === 1}
                       aria-label={`Remove row ${i + 1}`} className="p-1 text-consul-muted hover:text-consul-rejected-text transition disabled:opacity-30">
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <ConsulIcon name="trash2" className="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>
@@ -186,7 +187,7 @@ export default function PortfolioPage() {
         {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
         <div className="flex justify-end">
           <Button variant="primary" size="sm" onClick={() => void runAnalysis()} disabled={analyzing || !rows.some(r => r.name.trim())}>
-            {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} Analyze cohort
+            {analyzing ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="send" className="w-3.5 h-3.5" />} Analyze cohort
           </Button>
         </div>
       </div>
@@ -221,7 +222,7 @@ export default function PortfolioPage() {
                 <div className="text-2xl font-black text-consul-ink">{agg.avgMoMGrowthPct}%</div>
               </div>
               <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
-                <div className="text-xs text-consul-secondary flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-consul-pending-text" />Avg Runway</div>
+                <div className="text-xs text-consul-secondary flex items-center gap-1"><ConsulIcon name="zap" className="w-3.5 h-3.5 text-consul-pending-text" />Avg Runway</div>
                 <div className="text-2xl font-black text-consul-ink">{agg.avgRunwayMonths} <span className="text-xs font-normal text-consul-muted">mo</span></div>
               </div>
               <div className="p-4 rounded-xl bg-consul-panel border border-consul-hairline space-y-1">
@@ -241,7 +242,7 @@ export default function PortfolioPage() {
               <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-consul-secondary">Alerts</h3>
               {result.criticalAlerts.map((a, i) => (
                 <div key={i} className="p-4 rounded-xl bg-consul-panel border border-consul-hairline flex items-start gap-3">
-                  <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${a.level === 'CRITICAL' ? 'text-consul-rejected-text' : a.level === 'WARNING' ? 'text-consul-pending-text' : 'text-consul-settled-text'}`} />
+                  <ConsulIcon name="alert-triangle" className={`w-4 h-4 shrink-0 mt-0.5 ${a.level === 'CRITICAL' ? 'text-consul-rejected-text' : a.level === 'WARNING' ? 'text-consul-pending-text' : 'text-consul-settled-text'}`} />
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-consul-ink">{a.startupName}</span>
@@ -260,7 +261,7 @@ export default function PortfolioPage() {
             <div className="p-5 rounded-2xl bg-consul-panel border border-consul-hairline space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-consul-secondary" /> FX Devaluation Stress Test
+                  <ConsulIcon name="shield-alert" className="w-4 h-4 text-consul-secondary" /> FX Devaluation Stress Test
                 </h3>
                 <span className={`cds-tag ${
                   result.fxStressTest.vulnerabilityIndex === 'LOW' ? 'cds-tag--settled'
@@ -303,7 +304,7 @@ export default function PortfolioPage() {
           {result.acceleratorDirectorTakeaways.length > 0 && (
             <div className="p-5 rounded-2xl bg-consul-panel border border-consul-hairline space-y-2">
               <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-consul-secondary" /> Director Takeaways
+                <ConsulIcon name="check-circle" className="w-4 h-4 text-consul-secondary" /> Director Takeaways
               </h3>
               <ul className="text-xs text-consul-secondary space-y-1">
                 {result.acceleratorDirectorTakeaways.map((t, i) => <li key={i}>· {t}</li>)}
@@ -315,7 +316,7 @@ export default function PortfolioPage() {
 
       {!result && (
         <div className="p-10 rounded-2xl bg-consul-panel/40 border border-consul-hairline border-dashed text-center space-y-2">
-          <TrendingUp className="w-8 h-8 text-consul-muted mx-auto" />
+          <ConsulIcon name="trending-up" className="w-8 h-8 text-consul-muted mx-auto" />
           <p className="text-sm font-semibold text-consul-ink">No analysis yet</p>
           <p className="text-xs text-consul-secondary max-w-md mx-auto">
             Enter cohort metrics above and run the Portfolio Analyst Agent. Results include an

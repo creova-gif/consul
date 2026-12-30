@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Filter, Loader2, Plus, Send } from 'lucide-react';
+
 import Button from '../../components/cds/Button';
 import { apiFetch } from '../../utils/api';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface ScoredApplication {
   app: {
@@ -137,7 +138,7 @@ export default function AdmissionsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <LayoutDashboard className="w-6 h-6 text-consul-agent" /> Admissions & Application Board
+            <ConsulIcon name="layout-dashboard" className="w-6 h-6 text-consul-agent" /> Admissions & Application Board
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Applications scored by the Scorer Agent and stored in the venture record. Score a new
@@ -146,7 +147,7 @@ export default function AdmissionsPage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-consul-secondary flex items-center gap-1"><Filter className="w-3.5 h-3.5" /> Filter:</span>
+          <span className="text-xs text-consul-secondary flex items-center gap-1"><ConsulIcon name="filter" className="w-3.5 h-3.5" /> Filter:</span>
           {(['ALL', 'ACCEPTED', 'INTERVIEW', 'WAITLIST', 'REJECT'] as const).map(filter => (
             <button
               key={filter}
@@ -161,7 +162,7 @@ export default function AdmissionsPage() {
             </button>
           ))}
           <Button variant="primary" size="sm" onClick={() => setShowForm(s => !s)}>
-            <Plus className="w-3.5 h-3.5" /> Score application
+            <ConsulIcon name="plus" className="w-3.5 h-3.5" /> Score application
           </Button>
         </div>
       </div>
@@ -207,7 +208,7 @@ export default function AdmissionsPage() {
           {formError && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{formError}</div>}
           <div className="flex justify-end">
             <Button variant="primary" size="sm" onClick={() => void submitScore()} disabled={scoring || !form.startupName.trim() || !form.problemStatement.trim()}>
-              {scoring ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} Run scorer
+              {scoring ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="send" className="w-3.5 h-3.5" />} Run scorer
             </Button>
           </div>
         </div>

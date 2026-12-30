@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Send, CheckCircle, AlertTriangle, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
+
 import Link from 'next/link';
 import { apiFetch } from '../utils/api';
 import Button from '../components/cds/Button';
+import ConsulIcon from '../components/cds/Icon';
 
 export default function ApplyPage() {
   const [formData, setFormData] = useState({
@@ -82,7 +83,7 @@ export default function ApplyPage() {
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-consul-secondary hover:text-consul-ink mb-2">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+          <ConsulIcon name="arrow-left" className="w-3.5 h-3.5" /> Back to Home
         </Link>
         <h1 className="text-3xl font-extrabold text-consul-ink">Founder Application Portal</h1>
         <p className="text-consul-secondary text-sm mt-1">
@@ -211,11 +212,11 @@ export default function ApplyPage() {
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Evaluating via AI Scorer Agent...
+                  <ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Evaluating via AI Scorer Agent...
                 </>
               ) : (
                 <>
-                  <Send className="w-4 h-4" /> Submit & Score Application
+                  <ConsulIcon name="send" className="w-4 h-4" /> Submit & Score Application
                 </>
               )}
             </Button>
@@ -226,7 +227,7 @@ export default function ApplyPage() {
         <div className="lg:col-span-5">
           {error && (
  <div className="cds-tag cds-tag--rejected p-4 rounded-xl border text-sm flex items-start gap-2">
-              <AlertTriangle className="w-5 h-5 shrink-0 text-consul-rejected-text" />
+              <ConsulIcon name="alert-triangle" className="w-5 h-5 shrink-0 text-consul-rejected-text" />
               <div>
                 <div className="font-bold">Evaluation Failed</div>
                 <div className="text-xs text-consul-rejected-text mt-0.5">{error}</div>
@@ -237,7 +238,7 @@ export default function ApplyPage() {
           {!result && !loading && !error && (
             <div className="p-6 rounded-2xl bg-consul-panel/40 border border-consul-hairline text-center space-y-3">
               <div className="flex items-center justify-center gap-2">
-                <Sparkles className="w-5 h-5 text-consul-agent" />
+                <ConsulIcon name="sparkles" className="w-5 h-5 text-consul-agent" />
                 <h2 className="font-semibold text-consul-ink">Real-Time Rubric Scoring</h2>
               </div>
               <p className="text-xs text-consul-secondary leading-relaxed">
@@ -292,7 +293,7 @@ export default function ApplyPage() {
                   <ul className="mt-1 space-y-1 text-xs text-consul-secondary">
                     {result.strengths.map((str: string, i: number) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <CheckCircle className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
+                        <ConsulIcon name="check-circle" className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
                         <span>{str}</span>
                       </li>
                     ))}

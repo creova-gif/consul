@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarDays, Plus, Loader2, Check } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface Meeting {
   id: string; title: string; scheduledAt: string | null; attendees: string | null;
@@ -116,7 +117,7 @@ export default function MeetingsPage() {
           <input value={attendees} onChange={e => setAttendees(e.target.value)} placeholder="Attendees (comma-separated)"
             className={`flex-1 min-w-48 ${inputCls}`} />
           <Button variant="primary" size="sm" onClick={() => void create()} disabled={creating || !title.trim()}>
-            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+            {creating ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
             Schedule
           </Button>
         </div>
@@ -130,10 +131,10 @@ export default function MeetingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
           {!meetings ? (
-            <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+            <div className="text-sm text-consul-secondary flex items-center gap-2"><ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading…</div>
           ) : meetings.length === 0 ? (
             <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-10 text-center">
-              <CalendarDays className="w-8 h-8 text-consul-muted mx-auto mb-3" />
+              <ConsulIcon name="calendar-days" className="w-8 h-8 text-consul-muted mx-auto mb-3" />
               <p className="text-sm text-consul-secondary">No meetings scheduled.</p>
             </div>
           ) : meetings.map(m => (
@@ -181,7 +182,7 @@ export default function MeetingsPage() {
                   className={`${inputCls} resize-y mt-1`} />
               </div>
               <Button variant="primary" size="sm" onClick={() => void save()} disabled={saving}>
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                {saving ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="check" className="w-3.5 h-3.5" />}
                 Save
               </Button>
             </div>

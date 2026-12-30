@@ -1,14 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Play,
-  RotateCcw,
-  ZoomIn,
-  ZoomOut,
-  Layers,
-  ShieldCheck
-} from 'lucide-react';
+import ConsulIcon from '../components/cds/Icon';
+
 
 export interface DagStep {
   role: string;
@@ -108,7 +102,7 @@ export default function NodeGraphCanvas({ steps = DEFAULT_STEPS, goal, runSignal
       <div className="px-6 py-4 border-b border-consul-hairline bg-consul-void flex flex-wrap items-center justify-between gap-4 z-20 relative">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2 rounded-lg bg-consul-agent/10 border border-consul-agent/40 text-consul-agent shrink-0">
-            <Layers className="w-4 h-4" />
+            <ConsulIcon name="layers" className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -128,7 +122,7 @@ export default function NodeGraphCanvas({ steps = DEFAULT_STEPS, goal, runSignal
             disabled={isSimulating}
             className="px-4 py-2 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink font-bold transition flex items-center gap-2 disabled:opacity-50"
           >
-            <Play className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
+            <ConsulIcon name="play" className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
             <span>{isSimulating ? 'Simulating...' : 'Simulate DAG'}</span>
           </button>
           <button
@@ -137,7 +131,7 @@ export default function NodeGraphCanvas({ steps = DEFAULT_STEPS, goal, runSignal
             title="Reset Graph"
             aria-label="Reset graph"
           >
-            <RotateCcw className="w-4 h-4" />
+            <ConsulIcon name="rotate-ccw" className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -244,7 +238,7 @@ export default function NodeGraphCanvas({ steps = DEFAULT_STEPS, goal, runSignal
         <div className="absolute right-6 bottom-6 z-20 w-48 consul-card rounded-2xl p-3.5 border border-dashed border-consul-muted hidden md:block">
           <div className="flex items-center justify-between text-xs text-consul-secondary pb-2 border-b border-consul-hairline gap-2">
             <span className="font-bold flex items-center gap-1.5 shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-consul-secondary" />
+              <ConsulIcon name="shield-check" className="w-3.5 h-3.5 text-consul-secondary" />
               Compliance Audit
             </span>
             <span className="cds-tag cds-tag--simulated shrink-0">SIMULATED</span>
@@ -276,7 +270,7 @@ export default function NodeGraphCanvas({ steps = DEFAULT_STEPS, goal, runSignal
             title="Zoom In"
             aria-label="Zoom in"
           >
-            <ZoomIn className="w-3.5 h-3.5" />
+            <ConsulIcon name="zoom-in" className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.1))}
@@ -284,7 +278,7 @@ export default function NodeGraphCanvas({ steps = DEFAULT_STEPS, goal, runSignal
             title="Zoom Out"
             aria-label="Zoom out"
           >
-            <ZoomOut className="w-3.5 h-3.5" />
+            <ConsulIcon name="zoom-out" className="w-3.5 h-3.5" />
           </button>
           <span className="font-mono text-[12px] text-consul-muted ml-1">
             {Math.round(zoomLevel * 100)}%

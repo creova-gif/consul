@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { KeyRound, ShieldCheck, AlertTriangle } from 'lucide-react';
+
 import { apiFetch, setSessionToken } from '../utils/api';
 import Button from '../components/cds/Button';
+import ConsulIcon from '../components/cds/Icon';
 
 type Mode = 'signin' | 'bootstrap';
 
@@ -56,7 +57,7 @@ export default function LoginPage() {
   return (
     <div className="max-w-md mx-auto mt-16 rounded-2xl border border-consul-hairline bg-consul-panel/60 p-8">
       <div className="flex items-center gap-3 mb-6">
-        <ShieldCheck className="w-6 h-6 text-consul-settled-text" />
+        <ConsulIcon name="shield-check" className="w-6 h-6 text-consul-settled-text" />
         <div>
           <h1 className="text-lg font-semibold">Consul Sign-in</h1>
           <p className="text-xs text-consul-secondary">This Consul instance has accounts enabled.</p>
@@ -113,7 +114,7 @@ export default function LoginPage() {
 
         {error && (
  <div className="cds-tag cds-tag--rejected flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <ConsulIcon name="alert-triangle" className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -123,7 +124,7 @@ export default function LoginPage() {
           disabled={busy || !email || !password || (mode === 'bootstrap' && !name)}
           className="w-full"
         >
-          <KeyRound className="w-4 h-4" />
+          <ConsulIcon name="key-round" className="w-4 h-4" />
           {busy ? 'Working…' : mode === 'bootstrap' ? 'Create admin & sign in' : 'Sign in'}
         </Button>
 

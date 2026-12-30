@@ -2,26 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import {
-  Presentation,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  FileCheck2,
-  PieChart,
-  ShieldCheck,
-  TrendingUp,
-  DollarSign,
-  Building2,
-  ArrowUpRight,
-  Layers,
-  Loader2,
-  Trash2,
-  Plus,
-} from 'lucide-react';
+import ConsulIcon from '../../components/cds/Icon';
+
 
 const EMPTY_SLIDE = {
   slideNumber: 0,
@@ -133,7 +115,7 @@ export default function DataRoomPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Presentation className="w-6 h-6 text-consul-secondary" /> Venture Pitch Deck & Data Room
+            <ConsulIcon name="presentation" className="w-6 h-6 text-consul-secondary" /> Venture Pitch Deck & Data Room
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Agent 8: Automated 10-slide venture narrative, due diligence audit, and financial runway allocation.
@@ -153,7 +135,7 @@ export default function DataRoomPage() {
             }}
             className="px-3 py-1.5 rounded-xl bg-consul-panel hover:bg-consul-raised text-consul-secondary border border-consul-hairline text-xs font-semibold transition flex items-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5" /> Export Deck JSON
+            <ConsulIcon name="download" className="w-3.5 h-3.5" /> Export Deck JSON
           </button>
         </div>
       </div>
@@ -165,7 +147,7 @@ export default function DataRoomPage() {
       )}
       {slides.length === 0 && !loadError && (
         <div className="bg-consul-panel/60 border border-consul-hairline border-dashed rounded-2xl p-10 text-center space-y-2">
-          <Presentation className="w-8 h-8 text-consul-muted mx-auto" />
+          <ConsulIcon name="presentation" className="w-8 h-8 text-consul-muted mx-auto" />
           <p className="text-sm font-semibold text-consul-ink">No pitch deck on record</p>
           <p className="text-xs text-consul-secondary max-w-md mx-auto">
             Deck slides live in the venture store (<code className="font-mono">dataroom-slide</code> domain).
@@ -198,7 +180,7 @@ export default function DataRoomPage() {
               className="p-1.5 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-secondary border border-consul-hairline transition"
               aria-label="Previous Slide"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ConsulIcon name="chevron-left" className="w-4 h-4" />
             </button>
             <span className="text-consul-secondary font-mono text-xs">
               {activeSlide + 1} of 10
@@ -208,7 +190,7 @@ export default function DataRoomPage() {
               className="p-1.5 rounded-lg bg-consul-panel hover:bg-consul-raised text-consul-secondary border border-consul-hairline transition"
               aria-label="Next Slide"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ConsulIcon name="chevron-right" className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -278,7 +260,7 @@ export default function DataRoomPage() {
         <div className="lg:col-span-7 bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-              <FileCheck2 className="w-4 h-4 text-consul-secondary" /> Automated Due Diligence Room
+              <ConsulIcon name="file-check2" className="w-4 h-4 text-consul-secondary" /> Automated Due Diligence Room
             </h3>
             <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-bold border ${
               diligence.length > 0 && readyCount === diligence.length
@@ -333,7 +315,7 @@ export default function DataRoomPage() {
                     aria-label={`Delete ${item.title}`}
                     className="p-1 rounded-lg text-consul-muted hover:text-consul-rejected-text hover:bg-consul-panel transition"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <ConsulIcon name="trash2" className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -365,7 +347,7 @@ export default function DataRoomPage() {
               disabled={saving || !newItem.title.trim()}
               className="px-2.5 py-1.5 rounded-lg bg-consul-raised text-consul-ink border border-consul-hairline text-[12px] font-bold hover:bg-consul-raised transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
             >
-              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+              {saving ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
               Add
             </button>
             <input
@@ -381,7 +363,7 @@ export default function DataRoomPage() {
         {/* Ask configuration — drives the {{targetRaise}} placeholder live */}
         <div className="lg:col-span-5 bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-5">
           <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-consul-secondary" /> The Ask
+            <ConsulIcon name="dollar-sign" className="w-4 h-4 text-consul-secondary" /> The Ask
           </h3>
 
           <div>

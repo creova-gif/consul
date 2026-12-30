@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Scale, ShieldAlert, CheckCircle2, Globe, Building2, FileText, ArrowRight, Loader2, Sparkles, MapPin } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 export default function RegulatoryPage() {
   const [region, setRegion] = useState<'SUB_SAHARAN_AFRICA' | 'LATIN_AMERICA' | 'GLOBAL_NORTH'>('SUB_SAHARAN_AFRICA');
@@ -81,7 +82,7 @@ export default function RegulatoryPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Scale className="w-6 h-6 text-consul-agent" /> AfCFTA & Global Regulatory Copilot
+            <ConsulIcon name="scale" className="w-6 h-6 text-consul-agent" /> AfCFTA & Global Regulatory Copilot
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Agent 6: Automated cross-border licensing audits, data residency checks, and central bank sandbox navigator.
@@ -224,11 +225,11 @@ export default function RegulatoryPage() {
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Auditing Regulatory Frameworks...
+                  <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> Auditing Regulatory Frameworks...
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-3.5 h-3.5" /> Run Regulatory & Sandbox Audit
+                  <ConsulIcon name="sparkles" className="w-3.5 h-3.5" /> Run Regulatory & Sandbox Audit
                 </>
               )}
             </Button>
@@ -246,7 +247,7 @@ export default function RegulatoryPage() {
           {!result && !loading && (
             <div className="p-8 rounded-2xl bg-consul-panel/40 border border-consul-hairline text-center space-y-3">
               <div className="w-12 h-12 rounded-xl text-consul-agent mx-auto flex items-center justify-center border border-consul-agent/40 bg-consul-agent/10">
-                <Scale className="w-6 h-6" />
+                <ConsulIcon name="scale" className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-consul-ink">Cross-Border Compliance Audit Ready</h3>
               <p className="text-xs text-consul-secondary max-w-md mx-auto leading-relaxed">
@@ -273,7 +274,7 @@ export default function RegulatoryPage() {
               <div className="p-3.5 rounded-xl bg-consul-void border border-consul-hairline space-y-1.5 text-xs">
                 <div className="flex items-center justify-between font-bold text-consul-ink">
                   <span className="flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-consul-secondary" /> Data Residency & Cloud Architecture
+                    <ConsulIcon name="building2" className="w-3.5 h-3.5 text-consul-secondary" /> Data Residency & Cloud Architecture
                   </span>
                   <span className={`${
                     result.dataLocalizationMandate?.requiresLocalDataResidency

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Scale, Loader2, Sparkles, ChevronDown, ChevronRight, FileText, BrainCircuit, GitBranch, AlertTriangle } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface DecisionSource {
   type: 'memory' | 'venture' | 'run';
@@ -41,11 +42,11 @@ const statusTag = (status: string) => {
 const sourceIcon = (type: string) => {
   switch (type) {
     case 'memory':
-      return <BrainCircuit className="w-3 h-3 text-consul-agent" />;
+      return <ConsulIcon name="brain-circuit" className="w-3 h-3 text-consul-agent" />;
     case 'run':
-      return <GitBranch className="w-3 h-3 text-consul-pending-text" />;
+      return <ConsulIcon name="git-branch" className="w-3 h-3 text-consul-pending-text" />;
     default:
-      return <FileText className="w-3 h-3 text-consul-secondary" />;
+      return <ConsulIcon name="file-text" className="w-3 h-3 text-consul-secondary" />;
   }
 };
 
@@ -108,7 +109,7 @@ export default function DecisionsPage() {
     <div className="space-y-6">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Scale className="w-6 h-6 text-consul-secondary" /> Sourced Decision Records
+          <ConsulIcon name="scale" className="w-6 h-6 text-consul-secondary" /> Sourced Decision Records
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Founder questions analyzed against cited Brain memories, venture entities, and runtime runs — recorded as ADRs.
@@ -134,13 +135,13 @@ export default function DecisionsPage() {
             disabled={asking || !question.trim()}
             
           >
-            {asking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            {asking ? <ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> : <ConsulIcon name="sparkles" className="w-4 h-4" />}
             Analyze
           </Button>
         </div>
         {askError && (
           <p className="mt-2 text-xs text-consul-rejected-text flex items-center gap-1.5" role="alert">
-            <AlertTriangle className="w-3.5 h-3.5" /> {askError}
+            <ConsulIcon name="alert-triangle" className="w-3.5 h-3.5" /> {askError}
           </p>
         )}
       </div>
@@ -148,12 +149,12 @@ export default function DecisionsPage() {
       {/* Record list */}
       {loading ? (
         <div className="flex items-center gap-2 text-consul-secondary text-sm">
-          <Loader2 className="w-4 h-4 animate-spin" /> Loading decision records…
+          <ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading decision records…
         </div>
       ) : fetchError ? (
         <div className="border border-consul-hairline bg-consul-panel/60 rounded-xl px-4 py-3 flex items-center justify-between gap-3" role="alert">
           <span className="text-xs text-consul-secondary flex items-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 text-consul-pending-text" /> {fetchError}
+            <ConsulIcon name="alert-triangle" className="w-3.5 h-3.5 text-consul-pending-text" /> {fetchError}
           </span>
           <Button variant="ghost" size="sm" onClick={load}>Retry</Button>
         </div>
@@ -176,7 +177,7 @@ export default function DecisionsPage() {
                   aria-expanded={open}
                   className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-consul-raised/40 transition"
                 >
-                  {open ? <ChevronDown className="w-4 h-4 text-consul-muted shrink-0" /> : <ChevronRight className="w-4 h-4 text-consul-muted shrink-0" />}
+                  {open ? <ConsulIcon name="chevron-down" className="w-4 h-4 text-consul-muted shrink-0" /> : <ConsulIcon name="chevron-right" className="w-4 h-4 text-consul-muted shrink-0" />}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-consul-ink truncate">{rec.title}</p>
                     <p className="text-xs text-consul-muted mt-0.5">{rec.id} · {rec.date}</p>

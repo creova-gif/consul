@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Users, Sparkles, Send, Loader2, MapPin, Clock, UserPlus, Trash2 } from 'lucide-react';
+
 import Button from '../../components/cds/Button';
 import { apiFetch } from '../../utils/api';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface MentorProfile {
   id: string;
@@ -165,7 +166,7 @@ export default function MentorsPage() {
     <div className="space-y-8">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Users className="w-6 h-6 text-consul-agent" /> Mentor Matcher
+          <ConsulIcon name="users" className="w-6 h-6 text-consul-agent" /> Mentor Matcher
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           The mentor pool below is the accelerator roster served by the API. Describe your startup
@@ -196,7 +197,7 @@ export default function MentorsPage() {
         {matchError && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{matchError}</div>}
         <div className="flex justify-end">
           <Button variant="primary" size="sm" onClick={() => void runMatch()} disabled={matching || !form.name.trim()}>
-            {matching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />} Run matcher
+            {matching ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="sparkles" className="w-3.5 h-3.5" />} Run matcher
           </Button>
         </div>
       </div>
@@ -241,8 +242,8 @@ export default function MentorsPage() {
                           ))}
                         </div>
                         <div className="flex items-center gap-3 text-consul-muted font-mono text-[12px]">
-                          <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{profile.geography}</span>
-                          <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{profile.availableHoursPerMonth}h/mo</span>
+                          <span className="flex items-center gap-1"><ConsulIcon name="map-pin" className="w-3 h-3" />{profile.geography}</span>
+                          <span className="flex items-center gap-1"><ConsulIcon name="clock" className="w-3 h-3" />{profile.availableHoursPerMonth}h/mo</span>
                         </div>
                       </div>
                     )}
@@ -283,7 +284,7 @@ export default function MentorsPage() {
         <h2 className="text-sm font-bold text-consul-ink">Mentor directory ({pool.length})</h2>
         <div className="p-4 rounded-2xl bg-consul-panel/60 border border-consul-hairline space-y-3">
           <div className="text-xs font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
-            <UserPlus className="w-3.5 h-3.5" /> Register a mentor
+            <ConsulIcon name="user-plus" className="w-3.5 h-3.5" /> Register a mentor
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
             <input value={mentorForm.name} onChange={e => setMentorForm(f => ({ ...f, name: e.target.value }))}
@@ -305,7 +306,7 @@ export default function MentorsPage() {
           {mentorError && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{mentorError}</div>}
           <div className="flex justify-end">
             <Button variant="secondary" size="sm" onClick={() => void addMentor()} disabled={adding || !mentorForm.name.trim()}>
-              {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />} Add to directory
+              {adding ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="user-plus" className="w-3.5 h-3.5" />} Add to directory
             </Button>
           </div>
         </div>
@@ -328,7 +329,7 @@ export default function MentorsPage() {
                 </div>
                 <button onClick={() => void removeMentor(m.id)} aria-label={`Remove ${m.name}`}
                   className="p-1 text-consul-muted hover:text-consul-rejected-text transition shrink-0">
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <ConsulIcon name="trash2" className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="flex flex-wrap gap-1">
@@ -337,8 +338,8 @@ export default function MentorsPage() {
                 ))}
               </div>
               <div className="flex items-center gap-3 text-[12px] font-mono text-consul-muted">
-                <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{m.geography}</span>
-                <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{m.availableHoursPerMonth}h/mo</span>
+                <span className="flex items-center gap-1"><ConsulIcon name="map-pin" className="w-3 h-3" />{m.geography}</span>
+                <span className="flex items-center gap-1"><ConsulIcon name="clock" className="w-3 h-3" />{m.availableHoursPerMonth}h/mo</span>
               </div>
               {m.previousExitsOrScaleExperience && (
                 <p className="text-[12px] text-consul-secondary">{m.previousExitsOrScaleExperience}</p>

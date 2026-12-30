@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { Briefcase, Copy, Check, Download, ShieldCheck } from 'lucide-react';
+import ConsulIcon from '../../components/cds/Icon';
+
 
 interface DealCapsuleItem {
   id: string;
@@ -88,7 +89,7 @@ export default function InvestorsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Briefcase className="w-6 h-6 text-consul-agent" /> Investor Deal Room
+            <ConsulIcon name="briefcase" className="w-6 h-6 text-consul-agent" /> Investor Deal Room
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Venture deal capsules, fund thesis matching, and 1-click warm intro generation.
@@ -177,7 +178,7 @@ export default function InvestorsPage() {
                 <h3 className="text-xl font-black text-consul-ink mt-0.5">{selectedDeal.startupName}</h3>
               </div>
               <span className="text-xs px-2.5 py-1 rounded-full bg-consul-raised text-consul-secondary border border-consul-hairline font-bold flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5" /> Deal Metrics
+                <ConsulIcon name="shield-check" className="w-3.5 h-3.5" /> Deal Metrics
               </span>
             </div>
 
@@ -215,7 +216,7 @@ export default function InvestorsPage() {
                   onClick={() => handleCopyBlurb(selectedDeal)}
                   className="text-[12px] text-consul-agent hover:text-consul-ink flex items-center gap-1"
                 >
-                  {copiedId === selectedDeal.id ? <Check className="w-3 h-3 text-consul-secondary" /> : <Copy className="w-3 h-3" />}
+                  {copiedId === selectedDeal.id ? <ConsulIcon name="check" className="w-3 h-3 text-consul-secondary" /> : <ConsulIcon name="copy" className="w-3 h-3" />}
                   <span>{copiedId === selectedDeal.id ? 'Copied' : 'Copy Blurb'}</span>
                 </button>
               </div>
@@ -228,7 +229,7 @@ export default function InvestorsPage() {
               onClick={() => handleDownloadCapsule(selectedDeal)}
               className="w-full py-2.5 rounded-xl bg-consul-panel hover:bg-consul-raised border border-consul-hairline font-semibold text-xs text-consul-ink shadow-lg transition flex items-center justify-center gap-1.5"
             >
-              <Download className="w-3.5 h-3.5" /> Download Deal Capsule (.md)
+              <ConsulIcon name="download" className="w-3.5 h-3.5" /> Download Deal Capsule (.md)
             </button>
           </div>
           )}

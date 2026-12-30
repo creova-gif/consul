@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MessagesSquare, Plus, Loader2 } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface SessionRow {
   id: string;
@@ -88,7 +89,7 @@ export default function SessionsPage() {
           className="flex-1 bg-consul-void border border-consul-hairline rounded-xl px-3 py-2 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
         />
         <Button variant="primary" size="sm" onClick={() => void create()} disabled={creating || !title.trim()}>
-          {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+          {creating ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
           New Session
         </Button>
       </div>
@@ -98,10 +99,10 @@ export default function SessionsPage() {
       )}
 
       {loading ? (
-        <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+        <div className="text-sm text-consul-secondary flex items-center gap-2"><ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading…</div>
       ) : sessions.length === 0 ? (
         <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-12 text-center">
-          <MessagesSquare className="w-8 h-8 text-consul-muted mx-auto mb-3" />
+          <ConsulIcon name="messages-square" className="w-8 h-8 text-consul-muted mx-auto mb-3" />
           <p className="text-sm text-consul-secondary">No sessions yet — create one to start a shared agent workspace.</p>
         </div>
       ) : (

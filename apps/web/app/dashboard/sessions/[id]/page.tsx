@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Loader2, Send, UserCheck } from 'lucide-react';
+
 import Link from 'next/link';
 import { apiFetch, apiBaseUrl, getSessionToken } from '../../../utils/api';
 import Button from '../../../components/cds/Button';
+import ConsulIcon from '../../../components/cds/Icon';
 
 interface Member { userId: string; role: string; lastSeen: string | null; online: boolean; joinedAt: string }
 interface Session { id: string; orgId: string; title: string; runId: string | null; ownerId: string; status: string; createdAt: string; updatedAt: string }
@@ -164,11 +165,11 @@ export default function SessionDetailPage() {
   return (
     <div className="p-6 space-y-4 max-w-6xl">
       <Link href="/dashboard/sessions" className="inline-flex items-center gap-1.5 text-xs text-consul-secondary hover:text-consul-ink">
-        <ArrowLeft className="w-3.5 h-3.5" /> All sessions
+        <ConsulIcon name="arrow-left" className="w-3.5 h-3.5" /> All sessions
       </Link>
 
       {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
-      {!session && !error && <Loader2 className="w-5 h-5 animate-spin text-consul-secondary" />}
+      {!session && !error && <ConsulIcon name="loader" className="w-5 h-5 animate-spin text-consul-secondary" />}
 
       {session && (
         <>
@@ -209,7 +210,7 @@ export default function SessionDetailPage() {
                   ))}
                 </select>
                 <Button variant="primary" size="sm" onClick={() => void handoff()} disabled={!handoffTo}>
-                  <UserCheck className="w-3.5 h-3.5" /> Handoff
+                  <ConsulIcon name="user-check" className="w-3.5 h-3.5" /> Handoff
                 </Button>
               </span>
             )}
@@ -248,7 +249,7 @@ export default function SessionDetailPage() {
                 className="flex-1 bg-consul-panel border border-consul-hairline rounded-xl px-3 py-2.5 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
               />
               <Button variant="primary" size="sm" onClick={() => void send()} disabled={sending || !draft.trim()}>
-                {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                {sending ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="send" className="w-3.5 h-3.5" />}
                 Send
               </Button>
             </div>

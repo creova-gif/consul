@@ -1,26 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  UserCheck, 
-  ShieldAlert, 
-  TrendingUp, 
-  Code2, 
-  Sparkles, 
-  AlertTriangle, 
-  CheckCircle2, 
-  Clock, 
-  FileText, 
-  Target, 
-  Flame, 
-  HelpCircle,
-  ArrowRight,
-  RefreshCw,
-  GitCommit,
-  BrainCircuit
-} from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -139,7 +123,7 @@ export default function CofounderDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-consul-hairline pb-6">
         <div>
           <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide font-mono uppercase">
-            <UserCheck className="w-4 h-4" />
+            <ConsulIcon name="user-check" className="w-4 h-4" />
             Agentic Co-Founder · Equal Equity AI Partner
           </div>
           <h1 className="text-3xl font-extrabold text-consul-ink mt-1">
@@ -162,7 +146,7 @@ export default function CofounderDashboardPage() {
       {/* Benchmark Compliance Standards Banner */}
       <div className="bg-consul-panel border border-consul-hairline rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 text-consul-agent">
-          <BrainCircuit className="w-4 h-4 text-consul-agent" />
+          <ConsulIcon name="brain-circuit" className="w-4 h-4 text-consul-agent" />
           <span className="font-semibold">Evaluated against Frontier Agentic Benchmarks:</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +181,7 @@ export default function CofounderDashboardPage() {
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-consul-rejected-text" /> Adversarial Challenger
+                <ConsulIcon name="flame" className="w-4 h-4 text-consul-rejected-text" /> Adversarial Challenger
               </span>
               {selectedPersona === 'ADVERSARIAL_CHALLENGER' && (
                 <span className="h-2 w-2 rounded-full bg-consul-rejected" />
@@ -218,7 +202,7 @@ export default function CofounderDashboardPage() {
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <Code2 className="w-4 h-4 text-consul-agent" /> Technical CTO
+                <ConsulIcon name="code" className="w-4 h-4 text-consul-agent" /> Technical CTO
               </span>
               {selectedPersona === 'TECHNICAL_CTO' && (
                 <span className="h-2 w-2 rounded-full bg-consul-agent" />
@@ -239,7 +223,7 @@ export default function CofounderDashboardPage() {
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <TrendingUp className="w-4 h-4 text-consul-settled-text" /> Commercial GTM Lead
+                <ConsulIcon name="trending-up" className="w-4 h-4 text-consul-settled-text" /> Commercial GTM Lead
               </span>
               {selectedPersona === 'COMMERCIAL_GTM' && (
                 <span className="h-2 w-2 rounded-full bg-consul-settled" />
@@ -260,7 +244,7 @@ export default function CofounderDashboardPage() {
           >
             <div className="flex items-center justify-between mb-1">
               <span className="font-bold text-sm text-consul-ink flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-consul-pending-text" /> Product & Ops COO
+                <ConsulIcon name="target" className="w-4 h-4 text-consul-pending-text" /> Product & Ops COO
               </span>
               {selectedPersona === 'PRODUCT_COO' && (
                 <span className="h-2 w-2 rounded-full bg-consul-pending" />
@@ -285,7 +269,7 @@ export default function CofounderDashboardPage() {
               : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
-          <ShieldAlert className="w-4 h-4" /> Adversarial Red-Team Console
+          <ConsulIcon name="shield-alert" className="w-4 h-4" /> Adversarial Red-Team Console
         </button>
         <button
           role="tab"
@@ -297,7 +281,7 @@ export default function CofounderDashboardPage() {
               : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
-          <Clock className="w-4 h-4" /> Asynchronous Standup & Heartbeat
+          <ConsulIcon name="clock" className="w-4 h-4" /> Asynchronous Standup & Heartbeat
         </button>
         <button
           role="tab"
@@ -309,7 +293,7 @@ export default function CofounderDashboardPage() {
               : 'text-consul-secondary hover:text-consul-ink'
           }`}
         >
-          <FileText className="w-4 h-4" /> Immutable Decision Log (ADRs)
+          <ConsulIcon name="file-text" className="w-4 h-4" /> Immutable Decision Log (ADRs)
         </button>
       </div>
 
@@ -320,7 +304,7 @@ export default function CofounderDashboardPage() {
           <div className="lg:col-span-5 space-y-5 bg-consul-panel border border-consul-hairline rounded-xl p-5">
             <div>
               <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-consul-agent" /> Pitch Your Proposal
+                <ConsulIcon name="sparkles" className="w-4 h-4 text-consul-agent" /> Pitch Your Proposal
               </h2>
               <p className="text-xs text-consul-secondary mt-1">
                 Your Co-Founder will stress-test this proposal for confirmation bias, engineering bloat, and runway risk.
@@ -361,11 +345,11 @@ export default function CofounderDashboardPage() {
               >
                 {isEvaluating ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" /> Stress-Testing Proposal...
+                    <ConsulIcon name="refresh-cw" className="w-4 h-4 animate-spin" /> Stress-Testing Proposal...
                   </>
                 ) : (
                   <>
-                    <Flame className="w-4 h-4" /> Run Adversarial Red-Team Critique
+                    <ConsulIcon name="flame" className="w-4 h-4" /> Run Adversarial Red-Team Critique
                   </>
                 )}
               </Button>
@@ -433,7 +417,7 @@ export default function CofounderDashboardPage() {
                 {/* Adversarial Red Flags */}
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-consul-rejected-text flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5" /> Adversarial Red Flags Detected
+                    <ConsulIcon name="alert-triangle" className="w-3.5 h-3.5" /> Adversarial Red Flags Detected
                   </h4>
                   <div className="space-y-2">
                     {evalResult.adversarialRedFlags.map((flag: string, idx: number) => (
@@ -448,7 +432,7 @@ export default function CofounderDashboardPage() {
                 {/* 48-Hour Falsification Test */}
                 <div className="bg-consul-panel border border-consul-agent/40 rounded-xl p-4 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-consul-agent font-mono uppercase tracking-wider">
-                    <CheckCircle2 className="w-4 h-4 text-consul-agent" />
+                    <ConsulIcon name="check-circle" className="w-4 h-4 text-consul-agent" />
                     Mandatory 48-Hour Falsification Test (Run Before Writing Code)
                   </div>
                   <p className="text-sm text-consul-ink font-medium leading-relaxed">
@@ -468,7 +452,7 @@ export default function CofounderDashboardPage() {
           <div className="lg:col-span-5 space-y-5 bg-consul-panel border border-consul-hairline rounded-xl p-5">
             <div>
               <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-                <Clock className="w-4 h-4 text-consul-secondary" /> Daily Morning Sync
+                <ConsulIcon name="clock" className="w-4 h-4 text-consul-secondary" /> Daily Morning Sync
               </h2>
               <p className="text-xs text-consul-secondary mt-1">
                 Log what you shipped and what you plan to do today. Your Co-Founder will cut the fluff and keep you on the North Star.
@@ -519,11 +503,11 @@ export default function CofounderDashboardPage() {
               >
                 {isSyncingStandup ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" /> Reviewing Standup...
+                    <ConsulIcon name="refresh-cw" className="w-4 h-4 animate-spin" /> Reviewing Standup...
                   </>
                 ) : (
                   <>
-                    <UserCheck className="w-4 h-4" /> Submit Standup & Get Feedback
+                    <ConsulIcon name="user-check" className="w-4 h-4" /> Submit Standup & Get Feedback
                   </>
                 )}
               </Button>
@@ -547,7 +531,7 @@ export default function CofounderDashboardPage() {
               <div className="bg-consul-panel border border-consul-hairline rounded-xl p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-consul-hairline pb-4">
                   <div className="flex items-center gap-2">
-                    <UserCheck className="w-5 h-5 text-consul-agent" />
+                    <ConsulIcon name="user-check" className="w-5 h-5 text-consul-agent" />
                     <span className="font-bold text-consul-ink">Co-Founder Daily Review</span>
                   </div>
                   <span className="text-xs text-consul-secondary">
@@ -558,7 +542,7 @@ export default function CofounderDashboardPage() {
                 {/* Priority Drift Warning Banner */}
                 {standupResult.northStarDriftDetected && (
                   <div className="bg-consul-pending/10 border border-consul-pending/60 rounded-xl p-4 flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-consul-pending-text shrink-0 mt-0.5" />
+                    <ConsulIcon name="alert-triangle" className="w-5 h-5 text-consul-pending-text shrink-0 mt-0.5" />
                     <div className="text-xs text-consul-pending-text">
                       <div className="font-bold text-consul-pending-text text-sm">North Star Drift Detected</div>
                       {standupResult.driftWarningMessage}
@@ -575,7 +559,7 @@ export default function CofounderDashboardPage() {
                 {/* Singular Focus for Today */}
                 <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-4 space-y-1">
                   <div className="text-xs font-bold text-consul-agent font-mono uppercase tracking-wider flex items-center gap-1.5">
-                    <Target className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
+                    <ConsulIcon name="target" className="w-4 h-4" /> Your #1 Singular Metric Focus For Today
                   </div>
                   <div className="text-base font-extrabold text-consul-ink">
                     {standupResult.singularPriorityForToday}
@@ -605,7 +589,7 @@ export default function CofounderDashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-consul-agent" />
+                  <ConsulIcon name="sparkles" className="w-4 h-4 text-consul-agent" />
                   Awaiting your signature
                 </h3>
                 <p className="text-xs text-consul-secondary">
@@ -657,14 +641,14 @@ export default function CofounderDashboardPage() {
           <div className="bg-consul-panel border border-consul-hairline rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-                <FileText className="w-4 h-4 text-consul-secondary" /> Architectural & Strategic Decision Records (ADRs)
+                <ConsulIcon name="file-text" className="w-4 h-4 text-consul-secondary" /> Architectural & Strategic Decision Records (ADRs)
               </h2>
               <p className="text-xs text-consul-secondary mt-1">
                 Persistent company memory stored in git markdown. Ensures you never forget why a trade-off was made or repeat failed experiments.
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-semibold text-consul-secondary">
-              <GitCommit className="w-4 h-4 text-consul-agent" /> Stored in /skills & repo root
+              <ConsulIcon name="git-commit" className="w-4 h-4 text-consul-agent" /> Stored in /skills & repo root
             </div>
           </div>
 

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { TrendingUp, Plus, Trash2 } from 'lucide-react';
+import ConsulIcon from '../../components/cds/Icon';
+
 
 const STAGES = ['TARGET', 'OUTREACH', 'PARTNER_MEETING', 'DD', 'TERM_SHEET', 'CLOSED', 'PASSED'] as const;
 const STAGE_TAG: Record<string, string> = {
@@ -54,7 +55,7 @@ export default function PipelinePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-consul-agent" /> Fundraising Pipeline
+            <ConsulIcon name="trending-up" className="w-6 h-6 text-consul-agent" /> Fundraising Pipeline
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Investor stage tracking — target through term sheet.
@@ -75,7 +76,7 @@ export default function PipelinePage() {
           type="number" className="w-28 rounded border border-consul-hairline bg-transparent px-2 py-1.5 text-sm text-consul-ink" />
         <button onClick={add} disabled={!name.trim()}
           className="inline-flex items-center gap-1 rounded bg-consul-agent px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">
-          <Plus className="w-3.5 h-3.5" /> Add
+          <ConsulIcon name="plus" className="w-3.5 h-3.5" /> Add
         </button>
       </div>
 
@@ -91,7 +92,7 @@ export default function PipelinePage() {
                 <div className="flex items-start justify-between gap-1">
                   <span className="text-xs font-semibold text-consul-ink leading-tight">{d.investorName}</span>
                   <button onClick={() => remove(d)} className="text-consul-secondary hover:text-consul-rejected-text shrink-0">
-                    <Trash2 className="w-3 h-3" />
+                    <ConsulIcon name="trash2" className="w-3 h-3" />
                   </button>
                 </div>
                 <div className="flex items-center justify-between gap-1">

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Rocket, CheckCircle2, Circle, Loader2, Sparkles } from 'lucide-react';
+
 import { apiFetch } from '../utils/api';
 import Button from '../components/cds/Button';
+import ConsulIcon from '../components/cds/Icon';
 
 interface Check { key: string; label: string; done: boolean }
 interface Status { orgId: string; checklist: Check[]; complete: boolean; progress: number }
@@ -78,7 +79,7 @@ export default function OnboardingPage() {
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-consul-ink">Setup checklist</h3>
           <Button variant="agent" size="sm" onClick={() => void seed()} disabled={seeding}>
-            {seeding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+            {seeding ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="sparkles" className="w-3.5 h-3.5" />}
             Seed sample company
           </Button>
         </div>
@@ -88,8 +89,8 @@ export default function OnboardingPage() {
             return (
               <div key={c.key} className="flex items-center gap-3 py-3">
                 {c.done
-                  ? <CheckCircle2 className="w-4 h-4 text-consul-attested-text shrink-0" />
-                  : <Circle className="w-4 h-4 text-consul-muted shrink-0" />}
+                  ? <ConsulIcon name="check-circle" className="w-4 h-4 text-consul-attested-text shrink-0" />
+                  : <ConsulIcon name="circle" className="w-4 h-4 text-consul-muted shrink-0" />}
                 <span className={`text-sm flex-1 ${c.done ? 'text-consul-secondary line-through' : 'text-consul-ink'}`}>{c.label}</span>
                 {!c.done && link && (
                   <Link href={link.href} className="text-[12px] font-mono text-consul-attested-text hover:underline">{link.label} →</Link>
@@ -104,7 +105,7 @@ export default function OnboardingPage() {
       </div>
 
       <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-8 text-center">
-        <Rocket className="w-7 h-7 text-consul-muted mx-auto mb-3" />
+        <ConsulIcon name="rocket" className="w-7 h-7 text-consul-muted mx-auto mb-3" />
         <p className="text-sm text-consul-secondary">
           {status?.complete
             ? 'Workspace fully provisioned — deploy your agent workforce and delegate your first goal.'

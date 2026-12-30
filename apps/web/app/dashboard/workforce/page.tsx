@@ -1,32 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import {
-  BrainCircuit,
-  Bot,
-  FileCode,
-  Users,
-  CheckCircle2,
-  Sparkles,
-  ArrowRight,
-  TrendingUp,
-  ShieldCheck,
-  DollarSign,
-  Scale,
-  Briefcase,
-  Play,
-  Loader2,
-  Code2,
-  Terminal,
-  Save,
-  Check,
-  Eye,
-  Layers,
-} from 'lucide-react';
+
 import NodeGraphCanvas from '../../components/NodeGraphCanvas';
 import Sigil from '../../components/brand/Sigil';
 import { apiFetch, streamRunEvents } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface SkillItem {
   id: string;
@@ -206,7 +186,7 @@ export default function WorkforceStudioPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="p-2 rounded-xl bg-consul-panel text-consul-agent border border-consul-agent/30">
-              <BrainCircuit className="w-5 h-5 text-consul-agent" />
+              <ConsulIcon name="brain-circuit" className="w-5 h-5 text-consul-agent" />
             </span>
             <h1 className="text-2xl font-black text-consul-ink">
               Sovereign Workforce Studio
@@ -227,7 +207,7 @@ export default function WorkforceStudioPage() {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            <Bot className="w-3.5 h-3.5" /> Founder Mode (Company of One)
+            <ConsulIcon name="bot" className="w-3.5 h-3.5" /> Founder Mode (Company of One)
           </button>
           <button
             onClick={() => setOperatingMode('ACCELERATOR_MODE')}
@@ -237,14 +217,14 @@ export default function WorkforceStudioPage() {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            <Users className="w-3.5 h-3.5" /> Accelerator Mode (Cohort OS)
+            <ConsulIcon name="users" className="w-3.5 h-3.5" /> Accelerator Mode (Cohort OS)
           </button>
         </div>
       </div>
 
       {/* Garry Tan Banner Quote */}
       <div className="bg-consul-panel p-4 rounded-2xl border border-consul-agent/40 flex items-start gap-3.5 shadow-lg">
-        <Sparkles className="w-5 h-5 text-consul-agent shrink-0 mt-0.5" />
+        <ConsulIcon name="sparkles" className="w-5 h-5 text-consul-agent shrink-0 mt-0.5" />
         <div className="text-xs text-consul-secondary leading-relaxed">
           <span className="font-bold text-consul-ink">Garry Tan (YC Startup School 2026): </span>
           "You are not just coding; you are managing a workforce written in Markdown. If a smart intern could follow it, an agent can run it. Own your skills in your Git repository—because if you don’t, your job becomes someone else’s skill file."
@@ -255,7 +235,7 @@ export default function WorkforceStudioPage() {
       <div className="bg-consul-panel/70 p-6 rounded-2xl border border-consul-hairline space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-consul-agent" /> Autonomous Resolver (Your Automated Chief of Staff)
+            <ConsulIcon name="terminal" className="w-4 h-4 text-consul-agent" /> Autonomous Resolver (Your Automated Chief of Staff)
           </h2>
           <span className="text-[12px] font-mono text-consul-secondary bg-consul-void px-2 py-0.5 rounded border border-consul-hairline">
             Orchestration DAG Engine
@@ -299,11 +279,11 @@ export default function WorkforceStudioPage() {
             >
               {resolving ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Resolving Goal Across Workforce...
+                  <ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Resolving Goal Across Workforce...
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4 fill-white" /> Resolve & Delegate to Markdown Workforce
+                  <ConsulIcon name="play" className="w-4 h-4 fill-white" /> Resolve & Delegate to Markdown Workforce
                 </>
               )}
             </button>
@@ -390,7 +370,7 @@ export default function WorkforceStudioPage() {
           {runTasks.length > 0 && (
             <div className="space-y-2">
               <h4 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider flex items-center gap-2">
-                <Layers className="w-4 h-4 text-consul-agent" /> Execution Run
+                <ConsulIcon name="layers" className="w-4 h-4 text-consul-agent" /> Execution Run
                 {resolvedResult.runId && (
                   <span className="font-mono text-consul-muted normal-case tracking-normal">{resolvedResult.runId}</span>
                 )}
@@ -415,7 +395,7 @@ export default function WorkforceStudioPage() {
           {/* Task Decomposition DAG Cards */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-consul-secondary font-mono uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-consul-agent" /> Resolved Workforce Deliverables
+              <ConsulIcon name="layers" className="w-4 h-4 text-consul-agent" /> Resolved Workforce Deliverables
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -449,12 +429,12 @@ export default function WorkforceStudioPage() {
           {/* Recommended Immediate Actions */}
           <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-4 space-y-2">
             <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-consul-settled-text" /> Immediate Founder Action Items (Next 24 Hours)
+              <ConsulIcon name="check-circle" className="w-4 h-4 text-consul-settled-text" /> Immediate Founder Action Items (Next 24 Hours)
             </div>
             <div className="space-y-1">
               {resolvedResult.recommendedImmediateActions.map((action: string, aIdx: number) => (
                 <div key={aIdx} className="text-xs text-consul-secondary flex items-center gap-2">
-                  <ArrowRight className="w-3.5 h-3.5 text-consul-agent shrink-0" />
+                  <ConsulIcon name="arrow-right" className="w-3.5 h-3.5 text-consul-agent shrink-0" />
                   <span>{action}</span>
                 </div>
               ))}
@@ -467,7 +447,7 @@ export default function WorkforceStudioPage() {
       <div className="space-y-4">
         <div>
           <h2 className="text-sm font-bold text-consul-ink font-mono uppercase tracking-wider flex items-center gap-2">
-            <Users className="w-4 h-4 text-consul-agent" /> Your Sovereign Org Chart (Skills as Code)
+            <ConsulIcon name="users" className="w-4 h-4 text-consul-agent" /> Your Sovereign Org Chart (Skills as Code)
           </h2>
           <p className="text-xs text-consul-secondary mt-0.5">
             Click any Markdown skill file to inspect or customize your employee's operating directives directly in Git.
@@ -504,7 +484,7 @@ export default function WorkforceStudioPage() {
               <div className="pt-3 mt-3 border-t border-consul-hairline text-[12px] text-consul-muted flex items-center justify-between">
                 <span>Rule: {skill.operatingPrinciple.slice(0, 32)}...</span>
                 <span className="text-consul-agent font-bold flex items-center gap-0.5">
-                  Inspect <ArrowRight className="w-3 h-3" />
+                  Inspect <ConsulIcon name="arrow-right" className="w-3 h-3" />
                 </span>
               </div>
             </button>
@@ -515,7 +495,7 @@ export default function WorkforceStudioPage() {
         <div className="bg-consul-panel/80 p-5 rounded-2xl border border-consul-hairline space-y-3 shadow-xl">
           <div className="flex items-center justify-between pb-3 border-b border-consul-hairline">
             <div className="flex items-center gap-2">
-              <FileCode className="w-4 h-4 text-consul-agent" />
+              <ConsulIcon name="file-code" className="w-4 h-4 text-consul-agent" />
               <span className="text-xs font-bold text-consul-ink font-mono">
                 apps/api/src/skills/{activeSkillId}.md
               </span>
@@ -528,11 +508,11 @@ export default function WorkforceStudioPage() {
               >
                 {savedSuccess ? (
                   <>
-                    <Check className="w-3.5 h-3.5" /> Saved
+                    <ConsulIcon name="check" className="w-3.5 h-3.5" /> Saved
                   </>
                 ) : (
                   <>
-                    <Save className="w-3.5 h-3.5" /> Save Directives
+                    <ConsulIcon name="save" className="w-3.5 h-3.5" /> Save Directives
                   </>
                 )}
               </Button>

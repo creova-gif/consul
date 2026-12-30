@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DollarSign, CheckCircle2, AlertCircle, FileCheck, Smartphone, ShieldCheck, Loader2 } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface MilestoneClaim {
   id: string;
@@ -105,7 +106,7 @@ export default function GrantsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <DollarSign className="w-6 h-6 text-consul-secondary" /> Milestone Verification & Mobile Money Grants
+            <ConsulIcon name="dollar-sign" className="w-6 h-6 text-consul-secondary" /> Milestone Verification & Mobile Money Grants
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated milestone verification via Agent 5 with instant Mobile Money stipends (M-Pesa / MTN MoMo).
@@ -170,7 +171,7 @@ export default function GrantsPage() {
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 text-xs">
               <div className="flex items-center gap-4 text-consul-secondary">
                 <span className="flex items-center gap-1">
-                  <Smartphone className="w-3.5 h-3.5 text-consul-muted" /> {claim.carrier}: {claim.recipientPhone}
+                  <ConsulIcon name="smartphone" className="w-3.5 h-3.5 text-consul-muted" /> {claim.carrier}: {claim.recipientPhone}
                 </span>
                 <span className="text-consul-agent font-semibold">
                   +{claim.reportedJobs} SDG 8 Jobs Reported
@@ -179,12 +180,12 @@ export default function GrantsPage() {
 
               {claim.status === 'DISBURSED' ? (
  <div className="cds-tag cds-tag--settled flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border ">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <ConsulIcon name="check-circle" className="w-4 h-4 shrink-0" />
                   <span>Txn: {claim.transactionId ?? '—'}</span>
                 </div>
               ) : claim.status === 'APPROVED' ? (
                 <div className="cds-tag cds-tag--pending flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-lg border">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <ConsulIcon name="shield-check" className="w-4 h-4 shrink-0" />
                   <span>Verified — payout held pending vault attestation{claim.vaultActionId ? ` (${claim.vaultActionId})` : ''}</span>
                 </div>
               ) : (
@@ -195,11 +196,11 @@ export default function GrantsPage() {
                 >
                   {evaluatingId === claim.id ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Verifying Proof & Executing Payout...
+                      <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> Verifying Proof & Executing Payout...
                     </>
                   ) : (
                     <>
-                      <ShieldCheck className="w-4 h-4" /> Verify Proof & Disburse Payout (${claim.grantAmountUSD})
+                      <ConsulIcon name="shield-check" className="w-4 h-4" /> Verify Proof & Disburse Payout (${claim.grantAmountUSD})
                     </>
                   )}
                 </Button>
@@ -208,7 +209,7 @@ export default function GrantsPage() {
 
             {claim.auditNotes && (
               <div className="text-[12px] text-consul-secondary bg-consul-void p-2.5 rounded-lg border border-consul-hairline flex items-start gap-2">
-                <FileCheck className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
+                <ConsulIcon name="file-check" className="w-3.5 h-3.5 text-consul-secondary shrink-0 mt-0.5" />
                 <span><strong>AI Audit Trail:</strong> {claim.auditNotes}</span>
               </div>
             )}

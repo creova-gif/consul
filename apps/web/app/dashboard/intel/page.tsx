@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BrainCircuit, Plus, Loader2, FlaskConical, Boxes, Send } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface Evaluation {
   certainty: number; uncertainty: number; evidenceCount: number;
@@ -170,14 +171,14 @@ export default function IntelPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-consul-ink font-display flex items-center gap-2">
-            <BrainCircuit className="w-5 h-5 text-consul-attested" /> Venture Intelligence
+            <ConsulIcon name="brain-circuit" className="w-5 h-5 text-consul-attested" /> Venture Intelligence
           </h1>
           <p className="text-xs text-consul-secondary mt-1">
             Every assumption tracked to evidence. Gates decided on data, not vibes — the moat compounds.
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => setShowGraph(!showGraph)}>
-          <Boxes className="w-3.5 h-3.5" /> {showGraph ? 'Hide Graph' : 'Knowledge Graph'}
+          <ConsulIcon name="boxes" className="w-3.5 h-3.5" /> {showGraph ? 'Hide Graph' : 'Knowledge Graph'}
         </Button>
       </div>
 
@@ -208,7 +209,7 @@ export default function IntelPage() {
             {HYP_KINDS.map(k => <option key={k} value={k}>{k}</option>)}
           </select>
           <Button variant="primary" size="sm" onClick={() => void createHypothesis()} disabled={creating || !stmt.trim()}>
-            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+            {creating ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
             Hypothesize
           </Button>
         </div>
@@ -218,7 +219,7 @@ export default function IntelPage() {
       {pendingExec.length > 0 && (
         <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-4 space-y-2">
           <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
-            <Send className="w-3 h-3" /> Awaiting approval — {pendingExec.length}
+            <ConsulIcon name="send" className="w-3 h-3" /> Awaiting approval — {pendingExec.length}
           </div>
           {pendingExec.map(ex => (
             <div key={ex.id} className="flex items-center gap-3 px-3 py-2.5 bg-consul-void/60 border border-consul-hairline rounded-xl">
@@ -236,10 +237,10 @@ export default function IntelPage() {
 
       {/* Hypothesis board */}
       {!board ? (
-        <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+        <div className="text-sm text-consul-secondary flex items-center gap-2"><ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading…</div>
       ) : board.length === 0 ? (
         <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-12 text-center">
-          <FlaskConical className="w-8 h-8 text-consul-muted mx-auto mb-3" />
+          <ConsulIcon name="flask-conical" className="w-8 h-8 text-consul-muted mx-auto mb-3" />
           <p className="text-sm text-consul-secondary">No hypotheses yet — state what you believe and we'll track it to evidence.</p>
         </div>
       ) : (
@@ -317,7 +318,7 @@ export default function IntelPage() {
               {['customer', 'market', 'competitor', 'finance', 'metric', 'product', 'person', 'decision'].map(k => <option key={k} value={k}>{k}</option>)}
             </select>
             <Button variant="primary" size="sm" onClick={() => void createEntity()} disabled={!entityName.trim()}>
-              <Plus className="w-3.5 h-3.5" /> Add
+              <ConsulIcon name="plus" className="w-3.5 h-3.5" /> Add
             </Button>
             <Button variant="ghost" size="sm" onClick={async () => {
               const res = await apiFetch('/api/v1/intel/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orgId: 'local' }) });

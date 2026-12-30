@@ -2,19 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import {
-  PieChart,
-  Users,
-  AlertTriangle,
-  CheckCircle2,
-  DollarSign,
-  TrendingUp,
-  Percent,
-  Sliders,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-} from 'lucide-react';
+import ConsulIcon from '../../components/cds/Icon';
+
 
 export default function CapTablePage() {
   const [valCap, setValCap] = useState(4000000); // $4M Cap
@@ -91,7 +80,7 @@ export default function CapTablePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <PieChart className="w-6 h-6 text-consul-secondary" /> SAFE Note & Cap Table Simulator
+            <ConsulIcon name="pie-chart" className="w-6 h-6 text-consul-secondary" /> SAFE Note & Cap Table Simulator
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Model Post-Money SAFEs, MFN provisions, ESOP option pools, and Series A founder dilution.
@@ -107,7 +96,7 @@ export default function CapTablePage() {
             {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved ✓' : saveState === 'error' ? 'Save failed' : 'Save Scenario'}
           </button>
  <span className="cds-tag cds-tag--neutral px-3 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> YC Post-Money SAFE Standard
+            <ConsulIcon name="sparkles" className="w-3.5 h-3.5" /> YC Post-Money SAFE Standard
           </span>
         </div>
       </div>
@@ -124,7 +113,7 @@ export default function CapTablePage() {
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-consul-panel/60 p-5 rounded-2xl border border-consul-hairline space-y-4">
             <h2 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-consul-secondary" /> Seed SAFE Parameters
+              <ConsulIcon name="sliders" className="w-4 h-4 text-consul-secondary" /> Seed SAFE Parameters
             </h2>
 
             {/* Valuation Cap */}
@@ -342,7 +331,7 @@ export default function CapTablePage() {
           {/* Dilution Alert & Investor Rights */}
           <div className="p-4 rounded-xl border border-consul-hairline bg-consul-panel/40 space-y-2">
             <div className="text-xs font-semibold text-consul-secondary flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-consul-secondary" /> Protective Governance & Investor Rights
+              <ConsulIcon name="shield-check" className="w-4 h-4 text-consul-secondary" /> Protective Governance & Investor Rights
             </div>
             <p className="text-[12px] text-consul-secondary leading-relaxed">
               • <strong className="text-consul-ink">MFN Clause:</strong> FutureWork Africa Fund holds Most Favored Nation rights; their effective valuation cap automatically ratchets down to the lowest cap issued in this round.

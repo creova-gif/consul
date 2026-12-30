@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Database, Search, Trash2, Loader2, Fingerprint, Clock } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface MemoryHit {
   memoryId: string;
@@ -70,7 +71,7 @@ export default function MemoryExplorerPage() {
     <div className="space-y-6">
       <div className="pb-4 border-b border-consul-hairline">
         <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-          <Database className="w-6 h-6 text-consul-agent" /> Consul Brain — Memory Explorer
+          <ConsulIcon name="database" className="w-6 h-6 text-consul-agent" /> Consul Brain — Memory Explorer
         </h1>
         <p className="text-consul-secondary text-xs sm:text-sm mt-1">
           Every run, evaluation, standup, disbursement and decision — durable, tenant-scoped, with provenance.
@@ -90,7 +91,7 @@ export default function MemoryExplorerPage() {
           disabled={loading || !query.trim()}
           
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Search
+          {loading ? <ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> : <ConsulIcon name="search" className="w-4 h-4" />} Search
         </Button>
       </div>
 
@@ -114,15 +115,15 @@ export default function MemoryExplorerPage() {
                 {hit.kind}
               </span>
               <button onClick={() => forget(hit.memoryId)} className="text-consul-muted hover:text-consul-rejected-text transition" title="Forget this memory">
-                <Trash2 className="w-3.5 h-3.5" />
+                <ConsulIcon name="trash2" className="w-3.5 h-3.5" />
               </button>
             </div>
             <p className="text-[13px] text-consul-ink leading-relaxed break-words">{hit.content}</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-consul-muted font-mono pt-1 border-t border-consul-hairline">
-              <span className="flex items-center gap-1"><Fingerprint className="w-3 h-3" />{hit.provenance.source}:{hit.provenance.sourceId}</span>
+              <span className="flex items-center gap-1"><ConsulIcon name="fingerprint" className="w-3 h-3" />{hit.provenance.source}:{hit.provenance.sourceId}</span>
               {hit.provenance.runId && <span>run: {hit.provenance.runId}</span>}
               {hit.provenance.actor && <span>actor: {hit.provenance.actor}</span>}
-              <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(hit.createdAt).toLocaleString()}</span>
+              <span className="flex items-center gap-1"><ConsulIcon name="clock" className="w-3 h-3" />{new Date(hit.createdAt).toLocaleString()}</span>
             </div>
           </div>
         ))}

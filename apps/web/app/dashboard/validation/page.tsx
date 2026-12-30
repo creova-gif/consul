@@ -1,25 +1,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import {
-  Target,
-  AlertTriangle,
-  CheckCircle2,
-  Sparkles,
-  TrendingUp,
-  ShieldAlert,
-  ShieldCheck,
-  Loader2,
-  DollarSign,
-  Activity,
-  ArrowRight,
-  BookOpen,
-  Layers,
-  HelpCircle,
-  Lock,
-} from 'lucide-react';
+
 import { redactPii } from '../../utils/pii';
 import { apiFetch } from '../../utils/api';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface VerticalOption {
   id: string;
@@ -177,7 +162,7 @@ export default function ValidationPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-consul-hairline">
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
-            <Target className="w-6 h-6 text-consul-agent" /> Customer Discovery & PMF Reality Copilot
+            <ConsulIcon name="target" className="w-6 h-6 text-consul-agent" /> Customer Discovery & PMF Reality Copilot
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Agent 7: Harvard Business School "False Start" prevention & The Mom Test reality check across any vertical.
@@ -186,7 +171,7 @@ export default function ValidationPage() {
 
         <div className="flex items-center gap-2 text-xs">
           <span className="text-consul-agent border border-consul-agent/40">
-            <BookOpen className="w-3.5 h-3.5" /> HBS Eisenmann Framework
+            <ConsulIcon name="book-open" className="w-3.5 h-3.5" /> HBS Eisenmann Framework
           </span>
         </div>
       </div>
@@ -217,7 +202,7 @@ export default function ValidationPage() {
 
         {/* Selected Vertical Banner */}
         <div className="mt-3 p-3.5 rounded-xl border border-consul-hairline bg-consul-panel/40 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-consul-pending-text shrink-0 mt-0.5" />
+          <ConsulIcon name="alert-triangle" className="w-4 h-4 text-consul-pending-text shrink-0 mt-0.5" />
           <div className="text-xs text-consul-secondary">
             <span className="font-semibold text-consul-ink">#1 Killer Trap for {activeVerticalInfo.name}: </span>
             {activeVerticalInfo.killerTrap}
@@ -231,7 +216,7 @@ export default function ValidationPage() {
         <div className="lg:col-span-6 space-y-4">
           <div className="bg-consul-panel/60 p-5 rounded-2xl border border-consul-hairline space-y-4">
             <h2 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-              <Layers className="w-4 h-4 text-consul-agent" /> Startup Hypothesis & Evidence
+              <ConsulIcon name="layers" className="w-4 h-4 text-consul-agent" /> Startup Hypothesis & Evidence
             </h2>
 
             <div>
@@ -302,7 +287,7 @@ export default function ValidationPage() {
                       className="rounded border-consul-hairline bg-consul-panel text-consul-agent focus:ring-0 focus:ring-offset-0 h-3 w-3"
                     />
                     <span className="text-consul-secondary flex items-center gap-1">
-                      <Lock className="w-2.5 h-2.5 text-consul-settled-text" />
+                      <ConsulIcon name="lock" className="w-2.5 h-2.5 text-consul-settled-text" />
                       Client PII Guard
                     </span>
                   </label>
@@ -317,7 +302,7 @@ export default function ValidationPage() {
                 {autoRedactPii && piiAnalysis.redactedCount > 0 && (
  <div className="cds-tag cds-tag--settled mt-1.5 p-2 rounded-lg border flex items-center justify-between text-[12px] ">
                     <span className="flex items-center gap-1.5 font-mono">
-                      <ShieldCheck className="w-3.5 h-3.5 text-consul-settled-text shrink-0" />
+                      <ConsulIcon name="shield-check" className="w-3.5 h-3.5 text-consul-settled-text shrink-0" />
                       {piiAnalysis.redactedCount} sensitive item(s) sanitized (phones/cards/emails redacted before AI dispatch)
                     </span>
  <span className="cds-tag cds-tag--settled text-[12px] uppercase tracking-wider px-1.5 py-0.5 rounded font-mono">
@@ -335,11 +320,11 @@ export default function ValidationPage() {
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Auditing Problem Severity & False Compliments...
+                  <ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Auditing Problem Severity & False Compliments...
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" /> Run PMF & Customer Discovery Audit
+                  <ConsulIcon name="sparkles" className="w-4 h-4" /> Run PMF & Customer Discovery Audit
                 </>
               )}
             </button>
@@ -350,7 +335,7 @@ export default function ValidationPage() {
         <div className="lg:col-span-6 space-y-4">
           {!result && (
             <div className="bg-consul-panel/40 p-8 rounded-2xl border border-consul-hairline text-center flex flex-col items-center justify-center min-h-[380px]">
-              <HelpCircle className="w-12 h-12 text-consul-muted mb-3" />
+              <ConsulIcon name="help-circle" className="w-12 h-12 text-consul-muted mb-3" />
               <h3 className="text-sm font-semibold text-consul-secondary">Awaiting Discovery Data</h3>
               <p className="text-xs text-consul-muted max-w-sm mt-1">
                 Enter customer interview quotes on the left to detect false compliments, measure true willingness-to-pay, and get actionable 10-day falsification experiments.
@@ -363,7 +348,7 @@ export default function ValidationPage() {
               {isOfflineEvaluator && (
                 <div className="p-3 rounded-xl bg-consul-panel border border-consul-hairline flex items-center justify-between text-xs text-consul-secondary">
                   <span className="flex items-center gap-1.5 font-mono">
-                    <CheckCircle2 className="w-4 h-4 text-consul-secondary shrink-0" />
+                    <ConsulIcon name="check-circle" className="w-4 h-4 text-consul-secondary shrink-0" />
                     Offline Deterministic Evaluator Active (Local-First Core)
                   </span>
                   <span className="text-[12px] bg-consul-raised px-2 py-0.5 rounded font-mono text-consul-secondary">
@@ -398,7 +383,7 @@ export default function ValidationPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
                   <div className="text-[12px] text-consul-secondary flex items-center gap-1 mb-1">
-                    <Activity className="w-3 h-3 text-consul-secondary" /> Hair-on-Fire Urgency Index
+                    <ConsulIcon name="activity" className="w-3 h-3 text-consul-secondary" /> Hair-on-Fire Urgency Index
                   </div>
                   <div className="text-lg font-bold text-consul-ink">{result.urgencyIndex}%</div>
                   <div className="text-[12px] text-consul-muted mt-0.5">Top-3 operational priority for buyer</div>
@@ -406,7 +391,7 @@ export default function ValidationPage() {
 
                 <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
                   <div className="text-[12px] text-consul-secondary flex items-center gap-1 mb-1">
-                    <DollarSign className="w-3 h-3 text-consul-settled-text" /> Willingness to Pay & Authority
+                    <ConsulIcon name="dollar-sign" className="w-3 h-3 text-consul-settled-text" /> Willingness to Pay & Authority
                   </div>
                   <div className="text-lg font-bold text-consul-ink">{result.willingnessToPayScore}%</div>
                   <div className="text-[12px] text-consul-muted mt-0.5">Discretionary signing authority validated</div>
@@ -416,7 +401,7 @@ export default function ValidationPage() {
               {/* Behavioral Evidence */}
               <div>
                 <h3 className="text-xs font-semibold text-consul-secondary font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-consul-settled-text" /> Behavioral Workaround Proof
+                  <ConsulIcon name="check-circle" className="w-3.5 h-3.5 text-consul-settled-text" /> Behavioral Workaround Proof
                 </h3>
                 <div className="space-y-2">
                   {result.behavioralEvidence?.map((ev: any, idx: number) => (
@@ -438,7 +423,7 @@ export default function ValidationPage() {
               {result.momTestViolations && result.momTestViolations.length > 0 && (
                 <div>
                   <h3 className="text-xs font-semibold text-consul-rejected-text font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <ShieldAlert className="w-3.5 h-3.5 text-consul-rejected-text" /> Mom Test Biases to Eliminate
+                    <ConsulIcon name="shield-alert" className="w-3.5 h-3.5 text-consul-rejected-text" /> Mom Test Biases to Eliminate
                   </h3>
                   <div className="bg-consul-rejected/10 border border-consul-rejected/40 p-3 rounded-xl space-y-1.5">
                     {result.momTestViolations.map((v: string, vIdx: number) => (
@@ -454,7 +439,7 @@ export default function ValidationPage() {
               {/* Actionable Wedge Strategy & Next Experiment */}
               <div className="border border-consul-agent/40 rounded-xl bg-consul-agent/5 p-3.5 space-y-2">
                 <div className="text-xs font-bold text-consul-agent flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" /> Actionable Wedge Strategy
+                  <ConsulIcon name="sparkles" className="w-3.5 h-3.5" /> Actionable Wedge Strategy
                 </div>
                 <div className="text-xs text-consul-secondary leading-relaxed">
                   {result.verticalRiskAnalysis?.actionableWedgeStrategy}

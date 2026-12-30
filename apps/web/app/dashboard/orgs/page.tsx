@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, Loader2, UserPlus, Mail } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface Org { id: string; name: string; slug: string | null; role?: string; createdAt: string }
 interface Member { userId: string; role: string; createdAt: string }
@@ -122,7 +123,7 @@ export default function OrgsPage() {
                 placeholder="e.g. Acme Ventures"
                 className="flex-1 bg-consul-void border border-consul-hairline rounded-xl px-3 py-2 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested" />
               <Button variant="primary" size="sm" onClick={() => void createOrg()} disabled={busy || !orgName.trim()}>
-                {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Building2 className="w-3.5 h-3.5" />} Create
+                {busy ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="building2" className="w-3.5 h-3.5" />} Create
               </Button>
             </div>
           </div>
@@ -181,12 +182,12 @@ export default function OrgsPage() {
                     {['CONTRIBUTOR', 'OBSERVER', 'APPROVER', 'ADMIN'].map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
                   <Button variant="primary" size="sm" onClick={() => void sendInvite()} disabled={busy || !inviteEmail.trim()}>
-                    <UserPlus className="w-3.5 h-3.5" /> Invite
+                    <ConsulIcon name="user-plus" className="w-3.5 h-3.5" /> Invite
                   </Button>
                 </div>
                 {lastInvite && (
                   <div className="text-[12px] font-mono text-consul-secondary bg-consul-void rounded-lg px-2 py-1.5 break-all">
-                    <Mail className="w-3 h-3 inline mr-1" />{lastInvite}
+                    <ConsulIcon name="mail" className="w-3 h-3 inline mr-1" />{lastInvite}
                   </div>
                 )}
                 {invites.filter(i => !i.acceptedAt).length > 0 && (

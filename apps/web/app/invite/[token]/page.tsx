@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { apiFetch } from '../../utils/api';
-import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import ConsulIcon from '../../components/cds/Icon';
+
 
 export default function InviteAcceptPage() {
   const { token } = useParams<{ token: string }>();
@@ -31,20 +32,20 @@ export default function InviteAcceptPage() {
       <div className="w-full max-w-sm rounded-xl border border-consul-hairline bg-consul-panel p-8 text-center space-y-4">
         {state === 'working' && (
           <>
-            <Loader2 className="w-8 h-8 animate-spin text-consul-agent mx-auto" />
+            <ConsulIcon name="loader" className="w-8 h-8 animate-spin text-consul-agent mx-auto" />
             <p className="text-sm text-consul-secondary">Accepting invite…</p>
           </>
         )}
         {state === 'done' && (
           <>
-            <CheckCircle2 className="w-8 h-8 text-consul-settled-text mx-auto" />
+            <ConsulIcon name="check-circle" className="w-8 h-8 text-consul-settled-text mx-auto" />
             <p className="text-sm text-consul-ink font-medium">{message}</p>
             <p className="text-xs text-consul-secondary">Redirecting to dashboard…</p>
           </>
         )}
         {state === 'error' && (
           <>
-            <XCircle className="w-8 h-8 text-consul-rejected-text mx-auto" />
+            <ConsulIcon name="x-circle" className="w-8 h-8 text-consul-rejected-text mx-auto" />
             <p className="text-sm text-consul-ink font-medium">Invite failed</p>
             <p className="text-xs text-consul-secondary">{message}</p>
             <button onClick={() => router.push('/dashboard/orgs')} className="text-xs text-consul-agent hover:underline">

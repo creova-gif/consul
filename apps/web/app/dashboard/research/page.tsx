@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Telescope, Plus, Loader2, ExternalLink } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface Item {
   id: string; topic: string; kind: string; query: string | null; findings: string | null;
@@ -126,7 +127,7 @@ export default function ResearchPage() {
             {['LOW', 'MEDIUM', 'HIGH'].map(c => <option key={c} value={c}>conf:{c}</option>)}
           </select>
           <Button variant="primary" size="sm" onClick={() => void create()} disabled={creating || !topic.trim()}>
-            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+            {creating ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
             Log
           </Button>
         </div>
@@ -147,10 +148,10 @@ export default function ResearchPage() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
           {!items ? (
-            <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+            <div className="text-sm text-consul-secondary flex items-center gap-2"><ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading…</div>
           ) : items.length === 0 ? (
             <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-10 text-center">
-              <Telescope className="w-8 h-8 text-consul-muted mx-auto mb-3" />
+              <ConsulIcon name="telescope" className="w-8 h-8 text-consul-muted mx-auto mb-3" />
               <p className="text-sm text-consul-secondary">No research logged yet.</p>
             </div>
           ) : items.map(i => (
@@ -209,11 +210,11 @@ export default function ResearchPage() {
               {selected.sourceUrl && (
                 <a href={selected.sourceUrl} target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[12px] font-mono text-consul-attested-text hover:underline">
-                  <ExternalLink className="w-3 h-3" /> {selected.sourceUrl}
+                  <ConsulIcon name="external-link" className="w-3 h-3" /> {selected.sourceUrl}
                 </a>
               )}
               <Button variant="primary" size="sm" onClick={() => void save()} disabled={saving}>
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                {saving ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : null}
                 Save findings
               </Button>
             </div>

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TrendingUp, Plus, Loader2, Trash2 } from 'lucide-react';
+
 import { apiFetch } from '../../utils/api';
 import Button from '../../components/cds/Button';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface Assumptions {
   startingRevenue: number; monthlyGrowthPct: number; grossMarginPct: number;
@@ -104,7 +105,7 @@ export default function FinancePage() {
         </div>
         <div className="mt-4">
           <Button variant="primary" size="sm" onClick={() => void create()} disabled={creating || !name.trim()}>
-            {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+            {creating ? <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="plus" className="w-3.5 h-3.5" />}
             Compute projection
           </Button>
         </div>
@@ -115,10 +116,10 @@ export default function FinancePage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         <div className="space-y-2">
           {!plans ? (
-            <div className="text-sm text-consul-secondary flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+            <div className="text-sm text-consul-secondary flex items-center gap-2"><ConsulIcon name="loader" className="w-4 h-4 animate-spin" /> Loading…</div>
           ) : plans.length === 0 ? (
             <div className="bg-consul-panel/40 border border-consul-hairline border-dashed rounded-2xl p-8 text-center">
-              <TrendingUp className="w-7 h-7 text-consul-muted mx-auto mb-2" />
+              <ConsulIcon name="trending-up" className="w-7 h-7 text-consul-muted mx-auto mb-2" />
               <p className="text-sm text-consul-secondary">No plans yet — model your runway.</p>
             </div>
           ) : plans.map(p => (
@@ -127,7 +128,7 @@ export default function FinancePage() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-consul-ink truncate">{p.name}</span>
                 <button onClick={e => { e.stopPropagation(); void remove(p.id); }} className="text-consul-muted hover:text-consul-rejected-text transition">
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <ConsulIcon name="trash2" className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="text-[12px] font-mono text-consul-secondary mt-1">

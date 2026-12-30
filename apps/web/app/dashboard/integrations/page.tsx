@@ -1,21 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Layers,
-  ExternalLink,
-  RefreshCw,
-  Shield,
-  Zap,
-  ArrowRight,
-  Github,
-  Webhook,
-  Cpu,
-  Database,
-  AlertCircle,
-} from 'lucide-react';
+
 import Button from '../../components/cds/Button';
 import { apiFetch, apiBaseUrl } from '../../utils/api';
+import ConsulIcon from '../../components/cds/Icon';
 
 interface ByokStatusEntry {
   configured?: boolean;
@@ -185,7 +174,7 @@ export default function IntegrationsDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-consul-hairline pb-6">
         <div>
           <div className="flex items-center gap-2 text-consul-agent text-sm font-semibold tracking-wide font-mono uppercase">
-            <Layers className="w-4 h-4" />
+            <ConsulIcon name="layers" className="w-4 h-4" />
             Integrations
           </div>
           <h1 className="text-3xl font-extrabold text-consul-ink mt-1">
@@ -197,7 +186,7 @@ export default function IntegrationsDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2 bg-consul-panel border border-consul-hairline rounded-xl px-4 py-3 text-xs">
-          <Shield className="w-4 h-4 text-consul-settled-text shrink-0" />
+          <ConsulIcon name="shield" className="w-4 h-4 text-consul-settled-text shrink-0" />
           <div>
             <div className="font-semibold text-consul-ink">Secrets encrypted at rest</div>
             <div className="text-consul-secondary">AES-256-GCM · keys never leave your instance</div>
@@ -210,7 +199,7 @@ export default function IntegrationsDashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-              <Cpu className="w-4 h-4" /> Model providers
+              <ConsulIcon name="cpu" className="w-4 h-4" /> Model providers
             </h2>
             <p className="text-xs text-consul-secondary mt-1">
               {configuredCount > 0
@@ -219,7 +208,7 @@ export default function IntegrationsDashboardPage() {
             </p>
           </div>
           <a href="/dashboard" className="text-xs text-consul-secondary hover:text-consul-ink flex items-center gap-1">
-            Manage keys in Settings <ArrowRight className="w-3 h-3" />
+            Manage keys in Settings <ConsulIcon name="arrow-right" className="w-3 h-3" />
           </a>
         </div>
 
@@ -262,7 +251,7 @@ export default function IntegrationsDashboardPage() {
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-            <Zap className="w-4 h-4" /> LLM subscriptions
+            <ConsulIcon name="zap" className="w-4 h-4" /> LLM subscriptions
           </h2>
           <p className="text-xs text-consul-secondary mt-1">
             Already pay for Claude Pro/Max or ChatGPT? Connect the subscription token and agents
@@ -353,7 +342,7 @@ export default function IntegrationsDashboardPage() {
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-            <Database className="w-4 h-4" /> Data connectors
+            <ConsulIcon name="database" className="w-4 h-4" /> Data connectors
           </h2>
           <p className="text-xs text-consul-secondary mt-1">
             Sync external business data into the venture knowledge graph.
@@ -362,7 +351,7 @@ export default function IntegrationsDashboardPage() {
 
         {connectorsError && (
           <div className="flex items-center gap-2 text-xs text-consul-pending-text bg-consul-panel border border-consul-hairline rounded-xl px-4 py-3">
-            <AlertCircle className="w-4 h-4 shrink-0" /> {connectorsError}
+            <ConsulIcon name="alert-circle" className="w-4 h-4 shrink-0" /> {connectorsError}
           </div>
         )}
 
@@ -386,7 +375,7 @@ export default function IntegrationsDashboardPage() {
                     onClick={handleStripeSync}
                     disabled={syncing || !c.configured}
                   >
-                    {syncing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+                    {syncing ? <ConsulIcon name="refresh-cw" className="w-3.5 h-3.5 animate-spin" /> : <ConsulIcon name="zap" className="w-3.5 h-3.5" />}
                     {syncing ? 'Syncing…' : 'Sync revenue to graph'}
                   </Button>
                   {!c.configured && (
@@ -412,14 +401,14 @@ export default function IntegrationsDashboardPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="font-bold text-consul-ink text-sm flex items-center gap-2">
-                  <Github className="w-4 h-4" /> Build an integration
+                  <ConsulIcon name="github" className="w-4 h-4" /> Build an integration
                 </div>
                 <div className="text-xs text-consul-secondary mt-1 leading-relaxed">
                   Consul is open source. Connectors are TypeScript modules under{' '}
                   <code className="font-mono">apps/api/src/integrations/</code> — PRs welcome.
                 </div>
               </div>
-              <ExternalLink className="w-4 h-4 text-consul-secondary group-hover:text-consul-ink transition shrink-0" />
+              <ConsulIcon name="external-link" className="w-4 h-4 text-consul-secondary group-hover:text-consul-ink transition shrink-0" />
             </div>
             <div className="pt-3 border-t border-consul-hairline">
               <span className="text-xs font-bold text-consul-attested">Contribute on GitHub →</span>
@@ -432,7 +421,7 @@ export default function IntegrationsDashboardPage() {
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
-            <Webhook className="w-4 h-4" /> Inbound webhooks
+            <ConsulIcon name="webhook" className="w-4 h-4" /> Inbound webhooks
           </h2>
           <p className="text-xs text-consul-secondary mt-1">
             Point external services at these endpoints on your deployment.
