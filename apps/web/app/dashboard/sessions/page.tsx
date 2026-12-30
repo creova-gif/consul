@@ -67,15 +67,25 @@ export default function SessionsPage() {
   };
 
   const statusHue = (s: string) =>
-    s === 'ACTIVE' ? 'cds-tag--attested' : s === 'PAUSED' ? 'cds-tag--pending' : s === 'COMPLETED' ? 'cds-tag--settled' : 'cds-tag--neutral';
+    s === 'ACTIVE' ? 'cds-tag--settled' : s === 'PAUSED' ? 'cds-tag--pending' : s === 'COMPLETED' ? 'cds-tag--neutral' : 'cds-tag--neutral';
+
+  const rel = (iso: string) => {
+    const d = Date.now() - new Date(iso).getTime();
+    const m = Math.floor(d / 60000);
+    if (m < 1) return 'just now';
+    if (m < 60) return `${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}h ago`;
+    return `${Math.floor(h / 24)}d ago`;
+  };
 
   return (
     <div className="p-6 space-y-6 max-w-5xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-consul-ink font-display">Collaborative Sessions</h1>
+          <h1 className="text-xl font-bold text-consul-ink font-display">Sessions</h1>
           <p className="text-xs text-consul-secondary mt-1">
-            Shared agent execution with your team — comments, presence, approvals, handoffs.
+            Shared agent work — comments, presence, handoffs.
           </p>
         </div>
       </div>
@@ -112,7 +122,7 @@ export default function SessionsPage() {
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-consul-ink truncate">{s.title}</div>
                 <div className="text-[12px] font-mono text-consul-secondary mt-0.5">
-                  {s.id} · owner {s.ownerId} · updated {new Date(s.updatedAt).toLocaleString()}
+                  updated {rel(s.updatedAt)}
                 </div>
               </div>
               <span className={`cds-tag ${statusHue(s.status)} text-[12px] font-mono px-2 py-0.5 rounded border`}>{s.status}</span>

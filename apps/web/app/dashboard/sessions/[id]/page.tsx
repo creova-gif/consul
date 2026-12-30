@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 
 import Link from 'next/link';
-import { apiFetch, apiBaseUrl, getSessionToken } from '../../../utils/api';
+import { apiFetch } from '../../../utils/api';
 import Button from '../../../components/cds/Button';
 import ConsulIcon from '../../../components/cds/Icon';
 
@@ -12,13 +12,15 @@ interface Member { userId: string; role: string; lastSeen: string | null; online
 interface Session { id: string; orgId: string; title: string; runId: string | null; ownerId: string; status: string; createdAt: string; updatedAt: string }
 interface Ev { id: number; kind: string; actorId: string | null; body: any; createdAt: string }
 
-const KIND_HUE: Record<string, string> = {
-  comment: 'cds-tag--neutral',
-  status: 'cds-tag--attested',
-  note: 'cds-tag--agent',
-  system: 'cds-tag--simulated',
-  handoff: 'cds-tag--pending',
-};
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+function eventText(ev: Ev): string {
+  const b = ev.body || {};
+  if (typeof b.text === 'string') return b.text;
+  if (typeof b.status === 'string') return `status → ${b.status}`;
+  if (typeof b.to === 'string' || typeof b.userId === 'string') return `handoff → ${b.to || b.userId}`;
+  return JSON.stringify(b);
+}
 
 export default function SessionDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -180,12 +182,17 @@ export default function SessionDetailPage() {
                 {session.id} · {session.status} · {myRole ? `you: ${myRole}` : 'observer'}
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              {['ACTIVE', 'PAUSED', 'COMPLETED'].map(st => (
-                <button key={st} onClick={() => void setStatus(st)}
-                  className={`cds-tag text-[12px] font-mono px-2 py-1 rounded border ${session.status === st ? 'cds-tag--attested' : 'cds-tag--neutral'} hover:border-consul-attested`}>
-                  {st}
-                </button>
+            <div className="flex items-center gap-3">
+              <span className={`cds-tag ${session.status === 'ACTIVE' ? 'cds-tag--settled' : session.status === 'PAUSED' ? 'cds-tag--pending' : 'cds-tag--neutral'} text-[12px] font-mono px-2 py-0.5 rounded border`}>
+                {session.status}
+              </span>
+              {(myRole === 'OWNER' || myRole === 'ADMIN') && ['ACTIVE', 'PAUSED', 'COMPLETED'].map(st => (
+                st !== session.status && (
+                  <button key={st} onClick={() => void setStatus(st)}
+                    className="text-[12px] font-mono text-consul-muted hover:text-consul-ink transition">
+                    {st === 'ACTIVE' ? 'resume' : st === 'PAUSED' ? 'pause' : 'complete'}
+                  </button>
+                )
               ))}
             </div>
           </div>
@@ -221,21 +228,35 @@ export default function SessionDetailPage() {
             {events.length === 0 && (
               <p className="text-sm text-consul-secondary text-center py-10">No events yet — comments and status changes appear here live.</p>
             )}
-            {events.map(ev => (
-              <div key={ev.id} className="flex items-start gap-3">
-                <span className={`cds-tag ${KIND_HUE[ev.kind] || 'cds-tag--neutral'} text-[12px] font-mono px-1.5 py-0.5 rounded border shrink-0 mt-0.5`}>
-                  {ev.kind.toUpperCase()}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[13px] text-consul-ink">
-                    {ev.body?.text || ev.body?.status || JSON.stringify(ev.body)}
-                  </div>
-                  <div className="text-[12px] font-mono text-consul-muted mt-0.5">
-                    {ev.actorId || 'system'} · {new Date(ev.createdAt).toLocaleTimeString()}
+            {events.map(ev => {
+              const isComment = ev.kind === 'comment';
+              const isNote = ev.kind === 'note';
+              return isComment || isNote ? (
+                <div key={ev.id} className="flex items-start gap-3">
+                  {isNote ? (
+                    <span className="w-6 h-6 rounded-md bg-consul-agent/10 border border-consul-agent/40 flex items-center justify-center shrink-0 mt-0.5">
+                      <ConsulIcon name="bot" className="w-3.5 h-3.5 text-consul-agent" />
+                    </span>
+                  ) : (
+                    <span className="w-6 h-6 rounded-md bg-consul-raised border border-consul-hairline flex items-center justify-center text-[12px] font-bold text-consul-ink shrink-0 mt-0.5">
+                      {(ev.actorId || '?').replace(/^user_/, '').slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] text-consul-ink leading-relaxed">{eventText(ev)}</div>
+                    <div className="text-[12px] font-mono text-consul-muted mt-0.5">
+                      {isNote ? 'agent' : ev.actorId || 'system'} · {fmtTime(ev.createdAt)}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div key={ev.id} className="text-center py-0.5">
+                  <span className="text-[12px] font-mono text-consul-muted">
+                    {ev.kind.toUpperCase()} · {eventText(ev)} · {ev.actorId || 'system'} · {fmtTime(ev.createdAt)}
+                  </span>
+                </div>
+              );
+            })}
             <div ref={bottomRef} />
           </div>
 
