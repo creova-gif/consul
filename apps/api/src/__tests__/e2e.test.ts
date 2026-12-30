@@ -33,6 +33,30 @@ test('FounderOS End-to-End 5-Agent Accelerator Flywheel', async () => {
   assert.ok(scoreResult.rubricBreakdown.sdgAlignment.score > 0);
   console.log(`[E2E] Step 1 & 2: ${application.startupName} scored ${scoreResult.overallScore}/100 (${scoreResult.recommendation})`);
 
+  // Mentor & investor directories are user-managed — register real entries
+  // for the 'local' org before matching (pools ship empty, no fixtures).
+  orchestratorService.addMentor('local', {
+    id: 'mnt_e2e_1',
+    name: 'Test Mentor',
+    title: 'Cold-Chain Advisor',
+    company: 'Test Advisory',
+    domainExpertise: ['AgriTech', 'Cold-Chain'],
+    skills: ['Distribution', 'Cooperative Sales'],
+    geography: 'East Africa',
+    availableHoursPerMonth: 4,
+  });
+  orchestratorService.addInvestor('local', {
+    id: 'inv_e2e_1',
+    name: 'Test Partner',
+    firmName: 'Test Climate Fund',
+    thesis: 'Climate and agri-food infrastructure in emerging markets',
+    typicalCheckSizeMinUSD: 100000,
+    typicalCheckSizeMaxUSD: 500000,
+    sectors: ['AgriTech', 'Clean Energy'],
+    geographies: ['East Africa'],
+    sdgImpactFocus: true,
+  });
+
   // Step 3: Agent 2 - Mentor Matcher
   const matchResult = await orchestratorService.matchMentorsForStartup(
     {

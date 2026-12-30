@@ -5,10 +5,10 @@
 > **The Sovereign Operating System, Workforce Made of Markdown, and Agentic Co-Founder for Companies of One and Venture Cohorts.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tests: 18/18 Passing](https://img.shields.io/badge/Tests-18%2F18%20Passing-brightgreen.svg)](apps/api/src/__tests__)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14.2%20(20%20Routes)-black)](apps/web)
+[![Tests](https://img.shields.io/badge/Tests-148%20Passing-brightgreen.svg)](apps/api/src/__tests__)
+[![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black)](apps/web)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)](https://www.typescriptlang.org/)
-[![GCP Cloud Run](https://img.shields.io/badge/Deploy-GCP%20Cloud%20Run-blue)](https://cloud.google.com/run)
+[![Storage: SQLite](https://img.shields.io/badge/Storage-SQLite%20%2F%20Postgres-blue)](apps/api/src/db/sqlite.ts)
 [![SDG 8](https://img.shields.io/badge/UN%20SDG-8%20Decent%20Work-orange)](https://sdgs.un.org/goals/goal8)
 [![Security: Dual--Sig HMAC](https://img.shields.io/badge/Security-Dual--Signature%20HMAC-emerald)](apps/api/src/agents/vault.ts)
 
@@ -118,7 +118,7 @@ Consul is architected to address real-world agent failure modes identified in fr
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/your-username/consul.git
+git clone https://github.com/creova-gif/consul.git
 cd consul
 npm install
 ```
@@ -153,21 +153,21 @@ npm run demo
 ```bash
 npm test
 ```
-*Outputs 18 passing tests across agent scoring, covenant audits, cap table math, cryptographic vault consensus, and co-founder evaluations in ~50ms.*
+*Outputs 148 passing tests across agent scoring, covenant audits, cap table math, cryptographic vault consensus, and co-founder evaluations in ~50ms.*
 
 ### 4. Start Development Servers
 ```bash
 npm run dev
 ```
 - Web Portal: `http://localhost:3000`
-- API Backend: `http://localhost:3001`
+- API Backend: `http://localhost:8080`
 - Press `⌘K` inside the web portal to open the Command Palette.
 
 ---
 
 ## 🔐 Security & Safety
 
-- **No Hardcoded Credentials**: Consul enforces zero-secret commits. All production credentials load via **Google Cloud Secret Manager** or runtime Workload Identity Federation (ADC).
+- **No Hardcoded Credentials**: Consul ships with zero secrets. Model provider keys come from environment variables or per-org BYOK entries stored encrypted at rest in the local database (`encryptSecret`). Self-hosters inject production secrets through their own secret manager of choice.
 - **Cryptographic Approval Vault**: High-stakes financial disbursements ($\ge \$500$) require dual-signature HMAC-SHA256 authorization from distinct role keypairs (`MANAGING_DIRECTOR` + `INVESTMENT_DIRECTOR`).
 - **Sovereignty**: All organizational memory and executive directives remain in your private repository—never sent to third-party model training corpora.
 

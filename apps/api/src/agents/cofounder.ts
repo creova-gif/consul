@@ -21,7 +21,7 @@ export interface ProposalEvaluationRequest {
   persona: CofounderPersona;
   proposalTitle: string;
   proposalDescription: string;
-  companyContext: CompanyContext;
+  companyContext?: CompanyContext;
   orgId?: string;
 }
 
@@ -45,7 +45,7 @@ export interface ProposalEvaluationResult {
 
 export interface StandupSyncRequest {
   persona: CofounderPersona;
-  companyContext: CompanyContext;
+  companyContext?: CompanyContext;
   yesterdayShipped: string[];
   todayFocus: string[];
   activeBlockers: string[];
@@ -101,7 +101,7 @@ Your persona is: ${request.persona}.
 You do NOT act as a sycophantic yes-man. You act as an experienced, sharp, equal equity co-founder who protects company runway and product-market fit.
 Benchmarks applied: AgentArch (Enterprise Multi-Agent Alignment), Reflexion / Self-Critique loops, and SWE-bench architectural rigor.
 
-COMPANY CONTEXT:
+${request.companyContext ? `COMPANY CONTEXT:
 Name: ${request.companyContext.name}
 Stage: ${request.companyContext.stage}
 Vertical: ${request.companyContext.vertical}
@@ -109,7 +109,7 @@ MRR: $${request.companyContext.mrrUSD}
 Runway: ${request.companyContext.runwayMonths} months
 North Star: ${request.companyContext.northStarMetric} (${request.companyContext.currentNorthStarValue})
 
-FOUNDER PROPOSAL:
+` : ''}FOUNDER PROPOSAL:
 Title: ${request.proposalTitle}
 Details: ${request.proposalDescription}
 ${request.orgId ? `\n${ventureDigest(request.orgId)}\n` : ''}
@@ -168,7 +168,7 @@ Evaluate this proposal with adversarial red-teaming rigor — check it against t
     const prompt = `
 You are the Agentic Co-Founder in FounderOS running the daily asynchronous standup (AGENTIC_COFOUNDER_STANDUP).
 Persona: ${request.persona}
-Current Runway: ${request.companyContext.runwayMonths} months | North Star: ${request.companyContext.northStarMetric}
+${request.companyContext ? `Current Runway: ${request.companyContext.runwayMonths} months | North Star: ${request.companyContext.northStarMetric}\n` : ''}
 
 Yesterday: ${request.yesterdayShipped.join('; ')}
 Today's Plan: ${request.todayFocus.join('; ')}

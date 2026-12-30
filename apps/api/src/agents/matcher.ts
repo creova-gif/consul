@@ -46,6 +46,15 @@ export class MentorMatcherAgent {
     provider?: AIProviderType,
     customModel?: string
   ): Promise<MentorMatchResult> {
+    if (mentorPool.length === 0) {
+      return {
+        startupId: startup.id,
+        startupName: startup.name,
+        topMatches: [],
+        matchedBy: { provider: provider || 'simulation', model: 'none', timestamp: new Date().toISOString() },
+      };
+    }
+
     const systemPrompt = `You are the FounderOS Mentor Matcher Agent.
 Your job is to strategically pair early-stage startup founders with the most impactful mentors in the accelerator pool.
 Consider:
@@ -90,21 +99,34 @@ ${JSON.stringify(mentorPool, null, 2)}`;
       }
     );
 
+    const poolFallback = () => ({
+      topMatches: mentorPool.slice(0, 2).map((m, idx) => ({
+        mentorId: m.id,
+        mentorName: m.name,
+        matchScore: 85 - idx * 5,
+        matchingRationale: `Strong functional alignment with ${startup.name}'s current stage.`,
+        suggestedDiscussionTopics: ['Go-to-market plan', 'Seed fundraising readiness'],
+      })),
+    });
+
     let parsed: any;
-    try {
-      const cleanJson = response.text.replace(/```json/g, '').replace(/```/g, '').trim();
-      parsed = JSON.parse(cleanJson);
-    } catch {
-      // Fallback matching
-      parsed = {
-        topMatches: mentorPool.slice(0, 2).map((m, idx) => ({
-          mentorId: m.id,
-          mentorName: m.name,
-          matchScore: 85 - idx * 5,
-          matchingRationale: `Strong functional alignment with ${startup.name}'s current stage.`,
-          suggestedDiscussionTopics: ['Go-to-market plan', 'Seed fundraising readiness'],
-        })),
-      };
+    if (response.provider === 'simulation') {
+      // Simulation gets deterministic, pool-derived output — never canned
+      // personas that don't exist in the directory.
+      parsed = poolFallback();
+    } else {
+      try {
+        const cleanJson = response.text.replace(/```json/g, '').replace(/```/g, '').trim();
+        parsed = JSON.parse(cleanJson);
+      } catch {
+        parsed = poolFallback();
+      }
+      // Hallucination guard: only mentors actually in the pool may be matched.
+      const poolIds = new Set(mentorPool.map(m => m.id));
+      const poolNames = new Set(mentorPool.map(m => m.name));
+      parsed.topMatches = (parsed.topMatches || []).filter(
+        (m: any) => poolIds.has(m.mentorId) || poolNames.has(m.mentorName)
+      );
     }
 
     return {

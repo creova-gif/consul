@@ -24,7 +24,7 @@ import { TOOL_REGISTRY, TIER_RANK } from './runtime/tool-registry.js';
 import { EXECUTION_MODES, MODE_PRESETS, isExecutionMode } from './runtime/modes.js';
 import { RunStatus } from './runtime/types.js';
 import { AIProviderType } from './ai/types.js';
-import { deleteEntity, getEntity, listDomain, listDomains, putEntity, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
+import { deleteEntity, getEntity, listDomain, listDomains, putEntity, seedVentureDomains, VENTURE_DOMAINS, VentureDomain } from './venture/service.js';
 import { decisionService } from './decisions/service.js';
 import { vaultWebAuthn } from './agents/webauthn.js';
 import { cryptographicApprovalVault } from './agents/vault.js';
@@ -241,10 +241,12 @@ app.post('/api/v1/orchestrator/match-mentors', async (req: Request, res: Respons
     if (!startup || !startup.name) {
       return res.status(400).json({ error: 'Missing startup details for mentor matching' });
     }
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
 
     const { output, runId } = await runAgentSync(
       localBackend, 'matchMentorsForStartup', 'Match mentors',
-      [startup, provider, model]
+      [startup, provider, model, orgId]
     );
     return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
@@ -259,7 +261,7 @@ app.post('/api/v1/orchestrator/analyze-cohort', async (req: Request, res: Respon
     const { cohortId, cohortName, metrics, provider, model } = req.body;
     const { output, runId } = await runAgentSync(
       localBackend, 'analyzeCohort', 'Analyze cohort',
-      [cohortId || 'cohort_2026_a', cohortName || 'Batch 2026-A (Decent Work & Tech)', metrics, provider, model]
+      [cohortId || 'custom-cohort', cohortName || 'Custom cohort', metrics, provider, model]
     );
     return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
@@ -275,10 +277,12 @@ app.post('/api/v1/orchestrator/match-investors', async (req: Request, res: Respo
     if (!startup || !startup.name) {
       return res.status(400).json({ error: 'Missing startup details for investor matching' });
     }
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
 
     const { output, runId } = await runAgentSync(
       localBackend, 'matchInvestorsForStartup', 'Match investors',
-      [startup, provider, model]
+      [startup, provider, model, orgId]
     );
     return res.status(200).json({ ...(output as object), runId });
   } catch (err: any) {
@@ -1588,12 +1592,62 @@ app.get('/api/v1/orchestrator/applications', (_req: Request, res: Response) => {
   res.json({ applications: orchestratorService.getApplications() });
 });
 
-app.get('/api/v1/orchestrator/mentors', (_req: Request, res: Response) => {
-  res.json({ mentors: orchestratorService.getMentors() });
+app.get('/api/v1/orchestrator/mentors', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ mentors: orchestratorService.listMentors(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
-app.get('/api/v1/orchestrator/investors', (_req: Request, res: Response) => {
-  res.json({ investors: orchestratorService.getInvestors() });
+app.post('/api/v1/orchestrator/mentors', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const profile = req.body?.mentor;
+    if (!profile?.name) return res.status(400).json({ error: 'Mentor name is required' });
+    res.status(201).json({ mentor: orchestratorService.addMentor(orgId, profile) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/orchestrator/mentors/:id', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const removed = orchestratorService.removeMentor(orgId, req.params.id);
+    if (!removed) return res.status(404).json({ error: 'Mentor not found' });
+    res.json({ ok: true });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/orchestrator/investors', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    res.json({ investors: orchestratorService.listInvestors(orgId) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/v1/orchestrator/investors', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req, req.body);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const profile = req.body?.investor;
+    if (!profile?.name || !profile?.firmName) {
+      return res.status(400).json({ error: 'Investor name and firmName are required' });
+    }
+    res.status(201).json({ investor: orchestratorService.addInvestor(orgId, profile) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/v1/orchestrator/investors/:id', (req: Request, res: Response) => {
+  try {
+    const orgId = orgIdFrom(req);
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const removed = orchestratorService.removeInvestor(orgId, req.params.id);
+    if (!removed) return res.status(404).json({ error: 'Investor not found' });
+    res.json({ ok: true });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 
 // The former hardcoded demo-pipeline route and its GET / HTML demo page were
@@ -2097,6 +2151,11 @@ app.post('/api/v1/onboarding/sample', (req: Request, res: Response) => {
       return rows;
     })()), uid);
     seeded.push('finance');
+
+    // Venture sample workspace (covenants, dataroom, milestone claims, …) —
+    // explicit opt-in only; normal reads never auto-seed demo rows.
+    seedVentureDomains(orgId);
+    seeded.push('venture-domains');
 
     res.status(201).json({ seeded, orgId });
   } catch (err: any) { res.status(500).json({ error: err.message }); }

@@ -112,8 +112,8 @@ export default function DataRoomPage() {
         const slideData = await slideRes.json();
         const ddData = await ddRes.json();
         if (!alive) return;
-        setSlides(slideData.entities.map((e: any) => e.payload));
-        setDiligence(ddData.entities.map((e: any) => ({ entityId: e.entityId, ...e.payload })));
+        setSlides(slideData.entities.map((e: any) => ({ ...e.payload, simulated: e.source === 'seed' })));
+        setDiligence(ddData.entities.map((e: any) => ({ entityId: e.entityId, simulated: e.source === 'seed', ...e.payload })));
       })
       .catch(err => alive && setLoadError(err.message || 'Failed to load data room'));
     return () => { alive = false; };
@@ -146,7 +146,7 @@ export default function DataRoomPage() {
               const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(slides, null, 2));
               const downloadAnchor = document.createElement('a');
               downloadAnchor.setAttribute('href', dataStr);
-              downloadAnchor.setAttribute('download', 'TalentGrid_10_Slide_Deck.json');
+              downloadAnchor.setAttribute('download', 'consul_pitch_deck.json');
               document.body.appendChild(downloadAnchor);
               downloadAnchor.click();
               downloadAnchor.remove();
@@ -163,7 +163,20 @@ export default function DataRoomPage() {
           Data room store unreachable: {loadError}
         </div>
       )}
+      {slides.length === 0 && !loadError && (
+        <div className="bg-consul-panel/60 border border-consul-hairline border-dashed rounded-2xl p-10 text-center space-y-2">
+          <Presentation className="w-8 h-8 text-consul-muted mx-auto" />
+          <p className="text-sm font-semibold text-consul-ink">No pitch deck on record</p>
+          <p className="text-xs text-consul-secondary max-w-md mx-auto">
+            Deck slides live in the venture store (<code className="font-mono">dataroom-slide</code> domain).
+            Generate one with the deck agent or write slides via{' '}
+            <code className="font-mono">PUT /api/v1/venture/dataroom-slide/:id</code>. The sample
+            workspace includes an example 10-slide deck.
+          </p>
+        </div>
+      )}
       {/* Main Pitch Deck Carousel Card */}
+      {slides.length > 0 && (
       <div className="bg-consul-panel/70 border border-consul-hairline rounded-2xl overflow-hidden shadow-2xl">
         {/* Top Control Bar */}
         <div className="bg-consul-void px-5 py-3 border-b border-consul-hairline flex items-center justify-between text-xs">
@@ -171,7 +184,12 @@ export default function DataRoomPage() {
             <span className="px-2 py-0.5 rounded-md bg-consul-raised text-consul-secondary border border-consul-hairline font-bold text-[12px]">
               SLIDE {currentSlide.slideNumber} / 10
             </span>
-            <span className="text-consul-secondary font-medium">{currentSlide.tag}</span>
+            <span className="text-consul-secondary font-medium flex items-center gap-2">
+              {currentSlide.tag}
+              {currentSlide.simulated && (
+                <span className="cds-tag cds-tag--simulated text-[12px] font-mono px-1.5 py-0.5">SEED</span>
+              )}
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -199,7 +217,7 @@ export default function DataRoomPage() {
         <div className="p-8 sm:p-12 min-h-[380px] flex flex-col justify-between bg-consul-panel">
           <div>
             <div className="text-xs font-mono uppercase font-bold tracking-widest text-consul-muted mb-1">
-              TalentGrid East Africa · Series Seed
+              Your Venture · Pitch Deck
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-black text-consul-ink">
               {currentSlide.title}
@@ -228,7 +246,7 @@ export default function DataRoomPage() {
                   {currentSlide.keyMetricOrHighlight}
                 </div>
                 <div className="text-[12px] text-consul-muted mt-2">
-                  Verified via FounderOS Telemetry
+                  From the venture record
                 </div>
               </div>
             </div>
@@ -252,8 +270,9 @@ export default function DataRoomPage() {
           </div>
         </div>
       </div>
+      )}
 
-      {/* Due Diligence Checklist & Financial Runway Plan */}
+      {/* Due Diligence Checklist & Ask Configuration */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Due Diligence Checklist */}
         <div className="lg:col-span-7 bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-4">
@@ -287,7 +306,12 @@ export default function DataRoomPage() {
                     <span className="text-[12px] font-mono px-1.5 py-0.5 rounded bg-consul-panel text-consul-secondary border border-consul-hairline">
                       {item.category}
                     </span>
-                    <span className="text-xs font-bold text-consul-ink">{item.title}</span>
+                    <span className="text-xs font-bold text-consul-ink flex items-center gap-1.5">
+                      {item.title}
+                      {item.simulated && (
+                        <span className="cds-tag cds-tag--simulated text-[12px] font-mono px-1 py-0.5">SEED</span>
+                      )}
+                    </span>
                   </div>
                   <p className="text-[12px] text-consul-secondary leading-relaxed">{item.detail}</p>
                 </div>
@@ -298,8 +322,8 @@ export default function DataRoomPage() {
                     title="Toggle readiness — persists to the venture store"
                     className={`px-2 py-0.5 rounded-full text-[12px] font-bold border transition ${
                       item.status === 'READY'
- ? ' hover:'
- : ' hover:'
+                        ? 'cds-tag cds-tag--settled'
+                        : 'cds-tag cds-tag--pending'
                     }`}
                   >
                     {item.status}
@@ -354,52 +378,38 @@ export default function DataRoomPage() {
           </div>
         </div>
 
-        {/* Financial Runway & Allocation */}
+        {/* Ask configuration — drives the {{targetRaise}} placeholder live */}
         <div className="lg:col-span-5 bg-consul-panel/60 p-6 rounded-2xl border border-consul-hairline space-y-5">
           <h3 className="text-sm font-bold text-consul-ink flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-consul-secondary" /> Capital Allocation ($250k Seed)
+            <DollarSign className="w-4 h-4 text-consul-secondary" /> The Ask
           </h3>
 
-          <div className="space-y-3">
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-consul-secondary">Engineering & AI Infrastructure (45%)</span>
-                <span className="font-mono text-consul-ink font-bold">$112,500</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-consul-void overflow-hidden">
-                <div className="h-full bg-consul-ink rounded-full" style={{ width: '45%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-consul-secondary">Enterprise Sales & GTM (35%)</span>
-                <span className="font-mono text-consul-ink font-bold">$87,500</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-consul-void overflow-hidden">
-                <div className="h-full bg-consul-secondary rounded-full" style={{ width: '35%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <span className="text-consul-secondary">Regulatory & Escrow Reserves (20%)</span>
-                <span className="font-mono text-consul-ink font-bold">$50,000</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-consul-void overflow-hidden">
-                <div className="h-full bg-consul-muted rounded-full" style={{ width: '20%' }} />
-              </div>
-            </div>
+          <div>
+            <label htmlFor="target-raise" className="text-[12px] font-mono uppercase font-bold text-consul-secondary tracking-wider">
+              Target raise (USD)
+            </label>
+            <input
+              id="target-raise"
+              type="number"
+              min={0}
+              step={1000}
+              value={targetRaise}
+              onChange={e => setTargetRaise(Math.max(0, Number(e.target.value) || 0))}
+              className="mt-1.5 w-full bg-consul-void border border-consul-hairline rounded-lg px-3 py-2 font-mono text-sm text-consul-ink focus:outline-none focus:border-consul-hairline"
+            />
+            <p className="text-[12px] text-consul-muted mt-1.5">
+              Slides containing {'{{targetRaise}}'} render this value live — export the deck after setting it.
+            </p>
           </div>
 
           <div className="pt-4 border-t border-consul-hairline grid grid-cols-2 gap-3 text-center">
             <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
-              <div className="text-[12px] text-consul-secondary">Post-Raise Runway</div>
-              <div className="text-lg font-black text-consul-ink mt-0.5">18 Months</div>
+              <div className="text-[12px] text-consul-secondary">Deck Slides</div>
+              <div className="text-lg font-black text-consul-ink mt-0.5">{slides.length}</div>
             </div>
             <div className="bg-consul-void p-3 rounded-xl border border-consul-hairline">
-              <div className="text-[12px] text-consul-secondary">Breakeven Target</div>
-              <div className="text-lg font-black text-consul-ink mt-0.5">Month 14</div>
+              <div className="text-[12px] text-consul-secondary">Diligence Ready</div>
+              <div className="text-lg font-black text-consul-ink mt-0.5">{readyCount}/{diligence.length}</div>
             </div>
           </div>
         </div>

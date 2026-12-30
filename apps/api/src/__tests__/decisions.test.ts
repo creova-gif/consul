@@ -6,6 +6,7 @@ import { consulDb } from '../db/sqlite.js';
 import { consulBrain } from '../brain/brain.js';
 import { localBackend } from '../runtime/local-backend.js';
 import { registerDefaultExecutors } from '../runtime/executors.js';
+import { seedVentureDomains } from '../venture/service.js';
 
 registerDefaultExecutors(localBackend);
 
@@ -38,6 +39,9 @@ describe('Sourced decision records', () => {
   });
 
   test('ask() runs analysis, persists cited record, and stores a decision memory', async () => {
+    // ask() defaults to the 'local' org — seed it explicitly since reads no
+    // longer auto-hydrate venture domains.
+    seedVentureDomains('local');
     const before = consulBrain.search('East Africa', 'local', 50).length;
     const result = await decisionService.ask('Should we expand into Canada or East Africa first?', {
       provider: 'simulation',

@@ -138,35 +138,48 @@ ${JSON.stringify(investorPool, null, 2)}`;
       }
     );
 
-    let parsed: any;
-    try {
-      const cleanJson = response.text.replace(/```json/g, '').replace(/```/g, '').trim();
-      parsed = JSON.parse(cleanJson);
-    } catch {
-      // Deterministic fallback
-      parsed = {
-        dealCapsule: {
-          startupName: startup.name,
-          tagline: startup.tagline,
-          keyMetrics: {
-            mrrUSD: startup.mrrUSD,
-            momGrowthPct: startup.momGrowthPct,
-            sdg8JobsCreated: startup.sdg8JobsCreated,
-            cashRunwayMonths: startup.cashRunwayMonths,
-          },
-          askUSD: startup.targetRaiseUSD,
-          useOfFunds: ['Scale regional distribution', 'Expand engineering team'],
-          executivePitchSummary: `${startup.name} is scaling rapidly in ${startup.sector} with proven MoM growth and verified job creation under SDG 8.`,
+    const capsuleFallback = () => ({
+      dealCapsule: {
+        startupName: startup.name,
+        tagline: startup.tagline,
+        keyMetrics: {
+          mrrUSD: startup.mrrUSD,
+          momGrowthPct: startup.momGrowthPct,
+          sdg8JobsCreated: startup.sdg8JobsCreated,
+          cashRunwayMonths: startup.cashRunwayMonths,
         },
-        topInvestorMatches: investorPool.slice(0, 2).map((inv, idx) => ({
-          investorId: inv.id,
-          investorName: inv.name,
-          firmName: inv.firmName,
-          matchScore: 92 - idx * 6,
-          thesisAlignmentRationale: `Matches ${inv.firmName}'s focus on ${inv.sectors.join(', ')} and check size of $${inv.typicalCheckSizeMinUSD / 1000}k-$${inv.typicalCheckSizeMaxUSD / 1000}k.`,
-          recommendedIntroBlurb: `I wanted to connect you with ${startup.name}, a standout from our current cohort with $${startup.mrrUSD} MRR and ${startup.momGrowthPct}% MoM growth.`,
-        })),
-      };
+        askUSD: startup.targetRaiseUSD,
+        useOfFunds: ['Scale regional distribution', 'Expand engineering team'],
+        executivePitchSummary: `${startup.name} is scaling rapidly in ${startup.sector} with proven MoM growth and verified job creation under SDG 8.`,
+      },
+      topInvestorMatches: investorPool.slice(0, 2).map((inv, idx) => ({
+        investorId: inv.id,
+        investorName: inv.name,
+        firmName: inv.firmName,
+        matchScore: 92 - idx * 6,
+        thesisAlignmentRationale: `Matches ${inv.firmName}'s focus on ${inv.sectors.join(', ')} and check size of $${inv.typicalCheckSizeMinUSD / 1000}k-$${inv.typicalCheckSizeMaxUSD / 1000}k.`,
+        recommendedIntroBlurb: `I wanted to connect you with ${startup.name}, a standout from our current cohort with $${startup.mrrUSD} MRR and ${startup.momGrowthPct}% MoM growth.`,
+      })),
+    });
+
+    let parsed: any;
+    if (response.provider === 'simulation') {
+      // Simulation gets deterministic, pool-derived output — never canned
+      // startups, investors, or metrics that don't exist.
+      parsed = capsuleFallback();
+    } else {
+      try {
+        const cleanJson = response.text.replace(/```json/g, '').replace(/```/g, '').trim();
+        parsed = JSON.parse(cleanJson);
+      } catch {
+        parsed = capsuleFallback();
+      }
+      // Hallucination guard: only investors actually in the pool may be matched.
+      const poolIds = new Set(investorPool.map(i => i.id));
+      const poolNames = new Set(investorPool.flatMap(i => [i.name, i.firmName]));
+      parsed.topInvestorMatches = (parsed.topInvestorMatches || []).filter(
+        (m: any) => poolIds.has(m.investorId) || poolNames.has(m.investorName) || poolNames.has(m.firmName)
+      );
     }
 
     // Automated Revenue-Based Financing (RBF) Underwriting calculation

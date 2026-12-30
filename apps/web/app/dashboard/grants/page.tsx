@@ -106,7 +106,6 @@ export default function GrantsPage() {
         <div>
           <h1 className="text-2xl font-black text-consul-ink flex items-center gap-2">
             <DollarSign className="w-6 h-6 text-consul-secondary" /> Milestone Verification & Mobile Money Grants
-            <span className="ml-1 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted font-normal">[DEMO DATA]</span>
           </h1>
           <p className="text-consul-secondary text-xs sm:text-sm mt-1">
             Automated milestone verification via Agent 5 with instant Mobile Money stipends (M-Pesa / MTN MoMo).
@@ -135,7 +134,7 @@ export default function GrantsPage() {
               <div>
                 <span className="text-[12px] font-bold text-consul-muted font-mono uppercase tracking-wider">{claim.startupName}</span>
                 {claim.simulated && (
-                  <span className="ml-2 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted font-normal align-middle">[DEMO DATA]</span>
+                  <span className="ml-2 px-2 py-0.5 rounded bg-consul-raised border border-consul-hairline text-[12px] font-mono text-consul-muted font-normal align-middle">SEED</span>
                 )}
                 <h3 className="text-base font-bold text-consul-ink">{claim.milestoneTitle}</h3>
               </div>

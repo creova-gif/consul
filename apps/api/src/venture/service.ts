@@ -127,12 +127,10 @@ export function ensureDomainSeeded(orgId: string, domain: VentureDomain): void {
 }
 
 export function listDomain(orgId: string, domain: VentureDomain): VentureEntity[] {
-  ensureDomainSeeded(orgId, domain);
   return consulDb.listVentureEntities(orgId, domain).map(toEntity);
 }
 
 export function listDomains(orgId: string): { domain: VentureDomain; count: number; sources: string[] }[] {
-  for (const d of VENTURE_DOMAINS) ensureDomainSeeded(orgId, d);
   const counts = new Map(consulDb.countVentureEntities(orgId).map(c => [c.domain, c.count]));
   return VENTURE_DOMAINS.map(domain => {
     const sources = [...new Set(consulDb.listVentureEntities(orgId, domain).map(r => r.source))];
@@ -141,7 +139,6 @@ export function listDomains(orgId: string): { domain: VentureDomain; count: numb
 }
 
 export function getEntity(orgId: string, domain: VentureDomain, entityId: string): VentureEntity | undefined {
-  ensureDomainSeeded(orgId, domain);
   const row = consulDb.getVentureEntity(orgId, domain, entityId);
   return row ? toEntity(row) : undefined;
 }
@@ -153,7 +150,6 @@ export function putEntity(
   payload: unknown,
   source: 'user' | 'agent' = 'user',
 ): VentureEntity {
-  ensureDomainSeeded(orgId, domain);
   const existing = consulDb.getVentureEntity(orgId, domain, entityId);
   const now = new Date().toISOString();
   const row: VentureEntityRow = {
@@ -169,7 +165,16 @@ export function putEntity(
   return toEntity(row);
 }
 
-/** Delete a tenant's entity — returns false when absent (or foreign). Seeded domains stay deletable; re-seed happens only if the domain is fully emptied and re-listed. */
+/**
+ * Explicit sample-workspace loader — the only path that writes seed rows.
+ * Reads never auto-seed: a fresh org sees honest empty states until someone
+ * deliberately loads the sample dataset (onboarding/sample endpoint).
+ */
+export function seedVentureDomains(orgId: string): void {
+  for (const d of VENTURE_DOMAINS) ensureDomainSeeded(orgId, d);
+}
+
+/** Delete a tenant's entity — returns false when absent (or foreign). */
 export function deleteEntity(orgId: string, domain: VentureDomain, entityId: string): boolean {
   return consulDb.deleteVentureEntity(orgId, domain, entityId);
 }

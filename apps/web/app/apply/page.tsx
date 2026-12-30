@@ -8,18 +8,18 @@ import Button from '../components/cds/Button';
 
 export default function ApplyPage() {
   const [formData, setFormData] = useState({
-    startupName: 'SkillForge Africa',
-    founderName: 'Kofi Mensah',
-    founderRole: 'CEO & Co-founder',
-    founderBackground: 'Ex-McKinsey consultant, 4 years scaling vocational upskilling programs.',
-    problemStatement: 'Over 40 million youth in West Africa lack verified digital craft credentials, while SMB manufacturers struggle with unvetted contract labor.',
-    targetAudience: 'Vocational technical artisans and 25,000+ SMB industrial workshops.',
-    solutionDescription: 'SkillForge combines digital skill verification passports with micro-escrow payments, ensuring living wages and verified employment contracts.',
+    startupName: '',
+    founderName: '',
+    founderRole: '',
+    founderBackground: '',
+    problemStatement: '',
+    targetAudience: '',
+    solutionDescription: '',
     sdgGoal: 'SDG 8: Decent Work & Economic Growth',
-    mrr: 5200,
-    usersCount: 850,
-    pilotPartners: 'Accra Chamber of Commerce, Lagos Artisan Syndicate',
-    techStackSummary: 'Next.js, FastAPI, PostgreSQL on Cloud SQL, GCP Cloud Run',
+    mrr: 0,
+    usersCount: 0,
+    pilotPartners: '',
+    techStackSummary: '',
   });
 
   const [loading, setLoading] = useState(false);
@@ -105,6 +105,7 @@ export default function ApplyPage() {
                 type="text"
                 required
                 value={formData.startupName}
+                placeholder="e.g. Your venture name"
                 onChange={e => setFormData({ ...formData, startupName: e.target.value })}
                 className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
@@ -117,6 +118,7 @@ export default function ApplyPage() {
                   type="text"
                   required
                   value={formData.founderName}
+                  placeholder="Full name"
                   onChange={e => setFormData({ ...formData, founderName: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
@@ -127,6 +129,7 @@ export default function ApplyPage() {
                   type="text"
                   required
                   value={formData.founderRole}
+                  placeholder="e.g. CEO & Co-founder"
                   onChange={e => setFormData({ ...formData, founderRole: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
@@ -138,6 +141,7 @@ export default function ApplyPage() {
               <textarea
                 rows={2}
                 value={formData.founderBackground}
+                placeholder="Relevant experience, prior ventures, domain expertise"
                 onChange={e => setFormData({ ...formData, founderBackground: e.target.value })}
                 className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
@@ -149,6 +153,7 @@ export default function ApplyPage() {
                 rows={2}
                 required
                 value={formData.problemStatement}
+                placeholder="What problem are you solving, for whom?"
                 onChange={e => setFormData({ ...formData, problemStatement: e.target.value })}
                 className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
@@ -160,6 +165,7 @@ export default function ApplyPage() {
                 rows={3}
                 required
                 value={formData.solutionDescription}
+                placeholder="How does your solution work? What is the wedge?"
                 onChange={e => setFormData({ ...formData, solutionDescription: e.target.value })}
                 className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
               />
@@ -171,6 +177,7 @@ export default function ApplyPage() {
                 <input
                   type="number"
                   value={formData.mrr}
+                  placeholder="0"
                   onChange={e => setFormData({ ...formData, mrr: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
@@ -180,6 +187,7 @@ export default function ApplyPage() {
                 <input
                   type="number"
                   value={formData.usersCount}
+                  placeholder="0"
                   onChange={e => setFormData({ ...formData, usersCount: Number(e.target.value) })}
                   className="w-full px-3 py-2 rounded-lg bg-consul-void border border-consul-hairline text-sm text-consul-ink focus:outline-none focus:border-consul-attested"
                 />
@@ -187,7 +195,7 @@ export default function ApplyPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-consul-secondary mb-1">SDG Goal Focus</label>
+              <label className="block text-xs font-medium text-consul-secondary mb-1">Program SDG Focus (fixed rubric criterion)</label>
               <input
                 type="text"
                 disabled

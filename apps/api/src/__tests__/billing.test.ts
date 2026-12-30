@@ -5,18 +5,18 @@ import { consulDb } from '../db/sqlite';
 
 test('plans seeded, subscription upsert, usage meters accumulate', () => {
   const plans = consulDb.listPlans();
-  assert.equal(plans.length, 3);
-  assert.ok(plans.find(p => p.code === 'solo'));
-  assert.ok(plans.find(p => p.code === 'studio'));
+  assert.equal(plans.length, 1);
+  assert.ok(plans.find(p => p.code === 'community'));
+  assert.equal(plans[0].priceCents, 0);
 
-  consulDb.upsertSubscription('org1', 'team', 4);
+  consulDb.upsertSubscription('org1', 'community', 4);
   let sub = consulDb.getSubscription('org1')!;
-  assert.equal(sub.planCode, 'team');
+  assert.equal(sub.planCode, 'community');
   assert.equal(sub.seats, 4);
 
-  consulDb.upsertSubscription('org1', 'studio', 12);
+  consulDb.upsertSubscription('org1', 'community', 12);
   sub = consulDb.getSubscription('org1')!;
-  assert.equal(sub.planCode, 'studio');
+  assert.equal(sub.seats, 12);
 
   consulDb.incrementUsage('org1', 'tokens', 100);
   consulDb.incrementUsage('org1', 'tokens', 50);

@@ -372,18 +372,8 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   <div className="text-2xl font-black text-consul-settled-text">
                     ${telemetry.todayEstimatedSpendUSD?.toFixed(2)}
                   </div>
-                  <div className="text-[12px] text-consul-muted">85%+ cheaper than human headcount</div>
+                  <div className="text-[12px] text-consul-muted">Estimated from recorded token usage</div>
                 </div>
-              </div>
-
-              <div className="bg-consul-void p-4 rounded-xl border border-consul-hairline space-y-2">
-                <div className="font-bold text-consul-ink flex items-center justify-between">
-                  <span>Cumulative Burn Saved This Month</span>
-                  <span className="text-consul-settled-text font-mono font-bold">+$36,000 / mo</span>
-                </div>
-                <p className="text-consul-secondary text-[12px] leading-relaxed">
-                  Calculated against standard outsourced legal retainer ($3k/mo), fractional CFO modeling ($5k/mo), outsourced customer research agency ($8k/mo), and junior developer burn ($20k/mo).
-                </p>
               </div>
             </div>
           )}

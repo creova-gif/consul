@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { applicationScorerAgent, StartupApplication, ApplicationScoreResult } from '../agents/scorer.js';
 import { mentorMatcherAgent, MentorProfile, MentorMatchResult } from '../agents/matcher.js';
 import { portfolioAnalystAgent, StartupCohortMetric, PortfolioCohortAnalysisResult } from '../agents/analyst.js';
@@ -20,68 +21,28 @@ import { consulDb } from '../db/sqlite.js';
 export class OrchestratorService {
   private customerDiscoveryValidatorAgent = new CustomerDiscoveryValidatorAgent();
   private pitchDeckDataRoomAgent = new PitchDeckDataRoomAgent();
-  // In-memory accelerator state (can sync with Firestore)
-  
-  private mentors: MentorProfile[] = [
-    {
-      id: 'mnt_1',
-      name: 'Elena Rostova',
-      title: 'Former VP of Growth',
-      company: 'FintechScale',
-      domainExpertise: ['Fintech', 'Payments', 'Financial Inclusion'],
-      skills: ['Go-to-market', 'Unit Economics', 'Investor Pitching'],
-      geography: 'Global / Emerging Markets',
-      previousExitsOrScaleExperience: 'Scaled Series A to $25M ARR',
-      availableHoursPerMonth: 6,
-    },
-    {
-      id: 'mnt_2',
-      name: 'Tariq Al-Mansoor',
-      title: 'Principal Cloud Architect',
-      company: 'CloudNative Labs',
-      domainExpertise: ['Cloud Infrastructure', 'GCP', 'DevOps & Scalability'],
-      skills: ['GCP Cloud Run', 'Microservices', 'Database Sharding', 'System Design'],
-      geography: 'North America / EMEA',
-      previousExitsOrScaleExperience: '12 years designing hyper-scale backend infrastructure',
-      availableHoursPerMonth: 8,
-    },
-    {
-      id: 'mnt_3',
-      name: 'Amara Okafor',
-      title: 'Head of People & Operations',
-      company: 'TalentAfrica',
-      domainExpertise: ['HR Tech', 'Future of Work', 'SDG 8 Job Creation'],
-      skills: ['Talent Sourcing', 'Decent Work Standards', 'Operational Scaling'],
-      geography: 'Sub-Saharan Africa',
-      previousExitsOrScaleExperience: 'Expanded operations to 6 countries',
-      availableHoursPerMonth: 5,
-    },
-  ];
+  // Mentor & investor directories are user-managed, org-scoped records —
+  // persisted as venture_entities under directory domains. No fabricated
+  // roster ships with the product; pools start empty and fill via the API.
+  private static readonly MENTOR_DOMAIN = 'directory-mentor';
+  private static readonly INVESTOR_DOMAIN = 'directory-investor';
 
-  private investors: InvestorProfile[] = [
-    {
-      id: 'inv_1',
-      name: 'Mercy Agyei',
-      firmName: 'FutureWork Africa Fund',
-      thesis: 'Early stage startups creating formal employment and tech upskilling in Africa (SDG 8)',
-      typicalCheckSizeMinUSD: 100000,
-      typicalCheckSizeMaxUSD: 500000,
-      sectors: ['HR Tech', 'Future of Work', 'Fintech', 'Logistics'],
-      geographies: ['East Africa', 'West Africa', 'Pan-African'],
-      sdgImpactFocus: true,
-    },
-    {
-      id: 'inv_2',
-      name: 'Marcus Vance',
-      firmName: 'Catalyst Seed Ventures',
-      thesis: 'B2B marketplaces and infrastructure platforms replacing informal pen-and-paper systems',
-      typicalCheckSizeMinUSD: 50000,
-      typicalCheckSizeMaxUSD: 250000,
-      sectors: ['B2B SaaS', 'Supply Chain', 'Developer Tools'],
-      geographies: ['Global Emerging Markets'],
-      sdgImpactFocus: true,
-    },
-  ];
+  private directoryRows(orgId: string, domain: string) {
+    return consulDb.listVentureEntities(orgId, domain);
+  }
+
+  private directoryPut(orgId: string, domain: string, id: string, payload: unknown) {
+    const now = new Date().toISOString();
+    consulDb.upsertVentureEntity({
+      entity_id: id,
+      org_id: orgId,
+      domain,
+      payload: JSON.stringify(payload),
+      source: 'user',
+      created_at: now,
+      updated_at: now,
+    });
+  }
 
   async scoreApplication(
     app: StartupApplication,
@@ -103,9 +64,10 @@ export class OrchestratorService {
       growthStage: string;
     },
     provider?: AIProviderType,
-    model?: string
+    model?: string,
+    orgId = 'local'
   ): Promise<MentorMatchResult> {
-    return mentorMatcherAgent.matchMentors(startupDetails, this.mentors, provider, model);
+    return mentorMatcherAgent.matchMentors(startupDetails, this.listMentors(orgId), provider, model);
   }
 
   async analyzeCohort(
@@ -115,44 +77,7 @@ export class OrchestratorService {
     provider?: AIProviderType,
     model?: string
   ): Promise<PortfolioCohortAnalysisResult> {
-    const metrics: StartupCohortMetric[] = customMetrics || [
-      {
-        startupId: 's1',
-        name: 'WorkForge AI',
-        mrr: 14500,
-        momGrowthPct: 24.5,
-        monthlyBurn: 6000,
-        cashInBank: 85000,
-        headcount: 7,
-        sdgDecentWorkJobsCount: 32,
-        mentorSessionsLogged: 8,
-        lastMilestoneCompleted: 'Launched Self-Service Onboarding',
-      },
-      {
-        startupId: 's2',
-        name: 'AgroLogix Africa',
-        mrr: 8200,
-        momGrowthPct: 15.0,
-        monthlyBurn: 4500,
-        cashInBank: 42000,
-        headcount: 5,
-        sdgDecentWorkJobsCount: 48,
-        mentorSessionsLogged: 6,
-        lastMilestoneCompleted: 'Closed 2nd Agricultural Cooperative Contract',
-      },
-      {
-        startupId: 's3',
-        name: 'SkillBridge Hub',
-        mrr: 3100,
-        momGrowthPct: -4.2,
-        monthlyBurn: 5200,
-        cashInBank: 14000,
-        headcount: 4,
-        sdgDecentWorkJobsCount: 16,
-        mentorSessionsLogged: 2,
-        lastMilestoneCompleted: 'Curriculum Revamp in Progress',
-      },
-    ];
+    const metrics: StartupCohortMetric[] = customMetrics ?? [];
 
     return portfolioAnalystAgent.analyzeCohort(cohortId, cohortName, metrics, provider, model);
   }
@@ -171,9 +96,10 @@ export class OrchestratorService {
       targetRaiseUSD: number;
     },
     provider?: AIProviderType,
-    model?: string
+    model?: string,
+    orgId = 'local'
   ): Promise<InvestorMatchingResult> {
-    return investorMatcherAgent.matchInvestors(startupDetails, this.investors, provider, model);
+    return investorMatcherAgent.matchInvestors(startupDetails, this.listInvestors(orgId), provider, model);
   }
 
   async verifyAndDisburseMilestone(
@@ -349,12 +275,36 @@ export class OrchestratorService {
     return consulDb.listApplications();
   }
 
-  getMentors() {
-    return this.mentors;
+  listMentors(orgId = 'local'): MentorProfile[] {
+    return this.directoryRows(orgId, OrchestratorService.MENTOR_DOMAIN)
+      .map(r => JSON.parse(r.payload) as MentorProfile);
   }
 
-  getInvestors() {
-    return this.investors;
+  addMentor(orgId: string, profile: MentorProfile): MentorProfile {
+    const id = profile.id || `mnt-${crypto.randomBytes(4).toString('hex')}`;
+    const record = { ...profile, id };
+    this.directoryPut(orgId, OrchestratorService.MENTOR_DOMAIN, id, record);
+    return record;
+  }
+
+  removeMentor(orgId: string, id: string): boolean {
+    return consulDb.deleteVentureEntity(orgId, OrchestratorService.MENTOR_DOMAIN, id);
+  }
+
+  listInvestors(orgId = 'local'): InvestorProfile[] {
+    return this.directoryRows(orgId, OrchestratorService.INVESTOR_DOMAIN)
+      .map(r => JSON.parse(r.payload) as InvestorProfile);
+  }
+
+  addInvestor(orgId: string, profile: InvestorProfile): InvestorProfile {
+    const id = profile.id || `inv-${crypto.randomBytes(4).toString('hex')}`;
+    const record = { ...profile, id };
+    this.directoryPut(orgId, OrchestratorService.INVESTOR_DOMAIN, id, record);
+    return record;
+  }
+
+  removeInvestor(orgId: string, id: string): boolean {
+    return consulDb.deleteVentureEntity(orgId, OrchestratorService.INVESTOR_DOMAIN, id);
   }
 
   generateYcDossier() {
@@ -366,15 +316,14 @@ export class OrchestratorService {
       founderStory: 'Following Garry Tan\'s YC keynote "Own Your Intelligence", we built a sovereign operating system where a solo founder operates as a 15-person company with a workforce made of version-controlled markdown skills in git.',
       secretOrUniqueInsight: 'Founders outside Tier-1 hubs do not fail from lack of code; they fail from structural friction: currency devaluation cliffs, cross-border corporate flips (Delaware/AfCFTA), and polite-lie customer feedback. Consul embeds institutional venture covenants and adversarial red-teaming directly into the agent workflow from Day 0.',
       progressAndTraction: {
+        // Counts verified against the repository — update when the surface changes.
         activeAutonomousAgents: 9,
         sovereignMarkdownSkills: 6,
-        automatedTestsPassing: '18/18 (100%)',
-        staticPagesPrerendered: 20,
-        averageAuditSpeedMs: 52,
-        verifiedSdg8JobsCreated: 96,
-        supportedRails: ['Mercury Bank', 'Safaricom M-Pesa B2C', 'Linear GraphQL', 'Circle USDC'],
+        automatedTestsPassing: '148/148',
+        dashboardRoutes: 41,
+        license: 'MIT',
       },
-      businessModel: 'Open-core sovereign wedge: Free git-backed markdown workforce + Consul Pro ($79/mo hosted memory/webhooks) + Accelerator B2B enterprise license ($18k/yr) + 1% take-rate on milestone escrow payouts.',
+      businessModel: 'Free and open source (MIT). Self-hosted; bring your own model provider keys — local models like Ollama run at $0. No hosted tiers, no usage metering, no take rates.',
     };
   }
 }

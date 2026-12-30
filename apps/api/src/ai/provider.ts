@@ -430,85 +430,9 @@ export class AIProviderService {
       };
     }
 
-    if (systemPrompt.includes('Mentor Matcher') || userPrompt.includes('mentor')) {
-      const simulatedMatches = {
-        founderId: 'fnd_001',
-        startupName: 'AgroPay DecentWork',
-        topMatches: [
-          {
-            mentorId: 'mnt_101',
-            name: 'Dr. Sarah K.',
-            mentorName: 'Dr. Sarah K.',
-            domain: 'Fintech & Agricultural Supply Chain',
-            matchScore: 94,
-            matchingRationale: 'Sarah scaled mobile money solutions across 3 East African countries and matches AgroPay\'s expansion plan.',
-            suggestedDiscussionTopics: ['Regulatory compliance for mobile money rails', 'Agent network commission structures'],
-          },
-          {
-            mentorId: 'mnt_102',
-            name: 'David Chen',
-            mentorName: 'David Chen',
-            domain: 'Cloud Infrastructure & GCP Architecture',
-            matchScore: 88,
-            matchingRationale: 'David was a Principal Architect on GCP and can optimize their Cloud Run deployment for low-latency scoring.',
-            suggestedDiscussionTopics: ['Cost optimization on GCP Cloud Run', 'Multi-tenant Firestore data segregation'],
-          },
-        ],
-      };
-
-      return {
-        text: JSON.stringify(simulatedMatches, null, 2),
-        provider: 'simulation',
-        model: 'founderos-expert-simulator-v1',
-        tokensUsed: 380,
-      };
-    }
-
-    if (systemPrompt.includes('Investor Matcher') || userPrompt.includes('Investor Pool')) {
-      const targetRaiseMatch = userPrompt.match(/Target Raise:\s*\$?([0-9]+)/i);
-      const targetRaise = targetRaiseMatch ? parseInt(targetRaiseMatch[1], 10) : 250000;
-
-      const simulatedInvestorMatches = {
-        dealCapsule: {
-          startupName: 'TalentGrid East Africa',
-          tagline: 'Automated skill verification and apprenticeship marketplace for decent work',
-          keyMetrics: {
-            mrrUSD: 4800,
-            momGrowthPct: 22.5,
-            sdg8JobsCreated: 42,
-            cashRunwayMonths: 8.5,
-          },
-          askUSD: targetRaise,
-          useOfFunds: ['Scale regional tech employer network', 'Expand mobile escrow contracts'],
-          executivePitchSummary: 'TalentGrid East Africa solves youth unemployment by verifying tech talent and placing junior developers into living-wage remote jobs.',
-        },
-        topInvestorMatches: [
-          {
-            investorId: 'inv_201',
-            investorName: 'Mercy Agyei',
-            firmName: 'FutureWork Africa Fund',
-            matchScore: 95,
-            thesisAlignmentRationale: 'Actively investing in SDG 8 future-of-work platforms with checks between $100k-$500k across East and West Africa.',
-            recommendedIntroBlurb: 'I wanted to introduce you to TalentGrid East Africa, our top-performing batch startup with $4.8k MRR and 42 verified jobs created.',
-          },
-          {
-            investorId: 'inv_202',
-            investorName: 'Marcus Vance',
-            firmName: 'Catalyst Seed Ventures',
-            matchScore: 89,
-            thesisAlignmentRationale: 'Sector focus on B2B marketplace infrastructure and fintech payment rails in emerging markets.',
-            recommendedIntroBlurb: 'TalentGrid has demonstrated 22.5% MoM growth with strong unit economics and fits your seed stage thesis.',
-          },
-        ],
-      };
-
-      return {
-        text: JSON.stringify(simulatedInvestorMatches, null, 2),
-        provider: 'simulation',
-        model: 'founderos-expert-simulator-v1',
-        tokensUsed: 395,
-      };
-    }
+    // Mentor and investor matching have no canned simulation output: matches
+    // must come from the caller's real directory pool (see matcher.ts /
+    // investor.ts, which bypass this layer entirely in simulation mode).
 
     if (systemPrompt.includes('Milestone & Grant Escrow') || userPrompt.includes('Milestone Title')) {
       const simulatedMilestoneAudit = {

@@ -125,7 +125,7 @@ describe('Stripe webhook — subscription billing (B34)', () => {
       data: { object: {
         id: 'cs_sub_1', mode: 'subscription',
         customer: 'cus_123', subscription: 'sub_123',
-        metadata: { orgId: 'org_bill', planCode: 'team', seats: '3' },
+        metadata: { orgId: 'org_bill', planCode: 'community', seats: '3' },
       }},
     });
     stripeWebhookController.handleEvent(req, res);
@@ -134,7 +134,7 @@ describe('Stripe webhook — subscription billing (B34)', () => {
 
     const sub = consulDb.getSubscription('org_bill');
     assert.ok(sub);
-    assert.strictEqual(sub!.planCode, 'team');
+    assert.strictEqual(sub!.planCode, 'community');
     assert.strictEqual(sub!.status, 'ACTIVE');
     const billing = consulDb.getStripeBilling('org_bill');
     assert.strictEqual(billing!.customerId, 'cus_123');
@@ -147,7 +147,7 @@ describe('Stripe webhook — subscription billing (B34)', () => {
     const { stripeWebhookController } = await import('../webhooks/stripe.js');
     const { consulDb } = await import('../db/sqlite.js');
 
-    consulDb.upsertSubscription('org_bill2', 'solo', 1);
+    consulDb.upsertSubscription('org_bill2', 'community', 1);
     consulDb.setStripeBilling('org_bill2', { customerId: 'cus_9', subscriptionId: 'sub_9' });
     const { req, res } = fakeReqRes({
       id: 'evt_cancel_1',

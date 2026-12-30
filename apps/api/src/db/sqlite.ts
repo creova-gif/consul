@@ -2452,10 +2452,11 @@ export class ConsulDatabase {
 
   // --- Billing: plans, subscriptions, usage meters ---
 
+  // Consul is open source and free — the only plan is Community ($0).
+  // The subscription/usage machinery stays so self-hosted operators can
+  // attach their own Stripe account if they choose to bill their users.
   private static readonly PLAN_SEEDS = [
-    { code: 'solo', name: 'Solo Founder', priceCents: 2900, seatLimit: 1, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs'] },
-    { code: 'team', name: 'Team', priceCents: 1900, seatLimit: 10, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals'] },
-    { code: 'studio', name: 'Venture Studio', priceCents: 19900, seatLimit: 50, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals', 'portfolio_view', 'priority_support'] },
+    { code: 'community', name: 'Community', priceCents: 0, seatLimit: 999, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals', 'portfolio_view'] },
   ];
 
   listPlans() {
@@ -2465,6 +2466,11 @@ export class ConsulDatabase {
         this.db.prepare(`INSERT OR IGNORE INTO plans (code, name, price_cents, seat_limit, features_json, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
           .run(p.code, p.name, p.priceCents, p.seatLimit, JSON.stringify(p.features), now);
       }
+      // Retire any paid plans seeded by earlier versions — Consul does not charge.
+      const keep = ConsulDatabase.PLAN_SEEDS.map(p => p.code);
+      this.db.prepare(`DELETE FROM plans WHERE code NOT IN (${keep.map(() => '?').join(',')})`).run(...keep);
+      this.db.prepare(`UPDATE subscriptions SET plan_code = ? WHERE plan_code NOT IN (${keep.map(() => '?').join(',')})`)
+        .run(keep[0], ...keep);
       return (this.db.prepare('SELECT * FROM plans ORDER BY price_cents').all() as any[])
         .map(r => ({ code: r.code, name: r.name, priceCents: r.price_cents, seatLimit: r.seat_limit, features: JSON.parse(r.features_json) }));
     }

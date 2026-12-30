@@ -99,8 +99,21 @@ async function runCliDemo() {
   console.log(`      Summary: ${score.executiveSummary}`);
   console.log(`      SDG 8 Alignment Score: ${score.rubricBreakdown.sdgAlignment.score}/10`);
 
-  // 2. Mentor Matching
+  // 2. Mentor Matching — directories are user-managed per org, so the demo
+  // registers its own sample roster under an isolated 'demo-org' tenant
+  // rather than touching the operator's real 'local' directory.
+  const DEMO_ORG = 'demo-org';
   console.log(`\n[2/6] Running Mentor Matcher Agent for ${sampleApp.startupName}...`);
+  orchestratorService.addMentor(DEMO_ORG, {
+    id: 'mnt-demo-1',
+    name: 'Demo Mentor',
+    title: 'Operator',
+    company: 'Demo Org',
+    domainExpertise: ['HR Tech', 'EdTech', 'Future of Work'],
+    skills: ['GTM', 'Hiring', 'Fundraising'],
+    geography: 'East Africa',
+    availableHoursPerMonth: 4,
+  });
   const match = await orchestratorService.matchMentorsForStartup(
     {
       id: sampleApp.id,
@@ -110,7 +123,9 @@ async function runCliDemo() {
       keyChallenges: ['Enterprise sales cycles', 'Cross-border worker stipends'],
       growthStage: 'Seed',
     },
-    'simulation'
+    'simulation',
+    undefined,
+    DEMO_ORG
   );
   console.log(`      Top Match: ${match.topMatches[0]?.mentorName} (${match.topMatches[0]?.matchScore}% compatibility)`);
   console.log(`      Rationale: ${match.topMatches[0]?.matchingRationale}`);
@@ -118,7 +133,22 @@ async function runCliDemo() {
 
   // 3. Portfolio Cohort Analytics & FX Devaluation Stress-Test
   console.log(`\n[3/6] Portfolio Analyst Agent: Evaluating Batch 2026-A Telemetry & FX Stress...`);
-  const cohort = await orchestratorService.analyzeCohort('cohort_2026_a', 'Batch 2026-A Decent Work', undefined, 'simulation');
+  const cohort = await orchestratorService.analyzeCohort('cohort_2026_a', 'Batch 2026-A Decent Work', [
+    {
+      startupId: sampleApp.id,
+      name: sampleApp.startupName,
+      mrr: sampleApp.tractionMetrics.mrr,
+      momGrowthPct: 22.5,
+      monthlyBurn: 6000,
+      cashInBank: 48000,
+      headcount: 4,
+      sdgDecentWorkJobsCount: 42,
+      mentorSessionsLogged: 6,
+      lastMilestoneCompleted: 'Pilot placement of 12 junior engineers',
+      localCurrencyCode: 'KES',
+      localCurrencyRevenueRatio: 0.6,
+    },
+  ], 'simulation');
   console.log(`      Cohort Health Score: ${cohort.cohortHealthScore}/100`);
   console.log(`      Total Startups: ${cohort.aggregateMetrics.totalStartups} | Combined MRR: $${cohort.aggregateMetrics.combinedMrr.toLocaleString()}`);
   console.log(`      Average Cash Runway: ${cohort.aggregateMetrics.avgRunwayMonths} months`);
@@ -130,6 +160,17 @@ async function runCliDemo() {
 
   // 4. Investor Matching & RBF Underwriting
   console.log(`\n[4/6] Investor Matcher & Revenue-Based Financing (RBF) Underwriter...`);
+  orchestratorService.addInvestor(DEMO_ORG, {
+    id: 'inv-demo-1',
+    name: 'Demo GP',
+    firmName: 'Demo Ventures',
+    thesis: 'Future of work and decent-work fintech across Africa',
+    typicalCheckSizeMinUSD: 100000,
+    typicalCheckSizeMaxUSD: 500000,
+    sectors: ['HR Tech', 'Future of Work'],
+    geographies: ['East Africa'],
+    sdgImpactFocus: true,
+  });
   const investor = await orchestratorService.matchInvestorsForStartup(
     {
       id: sampleApp.id,
@@ -143,7 +184,9 @@ async function runCliDemo() {
       cashRunwayMonths: 8.5,
       targetRaiseUSD: 250000,
     },
-    'simulation'
+    'simulation',
+    undefined,
+    DEMO_ORG
   );
   console.log(`      Target Ask: $${investor.dealCapsule.askUSD.toLocaleString()}`);
   console.log(`      Matched Fund: ${investor.topInvestorMatches[0]?.firmName} (${investor.topInvestorMatches[0]?.matchScore}%)`);

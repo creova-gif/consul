@@ -280,9 +280,9 @@ const AGENT_MEMORY_KINDS: Record<string, string> = {
 /** Registry of agent service methods callable through `agent.invoke` tasks. */
 const AGENT_METHODS: Record<string, (...args: any[]) => Promise<unknown>> = {
   scoreApplication: (a, p, m) => orchestratorService.scoreApplication(a, p, m),
-  matchMentorsForStartup: (s, p, m) => orchestratorService.matchMentorsForStartup(s, p, m),
+  matchMentorsForStartup: (s, p, m, o) => orchestratorService.matchMentorsForStartup(s, p, m, o),
   analyzeCohort: (id, name, metrics, p, m) => orchestratorService.analyzeCohort(id, name, metrics, p, m),
-  matchInvestorsForStartup: (s, p, m) => orchestratorService.matchInvestorsForStartup(s, p, m),
+  matchInvestorsForStartup: (s, p, m, o) => orchestratorService.matchInvestorsForStartup(s, p, m, o),
   verifyAndDisburseMilestone: (sub, p, m) => orchestratorService.verifyAndDisburseMilestone(sub, p, m),
   evaluateCofounderProposal: (req, p) => orchestratorService.evaluateCofounderProposal(req, p),
   conductCofounderStandup: (req, p) => orchestratorService.conductCofounderStandup(req, p),
