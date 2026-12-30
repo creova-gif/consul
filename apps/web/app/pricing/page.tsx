@@ -59,7 +59,8 @@ export default function PricingPage() {
             <ul className="mt-5 space-y-2 flex-1 text-xs text-consul-secondary">
               <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Runs on a laptop, a VPS, or your own cloud</li>
               <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />SQLite or your own Postgres — data never leaves</li>
-              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Optional: wire your own Stripe if you run a paid cohort</li>
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />BYOK — pay Anthropic/OpenAI/Gemini/NVIDIA directly, or $0 with Ollama</li>
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Built-in Stripe billing — charge your own cohort if you run one</li>
               <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Dockerfiles included for real deployments</li>
             </ul>
             <Button variant="secondary" size="md" href="/login" className="w-full mt-6">
@@ -91,7 +92,9 @@ export default function PricingPage() {
           </div>
           <p className="text-sm text-consul-secondary max-w-2xl mb-5">
             Consul never marks up or proxies model calls. You configure provider keys per-org in
-            Settings → Agents — or run a fully local model and pay nothing at all.
+            Settings → Agents — or run a fully local model and pay nothing at all. Running Consul
+            for a paid accelerator cohort? The built-in Stripe billing lets you charge your own
+            members — Consul itself stays free.
           </p>
           <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl overflow-hidden">
             <table className="w-full text-left text-xs">

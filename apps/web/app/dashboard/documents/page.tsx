@@ -25,6 +25,7 @@ export default function DocumentsPage() {
   const [body, setBody] = useState('');
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = async () => {
     setError(null);
@@ -49,6 +50,7 @@ export default function DocumentsPage() {
       setVersions(data.versions || []);
       setBody(data.document.body);
       setShowHistory(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -96,9 +98,11 @@ export default function DocumentsPage() {
   };
 
   const remove = async () => {
-    if (!selected || !window.confirm(`Delete "${selected.title}"?`)) return;
+    if (!selected) return;
+    if (!confirmDelete) { setConfirmDelete(true); return; }
     await apiFetch(`/api/v1/documents/${selected.id}`, { method: 'DELETE' });
     setSelected(null);
+    setConfirmDelete(false);
     await load();
   };
 
@@ -169,9 +173,15 @@ export default function DocumentsPage() {
                   <Button variant="ghost" size="sm" onClick={() => setShowHistory(!showHistory)}>
                     <History className="w-3.5 h-3.5" /> History
                   </Button>
-                  <Button variant="danger" size="sm" onClick={() => void remove()}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
+                  {confirmDelete ? (
+                    <Button variant="danger" size="sm" onClick={() => void remove()}>
+                      Confirm delete?
+                    </Button>
+                  ) : (
+                    <Button variant="danger" size="sm" onClick={() => void remove()} aria-label="Delete document">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
                 </div>
               </div>
               {showHistory && (

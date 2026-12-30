@@ -24,6 +24,8 @@ export default function GoalsPage() {
   const [title, setTitle] = useState('');
   const [horizon, setHorizon] = useState('');
   const [creating, setCreating] = useState(false);
+  const [msFor, setMsFor] = useState<string | null>(null);
+  const [msTitle, setMsTitle] = useState('');
 
   const load = async () => {
     setError(null);
@@ -61,15 +63,16 @@ export default function GoalsPage() {
     }
   };
 
-  const addMilestone = async (goalId: string) => {
-    const t = window.prompt('Milestone title');
-    if (!t?.trim()) return;
+  const submitMilestone = async (goalId: string) => {
+    const t = msTitle.trim();
+    if (!t) return;
     const res = await apiFetch(`/api/v1/goals/${goalId}/milestones`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: t.trim() }),
+      body: JSON.stringify({ title: t }),
     });
     if (!res.ok) { const d = await res.json(); setError(d.error || 'Milestone failed'); }
+    setMsFor(null); setMsTitle('');
     await load();
   };
 
@@ -167,7 +170,21 @@ export default function GoalsPage() {
                     {ms.dueDate && <span className="ml-auto font-mono text-[12px] text-consul-muted">{ms.dueDate}</span>}
                   </button>
                 ))}
-                <Button variant="ghost" size="sm" onClick={() => void addMilestone(g.id)} className="mt-1">+ Milestone</Button>
+                {msFor === g.id ? (
+                  <div className="flex items-center gap-2 px-2 py-1">
+                    <input
+                      value={msTitle}
+                      onChange={e => setMsTitle(e.target.value)}
+                      onKeyDown={e => e.key === 'Enter' && void submitMilestone(g.id)}
+                      placeholder="Milestone title" autoFocus
+                      className="flex-1 bg-consul-void border border-consul-hairline rounded-lg px-3 py-1.5 text-sm text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
+                    />
+                    <Button variant="primary" size="sm" onClick={() => void submitMilestone(g.id)} disabled={!msTitle.trim()}>Add</Button>
+                    <Button variant="ghost" size="sm" onClick={() => { setMsFor(null); setMsTitle(''); }}>Cancel</Button>
+                  </div>
+                ) : (
+                  <Button variant="ghost" size="sm" onClick={() => { setMsFor(g.id); setMsTitle(''); }} className="mt-1">+ Milestone</Button>
+                )}
               </div>
             </div>
           ))}

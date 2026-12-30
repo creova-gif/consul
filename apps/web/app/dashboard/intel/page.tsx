@@ -45,6 +45,16 @@ export default function IntelPage() {
   const [entityKind, setEntityKind] = useState('customer');
   const [showGraph, setShowGraph] = useState(false);
   const [runningPb, setRunningPb] = useState<string | null>(null);
+  // Inline micro-forms replacing native dialogs
+  const [expFor, setExpFor] = useState<string | null>(null);
+  const [expTitle, setExpTitle] = useState('');
+  const [evFor, setEvFor] = useState<{ id: string; stance: string } | null>(null);
+  const [evObservation, setEvObservation] = useState('');
+  const [gateFor, setGateFor] = useState<{ hypId: string; gateId: string; gate: string; rationale: string } | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [pbFocus, setPbFocus] = useState<string | null>(null);
+  const [pbFocusText, setPbFocusText] = useState('');
+  const [pbResult, setPbResult] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
@@ -100,25 +110,27 @@ export default function IntelPage() {
     await load();
   };
 
-  const addExperiment = async (h: Hypothesis) => {
-    const title = window.prompt(`Experiment to test: ${h.statement.slice(0, 60)}…\n\nExperiment title:`);
-    if (!title?.trim()) return;
+  const submitExperiment = async (h: Hypothesis) => {
+    const title = expTitle.trim();
+    if (!title) return;
     const res = await apiFetch(`/api/v1/hypotheses/${h.id}/experiments`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: title.trim() }),
+      body: JSON.stringify({ title }),
     });
     if (!res.ok) setError((await res.json()).error);
+    setExpFor(null); setExpTitle('');
     await load();
   };
 
-  const addEvidence = async (h: Hypothesis, stance: string) => {
-    const observation = window.prompt(`Evidence (${stance}) for:\n${h.statement.slice(0, 70)}…`);
-    if (!observation?.trim()) return;
+  const submitEvidence = async (h: Hypothesis) => {
+    const observation = evObservation.trim();
+    if (!observation || !evFor) return;
     const res = await apiFetch(`/api/v1/hypotheses/${h.id}/evidence`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ observation: observation.trim(), stance }),
+      body: JSON.stringify({ observation, stance: evFor.stance }),
     });
     if (!res.ok) setError((await res.json()).error);
+    setEvFor(null); setEvObservation('');
     await load();
   };
 
@@ -127,14 +139,18 @@ export default function IntelPage() {
     const data = await res.json();
     if (!res.ok) { setError(data.error); return; }
     if (data.gate) {
-      const d = window.confirm(`Proposed gate: ${data.gate.gate}\n\n${data.evaluation.rationale}\n\nApprove this gate?`);
-      if (d) {
-        await apiFetch(`/api/v1/gates/${data.gate.id}/decide`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orgId: 'local', decision: 'APPROVED' }),
-        });
-      }
+      setGateFor({ hypId: h.id, gateId: data.gate.id, gate: data.gate.gate, rationale: data.evaluation?.rationale || '' });
     }
+    await load();
+  };
+
+  const decideGate = async (decision: 'APPROVED' | 'REJECTED') => {
+    if (!gateFor) return;
+    await apiFetch(`/api/v1/gates/${gateFor.gateId}/decide`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orgId: 'local', decision }),
+    });
+    setGateFor(null);
     await load();
   };
 
@@ -166,6 +182,20 @@ export default function IntelPage() {
       </div>
 
       {error && <div className="cds-tag cds-tag--rejected text-[12px] border rounded-lg px-3 py-2">{error}</div>}
+      {flash && <div className="cds-tag cds-tag--settled text-[12px] border rounded-lg px-3 py-2">{flash}</div>}
+
+      {/* Pending gate decision */}
+      {gateFor && (
+        <div className="bg-consul-panel/60 border border-consul-attested/50 rounded-2xl p-4 space-y-2">
+          <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted">Gate proposed — {gateFor.gate}</div>
+          {gateFor.rationale && <p className="text-sm text-consul-secondary">{gateFor.rationale}</p>}
+          <div className="flex items-center gap-2 pt-1">
+            <Button variant="primary" size="sm" onClick={() => void decideGate('APPROVED')}>Approve gate</Button>
+            <Button variant="ghost" size="sm" onClick={() => void decideGate('REJECTED')}>Reject</Button>
+            <button onClick={() => setGateFor(null)} className="text-[12px] font-mono text-consul-muted hover:text-consul-ink ml-auto">dismiss</button>
+          </div>
+        </div>
+      )}
 
       {/* New hypothesis composer */}
       <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-4 space-y-3">
@@ -244,11 +274,29 @@ export default function IntelPage() {
                       <div className="text-[12px] text-consul-attested font-mono">⚠ unsupported assumption — no evidence</div>
                     )}
                     <div className="flex items-center gap-1.5 pt-1 border-t border-consul-hairline/60">
-                      <button onClick={() => void addExperiment(h)} className="text-[12px] font-mono text-consul-secondary hover:text-consul-ink">+ experiment</button>
-                      <button onClick={() => void addEvidence(h, 'supports')} className="text-[12px] font-mono text-consul-secondary hover:text-emerald-600">+ supports</button>
-                      <button onClick={() => void addEvidence(h, 'refutes')} className="text-[12px] font-mono text-consul-secondary hover:text-red-500">+ refutes</button>
+                      <button onClick={() => { setExpFor(expFor === h.id ? null : h.id); setExpTitle(''); setEvFor(null); }} className="text-[12px] font-mono text-consul-secondary hover:text-consul-ink">+ experiment</button>
+                      <button onClick={() => { setEvFor(evFor?.id === h.id ? null : { id: h.id, stance: 'supports' }); setEvObservation(''); setExpFor(null); }} className="text-[12px] font-mono text-consul-secondary hover:text-emerald-600">+ supports</button>
+                      <button onClick={() => { setEvFor(evFor?.id === h.id && evFor.stance === 'refutes' ? null : { id: h.id, stance: 'refutes' }); setEvObservation(''); setExpFor(null); }} className="text-[12px] font-mono text-consul-secondary hover:text-red-500">+ refutes</button>
                       <button onClick={() => void evaluate(h)} className="text-[12px] font-mono text-consul-attested hover:underline ml-auto">evaluate →</button>
                     </div>
+                    {expFor === h.id && (
+                      <div className="flex items-center gap-2 pt-1">
+                        <input value={expTitle} onChange={e => setExpTitle(e.target.value)}
+                          onKeyDown={e => e.key === 'Enter' && void submitExperiment(h)}
+                          placeholder="Experiment title" autoFocus
+                          className={`flex-1 min-w-0 ${inputCls}`} />
+                        <Button variant="primary" size="sm" onClick={() => void submitExperiment(h)} disabled={!expTitle.trim()}>Add</Button>
+                      </div>
+                    )}
+                    {evFor?.id === h.id && (
+                      <div className="flex items-center gap-2 pt-1">
+                        <input value={evObservation} onChange={e => setEvObservation(e.target.value)}
+                          onKeyDown={e => e.key === 'Enter' && void submitEvidence(h)}
+                          placeholder={`Observation that ${evFor.stance === 'supports' ? 'supports' : 'refutes'} this`} autoFocus
+                          className={`flex-1 min-w-0 ${inputCls}`} />
+                        <Button variant="primary" size="sm" onClick={() => void submitEvidence(h)} disabled={!evObservation.trim()}>Log</Button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -274,7 +322,7 @@ export default function IntelPage() {
             <Button variant="ghost" size="sm" onClick={async () => {
               const res = await apiFetch('/api/v1/intel/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orgId: 'local' }) });
               const data = await res.json();
-              if (res.ok) window.alert(`Synced modules → graph: ${data.sync.created} new, ${data.sync.updated} updated, ${data.sync.pruned} pruned`);
+              if (res.ok) setFlash(`Synced modules → graph: ${data.sync.created} new, ${data.sync.updated} updated, ${data.sync.pruned} pruned`);
               else setError(data.error);
               await load();
             }}>Sync modules → graph</Button>
@@ -305,27 +353,38 @@ export default function IntelPage() {
           <div className="text-[12px] font-mono uppercase tracking-wider text-consul-muted mb-2">Playbooks</div>
           <div className="flex flex-wrap gap-1.5">
             {playbooks.map(pb => (
-              <button key={pb.id} disabled={runningPb !== null || pb.status !== 'AVAILABLE'}
-                onClick={async () => {
-                  const focus = window.prompt(`Run "${pb.name}" — optional focus (blank = full playbook):`);
-                  if (focus === null) return;
-                  setRunningPb(pb.id);
-                  try {
-                    const res = await apiFetch(`/api/v1/playbooks/${pb.id}/run`, {
-                      method: 'POST', headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ orgId: 'local', focus: focus || undefined }),
-                    });
-                    const data = await res.json();
-                    if (!res.ok) { setError(data.error); return; }
-                    window.alert(`Run complete${data.simulated ? ' (simulated provider)' : ''}\n\n${String(data.output?.executiveBriefing || '').slice(0, 400)}`);
-                    await load();
-                  } finally { setRunningPb(null); }
-                }}
-                className="cds-tag cds-tag--agent text-[12px] font-mono px-2 py-1 rounded border hover:border-consul-attested disabled:opacity-50">
-                {runningPb === pb.id ? 'running…' : pb.name}{pb.industry ? ` · ${pb.industry}` : ''}
-              </button>
+              <div key={pb.id} className="inline-flex flex-col">
+                <button disabled={runningPb !== null || pb.status !== 'AVAILABLE'}
+                  onClick={() => { setPbFocus(pbFocus === pb.id ? null : pb.id); setPbFocusText(''); setPbResult(null); }}
+                  className="cds-tag cds-tag--agent text-[12px] font-mono px-2 py-1 rounded border hover:border-consul-attested disabled:opacity-50">
+                  {runningPb === pb.id ? 'running…' : pb.name}{pb.industry ? ` · ${pb.industry}` : ''}
+                </button>
+                {pbFocus === pb.id && (
+                  <div className="mt-1 flex items-center gap-2">
+                    <input value={pbFocusText} onChange={e => setPbFocusText(e.target.value)}
+                      placeholder="Optional focus (blank = full playbook)"
+                      className={`w-64 ${inputCls}`} />
+                    <Button variant="primary" size="sm" disabled={runningPb !== null}
+                      onClick={async () => {
+                        setRunningPb(pb.id);
+                        try {
+                          const res = await apiFetch(`/api/v1/playbooks/${pb.id}/run`, {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ orgId: 'local', focus: pbFocusText || undefined }),
+                          });
+                          const data = await res.json();
+                          if (!res.ok) { setError(data.error); return; }
+                          setPbResult(`Run complete${data.simulated ? ' (simulated provider)' : ''} — ${String(data.output?.executiveBriefing || '').slice(0, 300)}`);
+                          setPbFocus(null);
+                          await load();
+                        } finally { setRunningPb(null); }
+                      }}>Run</Button>
+                  </div>
+                )}
+              </div>
             ))}
           </div>
+          {pbResult && <div className="cds-tag cds-tag--settled text-[12px] border rounded-lg px-3 py-2 mt-2">{pbResult}</div>}
         </div>
       )}
     </div>

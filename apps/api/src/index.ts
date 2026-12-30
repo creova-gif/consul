@@ -745,8 +745,10 @@ function isVentureDomain(v: string): v is VentureDomain {
   return (VENTURE_DOMAINS as string[]).includes(v);
 }
 
-app.get('/api/v1/venture/domains', (_req: Request, res: Response) => {
-  res.json({ domains: listDomains('local') });
+app.get('/api/v1/venture/domains', (req: Request, res: Response) => {
+  const orgId = orgIdFrom(req);
+  if (!orgMemberOrService(req, res, orgId)) return;
+  res.json({ domains: listDomains(orgId) });
 });
 
 app.get('/api/v1/venture/:domain', (req: Request, res: Response) => {
@@ -754,7 +756,9 @@ app.get('/api/v1/venture/:domain', (req: Request, res: Response) => {
   if (!isVentureDomain(domain)) {
     return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
   }
-  res.json({ domain, entities: listDomain('local', domain) });
+  const orgId = orgIdFrom(req);
+  if (!orgMemberOrService(req, res, orgId)) return;
+  res.json({ domain, entities: listDomain(orgId, domain) });
 });
 
 app.get('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
@@ -762,7 +766,9 @@ app.get('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
   if (!isVentureDomain(domain)) {
     return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
   }
-  const entity = getEntity('local', domain, entityId);
+  const orgId = orgIdFrom(req);
+  if (!orgMemberOrService(req, res, orgId)) return;
+  const entity = getEntity(orgId, domain, entityId);
   if (!entity) return res.status(404).json({ error: `Entity ${entityId} not found in ${domain}` });
   res.json(entity);
 });
@@ -772,11 +778,13 @@ app.put('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) => {
   if (!isVentureDomain(domain)) {
     return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
   }
+  const orgId = orgIdFrom(req, req.body);
+  if (!orgMemberOrService(req, res, orgId)) return;
   const { payload } = req.body || {};
   if (payload === undefined) {
     return res.status(400).json({ error: 'Missing payload' });
   }
-  const entity = putEntity('local', domain, entityId, payload, 'user');
+  const entity = putEntity(orgId, domain, entityId, payload, 'user');
   res.json(entity);
 });
 
@@ -785,7 +793,9 @@ app.delete('/api/v1/venture/:domain/:entityId', (req: Request, res: Response) =>
   if (!isVentureDomain(domain)) {
     return res.status(400).json({ error: `Unknown venture domain: ${domain}`, valid: VENTURE_DOMAINS });
   }
-  if (!deleteEntity('local', domain, entityId)) {
+  const orgId = orgIdFrom(req);
+  if (!orgMemberOrService(req, res, orgId)) return;
+  if (!deleteEntity(orgId, domain, entityId)) {
     return res.status(404).json({ error: `Entity ${entityId} not found in ${domain}` });
   }
   res.status(204).end();
