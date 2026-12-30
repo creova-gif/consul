@@ -4,7 +4,7 @@ import { consulDb } from '../db/sqlite.js';
  * Stripe subscription billing — checkout + customer portal.
  *
  * Requires STRIPE_SECRET_KEY and per-plan price IDs
- * (STRIPE_PRICE_SOLO / STRIPE_PRICE_TEAM / STRIPE_PRICE_STUDIO).
+ * (STRIPE_PRICE_PRO for the paid tier; community is $0 and needs none).
  * Unconfigured → honest refusal (503), never a fake checkout URL.
  * Outbound calls go only to api.stripe.com.
  *
@@ -40,8 +40,8 @@ async function stripePost(path: string, params: URLSearchParams): Promise<any> {
   return res.json();
 }
 
-/** Plans billed per seat vs flat — team is $19/seat, solo & studio are flat. */
-const PER_SEAT_PLANS = new Set(['team']);
+/** Plans billed per seat vs flat — community & pro are flat. */
+const PER_SEAT_PLANS = new Set<string>();
 
 /** Creates a Stripe Checkout session in subscription mode. */
 export async function createCheckoutSession(orgId: string, planCode: string, seats: number, baseUrl: string) {

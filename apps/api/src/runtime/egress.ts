@@ -53,6 +53,8 @@ const PROVIDER_DEFAULT_HOSTS = [
   'integrate.api.nvidia.com',
   'generativelanguage.googleapis.com',
   'api.anthropic.com',
+  'api.openai.com',
+  'chatgpt.com',
 ];
 
 /** Scoped fetch for model-provider calls. Env allowlist overrides defaults entirely. */

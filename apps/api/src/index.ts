@@ -1573,6 +1573,47 @@ app.post('/api/v1/orchestrator/byok', (req: Request, res: Response) => {
   }
 });
 
+// LLM subscription sign-in — users connect their own Claude Pro/Max or
+// ChatGPT plan instead of paying per-token API prices. Tokens are OAuth
+// credentials stored encrypted in the BYOK keystore; inference routes through
+// the provider's subscription endpoint and meters at $0.
+app.post('/api/v1/orchestrator/subscription', (req: Request, res: Response) => {
+  try {
+    const orgId = byokOrgScope(req, res, req.body);
+    if (!orgId) return;
+    const { provider, token, accountId } = req.body || {};
+    if (provider !== 'claude' && provider !== 'chatgpt') {
+      return res.status(400).json({ error: "provider must be 'claude' or 'chatgpt'" });
+    }
+    if (!token || typeof token !== 'string') {
+      return res.status(400).json({ error: 'Missing subscription token' });
+    }
+    if (provider === 'chatgpt' && !accountId) {
+      return res.status(400).json({ error: 'ChatGPT subscription requires accountId (chatgpt-account-id header value)' });
+    }
+    const secret = JSON.stringify({ token, accountId: accountId || undefined });
+    aiProviderService.setRuntimeKey(`${provider}_subscription`, secret, orgId);
+    res.json({ success: true, provider, orgId });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/v1/orchestrator/subscription/:provider', (req: Request, res: Response) => {
+  try {
+    const orgId = byokOrgScope(req, res);
+    if (!orgId) return;
+    const provider = req.params.provider;
+    if (provider !== 'claude' && provider !== 'chatgpt') {
+      return res.status(400).json({ error: "provider must be 'claude' or 'chatgpt'" });
+    }
+    const removed = aiProviderService.removeRuntimeKey(`${provider}_subscription`, orgId);
+    return res.json({ success: removed, provider, orgId });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.delete('/api/v1/orchestrator/byok/:provider', (req: Request, res: Response) => {
   try {
     const orgId = byokOrgScope(req, res);
@@ -2350,6 +2391,15 @@ app.post('/api/v1/billing/subscription', (req: Request, res: Response) => {
     }
     const plan = consulDb.getPlan(String(req.body?.planCode || ''));
     if (!plan) return res.status(400).json({ error: 'Unknown plan code' });
+    // Paid plans activate only via Stripe checkout (webhook confirms payment)
+    // or explicit operator opt-in on self-hosted instances. Never let an API
+    // call mint paid entitlements for free.
+    if (plan.priceCents > 0 && process.env.CONSUL_MANUAL_BILLING !== 'true') {
+      if (stripeBillingConfigured()) {
+        return res.status(402).json({ error: 'Paid plans activate via Stripe checkout — use /billing/checkout.', checkoutRequired: true });
+      }
+      return res.status(402).json({ error: 'Paid plans need a billing provider. Self-hosted operators can set CONSUL_MANUAL_BILLING=true to manage plans manually.' });
+    }
     const seats = Math.max(1, Math.min(plan.seatLimit, Number(req.body?.seats) || 1));
     consulDb.upsertSubscription(orgId, plan.code, seats);
     res.json({ subscription: consulDb.getSubscription(orgId), plan });
@@ -2362,6 +2412,15 @@ app.get('/api/v1/billing/usage', (req: Request, res: Response) => {
     if (!orgMemberOrService(req, res, orgId)) return;
     const period = req.query.period ? String(req.query.period) : undefined;
     res.json({ period: period || consulDb.currentPeriod(), usage: consulDb.getUsage(orgId, period) });
+  } catch (err: any) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/v1/billing/credits', (req: Request, res: Response) => {
+  try {
+    const orgId = String(req.query.orgId || 'local');
+    if (!orgMemberOrService(req, res, orgId)) return;
+    const period = req.query.period ? String(req.query.period) : undefined;
+    res.json({ period: period || consulDb.currentPeriod(), credits: consulDb.managedCredits(orgId, period) });
   } catch (err: any) { res.status(500).json({ error: err.message }); }
 });
 

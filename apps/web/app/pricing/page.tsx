@@ -13,6 +13,8 @@ const INCLUDED = [
 
 const PROVIDERS = [
   { name: 'Ollama (local)', cost: '$0', note: 'Runs on your hardware — no key, no egress' },
+  { name: 'Claude subscription', cost: 'Your plan', note: 'Pro/Max OAuth token — flat rate, no per-token billing' },
+  { name: 'ChatGPT subscription', cost: 'Your plan', note: 'Codex OAuth token + account id — flat rate' },
   { name: 'Anthropic', cost: 'Your API key', note: 'Claude models via BYOK' },
   { name: 'OpenAI', cost: 'Your API key', note: 'GPT models via BYOK' },
   { name: 'Google Gemini', cost: 'Your API key', note: 'Gemini models via BYOK' },
@@ -27,12 +29,13 @@ export default function PricingPage() {
           <span className="cds-tag cds-tag--attested font-mono text-[12px] px-2 py-1">OPEN SOURCE · MIT LICENSE</span>
           <h1 className="mt-4 text-4xl font-display font-bold">Free forever.<br />Yours to run.</h1>
           <p className="mt-4 text-consul-secondary max-w-xl mx-auto">
-            Consul doesn&apos;t charge you anything — no seats, no tiers, no usage tax. The only
-            cost is the model provider keys you bring yourself, and those can be $0 with a local model.
+            Consul is MIT-licensed and free — every feature, every agent. The only cost is model
+            inference: bring your own keys or existing subscription ($0 possible with a local model),
+            or add Pro on a hosted instance for managed credits.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
           <div className="bg-consul-panel/60 border border-consul-attested/50 rounded-2xl p-6 flex flex-col">
             <div className="font-mono text-[12px] text-consul-secondary uppercase tracking-wider">Community</div>
             <div className="mt-2 font-mono text-3xl">$0<span className="text-sm text-consul-secondary">/forever</span></div>
@@ -47,6 +50,23 @@ export default function PricingPage() {
             </ul>
             <Button variant="primary" size="md" href="https://github.com/creova-gif/consul" target="_blank" rel="noopener noreferrer" className="w-full mt-6">
               <Github className="w-4 h-4" /> Get the source
+            </Button>
+          </div>
+
+          <div className="bg-consul-panel/60 border border-consul-hairline rounded-2xl p-6 flex flex-col">
+            <div className="font-mono text-[12px] text-consul-secondary uppercase tracking-wider">Pro</div>
+            <div className="mt-2 font-mono text-3xl">$20<span className="text-sm text-consul-secondary">/mo</span></div>
+            <div className="text-[12px] font-mono text-consul-muted mt-1">includes $20 managed inference credits</div>
+            <ul className="mt-5 space-y-2 flex-1 text-xs text-consul-secondary">
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Everything in Community — no feature gates</li>
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Managed inference on operator-hosted models — no key needed</li>
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Credits reset monthly; spend is metered per org</li>
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />BYOK always wins — your keys take precedence over credits</li>
+              <li className="flex items-start gap-2"><Check className="w-3.5 h-3.5 text-consul-attested-text mt-0.5 shrink-0" />Priority support</li>
+            </ul>
+            <div className="text-[11px] font-mono text-consul-muted mt-4">Hosted Consul instances only — self-hosters enable billing with their own Stripe.</div>
+            <Button variant="secondary" size="md" href="/dashboard/billing" className="w-full mt-3">
+              View billing <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
 

@@ -9,7 +9,7 @@ export class AIProviderService {
 
   constructor() {
     const configured = (process.env.AI_PROVIDER || 'simulation').toLowerCase() as AIProviderType;
-    this.defaultProvider = ['nvidia', 'gemini', 'claude', 'openai', 'ollama', 'simulation'].includes(configured)
+    this.defaultProvider = ['nvidia', 'gemini', 'claude', 'openai', 'ollama', 'managed', 'simulation'].includes(configured)
       ? configured
       : 'simulation';
     this.loadPersistedKeys();
@@ -17,7 +17,7 @@ export class AIProviderService {
 
   /** BYOK keys survive restarts: decrypt persisted keys into the runtime map. */
   private loadPersistedKeys() {
-    for (const provider of ['anthropic', 'claude', 'openai', 'gemini', 'nvidia', 'ollama']) {
+    for (const provider of ['anthropic', 'claude', 'openai', 'gemini', 'nvidia', 'ollama', 'claude_subscription', 'chatgpt_subscription']) {
       const key = consulDb.getByokKey(provider);
       if (key) this.runtimeKeys[provider] = key;
     }
@@ -86,24 +86,86 @@ export class AIProviderService {
     }
   }
 
+  /**
+   * Managed inference (Pro plan): operator-hosted upstream paid for by the
+   * org's monthly credit allowance. Uses the instance's global keys — never
+   * the org's BYOK keys — and meters spend against `managed_cost_usd`.
+   */
+  private managedUpstream(): 'nvidia' | 'gemini' | 'claude' | 'openai' | 'ollama' {
+    const forced = (process.env.MANAGED_UPSTREAM || '').toLowerCase();
+    if (['nvidia', 'gemini', 'claude', 'openai', 'ollama'].includes(forced)) {
+      return forced as 'nvidia' | 'gemini' | 'claude' | 'openai' | 'ollama';
+    }
+    for (const p of ['nvidia', 'openai', 'gemini', 'claude'] as const) {
+      if (this.envKeyFor(p) || this.runtimeKeys[p] || (p === 'claude' && this.runtimeKeys['anthropic'])) return p;
+    }
+    return 'ollama';
+  }
+
+  /** Operator-side credentials only — org BYOK keys must not serve managed calls. */
+  private managedUpstreamConfigured(): boolean {
+    const up = this.managedUpstream();
+    if (up === 'ollama') return true; // keyless local upstream
+    return !!(this.envKeyFor(up) || this.runtimeKeys[up] || (up === 'claude' && this.runtimeKeys['anthropic']));
+  }
+
+  private managedEntitled(orgId: string): boolean {
+    return consulDb.managedCredits(orgId).entitled;
+  }
+
+  /**
+   * LLM subscription credentials (Claude Pro/Max OAuth token, ChatGPT/Codex
+   * OAuth token) stored encrypted alongside BYOK keys under
+   * `<kind>_subscription`. Returns the parsed credential or null.
+   */
+  private subscriptionCredential(orgId: string, kind: 'claude' | 'chatgpt'): { token: string; accountId?: string } | null {
+    const provider = kind === 'claude' ? 'claude_subscription' : 'chatgpt_subscription';
+    const raw = this.keyFor(orgId, provider);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.token === 'string' && parsed.token) {
+        return { token: parsed.token, accountId: typeof parsed.accountId === 'string' ? parsed.accountId : undefined };
+      }
+    } catch { /* plain-token legacy format */ }
+    return { token: raw };
+  }
+
   private providerUsable(provider: AIProviderType, orgId: string): boolean {
+    if (provider === 'managed') {
+      // Explicit requests stay "usable" even at zero credits so callManaged
+      // can raise the honest exhaustion error instead of silently simulating.
+      return this.managedEntitled(orgId) && this.managedUpstreamConfigured();
+    }
     if (provider === 'ollama') {
       // Ollama is keyless — "configured" means a base URL was supplied or the default is assumed reachable.
       return !!(this.keyFor(orgId, 'ollama') || process.env.OLLAMA_BASE_URL || process.env.OLLAMA_API_KEY);
     }
-    return !!(this.keyFor(orgId, provider) || this.envKeyFor(provider));
+    const subProvider = provider === 'claude' ? 'claude_subscription' : provider === 'openai' ? 'chatgpt_subscription' : null;
+    return !!(this.keyFor(orgId, provider) || (subProvider && this.keyFor(orgId, subProvider)) || this.envKeyFor(provider));
   }
 
   /**
    * Effective provider for a completion: an explicitly requested provider wins
    * when usable; otherwise the first configured BYOK/env provider is picked so
-   * per-org keys actually activate agents; 'simulation' remains the floor.
+   * per-org keys actually activate agents; managed inference (Pro credits) is
+   * the next fallback; 'simulation' remains the floor.
    */
   private resolveProvider(requested: AIProviderType | undefined, orgId: string): AIProviderType {
-    if (requested && requested !== 'simulation' && this.providerUsable(requested, orgId)) return requested;
+    if (requested === 'managed') {
+      // Entitled → serve (callManaged raises honest errors on exhaustion).
+      // Not entitled → fall through to BYOK/simulation, never fake managed.
+      if (this.managedEntitled(orgId) && this.managedUpstreamConfigured()) return 'managed';
+    } else if (requested && requested !== 'simulation' && this.providerUsable(requested, orgId)) {
+      return requested;
+    }
     for (const p of ['claude', 'openai', 'gemini', 'nvidia', 'ollama'] as AIProviderType[]) {
       if (this.providerUsable(p, orgId)) return p;
     }
+    // Managed is a fallback only while credits remain — an exhausted Pro org
+    // degrades to simulation rather than erroring every agent run.
+    const credits = consulDb.managedCredits(orgId);
+    if (credits.entitled && credits.remainingUsd > 0 && this.managedUpstreamConfigured()) return 'managed';
     return 'simulation';
   }
 
@@ -152,6 +214,9 @@ export class AIProviderService {
       case 'ollama':
         result = await this.callOllama(messages, callOptions);
         break;
+      case 'managed':
+        result = await this.callManaged(messages, callOptions);
+        break;
       case 'simulation':
       default:
         result = await this.callSimulation(messages, callOptions);
@@ -161,11 +226,15 @@ export class AIProviderService {
     // Log token spend to local SQLite
     const tokens = result.tokensUsed || 350;
     let costPerToken = 0;
-    if (result.provider === 'claude') costPerToken = 0.000003;
-    else if (result.provider === 'gemini') costPerToken = 0.000001;
-    else if (result.provider === 'nvidia') costPerToken = 0.000002;
-    else if (result.provider === 'openai') costPerToken = 0.000002;
-    const costUSD = tokens * costPerToken;
+    const rateProvider = result.upstreamProvider ?? result.provider;
+    if (rateProvider === 'claude') costPerToken = 0.000003;
+    else if (rateProvider === 'gemini') costPerToken = 0.000001;
+    else if (rateProvider === 'nvidia') costPerToken = 0.000002;
+    else if (rateProvider === 'openai') costPerToken = 0.000002;
+    else if (rateProvider === 'managed') costPerToken = 0.000002;
+    // Subscription credentials are flat-rate — the user pays their plan, not
+    // per-token API prices, so metered cost is honestly zero.
+    const costUSD = result.credentialKind === 'subscription' ? 0 : tokens * costPerToken;
 
     consulDb.logTokenSpend({
       provider: result.provider,
@@ -265,7 +334,12 @@ export class AIProviderService {
   }
 
   private async callClaude(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
-    const apiKey = this.keyFor(options.orgId || 'local', 'claude') || process.env.ANTHROPIC_API_KEY;
+    const orgId = options.orgId || 'local';
+    const subscription = this.subscriptionCredential(orgId, 'claude');
+    if (subscription) {
+      return this.callClaudeSubscription(messages, options, subscription.token);
+    }
+    const apiKey = this.keyFor(orgId, 'claude') || process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] ANTHROPIC_API_KEY not set. Falling back to simulation mode.');
       return this.callSimulation(messages, { ...options, provider: 'simulation' });
@@ -305,11 +379,60 @@ export class AIProviderService {
       provider: 'claude',
       model,
       tokensUsed: (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0),
+      credentialKind: 'api-key',
+    };
+  }
+
+  /**
+   * Claude Pro/Max subscription inference — OAuth bearer token against the
+   * same Messages API, billed to the user's flat-rate plan (no per-token
+   * API charge, so telemetry records costUSD=0 upstream in complete()).
+   */
+  private async callClaudeSubscription(messages: AIMessage[], options: AICompletionOptions, token: string): Promise<AICompletionResult> {
+    const model = options.model || process.env.CLAUDE_SUBSCRIPTION_MODEL || 'claude-sonnet-4-5';
+    const systemMessage = messages.find(m => m.role === 'system');
+    const conversationMessages = messages
+      .filter(m => m.role !== 'system')
+      .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
+
+    const response = await providerEgressFetch()('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'oauth-2025-04-20',
+      },
+      body: JSON.stringify({
+        model,
+        system: systemMessage?.content,
+        messages: conversationMessages,
+        max_tokens: options.maxTokens ?? 2048,
+        temperature: options.temperature ?? 0.2,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Claude subscription error (${response.status}): ${errorText}`);
+    }
+
+    const data: any = await response.json();
+    return {
+      text: data.content?.[0]?.text || '',
+      provider: 'claude',
+      model,
+      tokensUsed: (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0),
+      credentialKind: 'subscription',
     };
   }
 
   private async callOpenAI(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
     const orgId = options.orgId || 'local';
+    const chatgpt = this.subscriptionCredential(orgId, 'chatgpt');
+    if (chatgpt?.accountId) {
+      return this.callChatGPTSubscription(messages, options, chatgpt.token, chatgpt.accountId);
+    }
     const apiKey = this.keyFor(orgId, 'openai') || process.env.OPENAI_API_KEY;
     if (!apiKey) {
       console.warn('[AIProvider] OPENAI_API_KEY not set. Falling back to simulation mode.');
@@ -345,6 +468,60 @@ export class AIProviderService {
       provider: 'openai',
       model,
       tokensUsed: data.usage?.total_tokens,
+      credentialKind: 'api-key',
+    };
+  }
+
+  /**
+   * ChatGPT subscription inference via the Codex backend (Responses API).
+   * Requires the OAuth access token AND the chatgpt-account-id header value —
+   * both captured when the user connects their subscription.
+   */
+  private async callChatGPTSubscription(messages: AIMessage[], options: AICompletionOptions, token: string, accountId: string): Promise<AICompletionResult> {
+    const model = options.model || process.env.CHATGPT_SUBSCRIPTION_MODEL || 'gpt-5.1-codex';
+    const systemMessage = messages.find(m => m.role === 'system');
+    const input = messages
+      .filter(m => m.role !== 'system')
+      .map(m => ({
+        type: 'message',
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        content: [{ type: m.role === 'assistant' ? 'output_text' : 'input_text', text: m.content }],
+      }));
+
+    const response = await providerEgressFetch()('https://chatgpt.com/backend-api/codex/responses', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        'chatgpt-account-id': accountId,
+        'OpenAI-Beta': 'responses=experimental',
+        'originator': 'consul',
+      },
+      body: JSON.stringify({
+        model,
+        instructions: systemMessage?.content || 'You are a helpful assistant.',
+        input,
+        store: false,
+        stream: false,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`ChatGPT subscription error (${response.status}): ${errorText}`);
+    }
+
+    const data: any = await response.json();
+    const message = (data.output || []).find((item: any) => item.type === 'message');
+    const text = (message?.content || []).find((c: any) => c.type === 'output_text')?.text
+      || (message?.content || []).map((c: any) => c.text || '').join('');
+    const usage = data.usage || {};
+    return {
+      text,
+      provider: 'openai',
+      model,
+      tokensUsed: (usage.total_tokens ?? ((usage.input_tokens || 0) + (usage.output_tokens || 0))) || undefined,
+      credentialKind: 'subscription',
     };
   }
 
@@ -388,6 +565,38 @@ export class AIProviderService {
       model,
       tokensUsed: (data.prompt_eval_count ?? 0) + (data.eval_count ?? 0) || undefined,
     };
+  }
+
+  /**
+   * Managed inference: serves the call through the operator-configured
+   * upstream, billed against the org's monthly credit allowance. The upstream
+   * sees a synthetic org id so per-org BYOK keys are never used — managed
+   * spend is always the operator's.
+   */
+  private async callManaged(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {
+    const orgId = options.orgId || 'local';
+    const credits = consulDb.managedCredits(orgId);
+    if (!credits.entitled) {
+      throw new Error('Managed inference requires a Pro subscription. Add a model provider key under Integrations, or upgrade on the billing page.');
+    }
+    if (credits.remainingUsd <= 0) {
+      throw new Error(`Managed inference credits exhausted ($${credits.spentUsd.toFixed(2)} of $${credits.creditUsd.toFixed(2)} used this period). Add a BYOK key or wait for the next billing period.`);
+    }
+    const upstream = this.managedUpstream();
+    const delegated = { ...options, orgId: '__managed__' };
+    let result: AICompletionResult;
+    switch (upstream) {
+      case 'nvidia': result = await this.callNvidiaNIM(messages, delegated); break;
+      case 'gemini': result = await this.callGemini(messages, delegated); break;
+      case 'claude': result = await this.callClaude(messages, delegated); break;
+      case 'openai': result = await this.callOpenAI(messages, delegated); break;
+      case 'ollama': result = await this.callOllama(messages, delegated); break;
+      default: {
+        const neverUpstream: never = upstream;
+        throw new Error(`Unsupported managed upstream: ${String(neverUpstream)}`);
+      }
+    }
+    return { ...result, provider: 'managed', upstreamProvider: upstream };
   }
 
   private async callSimulation(messages: AIMessage[], options: AICompletionOptions): Promise<AICompletionResult> {

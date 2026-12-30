@@ -1,4 +1,4 @@
-export type AIProviderType = 'nvidia' | 'gemini' | 'claude' | 'openai' | 'ollama' | 'simulation';
+export type AIProviderType = 'nvidia' | 'gemini' | 'claude' | 'openai' | 'ollama' | 'managed' | 'simulation';
 
 export interface AIMessage {
   role: 'system' | 'user' | 'assistant';
@@ -20,4 +20,8 @@ export interface AICompletionResult {
   provider: AIProviderType;
   model: string;
   tokensUsed?: number;
+  /** 'subscription' = user's own Claude/ChatGPT plan (flat-rate, no per-token API bill). */
+  credentialKind?: 'api-key' | 'subscription';
+  /** Set when provider='managed' — the upstream that actually served the call. */
+  upstreamProvider?: AIProviderType;
 }

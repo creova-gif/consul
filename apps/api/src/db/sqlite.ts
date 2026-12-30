@@ -1092,6 +1092,9 @@ export class ConsulDatabase {
     this.incrementUsage(orgId, 'tokens', telemetry.tokensUsed);
     this.incrementUsage(orgId, 'ai_calls', 1);
     this.incrementUsage(orgId, 'ai_cost_usd', telemetry.costUSD);
+    if (telemetry.provider === 'managed') {
+      this.incrementUsage(orgId, 'managed_cost_usd', telemetry.costUSD);
+    }
     if (telemetry.agentKey) {
       this.incrementUsage(orgId, `agent:${telemetry.agentKey}:tokens`, telemetry.tokensUsed);
       this.incrementUsage(orgId, `agent:${telemetry.agentKey}:calls`, 1);
@@ -1721,7 +1724,7 @@ export class ConsulDatabase {
 
   /** `configured` means a usable key exists — a masked row without ciphertext is NOT configured. */
   getByokStatus(): Record<string, { configured: boolean; masked?: string }> {
-    const providers = ['anthropic', 'openai', 'gemini', 'nvidia', 'ollama'];
+    const providers = ['anthropic', 'openai', 'gemini', 'nvidia', 'ollama', 'claude_subscription', 'chatgpt_subscription'];
     const status: Record<string, { configured: boolean; masked?: string }> = {};
 
     providers.forEach(p => {
@@ -1809,7 +1812,7 @@ export class ConsulDatabase {
 
   /** Merged view for one org: org-scoped key wins over the global/instance key. */
   getOrgByokStatus(orgId: string): Record<string, { configured: boolean; masked?: string; source?: 'org' | 'global' | 'none' }> {
-    const providers = ['anthropic', 'openai', 'gemini', 'nvidia', 'ollama'];
+    const providers = ['anthropic', 'openai', 'gemini', 'nvidia', 'ollama', 'claude_subscription', 'chatgpt_subscription'];
     const status: Record<string, { configured: boolean; masked?: string; source?: 'org' | 'global' | 'none' }> = {};
     const globalStatus = this.getByokStatus();
 
@@ -2452,12 +2455,18 @@ export class ConsulDatabase {
 
   // --- Billing: plans, subscriptions, usage meters ---
 
-  // Consul is open source and free — the only plan is Community ($0).
-  // The subscription/usage machinery stays so self-hosted operators can
-  // attach their own Stripe account if they choose to bill their users.
+  // Consul is open source — Community ($0) includes every module with
+  // bring-your-own-key inference. Pro is an optional subscription that adds
+  // managed inference credits (operator-hosted upstream, metered per org).
+  // The subscription/usage machinery also lets self-hosted operators attach
+  // their own Stripe account if they choose to bill their users.
   private static readonly PLAN_SEEDS = [
     { code: 'community', name: 'Community', priceCents: 0, seatLimit: 999, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals', 'portfolio_view'] },
+    { code: 'pro', name: 'Pro', priceCents: 2000, seatLimit: 10, features: ['all_modules', 'collab_sessions', 'goals_risks_meetings_docs', 'shared_org', 'approvals', 'portfolio_view', 'managed_inference', 'priority_support'] },
   ];
+
+  /** Monthly managed-inference credit (USD) bundled with each plan. */
+  private static readonly PLAN_CREDITS_USD: Record<string, number> = { pro: 20 };
 
   listPlans() {
     if (this.isNativeSqlite && this.db) {
@@ -2466,7 +2475,8 @@ export class ConsulDatabase {
         this.db.prepare(`INSERT OR IGNORE INTO plans (code, name, price_cents, seat_limit, features_json, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
           .run(p.code, p.name, p.priceCents, p.seatLimit, JSON.stringify(p.features), now);
       }
-      // Retire any paid plans seeded by earlier versions — Consul does not charge.
+      // Retire paid plans seeded by earlier versions (solo/team/studio) —
+      // the catalog is community + pro only.
       const keep = ConsulDatabase.PLAN_SEEDS.map(p => p.code);
       this.db.prepare(`DELETE FROM plans WHERE code NOT IN (${keep.map(() => '?').join(',')})`).run(...keep);
       this.db.prepare(`UPDATE subscriptions SET plan_code = ? WHERE plan_code NOT IN (${keep.map(() => '?').join(',')})`)
@@ -2479,6 +2489,22 @@ export class ConsulDatabase {
 
   getPlan(code: string) {
     return this.listPlans().find(p => p.code === code);
+  }
+
+  /** Monthly managed-inference credit (USD) bundled with a plan; 0 when none. */
+  planCreditUsd(planCode: string): number {
+    return ConsulDatabase.PLAN_CREDITS_USD[planCode] ?? 0;
+  }
+
+  /** Org's managed-inference credit position for the current period. */
+  managedCredits(orgId: string, period?: string) {
+    const p = period || this.currentPeriod();
+    const sub = this.getSubscription(orgId);
+    const plan = sub ? this.getPlan(sub.planCode) : null;
+    const entitled = !!plan?.features.includes('managed_inference') && sub?.status === 'ACTIVE';
+    const creditUsd = entitled ? this.planCreditUsd(plan!.code) : 0;
+    const spentUsd = this.getUsage(orgId, p).find(u => u.metric === 'managed_cost_usd')?.value ?? 0;
+    return { entitled, planCode: plan?.code ?? null, creditUsd, spentUsd, remainingUsd: Math.max(0, creditUsd - spentUsd) };
   }
 
   getSubscription(orgId: string) {

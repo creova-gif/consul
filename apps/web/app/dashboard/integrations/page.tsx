@@ -36,6 +36,23 @@ const MODEL_PROVIDERS: { id: string; name: string; hint: string }[] = [
   { id: 'ollama', name: 'Ollama (local)', hint: 'Runs on your machine — no key, no cost' },
 ];
 
+const SUBSCRIPTIONS: { id: 'claude' | 'chatgpt'; name: string; hint: string; needsAccountId: boolean; howTo: string }[] = [
+  {
+    id: 'claude',
+    name: 'Claude subscription',
+    hint: 'Claude Pro / Max — flat-rate OAuth token, no per-token billing',
+    needsAccountId: false,
+    howTo: 'Run `claude setup-token` in Claude Code, or paste the OAuth access token from your Claude account credentials.',
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT subscription',
+    hint: 'ChatGPT Plus / Pro via Codex — flat-rate OAuth token',
+    needsAccountId: true,
+    howTo: 'Paste the OAuth access token and account ID from your Codex/ChatGPT login (`~/.codex/auth.json`).',
+  },
+];
+
 const WEBHOOKS = [
   {
     id: 'stripe',
@@ -59,6 +76,9 @@ export default function IntegrationsDashboardPage() {
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [subForm, setSubForm] = useState<{ provider: 'claude' | 'chatgpt'; token: string; accountId: string } | null>(null);
+  const [subBusy, setSubBusy] = useState(false);
+  const [subMessage, setSubMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -102,6 +122,49 @@ export default function IntegrationsDashboardPage() {
       setSyncResult('Sync failed — API unreachable');
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const connectSubscription = async () => {
+    if (!subForm) return;
+    setSubBusy(true);
+    setSubMessage(null);
+    try {
+      const res = await apiFetch('/api/v1/orchestrator/subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orgId: 'local',
+          provider: subForm.provider,
+          token: subForm.token.trim(),
+          accountId: subForm.accountId.trim() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Connect failed (${res.status})`);
+      setSubForm(null);
+      setSubMessage(`${SUBSCRIPTIONS.find(s => s.id === subForm.provider)?.name} connected.`);
+      await load();
+    } catch (err: any) {
+      setSubMessage(err.message);
+    } finally {
+      setSubBusy(false);
+    }
+  };
+
+  const disconnectSubscription = async (provider: 'claude' | 'chatgpt') => {
+    setSubBusy(true);
+    setSubMessage(null);
+    try {
+      const res = await apiFetch(`/api/v1/orchestrator/subscription/${provider}?orgId=local`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Disconnect failed (${res.status})`);
+      setSubMessage('Subscription disconnected.');
+      await load();
+    } catch (err: any) {
+      setSubMessage(err.message);
+    } finally {
+      setSubBusy(false);
     }
   };
 
@@ -189,6 +252,97 @@ export default function IntegrationsDashboardPage() {
                     {configured ? 'Update' : 'Add key'}
                   </a>
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* LLM subscriptions — use your existing Claude/ChatGPT plan */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-consul-ink flex items-center gap-2">
+            <Zap className="w-4 h-4" /> LLM subscriptions
+          </h2>
+          <p className="text-xs text-consul-secondary mt-1">
+            Already pay for Claude Pro/Max or ChatGPT? Connect the subscription token and agents
+            run on your flat-rate plan instead of metered API keys. Tokens are stored encrypted
+            (AES-256-GCM) and never displayed again.
+          </p>
+        </div>
+
+        {subMessage && (
+          <div className="text-xs text-consul-secondary bg-consul-panel border border-consul-hairline rounded-xl px-4 py-3">{subMessage}</div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {SUBSCRIPTIONS.map(s => {
+            const st = byokStatus[`${s.id}_subscription`];
+            const connected = !!st?.configured;
+            const formOpen = subForm?.provider === s.id;
+            return (
+              <div key={s.id} className="bg-consul-panel border border-consul-hairline rounded-2xl p-5 flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="font-bold text-consul-ink text-sm">{s.name}</div>
+                    <div className="text-xs text-consul-secondary mt-0.5">{s.hint}</div>
+                  </div>
+                  <span className={`cds-tag shrink-0 ${connected ? 'cds-tag--settled' : 'cds-tag--neutral'}`}>
+                    {connected ? 'Connected' : 'Not connected'}
+                  </span>
+                </div>
+
+                {connected && !formOpen ? (
+                  <div className="pt-3 border-t border-consul-hairline flex items-center justify-between">
+                    <span className="text-xs font-mono text-consul-secondary">{st?.masked ?? '••••'}</span>
+                    <button
+                      onClick={() => disconnectSubscription(s.id)}
+                      disabled={subBusy}
+                      className="text-xs font-bold text-consul-rejected hover:underline disabled:opacity-50"
+                    >
+                      Disconnect
+                    </button>
+                  </div>
+                ) : formOpen ? (
+                  <div className="pt-3 border-t border-consul-hairline space-y-2">
+                    <p className="text-[11px] text-consul-secondary leading-relaxed">{s.howTo}</p>
+                    <input
+                      type="password"
+                      value={subForm.token}
+                      onChange={e => setSubForm({ ...subForm, token: e.target.value })}
+                      placeholder={s.id === 'claude' ? 'OAuth access token' : 'OAuth access token'}
+                      className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-xs font-mono text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
+                      autoComplete="off"
+                    />
+                    {s.needsAccountId && (
+                      <input
+                        type="text"
+                        value={subForm.accountId}
+                        onChange={e => setSubForm({ ...subForm, accountId: e.target.value })}
+                        placeholder="Account ID (chatgpt-account-id)"
+                        className="w-full bg-consul-raised border border-consul-hairline rounded-lg px-3 py-2 text-xs font-mono text-consul-ink placeholder:text-consul-muted focus:outline-none focus:border-consul-attested"
+                        autoComplete="off"
+                      />
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Button variant="primary" size="sm" onClick={connectSubscription} disabled={subBusy || !subForm.token.trim() || (s.needsAccountId && !subForm.accountId.trim())}>
+                        {subBusy ? 'Connecting…' : 'Connect'}
+                      </Button>
+                      <Button variant="secondary" size="sm" onClick={() => setSubForm(null)} disabled={subBusy}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="pt-3 border-t border-consul-hairline">
+                    <button
+                      onClick={() => { setSubForm({ provider: s.id, token: '', accountId: '' }); setSubMessage(null); }}
+                      className="text-xs font-bold text-consul-attested hover:underline"
+                    >
+                      {connected ? 'Reconnect' : 'Connect subscription'}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
