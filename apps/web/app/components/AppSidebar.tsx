@@ -24,9 +24,22 @@ export default function AppSidebar() {
   const [orgName, setOrgName] = useState<string | null>(null);
   const [aiProvider, setAiProvider] = useState<string | null>(null);
   const [apiOffline, setApiOffline] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+
+  const refreshPending = React.useCallback(() => {
+    apiFetch('/api/v1/orchestrator/vault/pending')
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        setPendingCount(Array.isArray(data.pendingActions) ? data.pendingActions.length : 0);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let alive = true;
+    refreshPending();
     apiFetch('/api/v1/auth/me')
       .then(async (res) => {
         if (!res.ok || !alive) return;
@@ -53,19 +66,24 @@ export default function AppSidebar() {
       })
       .catch(() => { if (alive) setApiOffline(true); });
     return () => { alive = false; };
-  }, []);
+  }, [refreshPending]);
+
+  // Re-check the approval queue whenever the user navigates — signatures
+  // resolve on other pages, so the count should never go stale.
+  useEffect(() => {
+    refreshPending();
+  }, [pathname, refreshPending]);
+
+  const primaryItems: { name: string; path: string; icon: string; tag?: string; badge?: number }[] = [
+    { name: 'Dashboard', path: '/dashboard', icon: 'overview' },
+    { name: 'Executive Suite', path: '/dashboard/cofounder', icon: 'cofounder', tag: 'AI' },
+    { name: 'Workforce Studio', path: '/dashboard/workforce', icon: 'workforce', tag: 'DAG' },
+    { name: 'Sessions', path: '/dashboard/sessions', icon: 'sessions', tag: 'LIVE' },
+    { name: 'Organizations', path: '/dashboard/orgs', icon: 'orgs' },
+    { name: 'Dual-Sig Vault', path: '/dashboard/vault', icon: 'vault', badge: pendingCount },
+  ];
 
   const navigationGroups = [
-    {
-      group: 'Platform',
-      items: [
-        { name: 'Dashboard', path: '/dashboard', icon: 'overview' },
-        { name: 'Executive Suite', path: '/dashboard/cofounder', icon: 'cofounder', tag: 'AI' },
-        { name: 'Workforce Studio', path: '/dashboard/workforce', icon: 'workforce', tag: 'DAG' },
-        { name: 'Sessions', path: '/dashboard/sessions', icon: 'sessions', tag: 'LIVE' },
-        { name: 'Organizations', path: '/dashboard/orgs', icon: 'orgs' },
-      ],
-    },
     {
       group: 'Venture Ops',
       items: [
@@ -79,7 +97,7 @@ export default function AppSidebar() {
       ],
     },
     {
-      group: 'Records & Finance',
+      group: 'Records & Capital',
       items: [
         { name: 'Meetings', path: '/dashboard/meetings', icon: 'meetings' },
         { name: 'Documents', path: '/dashboard/documents', icon: 'documents', tag: 'KB' },
@@ -87,18 +105,21 @@ export default function AppSidebar() {
         { name: 'Memory Explorer', path: '/dashboard/memory', icon: 'memory', tag: 'Brain' },
         { name: 'Finance', path: '/dashboard/finance', icon: 'finance' },
         { name: 'Pipeline', path: '/dashboard/pipeline', icon: 'pipeline', tag: 'FUND' },
+        { name: 'Data Room & Deck', path: '/dashboard/dataroom', icon: 'dataroom' },
+        { name: 'Cap Table Dilution', path: '/dashboard/captable', icon: 'captable' },
         { name: 'Billing', path: '/dashboard/billing', icon: 'billing' },
       ],
     },
-    {
-      group: 'Venture Tools',
-      items: [
-        { name: 'Data Room & Deck', path: '/dashboard/dataroom', icon: 'dataroom' },
-        { name: 'Cap Table Dilution', path: '/dashboard/captable', icon: 'captable' },
-        { name: 'Dual-Sig Vault', path: '/dashboard/vault', icon: 'vault' },
-      ],
-    },
   ];
+
+  const isItemActive = (path: string) =>
+    path === '/dashboard' ? pathname === '/dashboard' : pathname === path || pathname.startsWith(`${path}/`);
+
+  const groupHasActive = (group: { items: { path: string }[] }) =>
+    group.items.some((item) => isItemActive(item.path));
+
+  const isGroupOpen = (group: { group: string; items: { path: string }[] }) =>
+    openGroups[group.group] ?? groupHasActive(group);
 
   return (
     <>
@@ -135,44 +156,89 @@ export default function AppSidebar() {
             </Link>
           </div>
 
-          {/* Navigation Links */}
-          <div className="px-3 py-4 space-y-6 overflow-y-auto max-h-[calc(100vh-280px)]">
-            {navigationGroups.map((group) => (
-              <div key={group.group} className="space-y-1">
-                <div className="px-3 text-[12px] font-bold uppercase tracking-wider text-consul-muted font-mono">
-                  {group.group}
-                </div>
-                <div className="space-y-0.5 pt-1">
-                  {group.items.map((item) => {
-                    const isActive = item.path === '/dashboard'
-                      ? pathname === '/dashboard'
-                      : pathname === item.path || pathname.startsWith(`${item.path}/`);
-                    const iconName = item.icon as ConsulIconName;
-                    return (
-                      <Link
-                        key={item.path}
-                        href={item.path}
-                        className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all duration-150 ${
-                          isActive
-                            ? 'bg-consul-panel border border-consul-hairline text-consul-ink font-semibold shadow-[inset_2px_0_0_0_var(--consul-attested)]'
-                            : 'text-consul-secondary hover:text-consul-ink hover:bg-consul-panel/40 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <ConsulIcon name={iconName} className={`w-4 h-4 ${isActive ? 'text-consul-ink' : 'text-consul-muted'}`} />
-                          <span>{item.name}</span>
-                        </div>
-                        {item.tag && (
-                          <span className="px-1.5 py-0.5 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] font-mono">
-                            {item.tag}
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+          {/* Navigation Links — primary surfaces stay visible; the long tail
+              collapses into groups so the shell reads like an inbox, not a sitemap. */}
+          <div className="px-3 py-4 space-y-1 overflow-y-auto max-h-[calc(100vh-280px)]">
+            {primaryItems.map((item) => {
+              const isActive = isItemActive(item.path);
+              const iconName = item.icon as ConsulIconName;
+              const badge = item.badge ?? 0;
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all duration-150 ${
+                    isActive
+                      ? 'bg-consul-panel border border-consul-hairline text-consul-ink font-semibold shadow-[inset_2px_0_0_0_var(--consul-attested)]'
+                      : 'text-consul-secondary hover:text-consul-ink hover:bg-consul-panel/40 border border-transparent'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <ConsulIcon name={iconName} className={`w-4 h-4 ${isActive ? 'text-consul-ink' : 'text-consul-muted'}`} />
+                    <span>{item.name}</span>
+                  </div>
+                  {badge > 0 ? (
+                    <span className="px-1.5 py-0.5 rounded bg-consul-pending/15 text-consul-pending-text border border-consul-pending/40 text-[12px] font-mono">
+                      {badge} TO SIGN
+                    </span>
+                  ) : item.tag ? (
+                    <span className="px-1.5 py-0.5 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] font-mono">
+                      {item.tag}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+
+            <div className="pt-3 space-y-1">
+              {navigationGroups.map((group) => {
+                const open = isGroupOpen(group);
+                return (
+                  <div key={group.group}>
+                    <button
+                      onClick={() => setOpenGroups((prev) => ({ ...prev, [group.group]: !open }))}
+                      className="w-full px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider text-consul-muted font-mono flex items-center justify-between hover:text-consul-secondary transition"
+                      aria-expanded={open}
+                    >
+                      <span>{group.group}</span>
+                      <ConsulIcon
+                        name="chevron-down"
+                        className={`w-3.5 h-3.5 transition-transform ${open ? '' : '-rotate-90'}`}
+                      />
+                    </button>
+                    {open && (
+                      <div className="space-y-0.5 pt-1">
+                        {group.items.map((item) => {
+                          const isActive = isItemActive(item.path);
+                          const iconName = item.icon as ConsulIconName;
+                          return (
+                            <Link
+                              key={item.path}
+                              href={item.path}
+                              className={`px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all duration-150 ${
+                                isActive
+                                  ? 'bg-consul-panel border border-consul-hairline text-consul-ink font-semibold shadow-[inset_2px_0_0_0_var(--consul-attested)]'
+                                  : 'text-consul-secondary hover:text-consul-ink hover:bg-consul-panel/40 border border-transparent'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <ConsulIcon name={iconName} className={`w-4 h-4 ${isActive ? 'text-consul-ink' : 'text-consul-muted'}`} />
+                                <span>{item.name}</span>
+                              </div>
+                              {item.tag && (
+                                <span className="px-1.5 py-0.5 rounded bg-consul-raised text-consul-secondary border border-consul-hairline text-[12px] font-mono">
+                                  {item.tag}
+                                </span>
+                              )}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
