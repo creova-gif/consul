@@ -1,22 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Key,
-  Shield,
-  Zap,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
-  X,
-  Server,
-  DollarSign,
-  Cpu,
-  Lock,
-  Save,
-  Check,
-  Loader2
-} from 'lucide-react';
+import ConsulIcon from './cds/Icon';
 import { apiFetch } from '../utils/api';
 import Button from './cds/Button';
 
@@ -123,7 +108,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-consul-hairline bg-consul-panel/90">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg text-consul-agent border border-consul-agent/30 bg-consul-agent/10">
-              <Key className="w-4 h-4" />
+              <ConsulIcon name="key-round" className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-base font-bold text-consul-ink">Consul Developer Settings</h2>
@@ -134,7 +119,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             onClick={onClose}
             className="p-1.5 rounded-lg text-consul-secondary hover:text-consul-ink hover:bg-consul-raised transition"
           >
-            <X className="w-5 h-5" />
+            <ConsulIcon name="close" className="w-5 h-5" />
           </Button>
         </div>
 
@@ -148,7 +133,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            <Key className="w-3.5 h-3.5" /> Frontier Model Keys (BYOK)
+            <ConsulIcon name="key-round" className="w-3.5 h-3.5" /> Frontier Model Keys (BYOK)
           </Button>
           <Button variant="primary" size="sm"
             onClick={() => setActiveTab('TELEMETRY')}
@@ -158,7 +143,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            <Zap className="w-3.5 h-3.5" /> Token Cost Meter
+            <ConsulIcon name="zap" className="w-3.5 h-3.5" /> Token Cost Meter
           </Button>
           <button
             onClick={() => setActiveTab('COMPLIANCE')}
@@ -168,7 +153,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 : 'text-consul-secondary hover:text-consul-ink'
             }`}
           >
-            <Shield className="w-3.5 h-3.5" /> 83(b) & Legal Guardrails
+            <ConsulIcon name="shield" className="w-3.5 h-3.5" /> 83(b) & Legal Guardrails
           </button>
         </div>
 
@@ -177,7 +162,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
           {activeTab === 'BYOK' && (
             <div className="space-y-4">
               <div className="p-3.5 rounded-xl bg-consul-void border border-consul-hairline text-consul-secondary flex items-start gap-3">
-                <Shield className="w-4 h-4 text-consul-settled-text shrink-0 mt-0.5" />
+                <ConsulIcon name="shield" className="w-4 h-4 text-consul-settled-text shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-bold text-consul-ink">Zero-SaaS Leak Guarantee</div>
                   <p className="text-[12px] text-consul-secondary leading-relaxed">
@@ -210,25 +195,25 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   />
                   {saveStatus.anthropic === 'saving' ? (
                     <button disabled className="px-3 py-1.5 rounded-lg bg-consul-raised text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                      <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.anthropic === 'saved' ? (
  <span className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg border border-consul-settled font-bold text-xs flex items-center gap-1">
-                      <Check className="w-3.5 h-3.5" /> Saved
+                      <ConsulIcon name="check" className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.anthropic === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
                       className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-white text-xs flex items-center gap-1"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5" /> Retry
+                      <ConsulIcon name="alert" className="w-3.5 h-3.5" /> Retry
                     </button>
                   ) : (
                     <button
                       onClick={() => handleSaveKey('anthropic', anthropicKey)}
                       
                     >
-                      <Save className="w-3.5 h-3.5" /> Save
+                      <ConsulIcon name="save" className="w-3.5 h-3.5" /> Save
                     </button>
                   )}
                 </div>
@@ -257,25 +242,25 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   />
                   {saveStatus.openai === 'saving' ? (
                     <button disabled className="px-3 py-1.5 rounded-lg bg-consul-raised text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                      <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.openai === 'saved' ? (
  <span className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg border border-consul-settled font-bold text-xs flex items-center gap-1">
-                      <Check className="w-3.5 h-3.5" /> Saved
+                      <ConsulIcon name="check" className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.openai === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
                       className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-white text-xs flex items-center gap-1"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5" /> Retry
+                      <ConsulIcon name="alert" className="w-3.5 h-3.5" /> Retry
                     </button>
                   ) : (
                     <button
                       onClick={() => handleSaveKey('openai', openaiKey)}
                       
                     >
-                      <Save className="w-3.5 h-3.5" /> Save
+                      <ConsulIcon name="save" className="w-3.5 h-3.5" /> Save
                     </button>
                   )}
                 </div>
@@ -304,25 +289,25 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                   />
                   {saveStatus.gemini === 'saving' ? (
                     <button disabled className="px-3 py-1.5 rounded-lg bg-consul-raised text-consul-ink font-bold text-xs flex items-center gap-1 opacity-70">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...
+                      <ConsulIcon name="loader" className="w-3.5 h-3.5 animate-spin" /> Saving...
                     </button>
                   ) : saveStatus.gemini === 'saved' ? (
  <span className="cds-tag cds-tag--settled px-3 py-1.5 rounded-lg border border-consul-settled font-bold text-xs flex items-center gap-1">
-                      <Check className="w-3.5 h-3.5" /> Saved
+                      <ConsulIcon name="check" className="w-3.5 h-3.5" /> Saved
                     </span>
                   ) : saveStatus.gemini === 'error' ? (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
                       className="px-3 py-1.5 rounded-lg bg-consul-rejected hover:bg-consul-rejected font-bold text-white text-xs flex items-center gap-1"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5" /> Retry
+                      <ConsulIcon name="alert" className="w-3.5 h-3.5" /> Retry
                     </button>
                   ) : (
                     <button
                       onClick={() => handleSaveKey('gemini', geminiKey)}
                       
                     >
-                      <Save className="w-3.5 h-3.5" /> Save
+                      <ConsulIcon name="save" className="w-3.5 h-3.5" /> Save
                     </button>
                   )}
                 </div>
@@ -385,7 +370,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
  ? 'border-consul-rejected/50 bg-consul-rejected/5'
  : 'border-consul-pending/50 bg-consul-pending/5'
               }`}>
-                <AlertTriangle className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected-text' : 'text-consul-pending-text'}`} />
+                <ConsulIcon name="alert" className={`w-5 h-5 shrink-0 mt-0.5 ${daysRemaining83b <= 5 ? 'text-consul-rejected-text' : 'text-consul-pending-text'}`} />
                 <div className="space-y-2 flex-1">
                   <div className="font-bold flex items-center justify-between">
                     <span className={daysRemaining83b <= 5 ? 'text-consul-rejected-text' : 'text-consul-pending-text'}>

@@ -3,30 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  LayoutDashboard,
-  CalendarDays,
-  FileText,
-  Telescope,
-  TrendingUp,
-  CreditCard,
-  UserCheck,
-  Target,
-  ShieldAlert,
-  BrainCircuit,
-  Layers,
-  PieChart,
-  Lock,
-  ChevronDown,
-  Sparkles,
-  Settings,
-  CheckCircle2,
-  Database,
-  Scale,
-  MessagesSquare,
-  Building2,
-  FlaskConical
-} from 'lucide-react';
+import ConsulIcon, { type ConsulIconName } from './cds/Icon';
 import SettingsModal from './SettingsModal';
 import Countersign from './brand/Countersign';
 import { apiFetch } from '../utils/api';
@@ -82,43 +59,43 @@ export default function AppSidebar() {
     {
       group: 'Platform',
       items: [
-        { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-        { name: 'Executive Suite', path: '/dashboard/cofounder', icon: UserCheck, tag: 'AI' },
-        { name: 'Workforce Studio', path: '/dashboard/workforce', icon: BrainCircuit, tag: 'DAG' },
-        { name: 'Sessions', path: '/dashboard/sessions', icon: MessagesSquare, tag: 'LIVE' },
-        { name: 'Organizations', path: '/dashboard/orgs', icon: Building2 },
+        { name: 'Dashboard', path: '/dashboard', icon: 'overview' },
+        { name: 'Executive Suite', path: '/dashboard/cofounder', icon: 'cofounder', tag: 'AI' },
+        { name: 'Workforce Studio', path: '/dashboard/workforce', icon: 'workforce', tag: 'DAG' },
+        { name: 'Sessions', path: '/dashboard/sessions', icon: 'sessions', tag: 'LIVE' },
+        { name: 'Organizations', path: '/dashboard/orgs', icon: 'orgs' },
       ],
     },
     {
       group: 'Venture Ops',
       items: [
-        { name: 'Venture Intel', path: '/dashboard/intel', icon: FlaskConical, tag: 'MOAT' },
-        { name: 'Validation & PMF', path: '/dashboard/validation', icon: Target },
-        { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: ShieldAlert },
-        { name: 'Connected Rails', path: '/dashboard/integrations', icon: Layers },
-        { name: 'Decision Records', path: '/dashboard/decisions', icon: Scale, tag: 'ADR' },
-        { name: 'Goals', path: '/dashboard/goals', icon: CheckCircle2, tag: 'OKR' },
-        { name: 'Risks', path: '/dashboard/risks', icon: ShieldAlert, tag: 'REG' },
+        { name: 'Venture Intel', path: '/dashboard/intel', icon: 'intel', tag: 'MOAT' },
+        { name: 'Validation & PMF', path: '/dashboard/validation', icon: 'validation' },
+        { name: 'Treasury & Covenants', path: '/dashboard/covenants', icon: 'covenants' },
+        { name: 'Connected Rails', path: '/dashboard/integrations', icon: 'integrations' },
+        { name: 'Decision Records', path: '/dashboard/decisions', icon: 'decisions', tag: 'ADR' },
+        { name: 'Goals', path: '/dashboard/goals', icon: 'goals', tag: 'OKR' },
+        { name: 'Risks', path: '/dashboard/risks', icon: 'risks', tag: 'REG' },
       ],
     },
     {
       group: 'Records & Finance',
       items: [
-        { name: 'Meetings', path: '/dashboard/meetings', icon: CalendarDays },
-        { name: 'Documents', path: '/dashboard/documents', icon: FileText, tag: 'KB' },
-        { name: 'Research', path: '/dashboard/research', icon: Telescope },
-        { name: 'Memory Explorer', path: '/dashboard/memory', icon: Database, tag: 'Brain' },
-        { name: 'Finance', path: '/dashboard/finance', icon: TrendingUp },
-        { name: 'Pipeline', path: '/dashboard/pipeline', icon: TrendingUp, tag: 'FUND' },
-        { name: 'Billing', path: '/dashboard/billing', icon: CreditCard },
+        { name: 'Meetings', path: '/dashboard/meetings', icon: 'meetings' },
+        { name: 'Documents', path: '/dashboard/documents', icon: 'documents', tag: 'KB' },
+        { name: 'Research', path: '/dashboard/research', icon: 'research' },
+        { name: 'Memory Explorer', path: '/dashboard/memory', icon: 'memory', tag: 'Brain' },
+        { name: 'Finance', path: '/dashboard/finance', icon: 'finance' },
+        { name: 'Pipeline', path: '/dashboard/pipeline', icon: 'pipeline', tag: 'FUND' },
+        { name: 'Billing', path: '/dashboard/billing', icon: 'billing' },
       ],
     },
     {
       group: 'Venture Tools',
       items: [
-        { name: 'Data Room & Deck', path: '/dashboard/dataroom', icon: FileText },
-        { name: 'Cap Table Dilution', path: '/dashboard/captable', icon: PieChart },
-        { name: 'Dual-Sig Vault', path: '/dashboard/vault', icon: Lock },
+        { name: 'Data Room & Deck', path: '/dashboard/dataroom', icon: 'dataroom' },
+        { name: 'Cap Table Dilution', path: '/dashboard/captable', icon: 'captable' },
+        { name: 'Dual-Sig Vault', path: '/dashboard/vault', icon: 'vault' },
       ],
     },
   ];
@@ -154,7 +131,7 @@ export default function AppSidebar() {
                   </div>
                 </div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-consul-muted" />
+              <ConsulIcon name="chevron-down" className="w-3.5 h-3.5 text-consul-muted" />
             </Link>
           </div>
 
@@ -170,7 +147,7 @@ export default function AppSidebar() {
                     const isActive = item.path === '/dashboard'
                       ? pathname === '/dashboard'
                       : pathname === item.path || pathname.startsWith(`${item.path}/`);
-                    const Icon = item.icon;
+                    const iconName = item.icon as ConsulIconName;
                     return (
                       <Link
                         key={item.path}
@@ -182,7 +159,7 @@ export default function AppSidebar() {
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className={`w-4 h-4 ${isActive ? 'text-consul-ink' : 'text-consul-muted'}`} />
+                          <ConsulIcon name={iconName} className={`w-4 h-4 ${isActive ? 'text-consul-ink' : 'text-consul-muted'}`} />
                           <span>{item.name}</span>
                         </div>
                         {item.tag && (
@@ -205,7 +182,7 @@ export default function AppSidebar() {
           <div className="p-3 rounded-xl bg-consul-panel/80 border border-consul-hairline space-y-1">
             <div className="flex items-center justify-between text-[12px] font-bold text-consul-secondary">
               <span className="flex items-center gap-1.5 text-consul-secondary">
-                <Sparkles className="w-3.5 h-3.5" /> Runtime
+                <ConsulIcon name="runtime" className="w-3.5 h-3.5" /> Runtime
               </span>
               {apiOffline ? (
                 <span className="cds-tag cds-tag--neutral">API OFFLINE</span>
@@ -239,7 +216,7 @@ export default function AppSidebar() {
                 className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
                 title="Open Settings"
               >
-                <Settings className="w-3.5 h-3.5" />
+                <ConsulIcon name="settings" className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
@@ -269,7 +246,7 @@ export default function AppSidebar() {
                 className="p-1.5 rounded-lg text-consul-muted hover:text-consul-ink hover:bg-consul-raised transition"
                 title="Open Settings"
               >
-                <Settings className="w-3.5 h-3.5" />
+                <ConsulIcon name="settings" className="w-3.5 h-3.5" />
               </button>
             </div>
           )}

@@ -2,30 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Search,
-  BrainCircuit,
-  UserCheck,
-  PieChart,
-  ShieldAlert,
-  Scale,
-  Target,
-  Presentation,
-  DollarSign,
-  KeyRound,
-  LayoutDashboard,
-  Cpu,
-  Layers,
-  ArrowRight,
-  Sparkles,
-  Flame,
-  Clock,
-  CheckCircle2,
-  TrendingDown,
-  Terminal,
-  ExternalLink,
-  Key
-} from 'lucide-react';
+import ConsulIcon, { type ConsulIconName } from './cds/Icon';
 import SettingsModal from './SettingsModal';
 
 export default function CommandPalette() {
@@ -38,60 +15,60 @@ export default function CommandPalette() {
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const navigationItems = [
-    { name: 'Co-Founder Office & Adversarial Red-Team', path: '/dashboard/cofounder', icon: UserCheck, category: 'AI Leadership', tag: 'Core' },
-    { name: 'Workforce Made of Markdown (Garry Tan Thesis)', path: '/dashboard/workforce', icon: BrainCircuit, category: 'Sovereign AI', tag: 'YC Keynote' },
-    { name: 'Integrations & Ecosystem Hub (Mercury, M-Pesa, Linear)', path: '/dashboard/integrations', icon: Layers, category: 'Integrations', tag: 'APIs' },
-    { name: 'Customer Discovery & Mom Test Audit', path: '/dashboard/validation', icon: Target, category: 'Validation', tag: 'PMF' },
-    { name: 'Venture Pitch Deck & 10-Slide Data Room', path: '/dashboard/dataroom', icon: Presentation, category: 'Capital Markets', tag: 'Venture' },
-    { name: 'Post-Money SAFE Cap Table Modeler', path: '/dashboard/captable', icon: PieChart, category: 'Finance', tag: 'SAFE' },
-    { name: 'Venture Covenants & Runway Cliffs', path: '/dashboard/covenants', icon: ShieldAlert, category: 'Finance', tag: 'Bessemer' },
-    { name: 'Cryptographic Dual-Signature Vault', path: '/dashboard/vault', icon: KeyRound, category: 'Security', tag: 'HMAC' },
-    { name: 'Cross-Border AfCFTA & Regulatory Sandbox', path: '/dashboard/regulatory', icon: Scale, category: 'Compliance', tag: 'Legal' },
-    { name: 'Milestone Escrow & M-Pesa Disbursals', path: '/dashboard/grants', icon: DollarSign, category: 'Escrow', tag: 'Mobile Money' },
-    { name: 'Admissions & 100-Point Application Scorer', path: '/dashboard/applications', icon: LayoutDashboard, category: 'Admissions', tag: 'Cohort' },
-    { name: 'Hardware Telemetry & Edge IoT Sim', path: '/dashboard/hardware', icon: Cpu, category: 'Hardware', tag: 'IoT' },
+    { name: 'Co-Founder Office & Adversarial Red-Team', path: '/dashboard/cofounder', icon: 'cofounder', category: 'AI Leadership', tag: 'Core' },
+    { name: 'Workforce Made of Markdown (Garry Tan Thesis)', path: '/dashboard/workforce', icon: 'workforce', category: 'Sovereign AI', tag: 'YC Keynote' },
+    { name: 'Integrations & Ecosystem Hub (Mercury, M-Pesa, Linear)', path: '/dashboard/integrations', icon: 'integrations', category: 'Integrations', tag: 'APIs' },
+    { name: 'Customer Discovery & Mom Test Audit', path: '/dashboard/validation', icon: 'validation', category: 'Validation', tag: 'PMF' },
+    { name: 'Venture Pitch Deck & 10-Slide Data Room', path: '/dashboard/dataroom', icon: 'dataroom', category: 'Capital Markets', tag: 'Venture' },
+    { name: 'Post-Money SAFE Cap Table Modeler', path: '/dashboard/captable', icon: 'captable', category: 'Finance', tag: 'SAFE' },
+    { name: 'Venture Covenants & Runway Cliffs', path: '/dashboard/covenants', icon: 'covenants', category: 'Finance', tag: 'Bessemer' },
+    { name: 'Cryptographic Dual-Signature Vault', path: '/dashboard/vault', icon: 'vault', category: 'Security', tag: 'HMAC' },
+    { name: 'Cross-Border AfCFTA & Regulatory Sandbox', path: '/dashboard/regulatory', icon: 'regulatory', category: 'Compliance', tag: 'Legal' },
+    { name: 'Milestone Escrow & M-Pesa Disbursals', path: '/dashboard/grants', icon: 'dollar-sign', category: 'Escrow', tag: 'Mobile Money' },
+    { name: 'Admissions & 100-Point Application Scorer', path: '/dashboard/applications', icon: 'overview', category: 'Admissions', tag: 'Cohort' },
+    { name: 'Hardware Telemetry & Edge IoT Sim', path: '/dashboard/hardware', icon: 'cpu', category: 'Hardware', tag: 'IoT' },
   ];
 
   const quickActions = [
     {
       title: 'Configure Frontier Model API Keys (BYOK)',
       action: () => setIsSettingsOpen(true),
-      icon: Key,
+      icon: 'key-round',
       category: 'Settings',
       detail: 'Claude 3.5 Sonnet, GPT-4o, Gemini 1.5 Pro, Ollama Local',
     },
     {
       title: 'Generate 1-Click YC Application Dossier',
       action: () => router.push('/dashboard/dataroom?view=YC_DOSSIER'),
-      icon: Presentation,
+      icon: 'dataroom',
       category: 'Quick Action',
       detail: 'Export verified traction metrics into YC partner review format',
     },
     {
       title: 'Run 48-Hour Customer Falsification Test',
       action: () => router.push('/dashboard/cofounder?tab=RED_TEAM'),
-      icon: Flame,
+      icon: 'flame',
       category: 'Quick Action',
       detail: 'Kill confirmation bias before writing backend code',
     },
     {
       title: 'Simulate 25% FX Currency Devaluation Shock',
       action: () => router.push('/dashboard/covenants?view=FX_STRESS'),
-      icon: TrendingDown,
+      icon: 'trending-down',
       category: 'Quick Action',
       detail: 'Stress-test local currency runway against dollar burn',
     },
     {
       title: 'Trigger Sovereign Chief of Staff Goal Resolution',
       action: () => router.push('/dashboard/workforce?focus=RESOLVER'),
-      icon: Sparkles,
+      icon: 'runtime',
       category: 'Quick Action',
       detail: 'Decompose goal into 6 Git Markdown skill tasks',
     },
     {
       title: 'Morning Asynchronous Co-Founder Standup',
       action: () => router.push('/dashboard/cofounder?tab=STANDUP'),
-      icon: Clock,
+      icon: 'clock',
       category: 'Quick Action',
       detail: 'Sync shipped items and detect North Star metric drift',
     },
@@ -170,7 +147,7 @@ export default function CommandPalette() {
           onClick={() => setIsOpen(true)}
           className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-consul-raised/80 hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink transition text-xs font-medium shadow-inner"
         >
-          <Search className="w-3.5 h-3.5 text-consul-secondary" />
+          <ConsulIcon name="search" className="w-3.5 h-3.5 text-consul-secondary" />
           <span>Command Menu...</span>
           <kbd className="px-1.5 py-0.5 rounded bg-consul-panel border border-consul-hairline text-[12px] font-mono text-consul-secondary">
             ⌘K
@@ -183,7 +160,7 @@ export default function CommandPalette() {
           className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-consul-raised/80 hover:bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink transition text-xs font-medium"
           title="Configure API Keys & Local Settings"
         >
-          <Key className="w-3.5 h-3.5 text-consul-secondary" />
+          <ConsulIcon name="key-round" className="w-3.5 h-3.5 text-consul-secondary" />
           <span className="hidden sm:inline font-mono">BYOK</span>
         </button>
 
@@ -193,7 +170,7 @@ export default function CommandPalette() {
           className="flex md:hidden p-2 rounded-lg bg-consul-raised border border-consul-hairline text-consul-secondary hover:text-consul-ink"
           aria-label="Open Command Menu"
         >
-          <Search className="w-4 h-4 text-consul-secondary" />
+          <ConsulIcon name="search" className="w-4 h-4 text-consul-secondary" />
         </button>
       </div>
 
@@ -206,7 +183,7 @@ export default function CommandPalette() {
           >
             {/* Input Header */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-consul-hairline bg-consul-panel/90">
-              <Search className="w-5 h-5 text-consul-secondary shrink-0" />
+              <ConsulIcon name="search" className="w-5 h-5 text-consul-secondary shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
@@ -230,11 +207,11 @@ export default function CommandPalette() {
               {filteredActions.length > 0 && (
                 <div className="pb-2">
                   <div className="px-3 py-1.5 text-[12px] font-bold font-mono uppercase tracking-wider text-consul-muted flex items-center gap-1.5">
-                    <Sparkles className="w-3 h-3" /> Quick AI Actions
+                    <ConsulIcon name="runtime" className="w-3 h-3" /> Quick AI Actions
                   </div>
                   {filteredActions.map((action, idx) => {
                     const isSelected = selectedIndex === idx;
-                    const Icon = action.icon;
+                    const iconName = action.icon as ConsulIconName;
                     return (
                       <div
                         key={action.title}
@@ -249,14 +226,14 @@ export default function CommandPalette() {
                       >
                         <div className="flex items-center gap-3">
                           <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-panel text-consul-ink' : 'bg-consul-raised text-consul-secondary'}`}>
-                            <Icon className="w-4 h-4" />
+                            <ConsulIcon name={iconName} />
                           </span>
                           <div>
                             <div className="font-semibold text-xs text-consul-ink">{action.title}</div>
                             <div className="text-[12px] text-consul-secondary">{action.detail}</div>
                           </div>
                         </div>
-                        <ArrowRight className={`w-3.5 h-3.5 ${isSelected ? 'text-consul-ink translate-x-0.5 transition' : 'text-consul-muted'}`} />
+                        <ConsulIcon name="arrow-right" className={`w-3.5 h-3.5 ${isSelected ? 'text-consul-ink translate-x-0.5 transition' : 'text-consul-muted'}`} />
                       </div>
                     );
                   })}
@@ -267,12 +244,12 @@ export default function CommandPalette() {
               {filteredNav.length > 0 && (
                 <div className="pt-2">
                   <div className="px-3 py-1.5 text-[12px] font-bold font-mono uppercase tracking-wider text-consul-secondary flex items-center gap-1.5">
-                    <Terminal className="w-3 h-3" /> Navigation & Workspaces
+                    <ConsulIcon name="terminal" className="w-3 h-3" /> Navigation & Workspaces
                   </div>
                   {filteredNav.map((item, idx) => {
                     const actualIndex = filteredActions.length + idx;
                     const isSelected = selectedIndex === actualIndex;
-                    const Icon = item.icon;
+                    const iconName = item.icon as ConsulIconName;
                     return (
                       <div
                         key={item.path}
@@ -287,7 +264,7 @@ export default function CommandPalette() {
                       >
                         <div className="flex items-center gap-3">
                           <span className={`p-1.5 rounded-lg ${isSelected ? 'bg-consul-panel text-consul-ink' : 'bg-consul-raised text-consul-secondary'}`}>
-                            <Icon className="w-4 h-4" />
+                            <ConsulIcon name={iconName} />
                           </span>
                           <div>
                             <div className="font-semibold text-xs text-consul-ink flex items-center gap-2">

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Settings } from 'lucide-react';
+import ConsulIcon from './cds/Icon';
 import CommandPalette from './CommandPalette';
 import SettingsModal from './SettingsModal';
 import { apiFetch } from '../utils/api';
@@ -44,7 +44,7 @@ export default function AppTopBar() {
 
           {/* SDG Verified Chip */}
           <span className="hidden lg:flex px-2.5 py-1 rounded-full bg-consul-raised/60 text-consul-secondary border border-consul-hairline items-center gap-1.5 font-mono text-[12px]">
-            <CheckCircle2 className="w-3.5 h-3.5" /> SDG 8 Living Wage
+            <ConsulIcon name="check-circle" className="w-3.5 h-3.5" /> SDG 8 Living Wage
           </span>
 
           {/* Settings Trigger */}
@@ -54,7 +54,7 @@ export default function AppTopBar() {
             title="Consul Developer Settings"
             aria-label="Open settings"
           >
-            <Settings className="w-4 h-4" />
+            <ConsulIcon name="settings" className="w-4 h-4" />
           </button>
         </div>
       </header>

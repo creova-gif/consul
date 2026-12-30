@@ -1,15 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Check,
-  FileText,
-  KeyRound,
-  Database,
-  Users,
-  Wallet,
-  ScrollText,
-} from 'lucide-react';
+import ConsulIcon, { type ConsulIconName } from './components/cds/Icon';
 import Button from './components/cds/Button';
 import Countersign from './components/brand/Countersign';
 
@@ -17,32 +8,32 @@ const REPO = 'https://github.com/creova-gif/consul';
 
 const DOING = [
   {
-    icon: FileText,
+    icon: 'documents',
     title: 'A workforce made of Markdown',
     body: 'Roles, skills, and playbooks are versioned .md files in git — inspectable, editable, auditable. No black-box agents.',
   },
   {
-    icon: Wallet,
+    icon: 'vault',
     title: 'An approval vault',
     body: 'Consequential actions wait for N-of-M signatures, with WebAuthn hardware-key support. Drafts and reads run free; releases ask first.',
   },
   {
-    icon: ScrollText,
+    icon: 'decisions',
     title: 'A decision ledger',
     body: 'Every action cites its evidence. What ran, what it cost, and who signed — chained in an audit ledger you can verify.',
   },
   {
-    icon: Users,
+    icon: 'orgs',
     title: 'Cohort operations',
     body: 'Accelerator mode: rubric application scoring, milestone covenants, cap-table modeling, and dual-signature disbursement.',
   },
   {
-    icon: KeyRound,
+    icon: 'key-round',
     title: 'Bring your own models',
     body: 'Anthropic, OpenAI, Gemini, NVIDIA, or Ollama — five providers, keys encrypted at rest, or a fully local model at $0.',
   },
   {
-    icon: Database,
+    icon: 'server',
     title: 'Runs on your machine',
     body: 'SQLite out of the box, your Postgres if you want it. Dockerfiles included. Your data never touches our servers — there are none.',
   },
@@ -89,7 +80,7 @@ export default function ConsulHomePage() {
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Button variant="primary" size="lg" href="/dashboard">
-            Open the console <ArrowRight className="w-4 h-4" />
+            Open the console <ConsulIcon name="arrow-right" />
           </Button>
           <Button variant="secondary" size="lg" href={REPO} target="_blank" rel="noreferrer">
             Read the source
@@ -98,10 +89,10 @@ export default function ConsulHomePage() {
 
         {/* Trust row — only claims that are verifiably true */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-4 text-[12px] font-mono text-consul-muted">
-          <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-consul-attested-text" /> MIT license</span>
-          <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-consul-attested-text" /> AES-256-GCM key storage</span>
-          <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-consul-attested-text" /> No telemetry</span>
-          <span className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-consul-attested-text" /> Dockerfiles included</span>
+          <span className="flex items-center gap-1.5"><ConsulIcon name="check" className="text-consul-attested-text" /> MIT license</span>
+          <span className="flex items-center gap-1.5"><ConsulIcon name="check" className="text-consul-attested-text" /> AES-256-GCM key storage</span>
+          <span className="flex items-center gap-1.5"><ConsulIcon name="check" className="text-consul-attested-text" /> No telemetry</span>
+          <span className="flex items-center gap-1.5"><ConsulIcon name="check" className="text-consul-attested-text" /> Dockerfiles included</span>
         </div>
       </section>
 
@@ -180,7 +171,7 @@ export default function ConsulHomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {DOING.map(d => (
             <div key={d.title} className="bg-consul-panel border border-consul-hairline hover:border-consul-muted rounded-2xl p-5 space-y-2.5 transition">
-              <d.icon className="w-5 h-5 text-consul-agent" />
+              <ConsulIcon name={d.icon as ConsulIconName} size={20} className="text-consul-agent" />
               <h3 className="text-sm font-bold text-consul-ink">{d.title}</h3>
               <p className="text-xs text-consul-secondary leading-relaxed">{d.body}</p>
             </div>
@@ -203,7 +194,7 @@ export default function ConsulHomePage() {
             <details key={f.q} className="group py-4">
               <summary className="flex items-center justify-between cursor-pointer text-sm font-semibold text-consul-ink list-none">
                 {f.q}
-                <ArrowRight className="w-4 h-4 text-consul-muted transition-transform group-open:rotate-90" />
+                <ConsulIcon name="arrow-right" className="text-consul-muted transition-transform group-open:rotate-90" />
               </summary>
               <p className="text-sm text-consul-secondary leading-relaxed mt-2 pr-8">{f.a}</p>
             </details>
@@ -224,7 +215,7 @@ export default function ConsulHomePage() {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           <Button variant="primary" size="lg" href="/login">
-            Open Consul <ArrowRight className="w-4 h-4" />
+            Open Consul <ConsulIcon name="arrow-right" />
           </Button>
           <Button variant="secondary" size="lg" href="/pricing">
             How it works
