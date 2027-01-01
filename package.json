@@ -35,5 +35,8 @@
     "sdg-8"
   ],
   "author": "FounderOS Team",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "postcss": "8.5.35"
+  }
 }
