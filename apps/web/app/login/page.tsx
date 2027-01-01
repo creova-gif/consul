@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { apiFetch, setSessionToken } from '../utils/api';
+import { apiBaseUrl, apiFetch, setSessionToken } from '../utils/api';
 import Button from '../components/cds/Button';
 import ConsulIcon from '../components/cds/Icon';
 
@@ -48,7 +48,7 @@ export default function LoginPage() {
       setSessionToken(data.token);
       router.push('/dashboard');
     } catch {
-      setError('Consul API unreachable — is the API running on :8080?');
+      setError(`Consul API unreachable — is the API running at ${apiBaseUrl()}?`);
     } finally {
       setBusy(false);
     }
