@@ -16,7 +16,7 @@
 
 ## 💡 The Core Thesis: "Own Your Intelligence"
 
-Following Y Combinator President & CEO Garry Tan's keynote **"Own Your Intelligence"**, frontier AI models have inverted the economics of startups: **a solo founder can now operate with the institutional leverage of a 15-person company before raising outside capital.**
+Following investor Garry Tan's keynote **"Own Your Intelligence"**, frontier AI models have inverted the economics of startups: **a solo founder can now operate with the institutional leverage of a 15-person company before raising outside capital.**
 
 Most AI agent tools force founders into closed, subscription-locked SaaS silos that extract high rents and leak proprietary company IP. **Consul is sovereign:**
 1. **Workforce Made of Markdown**: Your operational executives (Chief Customer Officer, CFO, General Counsel, Head of Growth, Head of Capital Markets) live as inspectable, version-controlled `.md` directive files in your own git repository. *"If a smart intern could follow it, an agent can run it."*

@@ -1,5 +1,9 @@
 # Y Combinator (YC) Application Dossier — FounderOS
 
+> **ARCHIVED — internal working draft, not for external distribution.**
+> Retained in git history as a record of strategy work; not an active positioning document.
+
+
 > **Application Status:** READY FOR REVIEW & SUBMISSION  
 > **Batch Target:** Y Combinator Next Batch (W27 / S27)  
 > **Company Name:** FounderOS  
