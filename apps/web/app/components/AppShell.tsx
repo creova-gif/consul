@@ -27,7 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-screen">
       <div className="hidden md:flex shrink-0">
         <AppSidebar />
       </div>
@@ -41,6 +41,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
       <MobileDock />
-    </>
+    </div>
   );
 }
